@@ -140,7 +140,7 @@ describe('스냅샷 구역', () => {
   })
 
   it('지도에 선택한 마디가 표시된다', async () => {
-    const map = html(await MapSection({ read: startSnapshot(), selected: 'capsule' }))
+    const map = html(await MapSection({ read: startSnapshot(), selected: 'chapter' }))
     expect([...map.matchAll(/aria-current="true"/g)]).toHaveLength(1)
   })
 

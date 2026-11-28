@@ -20,9 +20,9 @@ const NODE_FIXTURE: Record<EcosystemNodeId, Partial<NodeIndicator> & { statusKin
     headline: { label: '지급된 잼 합계', value: 0, unit: 'jam' },
     sub: { label: '쓴 잼 합계', value: 40, unit: 'jam' },
   },
-  capsule: {
+  chapter: {
     statusKind: 'stop',
-    headline: { label: '캡슐 여는 속도 (챕터 1)', value: 0.5, unit: 'per_week' },
+    headline: { label: '챕터 도달 속도 (챕터 5까지)', value: 0.3, unit: 'ratio' },
     sample: { value: 30, unit: 'user' },
   },
   item_badge: {

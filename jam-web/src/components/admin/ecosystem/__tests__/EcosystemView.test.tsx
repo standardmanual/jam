@@ -157,9 +157,9 @@ describe('EcosystemLoopMap', () => {
 
   it('선택하지 않으면 aria-current가 없고, 선택한 마디에만 붙는다', () => {
     expect(markup(null)).not.toContain('aria-current')
-    const view = markup('capsule')
+    const view = markup('chapter')
     expect([...view.matchAll(/aria-current="true"/g)]).toHaveLength(1)
-    expect(view).toMatch(/<a [^>]*aria-current="true"[^>]*data-node="capsule"|<a [^>]*data-node="capsule"[^>]*aria-current="true"/)
+    expect(view).toMatch(/<a [^>]*aria-current="true"[^>]*data-node="chapter"|<a [^>]*data-node="chapter"[^>]*aria-current="true"/)
   })
 
   it('인벤토리를 고르면 성장 쪽 마디와 필드 쪽 바로가기가 함께 선택 표시다', () => {

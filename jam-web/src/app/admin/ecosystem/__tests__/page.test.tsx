@@ -99,7 +99,7 @@ describe('생태계 상황판 페이지', () => {
   })
 
   it('?node=가 없거나 허용 밖 값이거나 중복이면 선택 없음이다', async () => {
-    for (const node of [undefined, '', 'unknown', 'INVENTORY', ['inventory', 'capsule']]) {
+    for (const node of [undefined, '', 'unknown', 'INVENTORY', ['inventory', 'chapter']]) {
       hoisted.props = {}
       await renderPage({ node })
       expect(hoisted.props.map.selected).toBeNull()

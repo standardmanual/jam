@@ -1560,30 +1560,18 @@ export const POLICIES_DATA: readonly PolicyItem[] = [
     ticketId: '20261022_1132',
   },
   {
-    id: 'ch19-kpi-capsule-speed',
-    chapter: 19,
-    chapterTitle: '운영 설정과 컨텐츠 입력',
-    title: '밸런스 목표: 옛 열기 빈도 지표 (챕터 오름 속도로 교체 예정)',
-    type: 'code_constant',
-    currentSpec:
-      '전환 단계 진행 중: 이 목표가 읽는 밸런스 지표(capsule_open)는 옛 열기 기록이고, 새 열기가 일어나지 않아(자동 채움을 부르는 곳이 없음, 티켓 20261127_1730) 새 값이 쌓이지 않음. 지표와 이 카드의 생태계 마디 연결 교체는 티켓 20261127_1742(C10b)가 함. 챕터 오름 속도 목표는 «밸런스 목표: 챕터 도달 속도» 항목이 맡음. 카드 id는 마디 연결(nodes.ts)이 쓰고 있어 C10b까지 그대로 둠. 옛 목표값은 챕터 1 기준 주 2~3회, 챕터 10 기준 주 1회(라이트 유저도 주 1회 이상)였음',
-    codeLocation: 'jam-web/src/lib/admin/balanceDashboard/targets.ts',
-    userExperience: '챕터가 오르는 속도는 «챕터 도달 속도» 목표로 살펴봐요. 이 항목은 지표가 바뀔 때까지 기록으로 남겨 둬요.',
-    basisDoc: '운영 로직 19.2절 (개정은 C14a)',
-    ticketId: '20261022_1136',
-    nodes: ['capsule'],
-  },
-  {
     id: 'ch19-kpi-chapter-reach',
     chapter: 19,
     chapterTitle: '운영 설정과 컨텐츠 입력',
     title: '밸런스 목표: 챕터 도달 속도',
     type: 'code_constant',
-    currentSpec: '챕터 5까지 3개월쯤, 챕터 10까지 1년쯤 (챕터 1에 오른 뒤 90일 안에 챕터 5, 365일 안에 챕터 10에 오른 유저가 과반이면 충족)',
+    currentSpec:
+      '챕터 5까지 3개월쯤, 챕터 10까지 1년쯤 (챕터 1에 오른 뒤 90일 안에 챕터 5, 365일 안에 챕터 10에 오른 유저가 과반이면 충족). 챕터 오름 속도를 보는 유일한 지표이고(챕터 오름은 챕터마다 한 번이라 «주당 몇 번» 지표는 두지 않음) 생태계 상황판의 «챕터» 마디가 이 지표를 대표값으로 씀',
     codeLocation: 'jam-web/src/lib/admin/balanceDashboard/targets.ts',
     userExperience: '챕터가 너무 빨리 오르거나 오래 멈춰 있지 않도록 속도를 조율해요.',
     basisDoc: '운영 로직 19.2절',
     ticketId: '20261022_1136',
+    nodes: ['chapter'],
   },
   {
     id: 'ch19-kpi-item-badges-monthly',

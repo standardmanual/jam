@@ -20,7 +20,7 @@ export interface EcosystemNodeDef {
 export const ECOSYSTEM_NODES: readonly EcosystemNodeDef[] = [
   { id: 'sync', label: '활동 동기화', loop: 'growth', order: 0 },
   { id: 'jam', label: '잼', loop: 'growth', order: 1 },
-  { id: 'capsule', label: '캡슐', loop: 'growth', order: 2 },
+  { id: 'chapter', label: '챕터', loop: 'growth', order: 2 },
   { id: 'item_badge', label: '아이템 배지', loop: 'growth', order: 3 },
   { id: 'inventory', label: '인벤토리', loop: 'growth', order: 4 },
   { id: 'collection', label: '컬렉션', loop: 'growth', order: 5 },
@@ -36,8 +36,8 @@ export const ECOSYSTEM_NODES: readonly EcosystemNodeDef[] = [
  */
 export const ECOSYSTEM_EDGES: readonly { from: EcosystemNodeId; to: EcosystemNodeId }[] = [
   { from: 'sync', to: 'jam' },
-  { from: 'jam', to: 'capsule' },
-  { from: 'capsule', to: 'item_badge' },
+  { from: 'jam', to: 'chapter' },
+  { from: 'chapter', to: 'item_badge' },
   { from: 'item_badge', to: 'inventory' },
   { from: 'inventory', to: 'collection' },
   { from: 'system_drop', to: 'checkin_point' },
@@ -46,9 +46,8 @@ export const ECOSYSTEM_EDGES: readonly { from: EcosystemNodeId; to: EcosystemNod
   { from: 'pickup', to: 'inventory' },
 ]
 
-/** 밸런스 목표 정책 하나와 그 정책이 가리키는 밸런스 지표 키. 챕터 도달 속도는 마디가 없어 목표 대비 칸에만 보인다 */
+/** 밸런스 목표 정책 하나와 그 정책이 가리키는 밸런스 지표 키. 챕터 도달 속도는 «챕터» 마디의 대표 지표이기도 하다 */
 export const GOAL_POLICY_LINKS: readonly { policyId: string; metricKeys: readonly BalanceMetricKey[] }[] = [
-  { policyId: 'ch19-kpi-capsule-speed', metricKeys: ['capsule_open'] },
   { policyId: 'ch19-kpi-chapter-reach', metricKeys: ['chapter_reach'] },
   { policyId: 'ch19-kpi-item-badges-monthly', metricKeys: ['monthly_items', 'rarity_feel'] },
   { policyId: 'ch19-kpi-collection-speed', metricKeys: ['collection_complete'] },
@@ -57,7 +56,7 @@ export const GOAL_POLICY_LINKS: readonly { policyId: string; metricKeys: readonl
 
 /** 밸런스 지표를 대표 지표로 쓰는 마디와 그 지표 키(순서가 대표 칸을 고르는 동순위 순서다) */
 export const BALANCE_NODE_METRICS: Readonly<Partial<Record<EcosystemNodeId, readonly BalanceMetricKey[]>>> = {
-  capsule: ['capsule_open'],
+  chapter: ['chapter_reach'],
   item_badge: ['monthly_items', 'rarity_feel'],
   inventory: ['inventory_full'],
   collection: ['collection_complete'],
@@ -80,7 +79,7 @@ export const STOP_DEVIATION_RATIO = 0.5
 export const NODE_PERIOD_TEXT: Readonly<Record<EcosystemNodeId, string>> = {
   sync: '최근 7일',
   jam: '최근 7일',
-  capsule: '완결 4주',
+  chapter: '챕터 1 이후 90일·365일',
   item_badge: '최근 30일 (등급은 완결 12주)',
   inventory: '지금',
   collection: '챕터 1 이후 60일·365일',

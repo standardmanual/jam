@@ -204,10 +204,9 @@ describe('POLICIES_DATA 카탈로그 정합성 검사 (티켓 20261022_1631)', (
     expect(card?.currentSpec).toContain('combine_policy')
   })
 
-  it('밸런스 목표 카드 5개(캡슐·챕터 도달·월 아이템 배지·컬렉션 완성·인벤토리)는 밸런스 지표의 목표 정의(targets.ts)를 코드 위치로 가리키고 그 파일이 실재한다 (티켓 20261022_1136 1회 b)', () => {
+  it('밸런스 목표 카드 4개(챕터 도달·월 아이템 배지·컬렉션 완성·인벤토리)는 밸런스 지표의 목표 정의(targets.ts)를 코드 위치로 가리키고 그 파일이 실재한다 (티켓 20261022_1136 1회 b)', () => {
     const kpi = POLICIES_DATA.filter((p) => p.id.startsWith('ch19-kpi-'))
     expect(kpi.map((p) => p.id).sort()).toEqual([
-      'ch19-kpi-capsule-speed',
       'ch19-kpi-chapter-reach',
       'ch19-kpi-collection-speed',
       'ch19-kpi-inventory-full',
@@ -404,28 +403,18 @@ describe('챕터 필요 잼·진행값·보상 항목 (티켓 20261127_1741 C10a
   })
 })
 
-describe('카탈로그에서 옛 캡슐 기능 용어를 걷는다 (티켓 20261127_1741 C10a)', () => {
-  // 생태계 마디(nodes.ts)와 밸런스 지표(capsule_open)가 아직 이 카드를 id로 가리켜 C10b가 지표를 바꿀 때까지 남는다
-  const ALLOWED_LEGACY_IDS = ['ch19-kpi-capsule-speed']
+describe('카탈로그에서 옛 캡슐 기능 용어를 걷는다 (티켓 20261127_1741 C10a, 20261127_1742 C10b)', () => {
   // 코드 식별자(capsule_*, lib/capsule)와 DB 표 이름은 그대로 쓴다. 화면·설명 글에 쓰는 «캡슐»만 센다
   const textOf = (p: (typeof POLICIES_DATA)[number]) => [p.title, p.currentSpec, p.userExperience, p.basisDoc].join(' ')
 
-  it('허용 목록 밖의 항목은 제목·설명·유저 경험·근거 문서에 «캡슐»이 없다', () => {
-    const offenders = POLICIES_DATA.filter((p) => !ALLOWED_LEGACY_IDS.includes(p.id) && textOf(p).includes('캡슐')).map((p) => p.id)
+  it('모든 항목은 제목·설명·유저 경험·근거 문서에 «캡슐»이 없다', () => {
+    const offenders = POLICIES_DATA.filter((p) => textOf(p).includes('캡슐')).map((p) => p.id)
     expect(offenders).toEqual([])
   })
 
-  it('허용 목록의 항목도 «캡슐»을 현재형으로 적지 않는다(옛 지표 이름만 남는다)', () => {
-    for (const id of ALLOWED_LEGACY_IDS) {
-      const p = POLICIES_DATA.find((item) => item.id === id)
-      expect(textOf(p!), id).not.toContain('캡슐')
-      expect(p?.currentSpec, id).toContain('전환 단계 진행 중')
-    }
-  })
-
-  it('«캡슐» 글자가 들어간 id는 허용 목록뿐이다', () => {
+  it('«capsule» 글자가 들어간 id가 없다 (옛 열기 속도 목표 카드는 C10b에서 지웠다)', () => {
     const ids = POLICIES_DATA.filter((p) => /capsule/i.test(p.id)).map((p) => p.id)
-    expect(ids).toEqual(ALLOWED_LEGACY_IDS)
+    expect(ids).toEqual([])
   })
 
   it('모든 adminLink의 구역 키가 BALANCE_SECTIONS에 있고, 새 항목은 옛 «capsule» 구역을 가리키지 않는다', () => {

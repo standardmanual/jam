@@ -2,7 +2,7 @@
  * policyLinks.ts와 정책 카탈로그의 마디 연결 (티켓 20261026_2027 2회차)
  *
  * 지키는 것: `POLICIES_DATA` 전부의 `nodes` 값이 허용 키이고, 3~9·11장 항목이 마디를 하나 이상 가지며,
- * 19장 밸런스 목표 5개가 `GOAL_POLICY_LINKS`와 일치한다.
+ * 19장 밸런스 목표 4개가 `GOAL_POLICY_LINKS`와 일치한다.
  */
 import { describe, it, expect } from 'vitest'
 import type { BalanceDashboardData, MetricResult } from '@/lib/admin/balanceDashboard/types'
@@ -72,7 +72,7 @@ describe('POLICIES_DATA의 nodes', () => {
     }
   })
 
-  it('19장 밸런스 목표 5개는 GOAL_POLICY_LINKS와 일치한다', () => {
+  it('19장 밸런스 목표 4개는 GOAL_POLICY_LINKS와 일치한다', () => {
     const goalItems = POLICIES_DATA.filter((item) => item.id.startsWith('ch19-kpi-'))
     expect(goalItems.map((item) => item.id).sort()).toEqual(GOAL_POLICY_LINKS.map((link) => link.policyId).sort())
 
@@ -86,11 +86,12 @@ describe('POLICIES_DATA의 nodes', () => {
         .sort()
       expect([...(item?.nodes ?? [])].sort(), `${link.policyId}의 마디`).toEqual(expected)
     }
-    // 챕터 도달 속도는 마디가 없다
-    expect(POLICIES_DATA.find((p) => p.id === 'ch19-kpi-chapter-reach')?.nodes).toBeUndefined()
+    // 챕터 도달 속도는 «챕터» 마디가 대표 지표로 쓰고, 옛 열기 속도 목표 카드는 없다
+    expect(POLICIES_DATA.find((p) => p.id === 'ch19-kpi-chapter-reach')?.nodes).toEqual(['chapter'])
+    expect(POLICIES_DATA.find((p) => p.id === 'ch19-kpi-capsule-speed')).toBeUndefined()
   })
 
-  it('모든 밸런스 지표 6개가 목표 정책 연결에 한 번씩 들어 있다', () => {
+  it('모든 밸런스 지표 5개가 목표 정책 연결에 한 번씩 들어 있다', () => {
     const keys = GOAL_POLICY_LINKS.flatMap((link) => link.metricKeys).sort()
     expect(keys).toEqual([...BALANCE_METRIC_KEYS].sort())
   })
@@ -151,16 +152,16 @@ describe('goalRowsOf', () => {
     return { generatedAt: '2026-10-28T03:00:00.000Z', metrics }
   }
 
-  it('정책 5개의 행을 GOAL_POLICY_LINKS 순서로 만들고 제목은 정책 제목이다', () => {
+  it('정책 4개의 행을 GOAL_POLICY_LINKS 순서로 만들고 제목은 정책 제목이다', () => {
     const rows = goalRowsOf(balanceWith({}), POLICIES_DATA)
     expect(rows.map((row) => row.policyId)).toEqual(GOAL_POLICY_LINKS.map((link) => link.policyId))
     expect(rows[0].title).toBe(POLICIES_DATA.find((p) => p.id === rows[0].policyId)?.title)
   })
 
   it('표본이 모자라면 값 없이 부족이고 표시선이 없다', () => {
-    const [capsule] = goalRowsOf(balanceWith({}), POLICIES_DATA)
-    expect(capsule.status).toBe('insufficient')
-    for (const part of capsule.parts) {
+    const [reach] = goalRowsOf(balanceWith({}), POLICIES_DATA)
+    expect(reach.status).toBe('insufficient')
+    for (const part of reach.parts) {
       expect(part.value).toBeNull()
       expect(part.marker).toBeNull()
       // 화면이 «표본 N/M명»을 만들 사유가 칸에 실린다 (티켓 20261026_2027 3-1)
@@ -192,17 +193,19 @@ describe('goalRowsOf', () => {
     expect(row?.parts).toEqual([])
   })
 
-  it('목표가 없는 칸은 목표 없음이고 표시선이 없다 (캡슐 챕터 2~9)', () => {
-    const capsule: MetricResult = {
-      key: 'capsule_open',
+  it('챕터 도달 속도 행은 챕터 5·10 두 칸이고 목표 문장과 표시선이 붙는다', () => {
+    const reach: MetricResult = {
+      key: 'chapter_reach',
       status: 'ok',
-      parts: METRIC_SPECS.capsule_open.parts.map((spec) => ({
+      parts: METRIC_SPECS.chapter_reach.parts.map((spec) => ({
         id: spec.id,
-        measurement: { status: 'ready' as const, value: 1, sample: 10, sampleUnit: 'user' as const },
+        measurement: { status: 'ready' as const, value: 0.6, sample: 30, sampleUnit: 'user' as const },
       })),
     }
-    const row = goalRowsOf(balanceWith({ capsule_open: capsule }), POLICIES_DATA)[0]
-    const chapter5 = row.parts.find((part) => part.partId === 'capsule_open:chapter:5')
-    expect(chapter5).toMatchObject({ status: 'no_target', targetText: null, marker: null, value: 1 })
+    const row = goalRowsOf(balanceWith({ chapter_reach: reach }), POLICIES_DATA)[0]
+    expect(row.policyId).toBe('ch19-kpi-chapter-reach')
+    expect(row.parts.map((part) => part.partId)).toEqual(['chapter_reach:chapter:5', 'chapter_reach:chapter:10'])
+    expect(row.parts[0]).toMatchObject({ status: 'ok', value: 0.6, targetText: expect.any(String) })
+    expect(row.parts[0].marker).not.toBeNull()
   })
 })

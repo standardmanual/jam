@@ -10,7 +10,7 @@ import type { InsufficientReason, SampleUnit, ValueUnit } from '@/lib/admin/bala
 export const ECOSYSTEM_NODE_IDS = [
   'sync',
   'jam',
-  'capsule',
+  'chapter',
   'item_badge',
   'inventory',
   'collection',
