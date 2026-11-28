@@ -155,15 +155,12 @@ code:
 | `weather_*` | 그날 저장된 날씨 값(아래) |
 | `holiday_today`·`seasonal_today`·`anniversary_today` | 그날 저장된 특일 목록을 **이름**으로 판정(대상 목록 정본 `docs/service/content/SPECIAL_DAYS.md`). 한 날에 여러 개가 켜질 수 있다 |
 | `chapter_1_3`·`chapter_4_6`·`chapter_7_9`·`chapter_10` | `user_chapters.chapter_no`가 그 구간(1~3·4~6·7~9·10, `CHAPTER_BANDS`). 챕터 행이 없거나 1~10 밖이면 붙지 않는다 |
-| `capsule_full` | 캡슐 `filled >= required`(`required > 0`) — 열 수 있는 상태 |
-| `capsule_nearly_full` | `filled / required >= 0.8`(`CAPSULE_NEARLY_FULL_RATIO`)이고 아직 안 참. 캡슐 행이 없으면 캡슐·잼 태그 모두 없다 |
-| `jam_plenty` | 잼 잔액이 캡슐 필요량의 2배 이상(`JAM_PLENTY_MULTIPLE`). 지갑 행이 없는데 캡슐 행이 있으면 잔액 0으로 본다 |
-| `jam_low` | 잼 잔액이 캡슐 필요량의 3분의 1 미만(`JAM_LOW_FRACTION`) |
+| `chapter_nearly_rise` | 챕터 게이지(`user_chapters.chapter_jam` ÷ 지금 챕터의 `chapter_definitions.required_jam`, `lib/chapter/progress.ts`의 진행값)가 0.8 이상(`CHAPTER_NEARLY_RISE_RATIO`)이고 1 미만. 챕터가 없거나 마지막 챕터(필요 잼 없음)이거나 필요 잼이 0 이하이면 붙지 않는다. 읽지 못하면 이 태그만 빠진다(캡슐·잼 태그 4개 `capsule_full`·`capsule_nearly_full`·`jam_plenty`·`jam_low`는 티켓 20261127_1746에서 없앴다) |
 | `inventory_full` | 남은 칸(`max_slots - used_slots`)이 0 이하 |
 | `inventory_nearly_full` | 남은 칸이 1~3(`INVENTORY_LOW_FREE_SLOTS`, 밸런스 대시보드와 같은 값) |
 | `tribe_<트라이브 ID>` | 유저의 소속 트라이브(`users.tribe_id`)가 있으면 그 ID로 만든 태그 1개(소문자 UUID, `tribe_` + ID). 온보딩 전이라 트라이브가 없으면 붙지 않는다. 값은 UUID라 읽기 어려워 운영 화면(카드 폼·표·상세)이 트라이브 이름으로 보인다. 홈피드 미리보기의 가상 유저도 고른 트라이브로 이 태그를 가진다. 허용 목록에 없고 **형식으로 검증**한다(`tribe_` + 소문자 UUID 전체 일치, `isTribeTag`) |
 
-**JAM 2.0 태그(티켓 20261026_2030 1회차)**: 챕터·캡슐·잼·인벤토리 태그는 요청마다 4개 표를 읽어 계산한다. 한 유저는 챕터 구간 1개, 캡슐·잼·인벤토리 태그 각 0~1개를 가지고, 읽기 하나가 실패하면 로그만 남기고 그 태그만 빠진다. 경계값은 가정 값이며 `jam-web/src/lib/today/exposureThresholds.ts` 한 곳에 있다(오픈 뒤 실제 데이터로 맞춘다). 홈피드 미리보기의 가상 유저(`virtualViewer.ts`)는 개인 상태 태그를 넣지 않는 규칙이라 이 열 가지 태그(챕터·캡슐·잼·인벤토리)는 넣지 않는다. 소속 트라이브 태그만 가상 유저가 알 수 있는 조건이라 넣는다(아래 2회차 단락). 
+**JAM 2.0 태그(티켓 20261026_2030 1회차, 20261127_1746)**: 챕터 구간·챕터 거의 참·인벤토리 태그는 요청마다 읽어 계산한다(챕터 번호·챕터 진행·인벤토리). 한 유저는 챕터 구간 1개, 챕터 거의 참·인벤토리 태그 각 0~1개를 가지고, 읽기 하나가 실패하면 로그만 남기고 그 태그만 빠진다. 경계값은 가정 값이며 `jam-web/src/lib/today/exposureThresholds.ts` 한 곳에 있다(오픈 뒤 실제 데이터로 맞춘다). 홈피드 미리보기의 가상 유저(`virtualViewer.ts`)는 개인 상태 태그를 넣지 않는 규칙이라 이 태그들(챕터 구간·챕터 거의 참·인벤토리)은 넣지 않는다. 소속 트라이브 태그만 가상 유저가 알 수 있는 조건이라 넣는다(아래 2회차 단락).
 
 **소속 트라이브 태그(티켓 20261026_2030 2회차)**: 트라이브 행은 JAM 2.0 오픈 때 운영 화면에서 새로 등록하고 켜기 때문에, 코드에 트라이브 목록이나 슬러그를 두지 않고 태그를 트라이브 ID에서 바로 만든다(`jam-web/src/lib/today/exposureTribe.ts`의 `tribeTagOf`·`isTribeTag`·`tribeIdOfTag`). 허용 태그 검증(운영 묶음 `opsInbox/validate.ts`, 등록 묶음 `registerChecks/homeFeedFields.ts`)은 선택지 목록의 값 **또는** 이 형식을 받는다. 홈 조회는 호출부가 `users.tribe_id`를 넘기면 다시 읽지 않고, 넘기지 않으면 한 번 읽는다. 읽기가 실패하면 그 태그만 빠진다. 가상 유저는 트라이브를 알 수 있는 조건이라 `virtualExposureTags`가 이 태그를 넣는다(개인 상태 태그와 다르다). 카드의 `tribe_id` 칸은 색 쌍을 고르는 용도 그대로이며 노출을 거르지 않는다.
 
@@ -199,10 +196,7 @@ code:
 | `chapter_4_6` | chapter_4_6 (챕터 4~6) |
 | `chapter_7_9` | chapter_7_9 (챕터 7~9) |
 | `chapter_10` | chapter_10 (챕터 10) |
-| `capsule_full` | capsule_full (캡슐이 가득 참) |
-| `capsule_nearly_full` | capsule_nearly_full (캡슐 80% 이상 참) |
-| `jam_plenty` | jam_plenty (잼이 캡슐 필요량의 2배 이상) |
-| `jam_low` | jam_low (잼이 캡슐 필요량의 3분의 1 미만) |
+| `chapter_nearly_rise` | chapter_nearly_rise (챕터 게이지 80% 이상 참) |
 | `inventory_full` | inventory_full (인벤토리 가득 참) |
 | `inventory_nearly_full` | inventory_nearly_full (인벤토리 남은 칸 1~3) |
 <!-- END generated: exposure-tags -->

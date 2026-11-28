@@ -193,6 +193,31 @@ export async function getMyChapter(supabase: SupabaseClient, userId: string): Pr
 }
 
 /**
+ * 이번 챕터 진행(0~1)만 읽는다 — 트라이브는 읽지 않는다(투데이 노출 태그용, 티켓 20261127_1746).
+ * 값은 `getMyChapter`의 `progress`와 같다. 챕터가 없거나 마지막 챕터이면 `progress: null`이고, 읽지 못하면 `{ ok: false }`다. 던지지 않는다.
+ */
+export async function getMyChapterProgress(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<{ ok: true; progress: number | null } | { ok: false }> {
+  try {
+    const [chapter, definitions] = await Promise.all([readUserChapter(supabase, userId, true), readDefinitions(supabase, userId)])
+    if (!chapter.ok) return { ok: false }
+    if (chapter.value.chapterNo === null) return { ok: true, progress: null }
+    if (!definitions.ok) return { ok: false }
+
+    const { chapterNo, chapterJam } = chapter.value
+    if (chapterJam === null) return readFailed('내 챕터(user_chapters)', userId, '이번 챕터 잼을 읽지 못했다')
+
+    const computed = computeChapterProgress(chapterJam, chapterNo, definitions.value)
+    if (!computed) return readFailed('챕터 정의(chapter_definitions)', userId, `지금 챕터 ${chapterNo}의 정의가 없다`)
+    return { ok: true, progress: computed.progress }
+  } catch (e) {
+    return readFailed('내 챕터 진행', userId, `예외: ${errorText(e)}`)
+  }
+}
+
+/**
  * 내 프로필 챕터 줄 앞에 붙는 내 트라이브 이름을 읽는다(2026-11-09 사용자 지시). 트라이브를 고르지 않았거나 읽지 못하면 null이다.
  * 던지지 않는다 — 읽지 못해도 챕터 줄은 트라이브 없이 그려진다(읽기 실패는 `readTribe`가 `console.error`로 남긴다).
  * 프로필 화면이 아직 이 함수를 쓴다(카드 전환 때 걷는다).

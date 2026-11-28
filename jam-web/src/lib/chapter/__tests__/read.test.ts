@@ -15,7 +15,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { getMyChapter, getMyTribeName, getPublicChapter } from '../read'
+import { getMyChapter, getMyChapterProgress, getMyTribeName, getPublicChapter } from '../read'
 
 const USER = '11111111-1111-4111-8111-111111111111'
 const TRIBE_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -406,3 +406,26 @@ describe('getMyTribeName — 내 챕터 줄 앞에 붙는 트라이브 이름 (2
   })
 })
 
+
+describe('getMyChapterProgress — 트라이브 없이 진행만 (티켓 20261127_1746)', () => {
+  const clientFor = (chapter: Handler, defs: Handler = definitions) =>
+    fakeClient({ user_chapters: chapter, chapter_definitions: defs })
+
+  it('getMyChapter와 같은 진행 값을 돌려주고 users 표는 읽지 않는다', async () => {
+    const { client, tablesRead } = clientFor(userChapter(2, 1000))
+    expect(await getMyChapterProgress(client, USER)).toEqual({ ok: true, progress: 0.89 })
+    expect(tablesRead().sort()).toEqual(['chapter_definitions', 'user_chapters'])
+  })
+
+  it('챕터가 없으면 progress null, 마지막 챕터도 progress null이다', async () => {
+    expect(await getMyChapterProgress(clientFor({ data: null, error: null }).client, USER)).toEqual({ ok: true, progress: null })
+    expect(await getMyChapterProgress(clientFor(userChapter(10, 5000)).client, USER)).toEqual({ ok: true, progress: null })
+  })
+
+  it('조회 오류면 던지지 않고 { ok: false }와 console.error를 남긴다', async () => {
+    const dbError: Result = { data: null, error: { message: 'down' } }
+    expect(await getMyChapterProgress(clientFor(userChapter(2, 1000), dbError).client, USER)).toEqual({ ok: false })
+    expect(await getMyChapterProgress(clientFor(dbError).client, USER)).toEqual({ ok: false })
+    expect(errorSpy).toHaveBeenCalled()
+  })
+})
