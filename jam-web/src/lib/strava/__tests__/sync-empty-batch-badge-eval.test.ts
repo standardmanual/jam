@@ -163,6 +163,7 @@ describe('processFetchedActivities — 새 활동 0건이어도 배지 평가는
       jamEarned: 0,
       pendingItems: 0,
       jamSettlements: [],
+      chapterDeferred: [],
     })
   })
 

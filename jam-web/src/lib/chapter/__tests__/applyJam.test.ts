@@ -8,6 +8,8 @@
  * - 중복이 아닌데 `applied`가 보낸 양과 다르면 `chapter_jam_mismatch`를 남긴다(결과는 `ok: true`).
  * - 입력(`amount`가 1 이상의 정수 아님, `eventKey` 빔)이 맞지 않으면 RPC를 부르지 않는다.
  * - 던지지 않는다. 기록 자체가 실패해도 던지지 않는다.
+ * - `applyDeferredChapterJam`(티켓 20261128_2318): 챕터 없음으로 미룬 활동을 오래된 순서로 같은 키 `activity_settlement:<활동 id>`·승급 모드로 더하고 새로 오른 챕터를 돌려준다.
+ *   같은 키 재전송(`duplicate`)은 오른 챕터에 넣지 않고, 한 건 실패는 나머지를 막지 않으며, 아직 챕터가 없다고 답하면 멈추고, 던지지 않는다.
  * 공용 DB와 실제 RPC는 호출하지 않는다 — 가짜 클라이언트와 목만 쓴다.
  *
  * 실행: cd jam-web && npx vitest run src/lib/chapter/__tests__/applyJam.test.ts
@@ -19,7 +21,7 @@ const logMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/engine-log', () => ({ logEngineDecision: (...args: unknown[]) => logMock(...args) }))
 
-import { applyChapterJam } from '../applyJam'
+import { applyChapterJam, applyDeferredChapterJam } from '../applyJam'
 
 const USER = '11111111-1111-4111-8111-111111111111'
 const KEY = 'activity_settlement:act-1'
@@ -181,5 +183,76 @@ describe('applyChapterJam — 입력 검사', () => {
 
     expect(rpc).not.toHaveBeenCalled()
     expect(logMock).toHaveBeenCalledWith('points', 'chapter_jam_apply_failed', USER, expect.objectContaining({ amount }))
+  })
+})
+
+describe('applyDeferredChapterJam — 챕터 시작 뒤에 미룬 활동의 잼을 더한다 (티켓 20261128_2318)', () => {
+  const item = (n: number, earnedOn: string, amount = 90) => ({ activityId: `act-${n}`, amount, earnedOn })
+
+  /** 키별로 응답을 정하는 가짜. 정하지 않은 키는 적립 성공이다 */
+  function keyedClient(byKey: Record<string, { data: unknown; error: unknown }> = {}) {
+    const rpc = vi.fn(async (_name: string, args: Record<string, unknown>) =>
+      byKey[args.p_event_key as string] ?? { data: { ...APPLIED, applied: args.p_amount, promote: true }, error: null }
+    )
+    return { client: { rpc } as unknown as SupabaseClient, rpc }
+  }
+
+  it('오래된 순서로 같은 키·승급 모드로 더하고 오른 챕터를 오른 순서로 중복 없이 돌려준다', async () => {
+    const { client, rpc } = keyedClient({
+      'activity_settlement:act-1': { data: { ...APPLIED, reachedChapters: [2] }, error: null },
+      'activity_settlement:act-2': { data: { ...APPLIED, reachedChapters: [2, 3] }, error: null },
+    })
+
+    const result = await applyDeferredChapterJam(client, USER, [item(2, '2026-09-13'), item(1, '2026-09-12')])
+
+    expect(rpc.mock.calls.map(([, args]) => [args.p_event_key, args.p_amount, args.p_promote])).toEqual([
+      ['activity_settlement:act-1', 90, true],
+      ['activity_settlement:act-2', 90, true],
+    ])
+    expect(result).toEqual({ reachedChapters: [2, 3] })
+  })
+
+  it('같은 키 재전송(duplicate)은 오른 챕터에 넣지 않는다 — 이중 적립이 없다', async () => {
+    const { client } = keyedClient({
+      'activity_settlement:act-1': { data: { ok: true, duplicate: true, applied: 0, reachedChapters: [2] }, error: null },
+    })
+
+    await expect(applyDeferredChapterJam(client, USER, [item(1, '2026-09-12')])).resolves.toEqual({ reachedChapters: [] })
+  })
+
+  it('한 건이 실패해도 나머지를 더한다', async () => {
+    const { client, rpc } = keyedClient({ 'activity_settlement:act-1': { data: null, error: { message: 'boom' } } })
+
+    const result = await applyDeferredChapterJam(client, USER, [item(1, '2026-09-12'), item(2, '2026-09-13')])
+
+    expect(rpc).toHaveBeenCalledTimes(2)
+    expect(result).toEqual({ reachedChapters: [] })
+    expect(logMock).toHaveBeenCalledWith('points', 'chapter_jam_apply_failed', USER, expect.anything())
+  })
+
+  it('아직 챕터가 없다고 답하면 나머지를 부르지 않고 멈춘다', async () => {
+    const { client, rpc } = keyedClient({ 'activity_settlement:act-1': { data: { ok: false, error: 'no_chapter' }, error: null } })
+
+    await expect(applyDeferredChapterJam(client, USER, [item(1, '2026-09-12'), item(2, '2026-09-13')])).resolves.toEqual({ reachedChapters: [] })
+    expect(rpc).toHaveBeenCalledTimes(1)
+  })
+
+  it('양이 0 이하인 활동은 건너뛰고, 빈 목록이면 부르지 않는다', async () => {
+    const { client, rpc } = keyedClient()
+
+    await applyDeferredChapterJam(client, USER, [item(1, '2026-09-12', 0)])
+    await applyDeferredChapterJam(client, USER, [])
+
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('클라이언트가 예외를 던져도 던지지 않는다', async () => {
+    const client = {
+      rpc: async () => {
+        throw new Error('network down')
+      },
+    } as unknown as SupabaseClient
+
+    await expect(applyDeferredChapterJam(client, USER, [item(1, '2026-09-12')])).resolves.toEqual({ reachedChapters: [] })
   })
 })

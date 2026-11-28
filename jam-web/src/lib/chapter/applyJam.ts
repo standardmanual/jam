@@ -134,3 +134,47 @@ export async function applyChapterJam(supabase: SupabaseClient, input: ApplyChap
     return { ok: false }
   }
 }
+
+/** 챕터가 없어 미뤄 둔 활동 1건 — 정산 결과의 `chapterDeferred` 한 줄과 같은 모양이다 */
+export interface DeferredChapterJamItem {
+  /** `strava_activities.id` — 정산이 쓴 멱등 키 `activity_settlement:<id>`의 뒷부분 */
+  activityId: string
+  amount: number
+  earnedOn: string
+}
+
+/**
+ * 챕터가 없어 건너뛴 정산 활동의 잼을 챕터 시작 뒤에 더한다(티켓 20261128_2318). 던지지 않는다.
+ *
+ * 정산과 같은 키(`activity_settlement:<활동 id>`)·승급 모드로 오래된 순서대로 부른다. 챕터가 없어 건너뛰었을 때는 DB가 키를 기록하지 않았으므로
+ * 지금 처음 센다. 같은 동기화를 다시 돌려도 같은 키는 DB가 한 번만 센다(이중 적립 없음).
+ * 돌려주는 값은 이번 적립으로 새로 오른 챕터(오른 순서, 중복 없음)다. 한 건이 실패해도 나머지를 계속 더하고, 아직 챕터가 없다고 답하면 멈춘다.
+ */
+export async function applyDeferredChapterJam(
+  supabase: SupabaseClient,
+  userId: string,
+  items: readonly DeferredChapterJamItem[]
+): Promise<{ reachedChapters: number[] }> {
+  const reachedChapters: number[] = []
+  try {
+    const ordered = [...items].sort((a, b) => a.earnedOn.localeCompare(b.earnedOn))
+    for (const item of ordered) {
+      if (item.amount <= 0) continue
+      const applied = await applyChapterJam(supabase, {
+        userId,
+        amount: item.amount,
+        eventKey: `activity_settlement:${item.activityId}`,
+        promote: true,
+      })
+      if (!applied.ok) continue
+      if (applied.skipped !== null) break
+      if (applied.duplicate) continue
+      for (const chapterNo of applied.reachedChapters) {
+        if (!reachedChapters.includes(chapterNo)) reachedChapters.push(chapterNo)
+      }
+    }
+  } catch (e) {
+    console.error(`[chapter-jam] 챕터 시작 뒤 잼 더하기 예외 — userId: ${userId}:`, e)
+  }
+  return { reachedChapters }
+}

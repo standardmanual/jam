@@ -441,6 +441,8 @@ interface ProcessFetchedResult {
   pendingItems: number
   /** 활동별 잼 정산 결과— 아이템 배지 발급(2-4)이 개수 계산에 쓸 수 있게 남긴다. 응답에는 싣지 않는다 */
   jamSettlements: JamSettlementItem[]
+  /** 챕터가 없어 챕터 진행값에 더하지 못한 정산 활동(오래된 순). 동기화가 챕터 1을 시작한 직후 더한다(티켓 20261128_2318). 응답에는 싣지 않는다 */
+  chapterDeferred: JamSettlementItem[]
 }
 
 /**
@@ -487,6 +489,7 @@ async function evaluateWithoutNewActivities(
     jamEarned: 0,
     pendingItems: 0,
     jamSettlements: [],
+    chapterDeferred: [],
   }
 }
 
@@ -1034,6 +1037,7 @@ export async function processFetchedActivities(
     jamEarned: jamSettlement.total,
     pendingItems,
     jamSettlements: jamSettlement.items,
+    chapterDeferred: jamSettlement.chapterDeferred,
   }
 }
 
@@ -1282,7 +1286,7 @@ export async function syncStravaActivities(
       `${isFirstSync ? ' (첫 싱크 — 인정 활동 최근 1건 제한)' : ''}`
     )
 
-    const { badges, itemBooksCompleted, missionsCompleted, earnedBadgeIds, completedMissionIds, settledCount, jamEarned, pendingItems } = await processFetchedActivities(
+    const { badges, itemBooksCompleted, missionsCompleted, earnedBadgeIds, completedMissionIds, settledCount, jamEarned, pendingItems, chapterDeferred } = await processFetchedActivities(
       supabase,
       userId,
       accessToken,
@@ -1310,7 +1314,19 @@ export async function syncStravaActivities(
     if (settledCount >= 1) {
       try {
         const { ensureChapterStarted } = await import('@/lib/chapter/start')
-        await ensureChapterStarted(supabase, userId)
+        const started = await ensureChapterStarted(supabase, userId)
+        // 챕터가 없던 유저는 정산 때 챕터 진행값에 더하지 못했다(티켓 20261128_2318, «잼을 받은 뒤 챕터 활성화»). 이번에 챕터를 새로 시작했을 때만
+        // 건너뛴 활동의 잼을 같은 키로 더한다 — 이미 챕터가 있던 유저는 `started`가 없고, 같은 키는 DB가 한 번만 센다. 던지지 않는다.
+        if (started && chapterDeferred.length > 0) {
+          const { applyDeferredChapterJam } = await import('@/lib/chapter/applyJam')
+          const deferred = await applyDeferredChapterJam(supabase, userId, chapterDeferred)
+          // 챕터 시작이 이미 오름 처리한 챕터는 다시 처리하지 않는다(시작 때 오른 챕터는 `started.reachedChapters`).
+          // 챕터 배지 판정은 건너뛰지 않는다 — 동기화 끝 판정(`JAM_SYNC_TRIGGERS`)은 이 지점보다 앞에서 이미 돌았다.
+          const newlyReached = deferred.reachedChapters.filter((n) => !started.reachedChapters.includes(n))
+          if (newlyReached.length > 0) {
+            await processChapterRise({ userId, reachedChapters: newlyReached })
+          }
+        }
       } catch (e) {
         console.error(`[syncStravaActivities] 챕터 1 시작 재시도 실패 — 동기화는 유지한다 (userId: ${userId}):`, e)
       }

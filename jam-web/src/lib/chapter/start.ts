@@ -90,18 +90,26 @@ export async function startChapter(supabase: SupabaseClient, userId: string): Pr
 /**
  * 챕터가 비어 있을 때만 챕터 1을 시작한다(재시도 경로). 던지지 않는다.
  * 조회가 실패하면 시작하지 않고 기록만 남긴다 — 다음 호출이 다시 본다.
+ *
+ * 이번 호출로 챕터를 새로 시작했을 때만 시작 결과(`reachedChapters`에 챕터 1이 들어 있다)를 돌려준다. 이미 챕터가 있거나 조회·시작이 실패했으면
+ * `undefined`다 — 동기화가 «챕터를 새로 시작했는지» 판정하는 데 쓴다(티켓 20261128_2318).
  */
-export async function ensureChapterStarted(supabase: SupabaseClient, userId: string): Promise<void> {
+export async function ensureChapterStarted(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<Extract<StartChapterResult, { ok: true }> | undefined> {
   try {
     const { data, error } = await supabase.from('user_chapters').select('chapter_no').eq('user_id', userId).maybeSingle()
     if (error) {
       await recordStartFailure(userId, `user_chapters 조회 오류: ${error.message ?? String(error)}`)
-      return
+      return undefined
     }
     // 행이 없거나 chapter_no가 NULL이면 챕터가 비어 있다(퀘스트 전 점수만 쌓인 유저도 NULL)
-    if (typeof (data as { chapter_no?: unknown } | null)?.chapter_no === 'number') return
-    await startChapter(supabase, userId)
+    if (typeof (data as { chapter_no?: unknown } | null)?.chapter_no === 'number') return undefined
+    const started = await startChapter(supabase, userId)
+    return started.ok ? started : undefined
   } catch (e) {
     await recordStartFailure(userId, `챕터 확인 예외: ${e instanceof Error ? e.message : String(e)}`)
+    return undefined
   }
 }

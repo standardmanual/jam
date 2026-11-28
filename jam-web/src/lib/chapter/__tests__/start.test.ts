@@ -159,11 +159,13 @@ describe('ensureChapterStarted — 챕터가 비어 있을 때만 시작한다',
   it('user_chapters에 행이 없으면 시작한다', async () => {
     const { client, rpc, reads } = fakeClientWithChapterRow({ data: null, error: null })
 
-    await ensureChapterStarted(client, USER)
+    const result = await ensureChapterStarted(client, USER)
 
     expect(reads).toEqual(['user_chapters'])
     expect(rpc).toHaveBeenCalledWith('chapter_start', { p_user_id: USER })
     expect(riseMock).toHaveBeenCalledWith({ userId: USER, reachedChapters: [1] })
+    // 새로 시작했을 때만 시작 결과를 돌려준다(동기화가 미룬 잼을 더할 때 쓴다, 티켓 20261128_2318)
+    expect(result).toEqual({ ok: true, currentChapter: 1, reachedChapters: [1] })
   })
 
   it('행은 있지만 chapter_no가 NULL이면(퀘스트 전 점수만 쌓임) 시작한다', async () => {
@@ -177,7 +179,7 @@ describe('ensureChapterStarted — 챕터가 비어 있을 때만 시작한다',
   it('이미 챕터가 있으면 RPC도 오름 처리도 부르지 않는다', async () => {
     const { client, rpc } = fakeClientWithChapterRow({ data: { chapter_no: 2 }, error: null })
 
-    await ensureChapterStarted(client, USER)
+    await expect(ensureChapterStarted(client, USER)).resolves.toBeUndefined()
 
     expect(rpc).not.toHaveBeenCalled()
     expect(riseMock).not.toHaveBeenCalled()

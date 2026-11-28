@@ -121,10 +121,15 @@ export interface JamSettlementResult {
   items: JamSettlementItem[]
   /** 이번 정산으로 새로 오른 챕터(오른 순서, 중복 없음). 같은 활동을 다시 정산하면(중복 키) 비어 있다 */
   reachedChapters: number[]
+  /**
+   * 챕터가 없어 챕터 진행값에 더하지 못하고 건너뛴 활동(오래된 순). 이용 정지로 건너뛴 활동은 담지 않는다.
+   * 동기화가 챕터 1을 시작한 직후 같은 키로 이어서 더한다(티켓 20261128_2318).
+   */
+  chapterDeferred: JamSettlementItem[]
 }
 
 function emptySettlement(): JamSettlementResult {
-  return { total: 0, items: [], reachedChapters: [] }
+  return { total: 0, items: [], reachedChapters: [], chapterDeferred: [] }
 }
 
 /**
@@ -172,6 +177,7 @@ export async function settleActivities(
     )
     const items: JamSettlementItem[] = []
     const reachedChapters: number[] = []
+    const chapterDeferred: JamSettlementItem[] = []
     for (const { target, amount, earnedOn } of ordered) {
       const activityId = activityIdByStravaId.get(target.stravaId)
       if (!activityId) {
@@ -213,12 +219,14 @@ export async function settleActivities(
               if (!reachedChapters.includes(chapterNo)) reachedChapters.push(chapterNo)
             }
           }
+          // 챕터가 없어 건너뛴 활동은 챕터 1 시작 뒤에 더하도록 모아 돌려준다(DB는 이때 키를 기록하지 않는다). 이용 정지는 담지 않는다.
+          if (applied.ok && applied.skipped === 'no_chapter') chapterDeferred.push(item)
         }
       } catch (e) {
         console.error(`[jam-settlement] jam_apply 예외 — userId: ${userId}, stravaId: ${target.stravaId}:`, e)
       }
     }
-    return { total: items.reduce((sum, item) => sum + item.amount, 0), items, reachedChapters }
+    return { total: items.reduce((sum, item) => sum + item.amount, 0), items, reachedChapters, chapterDeferred }
   } catch (e) {
     console.error(`[jam-settlement] 정산 예외 — 건너뜀 (userId: ${userId}):`, e)
     return emptySettlement()

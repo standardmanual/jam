@@ -12,6 +12,7 @@
  * - 새 진행값 적립과 승급(C2a, 티켓 20261127_1729): 정산에 성공한 활동마다 `activity_settlement:<활동 id>` 키로 `chapter_jam_apply`를 `p_promote: true`로 부른다. 양은 원장에 기록된 양이다.
  *   잼 0 활동·`jam_apply` 실패 활동은 부르지 않고, 적립이 실패해도 정산 결과와 원장은 그대로다.
  * - 이번 정산으로 새로 오른 챕터는 `reachedChapters`로 모은다(여러 활동에서 오른 챕터 합침, 중복 제거, 오른 순서). 중복 키(`duplicate`)·적립 실패·챕터 없음은 모으지 않는다.
+ * - 챕터 없음으로 건너뛴 활동은 `chapterDeferred`로 오래된 순서대로 돌려준다(티켓 20261128_2318). 이용 정지로 건너뛴 활동은 담지 않는다.
  * 공용 DB는 호출하지 않는다 — 가짜 클라이언트만 쓴다.
  *
  * 실행: cd jam-web && npx vitest run src/lib/jam/__tests__/settlement.test.ts
@@ -133,6 +134,8 @@ function makeLedgerClient(opts: {
   activitiesError?: boolean
   /** `chapter_jam_apply`가 RPC 오류를 돌려준다 */
   chapterFails?: boolean
+  /** `chapter_jam_apply`가 키를 기록하지 않고 이 사유로 거절한다(챕터 없음·이용 정지, 마이그레이션 365) */
+  chapterRejects?: 'no_chapter' | 'user_suspended'
   /** 활동 id → 그 활동을 처음 적립할 때 응답에 실을 오른 챕터 */
   reachedByActivity?: Record<string, number[]>
 }): { supabase: SupabaseClient; ledger: Ledger } {
@@ -156,6 +159,7 @@ function makeLedgerClient(opts: {
       if (name === 'chapter_jam_apply') {
         ledger.chapterCalls.push(args)
         if (opts.chapterFails) return { data: null, error: { message: 'chapter rpc failed' } }
+        if (opts.chapterRejects) return { data: { ok: false, error: opts.chapterRejects }, error: null }
         const key = args.p_event_key as string
         if (ledger.chapterKeys.has(key)) return { data: { ok: true, duplicate: true, applied: 0 }, error: null }
         ledger.chapterKeys.add(key)
@@ -267,7 +271,7 @@ describe('settleActivities', () => {
       NOW
     )
     expect(ledger.rpcCalls).toEqual([])
-    expect(result).toEqual({ total: 0, items: [], reachedChapters: [] })
+    expect(result).toEqual({ total: 0, items: [], reachedChapters: [], chapterDeferred: [] })
   })
 
   it('활동 하나의 정산이 실패해도 나머지는 정산하고 던지지 않는다', async () => {
@@ -282,7 +286,7 @@ describe('settleActivities', () => {
   it('활동 id를 읽지 못하면 정산을 건너뛰고 던지지 않는다', async () => {
     const { supabase, ledger } = makeLedgerClient({ activityIds: { 1: 'act-1' }, activitiesError: true })
     const result = await settleActivities(supabase, 'user-1', [target(1)], DEFAULT_JAM_POLICY, NOW)
-    expect(result).toEqual({ total: 0, items: [], reachedChapters: [] })
+    expect(result).toEqual({ total: 0, items: [], reachedChapters: [], chapterDeferred: [] })
     expect(ledger.rpcCalls).toEqual([])
   })
 
@@ -310,6 +314,7 @@ describe('settleActivities', () => {
       total: 0,
       items: [],
       reachedChapters: [],
+      chapterDeferred: [],
     })
   })
 
@@ -319,7 +324,7 @@ describe('settleActivities', () => {
         throw new Error('호출되면 안 된다')
       },
     } as unknown as SupabaseClient
-    await expect(settleActivities(supabase, 'user-1', [], DEFAULT_JAM_POLICY, NOW)).resolves.toEqual({ total: 0, items: [], reachedChapters: [] })
+    await expect(settleActivities(supabase, 'user-1', [], DEFAULT_JAM_POLICY, NOW)).resolves.toEqual({ total: 0, items: [], reachedChapters: [], chapterDeferred: [] })
   })
 })
 
@@ -459,7 +464,7 @@ describe('settleActivities — 새 진행값 적립과 승급 (C2a, 티켓 20261
   it('정산 대상이 없으면 오른 챕터도 비어 있다', async () => {
     const { supabase } = makeLedgerClient({ activityIds: {} })
 
-    await expect(settleActivities(supabase, 'user-1', [], DEFAULT_JAM_POLICY, NOW)).resolves.toEqual({ total: 0, items: [], reachedChapters: [] })
+    await expect(settleActivities(supabase, 'user-1', [], DEFAULT_JAM_POLICY, NOW)).resolves.toEqual({ total: 0, items: [], reachedChapters: [], chapterDeferred: [] })
   })
 
   it('잼이 0인 활동과 jam_apply가 실패한 활동은 적립을 부르지 않는다', async () => {
@@ -468,5 +473,40 @@ describe('settleActivities — 새 진행값 적립과 승급 (C2a, 티켓 20261
     await settleActivities(supabase, 'user-1', [target(1, { movingTimeSec: 59 }), target(2), target(3, { startDate: '2026-09-13T00:00:00Z' })], DEFAULT_JAM_POLICY, NOW)
 
     expect(ledger.chapterCalls.map((c) => c.p_event_key)).toEqual(['activity_settlement:act-3'])
+  })
+})
+
+describe('settleActivities — 챕터가 없어 건너뛴 활동은 chapterDeferred로 돌려준다 (티켓 20261128_2318)', () => {
+  it('챕터 없음이면 원장은 기록하고 건너뛴 활동을 오래된 순서로 chapterDeferred에 담는다', async () => {
+    const { supabase, ledger } = makeLedgerClient({ activityIds: { 1: 'act-1', 2: 'act-2' }, chapterRejects: 'no_chapter' })
+    const newer = target(2, { startDate: '2026-09-13T00:00:00Z' })
+    const older = target(1, { startDate: '2026-09-12T00:00:00Z' })
+
+    const result = await settleActivities(supabase, 'user-1', [newer, older], DEFAULT_JAM_POLICY, NOW)
+
+    expect(ledger.lines.size).toBe(2)
+    expect(result.total).toBe(180)
+    expect(result.reachedChapters).toEqual([])
+    expect(result.chapterDeferred).toEqual([
+      { stravaId: 1, activityId: 'act-1', amount: 90, earnedOn: '2026-09-12' },
+      { stravaId: 2, activityId: 'act-2', amount: 90, earnedOn: '2026-09-13' },
+    ])
+  })
+
+  it('이용 정지로 건너뛴 활동은 담지 않는다', async () => {
+    const { supabase } = makeLedgerClient({ activityIds: { 1: 'act-1' }, chapterRejects: 'user_suspended' })
+
+    const result = await settleActivities(supabase, 'user-1', [target(1)], DEFAULT_JAM_POLICY, NOW)
+
+    expect(result.total).toBe(90)
+    expect(result.chapterDeferred).toEqual([])
+  })
+
+  it('챕터가 있어 적립됐거나 적립이 실패한 활동은 담지 않는다', async () => {
+    const ok = makeLedgerClient({ activityIds: { 1: 'act-1' } })
+    const failed = makeLedgerClient({ activityIds: { 1: 'act-1' }, chapterFails: true })
+
+    expect((await settleActivities(ok.supabase, 'user-1', [target(1)], DEFAULT_JAM_POLICY, NOW)).chapterDeferred).toEqual([])
+    expect((await settleActivities(failed.supabase, 'user-1', [target(1)], DEFAULT_JAM_POLICY, NOW)).chapterDeferred).toEqual([])
   })
 })

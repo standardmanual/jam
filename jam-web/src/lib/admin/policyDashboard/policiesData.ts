@@ -1067,7 +1067,7 @@ export const POLICIES_DATA: readonly PolicyItem[] = [
     title: '챕터 진행값 적립과 승급 (넘친 잼 이월)',
     type: 'code_constant',
     currentSpec:
-      '잼은 이번 챕터 진행값(user_chapters.chapter_jam)에 쌓임. DB 함수 chapter_jam_apply(p_user_id, p_amount, p_event_key, p_promote)가 입력 검사 → 이용 정지 거절(user_suspended) → user_chapters 잠금 → 멱등 키 기록(chapter_jam_events, 같은 키는 duplicate) → 진행값 적립을 하고, 승급 모드면 진행값이 필요 잼 이상인 동안 챕터를 올리고 넘친 잼을 이월함(한 번에 여러 챕터 가능, 마지막 챕터는 필요 잼이 없어 승급하지 않음). reachedChapters에는 이번 호출로 chapter_ups에 새로 들어간 챕터만 담김. 적립 호출은 활동 정산(활동마다 승급 모드, 키 activity_settlement:활동 id)과 서비스 활동 잼 지급(지급량이 0보다 크면)이고, 오른 챕터가 있으면 오름 처리(소식·피드·챕터 배지 판정)와 챕터 오름 보상 지급이 이어짐. 챕터는 오르기만 하고 내려가지 않음',
+      '잼은 이번 챕터 진행값(user_chapters.chapter_jam)에 쌓임. DB 함수 chapter_jam_apply(p_user_id, p_amount, p_event_key, p_promote)가 입력 검사 → 이용 정지 거절(user_suspended) → user_chapters 잠금 → 멱등 키 기록(chapter_jam_events, 같은 키는 duplicate) → 진행값 적립을 하고, 승급 모드면 진행값이 필요 잼 이상인 동안 챕터를 올리고 넘친 잼을 이월함(한 번에 여러 챕터 가능, 마지막 챕터는 필요 잼이 없어 승급하지 않음). reachedChapters에는 이번 호출로 chapter_ups에 새로 들어간 챕터만 담김. 적립 호출은 활동 정산(활동마다 승급 모드, 키 activity_settlement:활동 id)과 서비스 활동 잼 지급(지급량이 0보다 크면)이고, 챕터가 없는 유저(옛 유저, 챕터 1 시작이 실패한 유저)는 정산 때 DB가 키를 기록하지 않고 건너뛰므로 동기화가 챕터 1을 새로 시작한 직후 건너뛴 활동을 오래된 순서로 같은 키로 다시 더함(이용 정지로 건너뛴 활동과 이미 챕터가 있던 유저는 다시 더하지 않고, 서비스 활동 잼은 해당 없음). 오른 챕터가 있으면 오름 처리(소식·피드·챕터 배지 판정)와 챕터 오름 보상 지급이 이어짐. 챕터는 오르기만 하고 내려가지 않음',
     dbTable: 'user_chapters',
     dbColumn: 'chapter_jam',
     codeLocation: 'jam-web/src/lib/chapter/applyJam.ts',

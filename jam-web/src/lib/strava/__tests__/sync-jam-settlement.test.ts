@@ -11,6 +11,8 @@
  * - 동기화 응답에 `jamEarned`가 실리고 기존 필드는 그대로다.
  * - 승급 연결(C2a, 티켓 20261127_1729): 정산이 `chapter_jam_apply`를 승급 모드로 부르고, 새로 오른 챕터가 있을 때만 `processChapterRise`를 `skipBadgeEvaluation: true`로 부른다.
  *   같은 동기화를 두 번 해도 DB가 같은 키를 거르므로 오름 처리는 한 번이다. 끝 판정은 `JAM_SYNC_TRIGGERS`뿐이고(캡슐 열기 지표 없음), 정산 없는 경로는 `JAM_EMPTY_SYNC_TRIGGERS`뿐이다.
+ * - 챕터 없는 유저(티켓 20261128_2318): 정산이 챕터 없음으로 건너뛴 활동을 `chapterDeferred`로 돌려주고(이용 정지는 제외), 동기화가 챕터 1을 새로 시작한 직후 같은 키로 더해
+ *   오른 챕터를 오름 처리한다(시작이 이미 처리한 챕터 제외). 이미 챕터가 있는 유저·이용 정지 유저는 변동 없고, 같은 동기화를 다시 해도 이중으로 더하지 않는다.
  *
  * 실제 Strava·공용 DB·슬랙은 호출하지 않는다 — 가짜 클라이언트와 발송 함수 모킹만 쓴다.
  *
@@ -105,6 +107,14 @@ interface World {
   chapterKeys: Set<string>
   /** 활동 id → 그 활동을 처음 적립할 때 응답에 실을 오른 챕터 */
   chapterReached: Record<string, number[]>
+  /** 챕터가 없는 유저다. `chapter_start`가 챕터 1을 만들면 false가 된다 (티켓 20261128_2318) */
+  noChapter: boolean
+  /** 이용 정지 중이다 — `chapter_jam_apply`가 `user_suspended`로 거절한다 */
+  suspended: boolean
+  /** `chapter_start` 호출 수 */
+  chapterStartCalls: number
+  /** `chapter_start`가 돌려줄 오른 챕터(챕터 1 포함) */
+  chapterStartReached: number[]
 }
 
 function makeWorld(overrides: Partial<World> = {}): World {
@@ -120,6 +130,10 @@ function makeWorld(overrides: Partial<World> = {}): World {
     chapterCalls: [],
     chapterKeys: new Set(),
     chapterReached: {},
+    noChapter: false,
+    suspended: false,
+    chapterStartCalls: 0,
+    chapterStartReached: [1],
     ...overrides,
   }
 }
@@ -157,6 +171,13 @@ function makeFakeSupabase(world: World, opts: { initialSyncDone?: boolean } = {}
           }
           return chain
         },
+      }
+    }
+    if (table === 'user_chapters') {
+      return {
+        select: () => ({
+          eq: () => ({ maybeSingle: async () => ({ data: { chapter_no: world.noChapter ? null : 1 }, error: null }) }),
+        }),
       }
     }
     if (table === 'users') {
@@ -219,9 +240,17 @@ function makeFakeSupabase(world: World, opts: { initialSyncDone?: boolean } = {}
   }
 
   const rpc = async (name: string, args: Record<string, unknown>) => {
+    if (name === 'chapter_start') {
+      world.chapterStartCalls += 1
+      world.noChapter = false
+      return { data: [{ score_added: 0, current_chapter: 1, reached_chapters: world.chapterStartReached }], error: null }
+    }
     if (name === 'chapter_jam_apply') {
       world.chapterCalls.push(args)
       const key = args.p_event_key as string
+      // 챕터가 없거나 이용 정지면 DB는 키를 기록하지 않고 거절한다(마이그레이션 365)
+      if (world.suspended) return { data: { ok: false, error: 'user_suspended' }, error: null }
+      if (world.noChapter) return { data: { ok: false, error: 'no_chapter' }, error: null }
       if (world.chapterKeys.has(key)) return { data: { ok: true, duplicate: true, applied: 0 }, error: null }
       world.chapterKeys.add(key)
       const reachedChapters = world.chapterReached[key.replace('activity_settlement:', '')] ?? []
@@ -528,6 +557,102 @@ describe('대량 수령 경보', () => {
   it('받은 잼이 0이면 경보 판정도 하지 않는다', async () => {
     await run([makeRaw(1, { manual: true })])
     expect(postOpsSlackMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('챕터 없는 유저의 첫 동기화 잼 — 챕터 시작 뒤에 더한다 (티켓 20261128_2318)', () => {
+  const sync = async (raws: StravaSummaryActivity[]) => {
+    createServiceClientMock.mockReturnValue(makeFakeSupabase(world))
+    getAllActivitiesMock.mockResolvedValue(raws)
+    return syncStravaActivities(USER_ID)
+  }
+
+  it('정산은 챕터가 없어 건너뛴 활동을 chapterDeferred로 오래된 순서로 돌려준다', async () => {
+    world.noChapter = true
+
+    const result = await run([makeRaw(2), makeRaw(1)])
+
+    expect(result.chapterDeferred.map((i) => i.activityId)).toEqual(['act-1', 'act-2'])
+    expect(result.chapterDeferred[0]).toEqual({ stravaId: 1, activityId: 'act-1', amount: 90, earnedOn: '2026-09-11' })
+    expect(world.chapterKeys.size).toBe(0)
+  })
+
+  it('이용 정지로 건너뛴 활동은 chapterDeferred에 담지 않는다', async () => {
+    world.suspended = true
+
+    const result = await run([makeRaw(1)])
+
+    expect(result.chapterDeferred).toEqual([])
+  })
+
+  it('챕터가 없던 유저는 챕터 1이 시작된 직후 그 동기화의 잼이 같은 키로 더해진다', async () => {
+    world.noChapter = true
+
+    const result = await sync([makeRaw(1), makeRaw(2)])
+
+    expect(result.jamEarned).toBe(180)
+    expect(world.chapterStartCalls).toBe(1)
+    const accepted = world.chapterCalls.slice(2) // 앞 둘은 정산 때 건너뛴 호출
+    expect(world.chapterCalls.map((c) => c.p_event_key)).toEqual([
+      'activity_settlement:act-1',
+      'activity_settlement:act-2',
+      'activity_settlement:act-1',
+      'activity_settlement:act-2',
+    ])
+    expect(accepted.every((c) => c.p_promote === true && c.p_amount === 90)).toBe(true)
+    expect([...world.chapterKeys]).toEqual(['activity_settlement:act-1', 'activity_settlement:act-2'])
+  })
+
+  it('더한 잼으로 오른 챕터는 오름 처리하되, 챕터 시작이 이미 처리한 챕터는 다시 처리하지 않는다', async () => {
+    world.noChapter = true
+    world.chapterStartReached = [1]
+    world.chapterReached = { 'act-1': [2], 'act-2': [2, 3] }
+
+    await sync([makeRaw(1), makeRaw(2)])
+
+    expect(riseMock).toHaveBeenCalledTimes(2)
+    expect(riseMock).toHaveBeenNthCalledWith(1, { userId: USER_ID, reachedChapters: [1] })
+    expect(riseMock).toHaveBeenNthCalledWith(2, { userId: USER_ID, reachedChapters: [2, 3] })
+
+    riseMock.mockClear()
+    world.noChapter = true
+    world.chapterStartReached = [1, 2]
+    world.chapterKeys.clear()
+
+    await sync([makeRaw(1), makeRaw(2)])
+
+    expect(riseMock).toHaveBeenNthCalledWith(1, { userId: USER_ID, reachedChapters: [1, 2] })
+    expect(riseMock).toHaveBeenNthCalledWith(2, { userId: USER_ID, reachedChapters: [3] })
+  })
+
+  it('같은 동기화를 다시 돌려도 이중으로 더하지 않는다 — 같은 키는 DB가 한 번만 센다', async () => {
+    world.noChapter = true
+    world.chapterReached = { 'act-1': [2] }
+
+    await sync([makeRaw(1)])
+    await sync([makeRaw(1)])
+
+    expect(world.chapterKeys.size).toBe(1)
+    expect(world.chapterStartCalls).toBe(1)
+    expect(riseMock).toHaveBeenCalledTimes(2) // 챕터 시작 1회 + 챕터 2 오름 1회
+  })
+
+  it('이미 챕터가 있는 유저는 변동이 없다 — 챕터 시작도 다시 더하기도 하지 않는다', async () => {
+    const result = await sync([makeRaw(1)])
+
+    expect(result.jamEarned).toBe(90)
+    expect(world.chapterStartCalls).toBe(0)
+    expect(world.chapterCalls).toHaveLength(1)
+  })
+
+  it('이용 정지 중인 유저는 챕터 시작 뒤에도 더하지 않는다', async () => {
+    world.noChapter = true
+    world.suspended = true
+
+    await sync([makeRaw(1)])
+
+    expect(world.chapterCalls).toHaveLength(1)
+    expect(world.chapterKeys.size).toBe(0)
   })
 })
 
