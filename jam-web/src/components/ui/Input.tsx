@@ -12,6 +12,12 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   'aria-describedby'?: string;
   /** Visual validation state. 오류 --danger, 성공 --success (1px 테두리 + 같은 색 inset 링 1px로 시각 2px). */
   state?: 'default' | 'error' | 'success';
+  /**
+   * 입력칸 면. `outline`(기본)은 흰 면 + 1px --field-border, `filled`는 테두리 대신 회색 면(--background-secondary)이다.
+   * filled는 1px 테두리를 투명으로 남겨 높이가 outline과 같다. 오류·성공 상태의 테두리는 filled에서도 그대로 보인다.
+   * 포커스일 때는 --foreground 1px 안쪽 선이 보인다. 사용자 검색칸에서 쓴다(티켓 20261128_1837).
+   */
+  fill?: 'outline' | 'filled';
   disabled?: boolean;
   /** 입력칸 앞 슬롯(검색 아이콘, `@` 접두어 등) */
   leading?: ReactNode;
@@ -45,6 +51,9 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
  *   - `leading` / `trailing` 슬롯(아이콘, `@` 접두어, 스피너, 우측 버튼)과 `containerRef` / `containerClassName` / `containerStyle` 추가.
  *     슬롯을 넘기지 않으면 기존과 동일한 단일 `<input>`을 그대로 렌더한다.
  *
+ * v5 changes (티켓 20261128_1837):
+ *   - `fill="filled"` 추가: 테두리 대신 회색 면(--background-secondary) 입력칸. 기본(`outline`)은 이전과 같다.
+ *
  * @summary 캡슐 모양의 글자 입력칸이다. 프로필 편집·사용자 검색·온보딩·탈퇴 시트에서 쓴다.
  */
 export function Input({
@@ -57,6 +66,7 @@ export function Input({
   'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedby,
   state = 'default',
+  fill = 'outline',
   disabled = false,
   leading,
   trailing,
@@ -78,14 +88,21 @@ export function Input({
     success: 'inset 0 0 0 1px var(--success)',
   };
 
-  const border = `1px solid ${borderColorByState[state] ?? borderColorByState.default}`;
+  const filled = fill === 'filled';
+  // filled의 기본 상태는 테두리를 투명으로 남긴다(두께는 1px 그대로라 높이·글자 위치가 outline과 같다)
+  const border = filled && state === 'default'
+    ? '1px solid transparent'
+    : `1px solid ${borderColorByState[state] ?? borderColorByState.default}`;
+  const faceBackground = filled ? 'var(--background-secondary)' : 'var(--surface)';
+  // filled 포커스 표시: 인라인 box-shadow를 이기려고 important를 쓴다
+  const filledFocusClass = 'focus-within:[box-shadow:inset_0_0_0_1px_var(--foreground)]!';
   const boxShadow = ringByState[state] ?? ringByState.default;
 
   if (leading || trailing || containerRef || containerClassName || containerStyle) {
     return (
       <div
         ref={containerRef}
-        className={containerClassName || undefined}
+        className={[filled ? filledFocusClass : '', containerClassName].filter(Boolean).join(' ') || undefined}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -96,7 +113,7 @@ export function Input({
           border,
           boxShadow,
           padding: trailing ? '4px 4px 4px 16px' : '0 16px',
-          background: 'var(--surface)',
+          background: faceBackground,
           boxSizing: 'border-box',
           opacity: disabled ? 0.4 : 1,
           ...containerStyle,
@@ -146,7 +163,7 @@ export function Input({
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedby}
       aria-invalid={state === 'error' ? true : undefined}
-      className={className}
+      className={[filled ? 'focus:[box-shadow:inset_0_0_0_1px_var(--foreground)]!' : '', className].filter(Boolean).join(' ') || undefined}
       style={{
         width: '100%',
         height: 44,
@@ -158,7 +175,7 @@ export function Input({
         lineHeight: 'var(--text-base--line-height)',
         fontFamily: 'var(--font-family-base)',
         color: 'var(--foreground)',
-        background: 'var(--surface)',
+        background: faceBackground,
         boxSizing: 'border-box',
         opacity: disabled ? 0.4 : 1,
         cursor: disabled ? 'not-allowed' : 'text',

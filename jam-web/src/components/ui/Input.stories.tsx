@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import React from 'react';
 import { Input } from './Input';
 import { SearchIcon } from './icons';
+import Button from './Button';
 import { d } from '@/lib/i18n';
 
 const meta: Meta<typeof Input> = {
@@ -10,6 +11,7 @@ const meta: Meta<typeof Input> = {
   parameters: { layout: 'centered' },
   argTypes: {
     state: { control: 'radio', options: ['default', 'error', 'success'] },
+    fill: { control: 'radio', options: ['outline', 'filled'] },
   },
 };
 
@@ -53,7 +55,7 @@ export const Disabled: Story = {
   decorators: WIDTH,
 };
 
-/** 사용자 검색(`UserSearchBar`)·합성 화면의 검색칸 — 앞에 돋보기 아이콘을 둔다. */
+/** 합성 화면(`CombineClient`)의 레시피 검색칸 — 앞에 돋보기 아이콘을 둔다. */
 export const SearchBar: Story = {
   name: '검색칸',
   args: {
@@ -61,6 +63,30 @@ export const SearchBar: Story = {
     placeholder: d.today.searchPlaceholder,
     'aria-label': d.today.searchAriaLabel,
     leading: <SearchIcon className="w-5 h-5 shrink-0 text-muted" />,
+  },
+  decorators: WIDTH,
+};
+
+/** 사용자 검색(`UserSearchBar`: 내 프로필 팔로워·팔로잉 목록 위, 검색 결과 화면) — 테두리 대신 회색 면, 안내 글자·아이콘 없이 안쪽 오른쪽에 «검색» 버튼을 둔다. */
+export const FilledSearchBar: Story = {
+  name: '검색칸 (회색 면)',
+  args: {
+    type: 'text',
+    fill: 'filled',
+    'aria-label': d.today.searchAriaLabel,
+    containerStyle: { padding: '2px 2px 2px 12px', minHeight: 32 },
+    trailing: (
+      <Button
+        type="submit"
+        variant="primary"
+        surface="sub"
+        size="xs"
+        className="shrink-0"
+        style={{ minHeight: 26, paddingTop: 3, paddingBottom: 3, paddingLeft: 12, paddingRight: 12 }}
+      >
+        {d.today.searchButton}
+      </Button>
+    ),
   },
   decorators: WIDTH,
 };

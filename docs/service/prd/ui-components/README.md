@@ -53,7 +53,7 @@ code:
 | `IconButton.tsx` | IconButton | 아이콘만 담은 44px 원형 버튼이다. 배지 획득 연출·장소 카드 모달·지도 내 위치에서 쓴다. | UI/Buttons/IconButton (3개) |
 | `IconLabelButton.tsx` | IconLabelButton | 동그라미 아이콘 아래에 글자를 둔 세로 버튼이다. 배지 공유 시트의 복사하기·저장하기·더보기에서 쓴다. | UI/Buttons/IconLabelButton (4개) |
 | `InlineNotice.tsx` | InlineNotice | 지금은 안 되는 까닭을 한두 문장으로 알리는 안내 블록이다. 로그인·컬렉션·조합·드랍 시트에서 쓴다. | UI/Feedback/InlineNotice (3개) |
-| `Input.tsx` | Input | 캡슐 모양의 글자 입력칸이다. 프로필 편집·사용자 검색·온보딩·탈퇴 시트에서 쓴다. | UI/Forms/Input (6개) |
+| `Input.tsx` | Input | 캡슐 모양의 글자 입력칸이다. 프로필 편집·사용자 검색·온보딩·탈퇴 시트에서 쓴다. | UI/Forms/Input (7개) |
 | `ItemSerialCode.tsx` | ItemSerialCode | 아이템 배지의 일련번호를 앞 4자 카드와 숫자 상자로 그리는 스탬프다. 배지 상세와 드랍 바텀시트, 잠긴 배지 상세에서 쓴다. | UI/Patterns/ItemSerialCode (2개) |
 | `LabelChip.tsx` | LabelChip | 카드 좌상단에 붙는 작은 라벨 칩이다. 오늘 현황 줄·정지 안내·획득 이력의 «처음 받은 날»·기사 화면에서 쓴다. | UI/Cards/LabelChip (3개) |
 | `ListCard.tsx` | ListCard | 이미지·제목·칩·값·푸터를 한 장에 쌓아 보여 주는 목록 카드다. 미션 목록에서 미션 한 건을 그릴 때 쓴다. | UI/Cards/ListCard (3개) |
