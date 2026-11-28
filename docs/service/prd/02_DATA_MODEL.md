@@ -42,7 +42,7 @@ code:
 [POI/드랍]      poi ──category──> poi_categories
                  ├─1:N─ poi_drops (유저 드랍)
                  └─연결─ badges (linked_badge_id)
-                users ─1:1─ user_drop_state (발급 경로가 쓰는 열은 common_streak·capsule_epic_miss뿐. 옛 열 7개는 정리 SQL 272 작성됨, 출시 뒤 실행 대기)
+                users ─1:1─ user_drop_state (발급 경로가 쓰는 열은 common_streak·capsule_epic_miss뿐(캡슐 폐지 뒤에는 챕터 오름 보상 지급이 같은 두 열을 쓴다). 옛 열 7개는 정리 SQL 272 작성됨, 출시 뒤 실행 대기)
                 drop_policy (옛 싱글톤 파라미터. 코드가 쓰지 않음, 정리 SQL 271 작성됨, 출시 뒤 실행 대기)
 
 [조합]          combination_recipes (보상만) + combination_recipe_slots (슬롯 2~5개, OR 후보)
@@ -66,16 +66,21 @@ code:
                 users ─1:N─ item_issue_log (아이템 배지 발급 기록, append-only)
                 users ─1:N─ sync_pending_items (동기화 중 가득 차 보류한 아이템 배지)
 
-[챕터]          users ─1:1─ user_chapters (지금 챕터·누적 점수)
+[챕터]          users ─1:1─ user_chapters (지금 챕터·이번 챕터에서 모은 잼 `chapter_jam`. 옛 열 `total_score`·`capsule_full_count`는 읽는 곳이 없다)
+                users ─1:N─ chapter_jam_events (진행값 적립의 멱등 키 기록, 마이그레이션 365)
+                users ─1:N─ chapter_ups (오른 기록) ──> chapter_definitions (챕터별 필요 잼 `required_jam`·보상 개수 `reward_count`, 옛 열 `required_score`)
+                users ─1:N─ chapter_reward_grants (마친 챕터마다 1회, 챕터 오름 보상의 추첨 결과·대기 상태, 마이그레이션 366·368)
+                chapter_reward_policy (싱글톤: 챕터 오름 보상의 등급 확률·다른 트라이브 확률·Epic 보정 임계값, 마이그레이션 366)
+                users ─1:1─ chapter_jam_backfill (기존 유저 이관 전 값의 백업과 기록, 마이그레이션 367. 이관을 실행하기 전에는 0행)
                 users ─1:N─ chapter_score_events (점수 기록) ──> chapter_score_rules (활동별 점수 규칙)   [두 표 모두 마이그레이션 305에서 지웠다]
-                users ─1:N─ chapter_ups (오른 기록) ──> chapter_definitions (챕터별 필요 점수)
 
-[캡슐]          users ─1:1─ user_capsules (지금 캡슐: 필요량·채운 양)
-                users ─1:N─ capsule_opens (열 때마다 한 줄, append-only)
-                users ─1:N─ capsule_unseen_results (동기화에서 자동으로 열린 결과 중 아직 보지 않은 것 — 새 행은 더 쓰지 않음, 티켓 20261106_1028)
-                users ─1:N─ capsule_pending_rewards (인벤토리가 차서 보류한 캡슐 보상, 유저당 최대 2개, 마이그레이션 300 표·302 함수)
+[캡슐]          (캡슐은 2026-11-27 사용자 결정으로 폐지된다. 아래 표·함수는 이름을 바꾸지 않고 «기록 보존, 신규 쓰기 중단(전환 배포 때)»으로 둔다. 새 구조는 위 [챕터]다)
+                users ─1:1─ user_capsules (지금 캡슐: 필요량·채운 양. 전환 배포 때 쓰기를 멈춘다)
+                users ─1:N─ capsule_opens (열 때마다 한 줄, append-only. 기록 보존)
+                users ─1:N─ capsule_unseen_results (동기화에서 자동으로 열린 결과 중 아직 보지 않은 것. 새 행은 더 쓰지 않음, 티켓 20261106_1028. 기록 보존)
+                users ─1:N─ capsule_pending_rewards (인벤토리가 차서 보류한 캡슐 보상, 유저당 최대 2개, 마이그레이션 300 표·302 함수. 기록 보존, 비워질 때까지 같은 규칙으로 지급한다)
                 jam_forfeit_weekly (뷰: jam_transactions의 capsule_forfeit 줄을 주 단위로 합침, 마이그레이션 302. 2026-11-05부터 새 줄이 생기지 않는다)
-                capsule_policy(싱글톤: 개수·확률·보정·챕터 전 값 `pre_quest_*`) / capsule_chapter_costs (챕터별 채울 양 두 가지·100% 횟수)
+                capsule_policy(싱글톤: 개수·확률·보정·챕터 전 값 `pre_quest_*`) / capsule_chapter_costs (챕터별 채울 양 두 가지·100% 횟수)   [챕터 오름 보상은 `chapter_reward_policy`와 `chapter_definitions`가 대신 읽는다]
 
 [소셜]          users ─N:M(팔로우)─ users (user_follows)
                 user_activity_feed (배지/드랍/미션 이벤트 통합 피드)
@@ -293,7 +298,7 @@ RLS 켬 + 정책 없음 + `anon`·`authenticated` 권한 회수 = `service_role`
 | first_issued_at | 처음 기록된 시각(`timestamptz`, 기본 `now()`). 백필된 행은 적용 시각이다 |
 
 - RLS를 켜고 정책은 「issued_item_badges: 인증 유저 읽기」(`FOR SELECT TO authenticated USING (true)`) 하나뿐이다. 쓰기 정책은 없다(트리거와 `service_role`만 쓴다).
-- 채우는 경로: 적용 때 기존 `inventory_items.badge_id`를 `DISTINCT`로 백필했고(2026-11-06 기준 323행), 그 뒤로는 `inventory_items` `AFTER INSERT` 트리거 `trg_inventory_items_mark_issued`(트리거 함수는 `SECURITY DEFINER`, `search_path = public`, `ON CONFLICT DO NOTHING`, `PUBLIC` 실행 권한 회수)가 새 개체의 배지를 기록한다. 개체가 만들어지는 모든 경로(민트·시스템 드랍·조합·캡슐·어드민 재배정)가 `inventory_items` INSERT라 한 곳에서 잡는다.
+- 채우는 경로: 적용 때 기존 `inventory_items.badge_id`를 `DISTINCT`로 백필했고(2026-11-06 기준 323행), 그 뒤로는 `inventory_items` `AFTER INSERT` 트리거 `trg_inventory_items_mark_issued`(트리거 함수는 `SECURITY DEFINER`, `search_path = public`, `ON CONFLICT DO NOTHING`, `PUBLIC` 실행 권한 회수)가 새 개체의 배지를 기록한다. 개체가 만들어지는 모든 경로(민트·시스템 드랍·조합·캡슐·어드민 재배정)가 `inventory_items` INSERT라 한 곳에서 잡는다. 캡슐은 전환 배포 때 폐지되고, 챕터 오름 보상 지급 함수(`chapter_reward_claim`, 마이그레이션 368)도 같은 INSERT로 개체를 만든다.
 - 행은 지우지 않는다(한 번 보인 배지는 계속 보인다). 숨겨야 하는 요구가 생기면 이 표에서 행을 지우는 별도 규칙이 필요하다.
 - `inventory_items.badge_id`를 UPDATE로 바꾸는 경로는 없다(2026-11-06 확인). 생기면 트리거를 `AFTER UPDATE OF badge_id`로 넓혀야 한다.
 
@@ -308,7 +313,7 @@ RLS 켬 + 정책 없음 + `anon`·`authenticated` 권한 회수 = `service_role`
 
 - RLS를 켜고 정책은 「issued_item_books: 인증 유저 읽기」(`FOR SELECT TO authenticated USING (true)`) 하나뿐이다. 쓰기 정책은 없다(트리거와 `service_role`만 쓴다).
 - 채우는 경로: 적용 때 `inventory_items`의 배지가 속한 컬렉션을 `DISTINCT`로 백필했다(예상 약 78행, 실제 행 수는 적용 기록에). 그 뒤로는 두 트리거가 채운다. 둘 다 `SECURITY DEFINER`, `search_path = public`, `ON CONFLICT DO NOTHING`, `PUBLIC`·`anon`·`authenticated` 실행 권한 회수다.
-  - `trg_inventory_items_mark_book_issued`: `inventory_items` `AFTER INSERT`. 새 개체 배지의 `item_book_id`(NULL이면 건너뜀)를 기록한다. 개체가 만들어지는 모든 경로(민트·시스템 드랍·조합·캡슐·어드민 재배정)가 `inventory_items` INSERT라 한 곳에서 잡는다.
+  - `trg_inventory_items_mark_book_issued`: `inventory_items` `AFTER INSERT`. 새 개체 배지의 `item_book_id`(NULL이면 건너뜀)를 기록한다. 개체가 만들어지는 모든 경로(민트·시스템 드랍·조합·캡슐·어드민 재배정)가 `inventory_items` INSERT라 한 곳에서 잡는다. 캡슐은 전환 배포 때 폐지되고, 챕터 오름 보상 지급 함수(`chapter_reward_claim`, 마이그레이션 368)도 같은 INSERT로 개체를 만든다.
   - `trg_badges_mark_book_issued_on_move`: `badges` `AFTER UPDATE OF item_book_id`(값이 바뀔 때만). 새 `item_book_id`가 NULL이 아니고 그 배지가 `issued_item_badges`에 있으면 새 컬렉션을 기록한다. 어드민이 발급된 배지를 다른 컬렉션으로 옮기는 경로(`api/admin/badges/[id]/assign`)용이다.
 - 읽기 정책: `item_books: 전체 읽기 허용`은 «공개됨»(`is_active` 이고 `valid_from`이 비었거나 지금 이전) 조건에 `OR EXISTS(issued_item_books)`를 더했다. `badges: 전체 읽기 허용`의 세 번째 항은 `EXISTS(issued_item_books WHERE item_book_id = badges.item_book_id)`다. 정책 안에서 행마다 함수를 부르지 않고 이 작은 표를 PK로 `EXISTS` 조회만 한다(1단계 성능 교훈).
 - 1단계 `issued_item_badges` 표와 트리거 `trg_inventory_items_mark_issued`는 그대로 둔다(정리는 성능 측정 뒤 후속). 트리거 ②는 이 표를 읽는다.
@@ -423,13 +428,13 @@ DB 함수 `record_checkin_earn(p_user_id, p_badge_id, p_poi_id, p_strava_id, p_a
     개체를 `locked = true`·`lock_reason`·`unlock_required`(놓을 때 고정)·`unlock_filled = 0`·소유자 없음(`inventory_id` NULL)·`obtained_by = 'ambient_drop'`으로 만들고, 옛 함수와 같게 `poi_drops`(`source = 'system'`, 만료 없음)와 `custody_events` `Minted`를 남긴다.
     잘못된 까닭(`badge_locked`·`rolled`·`designated` 밖)·양수가 아닌 필요한 양·NULL은 `{ok:false, error:'invalid_lock_args'}`로 거절하고 개체를 만들지 않는다.
   - 앱(`placeAmbientDrops.ts`)이 `badges.always_locked`인 배지만 이 함수로(까닭 `badge_locked`, 필요한 양 = 배지의 `unlock_required`, 없으면 `jam_policy.locked_min_*`) 놓고 나머지는 옛 함수로 놓는다. 생성 타입(`database.generated.ts`)에 새 함수를 맞췄다.
-- **채우기·열기 (JAM 2.0, 마이그레이션 235, 티켓 20261018_0053, 운영 로직 7.2·8.5절)** — 전부 덧붙이기다. 옛 테이블·함수·칸의 뜻은 바꾸지 않고 232·234의 캡슐 함수도 건드리지 않는다.
+- **채우기·열기 (JAM 2.0, 마이그레이션 235, 티켓 20261018_0053, 운영 로직 7.2·8.5절)** — 전부 덧붙이기다. 옛 테이블·함수·칸의 뜻은 바꾸지 않고 232·234의 캡슐 함수도 건드리지 않는다(캡슐은 전환 배포 때 폐지된다).
   - 새 칸 `inventory_items.point_awarded_at`(timestamptz, nullable): 잠긴 개체를 열 때 배지 포인트를 준 시각. «한 일련번호에 한 번만» 주는 기록이다. 열린 채 받아 지급한 개체는 이 칸을 쓰지 않는다.
   - 새 표 `inventory_item_events`(append-only, RLS만 켜고 클라이언트 정책 없음, service_role 전용): 개체가 거쳐 간 이력. `inventory_item_id`·`badge_id`(ON DELETE SET NULL), `serial_number`, `user_id`(그 일을 한 유저),
     `event_type`(`received`·`slotted`·`unslotted`·`dropped`·`picked_up`·`consumed`·`locked`·`filled`·`unlocked`), `amount`(filled일 때 그 번에 채운 양), `filled_after`(채운 뒤 누적), `points_awarded`(unlocked일 때 준 포인트), `created_at`.
     이번에는 `filled`·`unlocked`만 쓰고 나머지 종류는 묶음 4 이후가 이어 쓴다. 잠긴 아이템 배지를 연 횟수는 `event_type = 'unlocked'`를 세어 얻는다.
   - (마이그레이션 305에서 지웠다) 새 함수 `jam_fill_decide(p_remaining, p_balance, p_amount DEFAULT NULL) → jsonb`(IMMUTABLE, service_role만 실행): 얼마를 채울지 판정하는 읽기 전용 순수 함수다. `already_full`, `invalid_amount`, `exceeds_remaining`(남은 양 포함), `insufficient_jam` 순으로 검사하고
-    기본값은 남은 양, 가진 잼이 모자라면 가진 만큼이다. `capsule_fill`과 같은 규칙이고, 두 함수의 판정이 같은지는 롤백 실측이 같은 표로 비교한다. `capsule_fill`은 이 함수를 쓰지 않는다(캡슐 쪽 통일은 3-4 이후 필요하면).
+    기본값은 남은 양, 가진 잼이 모자라면 가진 만큼이다. `capsule_fill`과 같은 규칙이고, 두 함수의 판정이 같은지는 롤백 실측이 같은 표로 비교한다. `capsule_fill`은 이 함수를 쓰지 않는다(캡슐 쪽 통일은 3-4 이후 필요하면으로 남겼고, 캡슐이 전환 배포 때 폐지돼 해당 없어진다).
   - (마이그레이션 305에서 지웠다) 새 함수 `locked_item_fill(p_user_id, p_item_id, p_amount DEFAULT NULL) → jsonb`(SECURITY DEFINER, service_role만 실행): 이용 정지 확인(`user_suspended`) → 개체 행 잠금(내 것이고 버려지거나 드랍되지 않은 개체가 아니면 `item_not_found`, 열린 개체면 `not_locked`)
     → `jam_fill_decide` → `jam_apply(locked_item_badge_fill, 음수)` 한 줄 + `unlock_filled` 갱신 + 이력(`filled`) 한 줄이 한 트랜잭션. 성공하면 `applied`·`required`·`filled`·`remaining`·`balance`를 돌려준다.
   - (마이그레이션 305에서 지웠다) 새 함수 `locked_item_open(p_user_id, p_item_id) → jsonb`(SECURITY DEFINER, service_role만 실행): 이용 정지 확인 → 개체 행 잠금(`item_not_found`·`not_locked`) → 다 채웠는지 확인(`not_full`, `required`·`filled` 포함) → 같은 개체를 `locked = false`, `unlocked_at = now()`로 바꾼다(일련번호 그대로, 새로 뽑지 않음, 인벤토리 빈칸 불필요).
@@ -445,7 +450,7 @@ DB 함수 `record_checkin_earn(p_user_id, p_badge_id, p_poi_id, p_strava_id, p_a
     `poi_drops.inventory_item_id → inventory_items.locked`를 함께 읽는다. 잠긴 개체의 항목은 서버에서 이름·그림·배지 id를 비우고 이름은 «잠긴 아이템 배지»(`d.lockedItem.card.name`)와 등급(`rarity`)만 싣는다
     (`badge_id`가 비어 피드의 «상세» 버튼도 그려지지 않는다). 개체가 연결돼 있는데 잠김을 읽지 못하면(`inventory_items`·`locked`가 비었다) 잠긴 것으로 본다. 개체 연결이 없는 과거 드랍은 열린 것으로 본다.
     열린 개체의 항목은 그대로 이름·그림을 싣는다. 판정과 가린 메타는 `lib/activity-feed/lockedDrop.ts`가 단일 원천이다. 홈·`/feed` 피드는 `poi_drops`를 읽지 않고 `user_activity_feed`만 읽으며,
-    잠긴 채 받은 개체는 받을 때·픽업할 때 피드 기록(`item_dropped`·`item_picked_up`)을 남기지 않으므로(`issueFollowUp`·픽업 라우트) 열기 전에는 이름이 실릴 행이 없다(연 때는 `openLockedItem`이 동기화로 받은 개체만 `item_dropped`를 올린다. 캡슐에서 나온 잠긴 개체는 열어도 올리지 않는다, 티켓 20261026_1031). 드랍 라우트(`POST /api/drops`)는 피드·소식을 기록하지 않는다.
+    잠긴 채 받은 개체는 받을 때·픽업할 때 피드 기록(`item_dropped`·`item_picked_up`)을 남기지 않으므로(`issueFollowUp`·픽업 라우트) 열기 전에는 이름이 실릴 행이 없다(연 때는 `openLockedItem`이 동기화로 받은 개체만 `item_dropped`를 올린다. 캡슐에서 나온 잠긴 개체는 열어도 올리지 않는다, 티켓 20261026_1031. 챕터 오름 보상(`item_issue_log.route = 'chapter_reward'`)에서 나온 잠긴 개체도 같고, 캡슐은 전환 배포 때 폐지된다). 드랍 라우트(`POST /api/drops`)는 피드·소식을 기록하지 않는다.
   - 되돌림: 새 객체만 지운다. 채운 잼은 원장에 남아 지갑으로 돌아오지 않고, 열어서 준 포인트도 회수되지 않는다.
 - **잠긴 아이템 배지를 포인트로 여는 구조 (JAM 2.0, 마이그레이션 300·304, 티켓 20261028_1737, 운영 로직 7.2·14.1·14.2절)** — 잼 채우기 대신 포인트를 내고 한 번에 연다.
   이 항목이 포인트로 여는 구조의 단일 원천이다(운영 로직·인벤토리 PRD·포인트 PRD는 이 항목을 가리킨다). 옛 `locked_item_fill`·`locked_item_open`은 U11 3회(마이그레이션 305)에서 지웠고, 칸 `unlock_required`·`unlock_filled`와 `jam_policy.locked_min_*`는 남아 있다. 이 칸들은
@@ -457,10 +462,10 @@ DB 함수 `record_checkin_earn(p_user_id, p_badge_id, p_poi_id, p_strava_id, p_a
   - `award_points` 9번째 인자(304): `p_source_inventory_item_id UUID DEFAULT NULL`. 157과 같은 방식으로 8개 인자 시그니처를 먼저 지우고 9개 인자로 다시 만들어 오버로드는 하나만 남는다.
     본문은 그대로이고 원장 열 하나만 더 쓴다. 기존 호출은 이름이나 위치로 부르던 그대로 동작한다(`admin_deduct_points`·`slot_item_into_book`은 8개 인자를 위치로 부르고, 9번째가 기본값이라 맞는다).
   - **트리거** `trg_inventory_items_fix_unlock_points`(BEFORE INSERT OR UPDATE OF `locked`, 함수 `inventory_items_fix_unlock_points`, SECURITY DEFINER, 304): 잠긴 채로 되는 순간 `unlock_points_required`가 비어 있으면 값을 채운다.
-    값만 채우고 예외를 던지지 않으며, 이미 값이 있으면 건드리지 않는다. 잠금을 입히는 경로가 많아(`grant_inventory_item_locked`, 캡슐 세 함수, 보류 고르기, 미션·믹스 보상, 시스템 드랍) 경로마다 값을 넘기지 않고 이 한 곳에서 덮는다.
+    값만 채우고 예외를 던지지 않으며, 이미 값이 있으면 건드리지 않는다. 잠금을 입히는 경로가 많아(`grant_inventory_item_locked`, 캡슐 세 함수(전환 배포 때 폐지된다), 챕터 오름 보상 지급 함수 `chapter_reward_claim`, 보류 고르기, 미션·믹스 보상, 시스템 드랍) 경로마다 값을 넘기지 않고 이 한 곳에서 덮는다.
     - **챕터가 없는 유저의 첫 잠긴 배지는 0**(가입 즉시 챕터 1이 시작되므로 옛 유저나 시작이 실패한 유저에게만 남는 경우다): 그 유저에게 챕터가 아직 없고(`user_chapters`에 `chapter_no`가 있는 행이 없음) 이 개체 말고는 그 유저에게 `lock_reason`이 있는 개체가 없으면 0으로 고정한다.
       «첫 하나»가 두 경로에서 동시에 생기지 않도록 유저 단위 트랜잭션 어드바이저리 잠금(`locked_first_free:<user_id>`)을 건다. 개체가 아직 유저에게 배정되지 않았으면(`inventory_id` NULL) 이 판정을 건너뛰고 정책값을 넣는다.
-      캡슐의 `preQuest`(챕터 없음)와 같은 조건이다. 한계: 버려졌거나 드랍된 개체도 «잠긴 적 있는 개체»로 센다.
+      캡슐의 `preQuest`(챕터 없음)와 같은 조건이다(캡슐은 전환 배포 때 폐지된다). 한계: 버려졌거나 드랍된 개체도 «잠긴 적 있는 개체»로 센다.
     - 그 밖에는 배지 등급별 `jam_policy.locked_points_*`(등급이 비면 common). 배지나 정책 행이 없으면 비워 둔다.
   - 새 함수 `locked_item_open_points(p_user_id, p_item_id) → jsonb`(SECURITY DEFINER, `service_role`만 실행, 304): 한 트랜잭션에서 이용 정지 확인(`user_suspended`) → 개체 행 잠금(내 것이고 버려지거나 드랍되지 않은 개체가 아니면 `item_not_found`, 열린 개체면 `not_locked`)
     → 지갑 행 잠금과 잔액 확인(모자라면 아무것도 바꾸지 않고 `insufficient_points`, `required`·`balance` 포함) → 차감 줄 `award_points(−N, 'locked_unlock_cost', 개체 연결)` → `locked = false`·`unlocked_at` →
@@ -755,10 +760,10 @@ INSERT하지 않고 기존 개체의 소유자(`inventory_id`)만 옮긴다(일�
 어드민 주도 드랍 이벤트용 초기 테이블. 034(드랍엔진 v2) 이후 `drop_policy`가 사실상 후속 확장판이었다 — 그 `drop_policy`도 지금은 코드가 쓰지 않는다(아래).
 
 ### user_drop_state / drop_policy (옛 드랍엔진 v2의 표 — 엔진은 지웠다)
-옛 드랍엔진 v2(`lib/drop-engine/index.ts`·`layers.ts`·`policy.ts` 등)와 어드민 «드랍 정책» 화면은 2026-10-22(티켓 20261022_0938 1회)에 지웠다. 동기화·캡슐의 아이템 배지 발급은 JAM 2.0 경로(`lib/drop-engine/syncIssue*.ts`, 설정은 `jam_policy`·`capsule_policy`)가 한다 — 상세는 [BadgeEngine 문서](../badge-engine/BADGE_ENGINE_UNIFIED.md) §3.0 참고. 공용 DB의 표와 열은 옛 프로덕션 코드가 아직 읽어서 남아 있다.
+옛 드랍엔진 v2(`lib/drop-engine/index.ts`·`layers.ts`·`policy.ts` 등)와 어드민 «드랍 정책» 화면은 2026-10-22(티켓 20261022_0938 1회)에 지웠다. 동기화·캡슐의 아이템 배지 발급은 JAM 2.0 경로(`lib/drop-engine/syncIssue*.ts`, 설정은 `jam_policy`·`capsule_policy`)가 한다(캡슐은 전환 배포 때 폐지되고, 챕터 오름 보상의 추첨은 `lib/chapter/reward/draw.ts`가 하며 설정은 `chapter_reward_policy`·`chapter_definitions.reward_count`와 `jam_policy`다) — 상세는 [BadgeEngine 문서](../badge-engine/BADGE_ENGINE_UNIFIED.md) §3.0 참고. 공용 DB의 표와 열은 옛 프로덕션 코드가 아직 읽어서 남아 있다.
 
 - **`drop_policy`** (옛 엔진 파라미터 싱글톤): 코드가 읽지도 쓰지도 않는다. **코드가 쓰지 않음. 정리 SQL 271 작성됨, 출시 뒤 실행 대기(티켓 20261022_0938 2회)**다.
-- **`user_drop_state`**: 발급 경로(동기화·캡슐)가 읽고 쓰는 열은 `user_id`·`common_streak`(동기화와 캡슐이 합산)·`capsule_epic_miss`(캡슐)·`updated_at`뿐이다. 옛 엔진 전용이던 7열(`last_drop_tribe_id`·`last_drop_book_id`·`last_piece_pity`·`daily_drop_count`·`daily_drop_date`·`total_drops`·`last_activity_at`)은 코드가 읽지도 쓰지도 않는다. **정리 SQL 272 작성됨, 출시 뒤 실행 대기(티켓 20261022_0938 2회)**다. `last_drop_tribe_id`·`last_drop_book_id`에는 `tribes`·`item_books`를 가리키는 외래키(삭제 시 NO ACTION)가 있다. 어드민 삭제 가드(`lib/admin/reference-guards.ts`), 트라이브 목록의 참조 개수(`lib/admin/tribe-list.ts`), 운영툴 컬렉션 되돌림 참조 확인(`lib/admin/registerChecks/references.ts`)은 이 두 열을 조회했지만 2회에서 코드를 걷어, 삭제 가드의 참조 목록에 `user_drop_state`가 없다. SQL 272를 실행하기 전까지는 DB 외래키가 이 두 열이 가리키는 트라이브·컬렉션의 삭제를 막는다(어드민 삭제 라우트는 500으로 답한다).
+- **`user_drop_state`**: 발급 경로(동기화·캡슐)가 읽고 쓰는 열은 `user_id`·`common_streak`(동기화와 캡슐이 합산)·`capsule_epic_miss`(캡슐)·`updated_at`뿐이다. 전환 배포 때 캡슐이 폐지되면 챕터 오름 보상 지급 함수 `chapter_reward_claim`이 캡슐 자리에서 `common_streak`을 합산하고 `capsule_epic_miss`를 Epic 보정 카운터로 이어서 쓴다(열 이름은 그대로다). 옛 엔진 전용이던 7열(`last_drop_tribe_id`·`last_drop_book_id`·`last_piece_pity`·`daily_drop_count`·`daily_drop_date`·`total_drops`·`last_activity_at`)은 코드가 읽지도 쓰지도 않는다. **정리 SQL 272 작성됨, 출시 뒤 실행 대기(티켓 20261022_0938 2회)**다. `last_drop_tribe_id`·`last_drop_book_id`에는 `tribes`·`item_books`를 가리키는 외래키(삭제 시 NO ACTION)가 있다. 어드민 삭제 가드(`lib/admin/reference-guards.ts`), 트라이브 목록의 참조 개수(`lib/admin/tribe-list.ts`), 운영툴 컬렉션 되돌림 참조 확인(`lib/admin/registerChecks/references.ts`)은 이 두 열을 조회했지만 2회에서 코드를 걷어, 삭제 가드의 참조 목록에 `user_drop_state`가 없다. SQL 272를 실행하기 전까지는 DB 외래키가 이 두 열이 가리키는 트라이브·컬렉션의 삭제를 막는다(어드민 삭제 라우트는 500으로 답한다).
 
 > ℹ️ **등급 컬럼명은 앱 키와 일치한다** — `drop_policy`·`ambient_drop_config`는
 > `rarity_epic`/`rarity_mystic`, `abusing_policy`는 `soft|hard_epic_rate`/`soft|hard_mystic_rate`.
@@ -948,7 +953,7 @@ service_role만 접근한다.
 ## 8. 미션 — 신규 도메인
 
 ### missions
-`mission_type`(distance/checkin/activity_count/item_collect/streak_days/duration_minutes/elevation_gain_m — `checkin`은 2026-08-26에 `poi_visit`에서 개명 — 뒤 3종은 2026-08-13 추가, 배지엔진의 `evaluateConditionDetailed`를 그대로 재사용해 판정), `condition_json`(뒤 3종은 badge-engine `BadgeCondition`과 동일한 필드 어휘 사용), `reward_type`(nullable — 배지+포인트 동시 구성 가능), `reward_badge_ids[]`(복수 배지 보상), `reward_points`, `starts_at/ends_at`(`ends_at`은 2026-08-13부터 nullable — NULL은 "상시 미션", 종료일 없음), `max_completions`, `status_display_type`(ranking/achievement — `individual`(개인형)은 2026-08-13에 추가했다가 2026-11-11에 달성형으로 통합해 코드에서 없앴다. DB 제약은 마이그레이션 336(2026-11-11 적용)으로 두 값이다. 미션 상황 화면은 ranking만 열고, 밤 조건·캡슐 연 횟수는 ranking에 저장하지 못한다), `visible_rank_count`, `image_url`(2026-08-15 추가 — 미션 카드 썸네일 URL. Supabase Storage `mission-images` 버킷 참조. NULL이면 플레이스홀더 표시), `condition_text`(2026-09-27 추가, 마이그레이션 193, 티켓 20260927_0026 — nullable text. 미션 상세 달성 조건 카드의 첫 줄에 쓰는 직접 쓴 조건 문장이다. 값이 있으면 카드가 이 문장을 쓰고 목표 유형별 기본 문구(「미션 완료 1 달성」 등)는 그리지 않으며, NULL이면 기존 표시 그대로다. 문장 끝에 마침표를 찍지 않는다. 어드민 폼 두 곳에서 입력한다), `gated_badge_id`(2026-08-25 추가, nullable FK → `badges.id` — 이 미션을 완료해야 획득 조건이 열리는 **본 배지**. 레벨업 미션 15종만 값을 가지며, 미션 노출 판정(`src/lib/missions/visibility.ts`)이 이 배지의 등급과 유저 보유 등급을 비교해 open/locked/hidden을 결정한다. 티켓 20260825_028. ⚠️ v5 게이트 미션은 이 필드를 쓰지 않는다 — 아래 `gate_axis` 3종이 정본이며 두 방식은 공존할 수 없다), `gate_axis`/`gate_stage`/`visibility_rule_json`(2026-09-05 추가, 마이그레이션 135, 티켓 20260905_0033 — **게이트 미션 전용, 기간형 미션에는 전부 NULL**. `gate_axis`는 이 미션이 여는 축(`{종목}:{축슬러그}`, 계열 키와 같은 형태), `gate_stage`는 `rare_to_epic`|`epic_to_mystic`(둘은 항상 짝), `visibility_rule_json`은 노출 조건 `{require_owned, hide_when_owned, unmet_visibility}`로 «해당 축 Epic 보유 AND Mystic 미보유»를 표현한다. 안쪽 계열 요구는 2단 교차 게이트(`BadgeGateRequirement`)와 **같은 형태·같은 검증 함수**(`normalizeGateRequirement`)를 쓰며, 형태가 깨지면 통과가 아니라 `locked`로 막는다(fail-closed) — 등급 없는 배지를 게이트로 걸었을 때 게이팅이 조용히 꺼지던 경로를 닫은 것이다). v5 게이트
+`mission_type`(distance/checkin/activity_count/item_collect/streak_days/duration_minutes/elevation_gain_m — `checkin`은 2026-08-26에 `poi_visit`에서 개명 — 뒤 3종은 2026-08-13 추가, 배지엔진의 `evaluateConditionDetailed`를 그대로 재사용해 판정), `condition_json`(뒤 3종은 badge-engine `BadgeCondition`과 동일한 필드 어휘 사용), `reward_type`(nullable — 배지+포인트 동시 구성 가능), `reward_badge_ids[]`(복수 배지 보상), `reward_points`, `starts_at/ends_at`(`ends_at`은 2026-08-13부터 nullable — NULL은 "상시 미션", 종료일 없음), `max_completions`, `status_display_type`(ranking/achievement — `individual`(개인형)은 2026-08-13에 추가했다가 2026-11-11에 달성형으로 통합해 코드에서 없앴다. DB 제약은 마이그레이션 336(2026-11-11 적용)으로 두 값이다. 미션 상황 화면은 ranking만 열고, 밤 조건·캡슐 연 횟수는 ranking에 저장하지 못한다. 캡슐 연 횟수는 전환 배포 때 폐지되는 퇴역 키다), `visible_rank_count`, `image_url`(2026-08-15 추가 — 미션 카드 썸네일 URL. Supabase Storage `mission-images` 버킷 참조. NULL이면 플레이스홀더 표시), `condition_text`(2026-09-27 추가, 마이그레이션 193, 티켓 20260927_0026 — nullable text. 미션 상세 달성 조건 카드의 첫 줄에 쓰는 직접 쓴 조건 문장이다. 값이 있으면 카드가 이 문장을 쓰고 목표 유형별 기본 문구(「미션 완료 1 달성」 등)는 그리지 않으며, NULL이면 기존 표시 그대로다. 문장 끝에 마침표를 찍지 않는다. 어드민 폼 두 곳에서 입력한다), `gated_badge_id`(2026-08-25 추가, nullable FK → `badges.id` — 이 미션을 완료해야 획득 조건이 열리는 **본 배지**. 레벨업 미션 15종만 값을 가지며, 미션 노출 판정(`src/lib/missions/visibility.ts`)이 이 배지의 등급과 유저 보유 등급을 비교해 open/locked/hidden을 결정한다. 티켓 20260825_028. ⚠️ v5 게이트 미션은 이 필드를 쓰지 않는다 — 아래 `gate_axis` 3종이 정본이며 두 방식은 공존할 수 없다), `gate_axis`/`gate_stage`/`visibility_rule_json`(2026-09-05 추가, 마이그레이션 135, 티켓 20260905_0033 — **게이트 미션 전용, 기간형 미션에는 전부 NULL**. `gate_axis`는 이 미션이 여는 축(`{종목}:{축슬러그}`, 계열 키와 같은 형태), `gate_stage`는 `rare_to_epic`|`epic_to_mystic`(둘은 항상 짝), `visibility_rule_json`은 노출 조건 `{require_owned, hide_when_owned, unmet_visibility}`로 «해당 축 Epic 보유 AND Mystic 미보유»를 표현한다. 안쪽 계열 요구는 2단 교차 게이트(`BadgeGateRequirement`)와 **같은 형태·같은 검증 함수**(`normalizeGateRequirement`)를 쓰며, 형태가 깨지면 통과가 아니라 `locked`로 막는다(fail-closed) — 등급 없는 배지를 게이트로 걸었을 때 게이팅이 조용히 꺼지던 경로를 닫은 것이다). v5 게이트
 미션 시딩(티켓 20260906_2231)은 같은 `reward_badge_ids`를 여러 `gate_axis`(예: 자전거
 "요일"·"주기" 두 축 모두 동일 배지를 열어줌)에 배정해 DB 행이 실제 보상 종 수보다 많다
 (53행/40종). 미션 목록 UI(`/missions`)는 `reward_badge_ids` 기준으로 대표 1행만 노출한다
@@ -1095,7 +1100,7 @@ SECURITY DEFINER(`search_path = public`), service_role만 실행한다(`anon`·`
 - 피드 2종의 메타: `chapter_up` = `{ chapter_no }`(챕터 2 이상으로 새로 올랐을 때만, 한 번에 여러 챕터를 넘으면 가장 높은 챕터 한 건, 챕터 1 시작은 기록하지 않는다. `lib/chapter/rise.ts`). `collection_tier_completed` = `{ collection_id, collection_name, rarity }`(등급을 처음 완성했을 때만, 점수보다 먼저 기록한다. `lib/chapter/collection.ts`). 두 종류 모두 `strava_activity_id`를 비워 기록한다(§10 `user_activity_feed`). 컬렉션 메타에 `level`·`earn_count` 키를 쓰지 않는다(피드 렌더러가 읽어 Lv.N 칩·×N 필을 잘못 붙인다).
 
 #### notification_type 2종 — 마이그레이션 302, 티켓 20261028_1734 1회
-알림 종류 enum `notification_type`에 `capsule_nearly_full`·`capsule_jam_blocked`(36개 → 38개)를 `ADD VALUE IF NOT EXISTS`로 덧붙였다. 새 enum 값은 같은 트랜잭션에서 쓸 수 없어(55P04) 302의 함수는 알림 행을 만들지 않고 단계(`alertStage`)와 전환 표식(`blockedNow`)만 돌려주며, 행은 앱(`notifyCapsuleAlerts`)이 만든다. **적용 순서는 DDL 먼저, 코드 배포 나중**이다. 되돌림은 enum 값을 지울 수 없어 앱이 값을 만들지 않게 하고 값은 쓰지 않은 채로 두는 방식이다. 소식 2종의 문구·착지·발송 규칙은 `notification/PRD.md` §3의 «캡슐 — 2종»(#53·#54)이 원천이다. 2026-11-05(티켓 20261105_0105 T5)부터 앱은 이 두 소식을 보내지 않고 과거 행만 표시한다.
+알림 종류 enum `notification_type`에 `capsule_nearly_full`·`capsule_jam_blocked`(36개 → 38개)를 `ADD VALUE IF NOT EXISTS`로 덧붙였다. 새 enum 값은 같은 트랜잭션에서 쓸 수 없어(55P04) 302의 함수는 알림 행을 만들지 않고 단계(`alertStage`)와 전환 표식(`blockedNow`)만 돌려주며, 행은 앱(`notifyCapsuleAlerts`)이 만든다. **적용 순서는 DDL 먼저, 코드 배포 나중**이다. 되돌림은 enum 값을 지울 수 없어 앱이 값을 만들지 않게 하고 값은 쓰지 않은 채로 두는 방식이다. 소식 2종의 문구·착지·발송 규칙은 `notification/PRD.md` §3의 «캡슐 — 2종»(#53·#54)이 원천이다. 2026-11-05(티켓 20261105_0105 T5)부터 앱은 이 두 소식을 보내지 않고 과거 행만 표시한다. 캡슐은 전환 배포 때 폐지되며 enum 값과 이미 받은 행은 지우지 않고 기록으로 보존한다(2026-11-28 C7에서 화면 문구만 «캡슐» 없이 바꿨다).
 
 ---
 
@@ -1171,8 +1176,8 @@ append-only 원장. `reason`: `badge_point_reward` / `mission_point_reward` / `a
 
 #### jam_transactions
 append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5개:
-`activity_settlement`(+) / `capsule_fill`(-) / `locked_item_badge_fill`(-) / `admin_grant`(+) / `admin_deduct`(-). 사유별 부호와 필수 칸은 CHECK로 건다.
-마이그레이션 300이 CHECK에 사유 `capsule_forfeit`(-, `source_activity_id` NULL)을 더했고, 쓰는 곳은 `capsule_auto_fill`(마이그레이션 302)이다. 보류가 2개일 때 지갑 잔액 전액이 사라지는 줄이었다. **2026-11-05(마이그레이션 322)부터 새 줄이 생기지 않는다**(아래 9-4 «자동 채움 구조»). 300이 함께 더한 사유 `service_activity`(+, `source_event_key` 필수, `source_activity_id` NULL)는 마이그레이션 303의 `jam_apply_service_activity`가 쓴다(아래 «서비스 활동 잼»). 300이 함께 더한 `locked_unlock_cost`는 `jam_transactions`가 아니라 `point_transactions`의 사유다(300의 10항, 잠긴 열기 포인트 차감).
+`activity_settlement`(+) / `capsule_fill`(-) / `locked_item_badge_fill`(-) / `admin_grant`(+) / `admin_deduct`(-). 사유별 부호와 필수 칸은 CHECK로 건다. `capsule_fill`·`capsule_forfeit`는 이름을 바꾸지 않고 기록 보존, 신규 쓰기 중단(전환 배포 때)이다. 챕터 진행값을 더하는 일은 원장 줄이 아니라 `chapter_jam_events`(9-3)에 기록하고, 지갑 잔액(`jam_wallets.balance`)을 줄이는 호출은 새 코드에 없어(2026-11-28 운영 로직 4.2절 확인) 쌓이기만 한다.
+마이그레이션 300이 CHECK에 사유 `capsule_forfeit`(-, `source_activity_id` NULL)을 더했고, 쓰는 곳은 `capsule_auto_fill`(마이그레이션 302)이다. 보류가 2개일 때 지갑 잔액 전액이 사라지는 줄이었다. **2026-11-05(마이그레이션 322)부터 새 줄이 생기지 않는다**(아래 9-4 «자동 채움 구조»). `capsule_fill`·`capsule_forfeit` 줄은 기록 보존이고 `capsule_fill`도 전환 배포 때 새 줄이 생기지 않게 된다. 300이 함께 더한 사유 `service_activity`(+, `source_event_key` 필수, `source_activity_id` NULL)는 마이그레이션 303의 `jam_apply_service_activity`가 쓴다(아래 «서비스 활동 잼»). 300이 함께 더한 `locked_unlock_cost`는 `jam_transactions`가 아니라 `point_transactions`의 사유다(300의 10항, 잠긴 열기 포인트 차감).
 `source_activity_id`는 `strava_activities.id` 값을 담지만 FK는 없다(활동이 지워져도 원장은 남아야 함). `reason='activity_settlement'`인 줄에 한해 부분 유일 인덱스가 걸려 같은 활동은 한 번만 정산된다. 운영자 지급·회수는 `admin_user_id`(FK 없음)·`admin_reason_label`(필수)·`admin_reason_note`(선택)를 담는다. 유저 삭제 시 함께 삭제(`ON DELETE CASCADE`).
 
 > 가진 양 변경은 `jam_apply(p_user_id, p_amount, p_reason, p_source_activity_id, p_admin_user_id, p_admin_reason_label, p_admin_reason_note, p_earned_on)` RPC(SECURITY DEFINER, service_role 전용)로만 원자 처리한다(예외는 `capsule_forfeit` 하나다: `jam_apply`가 사유 5개만 알아서 `capsule_auto_fill`이 지갑 행 잠금 → 원장 한 줄 → 잔액 차감을 직접 쓴다. 이후 `jam_apply`가 바뀌면 이 경로가 빠질 수 있다). 가진 양을 넘는 차감과 사유별 허용 부호 위반은 거절하고, 이미 정산된 활동의 재정산은 오류 없이 기존 원장 줄을 돌려준다.
@@ -1180,20 +1185,20 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 
 #### 서비스 활동 잼 — 마이그레이션 300·303, 티켓 20261028_1735 (운영 로직 4.2·4.4·4.5절)
 규칙(무엇이 얼마를 주는지, 상한, 즉시 채움)은 운영 로직 4.2절이 원천이고 값은 4.4절이다. 이 문서는 DB와 앱 쪽 사실만 둔다.
-- `service_jam_rules`(300): `kind`(PK, CHECK 7종 `locked_unlock`·`badge_earned`·`combine_success`·`mission_complete`·`collection_complete`·`drop`·`pickup`), `amount`(INTEGER, 0 이상, 0이면 주지 않음), `updated_at`. RLS만 켜고 정책은 없어 service_role만 읽고 쓴다. 캡슐 가득 참은 종류에 없다. 편집 화면은 «밸런스 설정»의 «서비스 활동 잼» 구역이다(`/admin/balance#servicejam`).
+- `service_jam_rules`(300): `kind`(PK, CHECK 7종 `locked_unlock`·`badge_earned`·`combine_success`·`mission_complete`·`collection_complete`·`drop`·`pickup`), `amount`(INTEGER, 0 이상, 0이면 주지 않음), `updated_at`. RLS만 켜고 정책은 없어 service_role만 읽고 쓴다. 캡슐 가득 참은 종류에 없고(캡슐은 전환 배포 때 폐지된다), 챕터 오름도 종류에 없다. 편집 화면은 «밸런스 설정»의 «서비스 활동 잼» 구역이다(`/admin/balance#servicejam`).
 - `jam_policy.service_jam_daily_cap`·`service_jam_weekly_cap`(300): 하루(KST)·주간(월~일, KST) 상한. INTEGER, 0 이상. **0은 «상한 없음»이 아니라 지급 0**이다(함수가 `LEAST(규칙값, 하루 남은 양, 주간 남은 양)`을 쓰고 남은 양이 0 이하면 아무것도 쓰지 않는다). 칸 이름 그대로 같은 구역에서 편집한다.
 - `jam_service_daily`(300): `(user_id, kst_date)` PK, `amount`(0 이상). 서비스 활동으로 받은 잼의 날짜별 합이고 하루·주간 상한 판정에 쓴다. 주간 합은 그 주 월요일부터 오늘까지의 행을 더한다. service_role 전용.
 - `jam_transactions.source_event_key`(300): 사유 `service_activity`일 때 필수이고 `(user_id, source_event_key)`에 부분 유일 인덱스(`jam_transactions_service_event_uniq`)가 걸려 같은 키는 한 유저에 한 번만 적립된다.
 - 함수 `jam_apply_service_activity(p_user_id, p_kind, p_event_key) → jsonb`(303, SECURITY DEFINER, service_role만 실행). 옛 `jam_apply`는 사유를 5개로 하드코딩하고 `source_event_key` 인자가 없어 쓸 수 없으므로 시그니처를 바꾸지 않고 새 함수를 더했다.
   순서: 이용 정지(`user_suspended`) → 입력 확인(`invalid_input`) → 지갑 행 생성·`FOR UPDATE` → 같은 키가 이미 있으면 `duplicate`와 기존 양 → 규칙값 0이면 `rule_zero` → 상한으로 지급량을 줄이고 0 이하면 `capped`(쓰는 것 없음) → 지급 시 원장 한 줄 + 지갑 증가 + `jam_service_daily` 가산.
-  `total_earned`는 바꾸지 않고 캡슐도 채우지 않는다. 잠그는 행은 지갑 행 하나뿐이다.
+  `total_earned`는 바꾸지 않고 캡슐도 채우지 않는다(채움은 전환 배포 때 폐지되고, 새 코드는 지급 직후 같은 키로 챕터 진행값에 더한다. 아래 «앱»). 잠그는 행은 지갑 행 하나뿐이다.
   - 1회차 롤백 드라이런에서 확인한 것: 같은 이벤트 재전송, 드랍→줍기 60건 반복(값 5로 올린 상태)이 하루 상한에서 멈춤, 상한 부분 지급, 주간 경계(KST 월요일), 이용 정지 중 지급 없음, 원장 합 = 지갑 잔액. 같은 계정의 동시 호출은 실행으로 확인하지 못했다.
-- 앱: `lib/jam/serviceActivity.ts`의 `awardServiceJam(supabase, { userId, kind, sourceId })`는 던지지 않는다. 이벤트 키는 `<서비스 kind>:<원천 id>`(원천 id는 점수 때 쓰던 id 그대로, 빈 id는 던진다)이고, 지급이 0보다 크고 재전송이 아닐 때만 `runSyncCapsuleAutoFill`로 곧바로 채운다. 실패는 `console.error`와 `engine_decision_log`(`engine='points'`, `event='service_jam_failed'`)에 남고 같은 원천 id로 다시 보낼 수 있다.
+- 앱: `lib/jam/serviceActivity.ts`의 `awardServiceJam(supabase, { userId, kind, sourceId })`는 던지지 않는다. 이벤트 키는 `<서비스 kind>:<원천 id>`(원천 id는 점수 때 쓰던 id 그대로, 빈 id는 던진다)이고, 지급이 0보다 크면(재전송이어도 지급량이 있으면 앞의 적립이 실패했을 때 메우려고) `applyChapterJam`(`lib/chapter/applyJam.ts`)으로 같은 이벤트 키를 `chapter_jam_apply`(9-3)에 승급 모드로 곧바로 더하고, 새로 오른 챕터가 있으면 오름 처리(`processChapterRise`)를 이어서 한다. 옛 구조는 지급 뒤 `runSyncCapsuleAutoFill`로 캡슐을 채웠고 전환 배포 때 폐지된다. 대기 보상이 있는 동안(`chapter_reward_grants`의 `pending` 포함)에는 지급 자체를 거절한다. 실패는 `console.error`와 `engine_decision_log`(`engine='points'`, `event='service_jam_failed'`)에 남고 같은 원천 id로 다시 보낼 수 있다.
   챕터 점수 종류와의 대응(`ChapterScoreKind` → 서비스 kind): `locked_item_badge_open`→`locked_unlock`, `badge_receive`→`badge_earned`, `mix_success`→`combine_success`, `mission_complete`→`mission_complete`, `collection_complete_*` 4종→`collection_complete`, `drop`→`drop`, `pickup`→`pickup`. `jam_earned`·`capsule_open`은 대상이 아니다.
 - 호출 지점은 아래 9-3의 «점수 호출 지점과 원천 id» 표의 열 곳과 같다(`jam-web/src/lib/chapter/__tests__/score-wiring.test.ts`가 소스 검색으로 고정한다).
 
 #### jam_policy — 마이그레이션 226, 티켓 20261017_1423
-잼 정산의 조정 값을 담는 한 행 싱글톤(`id = 1` 고정). `abusing_policy`·`inventory_policy`와 같은 패턴으로 RLS만 켜고 정책은 없어 service_role만 읽는다. 어드민 화면은 «밸런스 설정»(`/admin/balance`)이다: 강도·경보 여섯 칸은 «잼» 구역(7-1 1회), 동기화 칸과 `common_streak_threshold`·`locked_roll_probability` 열한 칸은 «동기화» 구역(7-1 2회, 캡슐 구역에는 «동기화와 같은 값이에요» 안내만 둔다), `locked_min_*` 네 칸은 «잠긴 아이템 배지» 구역(7-2 1회, 티켓 20261022_1133), `service_jam_daily_cap`·`service_jam_weekly_cap` 두 칸은 «서비스 활동 잼» 구역(티켓 20261028_1735 4회)이다. 같은 행을 쓰는 구역이 여럿이라 한 구역을 저장하면 이 행의 `updated_at`이 올라 다른 구역 화면의 수정 시각도 낡는다(편집하던 값은 화면이 지킨다). 동기화 구역의 열한 칸은 모두 확률 안내 페이지가 읽는 칸(`lib/probability/disclosure.ts`의 `JAM_COLUMNS`)이라 바꾸면 저장 전 확인창이 뜬다. 코드는 `src/lib/jam/policy.ts`의 `getJamPolicy`로만 읽으며, 조회 실패·비정상 값은 기본값(`DEFAULT_JAM_POLICY`)으로 대체하고 로그를 남긴다. 기본값을 바꾸면 이 상수도 같은 티켓에서 함께 바꾼다.
+잼 정산의 조정 값을 담는 한 행 싱글톤(`id = 1` 고정). `abusing_policy`·`inventory_policy`와 같은 패턴으로 RLS만 켜고 정책은 없어 service_role만 읽는다. 어드민 화면은 «밸런스 설정»(`/admin/balance`)이다: 강도·경보 여섯 칸은 «잼» 구역(7-1 1회), 동기화 칸과 `common_streak_threshold`·`locked_roll_probability` 열한 칸은 «동기화» 구역(7-1 2회. 안내만 두던 «캡슐» 구역은 티켓 20261127_1742(C10b)에서 걷었고, 같은 두 칸은 «챕터 보상» 구역에도 안내만 있다), `locked_min_*` 네 칸은 «잠긴 아이템 배지» 구역(7-2 1회, 티켓 20261022_1133), `service_jam_daily_cap`·`service_jam_weekly_cap` 두 칸은 «서비스 활동 잼» 구역(티켓 20261028_1735 4회)이다. 같은 행을 쓰는 구역이 여럿이라 한 구역을 저장하면 이 행의 `updated_at`이 올라 다른 구역 화면의 수정 시각도 낡는다(편집하던 값은 화면이 지킨다). 동기화 구역의 열한 칸은 모두 확률 안내 페이지가 읽는 칸(`lib/probability/disclosure.ts`의 `JAM_COLUMNS`)이라 바꾸면 저장 전 확인창이 뜬다. 코드는 `src/lib/jam/policy.ts`의 `getJamPolicy`로만 읽으며, 조회 실패·비정상 값은 기본값(`DEFAULT_JAM_POLICY`)으로 대체하고 로그를 남긴다. 기본값을 바꾸면 이 상수도 같은 티켓에서 함께 바꾼다.
 
 | 칸 | 기본값 | 뜻 |
 |---|---|---|
@@ -1206,11 +1211,11 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 | `sync_item_bonus_jam_divisor` | 600 | 보너스 한 번마다 확률 = 그 활동의 잼 ÷ 이 값. 1 이상 정수 |
 | `sync_item_bonus_max_probability` | 0.25 | 보너스 한 번마다 확률의 상한(0~1) |
 | `sync_rarity_common` / `_rare` / `_epic` / `_mystic` | 84 / 13 / 2.5 / 0.5 | 동기화 등급 확률(퍼센트). 네 칸 합계는 100이고 DB 제약(`jam_policy_sync_rarity_sum_100`)이 지킨다 |
-| `common_streak_threshold` | 10 | Common이 이 횟수만큼 연속이면 다음은 Rare 이상(`user_drop_state.common_streak`, 동기화와 캡슐 합산) |
+| `common_streak_threshold` | 10 | Common이 이 횟수만큼 연속이면 다음은 Rare 이상(`user_drop_state.common_streak`, 동기화와 캡슐 합산. 캡슐 폐지 뒤에는 동기화와 챕터 오름 보상이 합산한다) |
 | `locked_min_common` / `_rare` / `_epic` / `_mystic` | 30 / 60 / 120 / 240 | 잠긴 아이템 배지를 여는 데 필요한 양의 등급별 최소값. 배지에 값이 없을 때 이 값을 쓴다. 1 이상 정수 (마이그레이션 231, 티켓 20261018_0051, 운영 로직 7.4절). 편집 화면은 «밸런스 설정»의 «잠긴 아이템 배지» 구역이다(티켓 20261022_1133). 유저 화면은 티켓 20261028_1741(U10)부터 이 값을 보이지 않는다(여는 값은 `locked_points_*` 포인트다). 이 칸과 어드민 입력은 남아 있다(잠긴 개체 드랍 경로 결정, 티켓 20261030_0947이 정한다). 이미 잠긴 개체의 `unlock_required`는 배정 때 고정돼 바뀌지 않는다 |
 | `locked_points_common` / `_rare` / `_epic` / `_mystic` | 50 / 100 / 200 / 400 | 잠긴 아이템 배지를 포인트로 여는 비용의 등급별 값. 0 이상 정수, **0이면 포인트 없이 열림** (마이그레이션 300, 티켓 20261028_1737, 운영 로직 7.4절). 개체에 값이 고정되지 않았을 때와 새로 배정될 때 쓴다. 구조는 3장 «잠긴 아이템 배지를 포인트로 여는 구조» |
 | `service_jam_daily_cap` / `service_jam_weekly_cap` | 40 / 100 | 서비스 활동으로 받는 잼의 하루(KST)·주간(월~일, KST) 상한. 0 이상 정수, **0이면 지급 0**(마이그레이션 300, 위 «서비스 활동 잼») |
-| `locked_roll_probability` | 0.25 | 동기화·캡슐에서 나온 아이템 배지가 잠긴 채 배정될 확률(0~1). 0이면 무작위로는 절대 잠기지 않고 1이면 늘 잠긴다 |
+| `locked_roll_probability` | 0.25 | 동기화·캡슐에서 나온 아이템 배지가 잠긴 채 배정될 확률(0~1. 캡슐 폐지 뒤에는 동기화와 챕터 오름 보상이 쓴다). 0이면 무작위로는 절대 잠기지 않고 1이면 늘 잠긴다 |
 
 **아이템 발급 정책의 대체 규칙**(`getJamPolicy`): 위 10칸 가운데 하나라도 비정상이거나 등급 확률 합계가 100이 아니면(오차 0.001 미만은 허용) **10칸 전체**를 기본값으로 대체하고 로그를 한 번 남긴다. 한 칸만 바꾸면 합계가 어긋나기 때문이다. 강도·경보 칸과 잠김 칸 5개(`locked_*`)는 이 대체와 상관없이 칸 단위로 대체한다. 판정은 순수 함수 `src/lib/drop-engine/syncIssue.ts`(개수 `rollItemCount`, 등급 `rollRarity`, 후보 `pickItemBadge`, 후보 없는 등급을 한 등급씩 내리는 `pickWithRarityFallback`)이고 정책을 인자로 받는다. 동기화는 잼 정산 뒤 `src/lib/drop-engine/syncIssueRun.ts`의 `issueSyncItemBadges`로 이 값들을 읽어 발급한다(규칙은 `BADGE_ENGINE_UNIFIED.md` §3.0). 소속 트라이브(`users.tribe_id`)가 없으면 아이템 배지만 건너뛴다.
 
@@ -1230,7 +1235,7 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 |---|---|
 | `user_id` | 받은 유저. 유저 삭제 시 함께 삭제(`ON DELETE CASCADE`) |
 | `inventory_item_id` | 만들어진 개체(`inventory_items`). 개체가 지워져도 기록은 남도록 `ON DELETE SET NULL` |
-| `route` | 경로(예: `sync`). 값의 목록은 코드가 정하고 CHECK 제약은 없다(캡슐·미션·믹스가 이어서 쓴다) |
+| `route` | 경로(예: `sync`). 값의 목록은 코드가 정하고 CHECK 제약은 없다(캡슐·미션·믹스가 이어서 썼고, 챕터 오름 보상은 `chapter_reward`로 쓴다. `capsule` 값은 전환 배포 때 새 줄이 생기지 않으며 기록으로 보존한다) |
 | `source_activity_id` | 동기화 경로의 대상 활동(`strava_activities.id` 값, FK 없음) |
 | `badge_id` / `rarity` | 준 배지와 등급. 배지가 지워지면 `badge_id`는 NULL |
 | `rolled_rarity` | 처음 뽑힌 등급(마이그레이션 228, NULL 허용). 뽑힌 등급에 후보가 없어 한 등급씩 내려 준 경우 `rarity`와 달라지며, 운영이 컨텐츠 채움 상태를 보는 근거다 |
@@ -1278,14 +1283,17 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 ### 9-3. 챕터 (JAM 2.0) — 마이그레이션 221, 티켓 20261016_2339
 운영 로직 12장 "챕터"가 근거다. 2026-10-17 공용 DB에 적용했다(221이 만든 표 6개 가운데 `chapter_names`는 챕터를 트라이브와 상관없이 숫자로만 표기하기로 한 2026-10-21 결정으로 마이그레이션 257에서 삭제해 5개가 남았다). 점수를 주는 연결은 «점수 호출 지점과 원천 id», 챕터 1 시작·오름 처리·소식·챕터 배지 판정은 «챕터 1 시작과 오름 처리»(티켓 20261019_1316)다. 연출·프로필 표시는 묶음 5(5-7).
 
+> **챕터 게이지 구조 (2026-11-27 사용자 결정, 상위 티켓 20261127_1720)**: 캡슐을 폐지하고, 챕터는 «이번 챕터에서 모은 잼»(`user_chapters.chapter_jam`)이 «이번 챕터에 필요한 잼»(`chapter_definitions.required_jam`)에 닿으면 오른다. 잼은 챕터를 올리는 경험치이고 포인트는 별도 재화다. 넘친 잼은 이월하고 한 번에 여러 챕터가 오를 수 있다. 챕터를 올리면 마친 챕터의 아이템 배지 보상(챕터 오름 보상)을 받고, 인벤토리 빈칸이 모자라면 추첨한 결과를 대기 보상으로 저장해 두었다가 자동으로 지급한다. 규칙의 원천은 운영 로직 5·12장이고 이 절은 DB 사실만 둔다.
+> 새 열·표·함수는 마이그레이션 364~368이 덧붙였다(확장 단계, 옛 열·표·함수는 그대로이고 공용 DB에 적용돼 있다. 아래 «챕터 게이지 구조의 표와 함수»). 전환 배포(main 승격)는 아직 하지 않아 DB에는 옛 구조(캡슐 가득 참 횟수 `capsule_full_count`와 `capsule_chapter_costs.advance_count`, 함수 `capsule_auto_fill` 등)가 그대로 남아 있다. 새 코드(2026-11-28 확인)는 동기화와 서비스 활동 잼이 `chapter_jam_apply`로 챕터를 올리고 옛 함수를 부르지 않는다. 옛 구조는 전환 배포 때 폐지되고, `capsule_*` 표·함수와 원장 사유 `capsule_fill`·`capsule_forfeit`는 이름을 바꾸지 않고 기록 보존, 신규 쓰기 중단으로 둔다(9-4).
+
 #### chapter_definitions
-`chapter_no`(1부터, PK)와 `required_score`(오르는 데 필요한 누적 점수). 초기값 10개: 챕터 1=0(가입 완료), 2~10=1,000 / 2,300 / 3,800 / 5,700 / 8,500 / 11,500 / 15,000 / 19,000 / 23,000. 챕터는 행을 더해 늘린다. 로그인 유저 모두 SELECT(다음 챕터까지 게이지). 편집 화면은 어드민 «밸런스 설정»의 «챕터» 구역이다(`/admin/balance#chapter`, 티켓 20261022_1133, [ADMIN_PRD.md](admin-ui/ADMIN_PRD.md) §5-9). 챕터 2~10의 `required_score`만 칸 이름 `required:<챕터>`로 편집하고(앞 챕터보다 커야 하며 챕터 1은 0으로 고정), 저장하면 바뀐 행의 `updated_at`을 직접 올린다(갱신 트리거가 없다). 필요 점수를 낮추면 이미 점수가 넘은 유저는 바로 오르지 않고 다음에 점수가 쌓일 때 오른다(`chapter_add_score`만 챕터를 올린다). `user_chapters`·`chapter_ups`의 외래키가 이 표를 가리켜 유저가 있는 챕터는 지울 수 없으므로 줄이기는 만들지 않고, 행을 더하는 챕터 더하기는 후속 티켓 20261022_1718이다.
+`chapter_no`(1부터, PK)와 `required_score`(오르는 데 필요한 누적 점수. 옛 열이고 새 구조는 읽지도 쓰지도 않는다). 아래 초기값과 편집 화면 서술은 점수 기준이던 때의 기록이고, 새 열 `required_jam`·`reward_count`는 «챕터 게이지 구조의 표와 함수»에 있다. 초기값 10개: 챕터 1=0(가입 완료), 2~10=1,000 / 2,300 / 3,800 / 5,700 / 8,500 / 11,500 / 15,000 / 19,000 / 23,000. 챕터는 행을 더해 늘린다. 로그인 유저 모두 SELECT(다음 챕터까지 게이지). 편집 화면은 어드민 «밸런스 설정»의 «챕터» 구역이다(지금은 `required_jam`을 편집한다. 아래 «챕터 게이지 구조의 표와 함수». `/admin/balance#chapter`, 티켓 20261022_1133, [ADMIN_PRD.md](admin-ui/ADMIN_PRD.md) §5-9). 챕터 2~10의 `required_score`만 칸 이름 `required:<챕터>`로 편집하고(앞 챕터보다 커야 하며 챕터 1은 0으로 고정), 저장하면 바뀐 행의 `updated_at`을 직접 올린다(갱신 트리거가 없다). 필요 점수를 낮추면 이미 점수가 넘은 유저는 바로 오르지 않고 다음에 점수가 쌓일 때 오른다(`chapter_add_score`만 챕터를 올린다). `user_chapters`·`chapter_ups`의 외래키가 이 표를 가리켜 유저가 있는 챕터는 지울 수 없으므로 줄이기는 만들지 않고, 행을 더하는 챕터 더하기는 후속 티켓 20261022_1718이다.
 
 #### chapter_score_rules (마이그레이션 305에서 지웠다)
 `activity_kind`(PK), `points_per_unit`, `weekly_cap`(NULL=상한 없음), `over_cap_ratio`(기본 0.5). 활동 종류는 이 테이블의 행이라 새 종류는 행을 더하면 된다. 초기값: `jam_earned` 1점/단위(주 300점 상한, 초과분 절반), `capsule_open` 20, `locked_item_badge_open` 10, `badge_receive` 10, `collection_complete_common`/`rare`/`epic`/`mystic` 100/200/400/800, `mix_success` 20, `mission_complete` 50, `drop` 5, `pickup` 5. 클라이언트 정책이 없어 서버만 읽는다. 편집 화면(티켓 20261022_1133의 활동 12종 `rule:<활동>:points|cap|ratio` 칸)은 티켓 20261028_1742 2회에서 걷었다. 지금 코드는 이 표를 읽지도 쓰지도 않는다(삭제는 3회).
 
 #### user_chapters
-유저당 1개(첫 점수·시작 때 생성). `chapter_no`(NULL=챕터 전), `total_score`, `capsule_full_count`(INTEGER NOT NULL DEFAULT 0, CHECK 0 이상 — 지금 챕터에서 캡슐이 100%에 닿은 횟수, 챕터가 오르면 0으로 돌아간다. 마이그레이션 300, 티켓 20261028_1732. 세는 곳은 `capsule_auto_fill`이고 캡슐이 100%에 처음 닿는 호출에서 센다. 마이그레이션 302 이전에는 `capsule_open_counted`가 열 때 셌다. 아래 9-4). 본인만 SELECT.
+유저당 1개(첫 점수·시작 때 생성). `chapter_no`(NULL=챕터 전), `chapter_jam`(새 열, 아래 «챕터 게이지 구조의 표와 함수»), `total_score`(옛 점수, 읽는 곳이 없다), `capsule_full_count`(INTEGER NOT NULL DEFAULT 0, CHECK 0 이상 — 지금 챕터에서 캡슐이 100%에 닿은 횟수, 챕터가 오르면 0으로 돌아간다. 마이그레이션 300, 티켓 20261028_1732. 세는 곳은 `capsule_auto_fill`이고 캡슐이 100%에 처음 닿는 호출에서 센다. 마이그레이션 302 이전에는 `capsule_open_counted`가 열 때 셌다. 아래 9-4. 옛 `capsule_auto_fill`이 이 열로 챕터를 올렸고, 새 구조는 읽지도 쓰지도 않는다. 전환 배포 때 신규 쓰기를 멈추며 기록은 보존한다). 본인만 SELECT.
 
 #### chapter_score_events (마이그레이션 305에서 지웠다)
 점수 기록(append-only). `activity_kind`, `source_id`(호출부가 정한 UUID, FK 없음), `occurred_on`(활동한 날 KST), `unit_amount`(호출된 양), `raw_score`(상한 적용 전), `counted_score`(실제로 센 점수). `UNIQUE (activity_kind, source_id)`로 같은 활동은 한 번만 센다. 본인만 SELECT.
@@ -1293,11 +1301,39 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 #### chapter_ups
 오른 기록. `(user_id, chapter_no)` 복합 PK, `reached_at`. 한 번에 여러 챕터를 넘으면 챕터마다 한 줄. 본인만 SELECT.
 
-> 점수·챕터 변경은 전부 두 RPC(SECURITY DEFINER, service_role 전용)로만 처리한다.
+> 옛 점수·챕터 변경은 전부 두 RPC(SECURITY DEFINER, service_role 전용)로만 처리한다.
 > - (마이그레이션 305에서 지웠다) `chapter_add_score(p_user_id, p_activity_kind, p_source_id, p_amount, p_occurred_on)`: 점수 계산(주 월~일은 활동한 날 기준, 상한 안은 그대로·넘는 부분은 `over_cap_ratio`, 소수점 내림) + 점수 기록 + 누적 점수 반영 + 챕터가 있으면 올릴 수 있는 만큼 상승. 같은 `(활동 종류, 원천)`은 오류 없이 이미 센 결과를 돌려주고, 미래 날짜는 거절한다. 반환: `score_added`, `current_chapter`, `reached_chapters`.
 > - `chapter_start(p_user_id)`: 챕터가 비어 있으면 챕터 1로 만들고 쌓인 점수로 오를 챕터까지 한 번에 올린다. 이미 챕터가 있으면 아무것도 하지 않는다. 같은 모양을 돌려준다(`score_added`=0).
 > - 챕터는 내려가지 않는다. 챕터가 없는 동안의 점수는 버리지 않고 쌓았다가 챕터 1 때 함께 계산한다(가정, SQL 실행 승인 전 재확인).
 > - 점수 가산을 부를지 말지(챕터 배지·포인트 조건 배지 제외, 자기 드랍 줍기 제외, 이용 정지 중 차단)는 부르는 쪽 책임이다.
+
+#### 챕터 게이지 구조의 표와 함수 (마이그레이션 364~368, 티켓 20261127_1724·1725·1726·1728·1751)
+옛 열·표·함수는 건드리지 않고 덧붙인 것이다. 새 표는 모두 RLS만 켜고 정책이 없어 service_role과 SECURITY DEFINER 함수만 접근한다.
+
+**새 열**
+- `chapter_definitions.required_jam`(364): INTEGER, NULL 허용, CHECK 1 이상. 그 챕터에서 다음 챕터로 오르는 데 필요한 잼이다. 챕터 1~9는 870 / 1,120 / 1,260 / 1,600 / 1,980 / 2,205 / 2,700 / 3,300 / 3,960이고 챕터 10(마지막)은 NULL이다. 값은 옛 `capsule_chapter_costs`의 `fill_amount_v2 × advance_count`와 같다(364 주석). 편집 화면은 어드민 «밸런스 설정»의 «챕터» 구역이고 칸 이름은 `required_jam:<챕터>`(챕터 1~9, [ADMIN_PRD.md](admin-ui/ADMIN_PRD.md))다.
+- `chapter_definitions.reward_count`(366): INTEGER, NULL 허용, CHECK 0 이상. 이 챕터를 마칠 때(다음 챕터로 오를 때) 받는 아이템 배지 개수다. 챕터 1~9가 3·3·3·4·4·4·5·5·5이고 챕터 10은 NULL이다. 편집 화면은 «챕터 보상» 구역이고 칸 이름은 `reward_count:<챕터>`다. 두 구역이 같은 챕터 행의 다른 열을 편집하지만 행의 `updated_at`은 하나라, 한 구역이 저장하면 다른 구역 화면이 읽은 수정 시각이 낡아 그 구역의 다음 저장이 409가 된다.
+- `user_chapters.chapter_jam`(364): INTEGER NOT NULL DEFAULT 0, CHECK 0 이상. 이번 챕터에서 모은 잼이다. 챕터가 오르면 필요량을 빼고 넘친 잼은 이월한다. 쓰는 곳은 `chapter_jam_apply`와 이관 함수 `chapter_jam_backfill_chunk`뿐이다. 기존 행은 기본값 0으로 채워졌고, 기존 유저의 값은 이관(C1b, 티켓 20261127_1750, 오픈 직전에 실행하며 지금은 대기)을 실행해야 아래 이관 규칙의 값이 된다.
+
+#### chapter_jam_events (365)
+챕터 진행값 적립의 멱등 키 기록이다. `user_id`(`users(id)` FK, 삭제 시 CASCADE), `event_key`(TEXT NOT NULL, 공백만으로는 못 쓴다), `amount`(INTEGER, 1 이상), `promoted`(BOOLEAN NOT NULL DEFAULT FALSE, 그 적립으로 챕터가 올랐는가), `created_at`. 기본 키는 `(user_id, event_key)`라 같은 키는 한 번만 센다. `chapter_jam_apply`로만 쓴다. 키 형식은 앱이 정한다: 활동 정산은 `activity_settlement:<strava_activities.id>`(`lib/jam/settlement.ts`), 서비스 활동 잼은 `<서비스 kind>:<원천 id>`(`lib/jam/serviceActivity.ts`).
+
+#### chapter_reward_policy (366)
+챕터 오름 보상 추첨 설정, 한 행 싱글톤(`id = 1`)이다. `rarity_common`/`_rare`/`_epic`/`_mystic`(NUMERIC, 기본 30 / 40 / 22 / 8, 합 100 ± 0.001이 CHECK), `other_tribe_probability`(NUMERIC, 기본 0.2, 0~1), `pity_epic_threshold`(INTEGER, 기본 15, 1 이상), `updated_at`. 같은 등급 연속 보정(`common_streak_threshold`)과 잠길 확률(`locked_roll_probability`)은 이 표에 없고 `jam_policy`의 값을 그대로 쓴다. 코드는 `lib/chapter/reward/policy.ts`가 읽는다. 편집 화면은 어드민 «챕터 보상» 구역이다(확률 안내가 읽는 칸이라 저장 전 확인창이 뜬다).
+
+#### chapter_reward_grants (366)
+(유저, 마친 챕터)마다 한 번 만드는 챕터 오름 보상 지급 기록이다. `user_id`(`users(id)` FK, 삭제 시 CASCADE), `chapter_no`(`chapter_definitions(chapter_no)` FK), `reward_count`(INTEGER, 0 이상), `drawn_items`(JSONB 배열, 처음 뽑은 결과를 저장해 다시 뽑지 못하게 한다), `status`(`pending`·`claimed`, 기본 `pending`), `created_at`, `claimed_at`(`claimed`일 때만 값이 있다는 CHECK). 기본 키는 `(user_id, chapter_no)`, `status = 'pending'`인 행에 `user_id` 부분 인덱스가 있다. `pending` 행은 인벤토리 빈칸이 모자라 대기 중인 보상이다. 항목은 `{badge_id, rarity, rolled_rarity?, locked, lock_reason, unlock_required}` 모양이다(`chapter_reward_claim`이 읽는 키).
+
+#### chapter_jam_backfill (367)
+기존 유저 이관(C1b)의 백업과 기록, 유저당 1행이다. 이관 전 값(`before_chapter_no`·`before_chapter_jam`·`before_capsule_full_count`), 이관에 쓴 값(`ledger_fills`: 현재 챕터에 도달한 뒤의 `capsule_fill` 합계, `wallet_balance`: 지갑 잔액, `computed_jam`, `old_gauge_jam`), 이관 뒤 값(`after_chapter_no`·`after_chapter_jam`, 챕터가 내려가면 거절하는 CHECK `after_chapter_no >= before_chapter_no`), `promoted_chapters`(이관이 새로 올린 챕터, 보상 지급의 대상), `seeded_event_keys`(이관이 `chapter_jam_events`에 심은 키, 되돌릴 때 지운다), `created_at`을 둔다. 적용 직후에는 0행이고 이관을 실행하기 전까지 데이터를 바꾸지 않는다.
+- 이관 규칙(사용자 확정, 2026-11-27): 이번 챕터 진행값 = (현재 챕터에 도달한 뒤의 `capsule_fill` 합계) + 지갑 잔액이다. 현재 챕터 도달 시각은 `chapter_ups`의 그 챕터 행 `reached_at`이고 행이 없으면 모든 `capsule_fill`을 센다. 진행값이 `required_jam` 이상이면 한 번에 여러 챕터까지 올리고 넘친 잼은 이월한다(`chapter_jam_apply`와 같은 규칙). 챕터는 내려가지 않는다.
+
+> 챕터 진행값과 챕터 오름 보상의 변경은 아래 함수(SECURITY DEFINER, `authenticated` 실행 권한 없음, service_role만 실행)로만 처리한다.
+> - `chapter_jam_apply(p_user_id, p_amount, p_event_key, p_promote DEFAULT TRUE) → jsonb`(365): 입력 검사(`invalid_input`) → 이용 정지(`user_suspended`) → `user_chapters` 행 잠금(챕터가 없으면 `no_chapter`, 이때 키를 기록하지 않는다) → `chapter_jam_events`에 키 기록(같은 키는 `duplicate`, `applied = 0`) → `chapter_jam`에 더함. `p_promote`가 참이면 `required_jam` 이상일 때 필요량을 빼고 다음 챕터로 올리고(`chapter_ups`에 한 줄, 남은 양이 또 필요량 이상이면 반복, 한 번에 최대 100번, 챕터 10처럼 `required_jam`이 NULL이거나 다음 챕터 정의가 없으면 멈추고 진행값만 쌓는다) 올랐으면 그 키 행의 `promoted`를 참으로 바꾼다. 거짓이면 진행값만 더한다(이중 쓰기 기간용). 성공하면 `applied`·`chapterNo`·`chapterJam`·`requiredJam`·`reachedChapters`(이번 호출로 `chapter_ups`에 새로 들어간 챕터)를 돌려준다. 앱은 `lib/chapter/applyJam.ts`의 `applyChapterJam`이 부르고 던지지 않는다.
+> - `chapter_reward_issue(p_user_id, p_chapter_no, p_items jsonb) → jsonb`(368): 입력 검사(항목 1~50개, 각 항목에 `badge_id`·`rarity`)·이용 정지·챕터 존재 확인 → `chapter_reward_grants`에 `pending`으로 한 번만 기록(이미 있으면 `duplicate`와 지금 상태, 다시 지급하지 않는다) → 곧바로 `chapter_reward_claim`을 불러 빈칸이 충분하면 `claimed`로 지급하고, 모자라면 `pending`으로 남기며 `free`·`needed`를 돌려준다. 그 밖의 오류는 방금 넣은 `pending` 행을 지우고 그 오류를 돌려준다.
+> - `chapter_reward_claim(p_user_id, p_chapter_no) → jsonb`(368): 이용 정지 → 지급 행 잠금(`grant_not_found`, 이미 `claimed`면 `duplicate`) → 저장된 `drawn_items`를 다시 뽑지 않고 인벤토리 행 잠금 → 빈칸이 항목 수보다 적으면 아무것도 바꾸지 않고 `insufficient_slots`(`free`·`needed`) → 항목마다 `grant_inventory_item_locked`와 `item_issue_log`(경로 `chapter_reward`) → `user_drop_state`의 `common_streak`·`capsule_epic_miss` 갱신 → `claimed`. 반환의 `pendingCount`는 남은 `pending` 행 수다. `capsule_opens`는 건드리지 않는다. 포인트 지급과 칸 부족 알림은 앱의 후속 처리(`lib/chapter/reward/`)가 한다.
+> - `chapter_jam_backfill_chunk(p_limit DEFAULT 200, p_apply DEFAULT FALSE) → jsonb`(367): `p_apply = FALSE`면 아무것도 쓰지 않고 유저별 대조표만 돌려주고, `TRUE`면 유저마다 `user_chapters`를 잠그고 이관해 `chapter_jam_backfill`에 기록한다. 이미 이관한 유저는 대상에서 빠지므로 `remaining`이 0이 될 때까지 반복 호출한다(멱등).
+> - 막힘 판정: DB 함수 `capsule_receive_blocked`는 옛 `capsule_pending_rewards`만 센다. 앱의 `readCapsuleReceiveBlocked`(`lib/capsule/receive-block.ts`)가 `chapter_reward_grants`의 `pending` 항목 수를 합쳐 동기화 입구와 서비스 활동 잼 지급을 막는다. 옛 대기 보상은 비워질 때까지 같은 규칙으로 지급한다.
 
 #### 점수 호출 지점과 원천 id (티켓 20261019_1315)
 > **상태** (티켓 20261028_1735, 2026-10-29): 아래 표의 `jam_earned`·`capsule_open`은 앞서 멈췄고(티켓 20261028_1733), 나머지 열 곳 호출은 `awardChapterScore` 대신 `awardServiceJam`을 부른다(원천 id·호출 위치는 그대로, 운영 로직 12.2절 상태). `awardChapterScore`를 부르는 곳은 없다(옛 열기 분기와 `/api/capsule/open` 라우트를 티켓 20261028_1742 1회에서 지웠다). `lib/chapter/score.ts`와 어드민의 점수 규칙 편집·유저 상세 점수 기록 읽기는 티켓 20261028_1742 2회에서 지웠다. DB의 `chapter_add_score`·`chapter_score_rules`·`chapter_score_events`는 삭제 전이다(3회가 지운다). 표의 «연결됨»은 점수를 연결했을 때의 기록이다.
@@ -1372,7 +1408,7 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 - 던지지 않는다. RPC 오류·예외·계약 밖 응답·챕터 조회 실패는 `console.error`와 `engine_decision_log`(`engine='points'`, `event='chapter_start_failed'`)에 남기고, 반환값(지급한 완료 배지 id)과 기존 분기 동작은 그대로다.
 
 **오름 처리** (`src/lib/chapter/rise.ts` `processChapterRise({ userId, reachedChapters }, { skipBadgeEvaluation })`)
-- 부르는 곳: `startChapter`(챕터 1 포함)와 캡슐 자동 채움·열기(`lib/capsule/auto-fill.ts`, `open.ts`). 옛 `awardChapterScore`는 지웠다. 비어 있으면 아무것도 하지 않는다.
+- 부르는 곳: `startChapter`(챕터 1 포함)와 진행값 적립이 오른 챕터를 돌려줄 때(활동 정산 `lib/jam/settlement.ts`의 결과를 받은 동기화, 서비스 활동 잼 `lib/jam/serviceActivity.ts`, 챕터가 없던 유저의 시작 뒤 더하기 `applyDeferredChapterJam`). 옛 캡슐 자동 채움·열기(`lib/capsule/auto-fill.ts`, `open.ts`)도 부르지만 동기화와 서비스 활동 잼은 더는 부르지 않고, 전환 배포 때 폐지된다. 옛 `awardChapterScore`는 지웠다. 비어 있으면 아무것도 하지 않는다. 오름 처리는 마친 챕터마다 챕터 오름 보상 지급(`lib/chapter/reward/grant.ts`의 `grantRewardsForReachedChapters`)도 이어서 한다.
 - **소식**: 오른 챕터 가운데 가장 높은 챕터로 `chapter_up` 한 건만 보낸다(여러 챕터를 한 번에 넘어도 한 건). **챕터 1만 오른 경우(챕터 1 시작)도 보낸다**(티켓 20261021_1248). 새 알림 종류나 마이그레이션은 필요 없다(`chapter_up`은 마이그레이션 255에 이미 있다). 묶음 키 `chapter_up:{챕터}` + `once`라 같은 (유저, 챕터) 소식은 다시 만들어지지 않는다(`once`는 이미 있으면 기존 행을 돌려준다).
 - **피드**(티켓 20261021_1249 5회): 가장 높은 챕터가 2 이상일 때만 `recordFeedEvent(userId, 'chapter_up', { chapter_no })` 한 건을 기록한다(챕터 1 시작은 제외). 활동 id를 넘기지 않는다. 오른 챕터 목록이 이번 호출로 `chapter_ups`에 새로 들어간 챕터만 담으므로 목록이 비어 있지 않을 때만 기록하는 것이 «새로 오른 경우에만»이다. 소식·판정과 서로 막지 않는다.
 - **챕터 배지 판정**: 오름이 있으면(챕터 1 시작 포함) `runJamActionEvaluation(userId, ['chapter_reached'])`로 챕터 조건 배지를 바로 판정해 받게 한다. 챕터 도달값은 지금 챕터 하나라서 넘은 챕터가 여럿이어도 한 번의 판정으로 `chapter_reached >= N` 배지를 모두 받는다. 배지 소식은 기존 방식(`activity_recap` 결산)이다.
@@ -1387,20 +1423,22 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 
 | 함수 (`src/lib/chapter/`) | 읽는 표와 열 |
 |---|---|
-| `getMyChapter` (`read.ts`) | `user_chapters`(이 유저 한 행의 `chapter_no`, `total_score`), 챕터가 있을 때만 `chapter_definitions`(전체, `chapter_no`·`required_score`). 트라이브는 읽지 않는다 |
-| `getPublicChapter` (`read.ts`) | `user_chapters`(`chapter_no`만), `users`(`tribe:tribes(id, name)`). `total_score`와 `chapter_definitions`는 읽지 않는다 |
+| `getMyChapter` (`read.ts`) | `user_chapters`(이 유저 한 행의 `chapter_no`, `chapter_jam`), 챕터가 있을 때만 `chapter_definitions`(전체, `chapter_no`·`required_jam`). 트라이브 이름도 읽는다(티켓 20261127_1734로 점수 열 `total_score`·`required_score`에서 잼 열로 바꿨다) |
+| `getPublicChapter` (`read.ts`) | `user_chapters`(`chapter_no`만), `users`(`tribe:tribes(id, name)`). `chapter_jam`과 `chapter_definitions`는 읽지 않는다 |
 
-- `total_score`와 `required_score`는 비율 계산(`progress.ts`)에만 쓰이고 응답에 실리지 않는다.
+- 새 코드는 `chapter_jam`과 `required_jam`으로 비율을 계산한다(`progress.ts`). 이 둘은 홈·내 프로필의 챕터 게이지 카드에 숫자로 보이므로 `getMyChapter` 응답에 실린다(2026-11-27 사용자 결정). 다른 유저용 `getPublicChapter`에는 싣지 않는다. 옛 점수 열은 읽지 않는다.
 - `user_chapters`는 본인 행만 읽는 정책이라 읽기 함수는 service 클라이언트를 받는다. `chapter_definitions`는 로그인 유저 모두 읽을 수 있다.
 - 트라이브는 `users.tribe_id`가 가리키는 지금 트라이브이고 `getPublicChapter`만 읽는다. 챕터 이름은 두지 않는다(2026-10-21 결정).
 
 
 ### 9-4. 캡슐 (JAM 2.0) — 마이그레이션 232·233, 티켓 20261018_0052
-운영 로직 5.2·5.4절이 근거다. 2026-10-18 공용 DB에 적용했다(232: 저장·설정·채우기, 233: 열기). 전부 덧붙이기이고 옛 객체의 뜻은 바꾸지 않았다. 새 표는 모두 RLS만 켜고 정책이 없어 service_role만 읽고 쓴다.
+> **폐지 (2026-11-27 사용자 결정, 상위 티켓 20261127_1720)**: 잼을 채워 열면 아이템 배지가 나오던 캡슐은 폐지되고, 챕터를 올리는 일과 아이템 배지 보상은 9-3의 챕터 게이지 구조(`chapter_jam_apply`·`chapter_reward_issue`·`chapter_reward_claim`)로 옮겨졌다. 이 절의 표·함수·원장 사유(`capsule_fill`·`capsule_forfeit` 등)는 **이름을 바꾸지 않고 «기록 보존, 신규 쓰기 중단(전환 배포 때)»**으로 둔다. 아래 서술은 전환 배포 전 DB와 옛 코드의 사실을 적은 기록이고, 전환 배포 때 폐지된다. 새 코드(2026-11-28 확인)는 동기화와 서비스 활동 잼이 캡슐을 채우거나 열지 않는다. 옛 `capsule_pending_rewards`에 저장된 대기 보상만 비워질 때까지 `capsule_claim_pending`으로 같은 규칙대로 지급한다. 표와 기록의 삭제는 안정화 기간 뒤 제거 단계(D)에서 하고, `capsule_opens`·`capsule_unseen_results`·`capsule_pending_rewards` 세 표는 그때도 보존한다.
+
+당시의 근거는 운영 로직 5.2·5.4절이었고, 그 장은 같은 결정으로 챕터 게이지와 챕터 오름 보상 규칙으로 바뀌었다. 2026-10-18 공용 DB에 적용했다(232: 저장·설정·채우기, 233: 열기). 전부 덧붙이기이고 옛 객체의 뜻은 바꾸지 않았다. 새 표는 모두 RLS만 켜고 정책이 없어 service_role만 읽고 쓴다.
 동기화가 캡슐을 저절로 채우고 여는 구조(티켓 20261028_1733, 상위 20261028_1730)는 마이그레이션 300·301이 덧붙였다. 아래 «자동 채움 구조» 소절에 모았다. 인벤토리가 차면 보상을 보류하고 둘째부터 잼이 사라지는 구조(티켓 20261028_1734)는 마이그레이션 302가 덧붙였고, «자동 채움 구조»와 «capsule_pending_rewards»·«jam_forfeit_weekly» 소절에 모았다. 232·233·234의 옛 객체와 옛 열은 그대로이고, 프로덕션 main이 옛 함수를 쓰기 때문에 지우지 않았다. 그중 옛 채우기·열기 함수와 챕터 점수 표는 U11 3회(마이그레이션 305)가 지웠고, 나머지 옛 객체의 정리는 후속 티켓 20261031_0131이 이어 받는다.
 
 #### capsule_policy
-한 행 싱글톤(`id = 1`). 칸과 기본값: `guaranteed_count` 1, `bonus_count` 1, `bonus_probability` 0.2, `other_tribe_probability` 0.2, `rarity_common`/`_rare`/`_epic`/`_mystic` 70/22/6/2(합계 100, DB 제약 `capsule_policy_rarity_sum_100`), `pity_epic_threshold` 15(보정 1), `pre_quest_fill_amount` 5, `pre_quest_unlock_required` 5(챕터가 없는 동안의 캡슐에서 반드시 나오는 잠긴 아이템 배지를 여는 데 필요한 양. 가입 즉시 챕터 1이 되므로 실제로는 옛 유저·시작 실패 때만 쓰인다). 이 칸은 어드민에서 편집하지 않는 자리값이다: 비용은 304 트리거가 정하고, 열은 `inventory_items_lock_consistent` 제약 때문에 남는다. Common 연속 보정(10번)과 잠길 확률은 동기화와 합산하는 값이라 `jam_policy`의 것을 그대로 쓴다. 코드는 `src/lib/capsule/policy.ts`의 `getCapsulePolicy`로 읽고, 조회 실패·비정상 칸은 기본값(`DEFAULT_CAPSULE_POLICY`)으로 대체하고 로그를 남긴다(등급 확률 네 칸은 묶음 단위). 기본값을 바꾸면 이 상수도 같은 티켓에서 함께 바꾼다. 편집 화면은 어드민 «밸런스 설정»의 «캡슐» 구역이다(`/admin/balance`, 티켓 20261022_1132 2회, [ADMIN_PRD.md](admin-ui/ADMIN_PRD.md) §5-9). 열한 칸 가운데 `pre_quest_unlock_required`를 뺀 열 칸을 그 구역에서 편집하고 저장하면 `updated_at`을 직접 올린다(갱신 트리거가 없다). 이 가운데 확률 안내 페이지가 읽는 칸(`pre_quest_*` 두 칸 제외 아홉 칸, `lib/probability/disclosure.ts`의 `CAPSULE_COLUMNS`)을 바꾸면 저장 전 확인창이 뜬다.
+한 행 싱글톤(`id = 1`). 칸과 기본값: `guaranteed_count` 1, `bonus_count` 1, `bonus_probability` 0.2, `other_tribe_probability` 0.2, `rarity_common`/`_rare`/`_epic`/`_mystic` 70/22/6/2(합계 100, DB 제약 `capsule_policy_rarity_sum_100`), `pity_epic_threshold` 15(보정 1), `pre_quest_fill_amount` 5, `pre_quest_unlock_required` 5(챕터가 없는 동안의 캡슐에서 반드시 나오는 잠긴 아이템 배지를 여는 데 필요한 양. 가입 즉시 챕터 1이 되므로 실제로는 옛 유저·시작 실패 때만 쓰인다). 이 칸은 어드민에서 편집하지 않는 자리값이다: 비용은 304 트리거가 정하고, 열은 `inventory_items_lock_consistent` 제약 때문에 남는다. Common 연속 보정(10번)과 잠길 확률은 동기화와 합산하는 값이라 `jam_policy`의 것을 그대로 쓴다. 코드는 `src/lib/capsule/policy.ts`의 `getCapsulePolicy`로 읽고, 조회 실패·비정상 칸은 기본값(`DEFAULT_CAPSULE_POLICY`)으로 대체하고 로그를 남긴다(등급 확률 네 칸은 묶음 단위). 기본값을 바꾸면 이 상수도 같은 티켓에서 함께 바꾼다. 편집 화면이던 어드민 «밸런스 설정»의 «캡슐» 구역(`/admin/balance`, 티켓 20261022_1132 2회)은 티켓 20261127_1742(C10b)에서 걷었다. 옛 구역은 열한 칸 가운데 `pre_quest_unlock_required`를 뺀 열 칸을 편집하고 저장하면 `updated_at`을 직접 올렸다(갱신 트리거가 없다). 그 가운데 확률 안내 페이지가 읽던 칸(`pre_quest_*` 두 칸 제외 아홉 칸)을 바꾸면 저장 전 확인창이 떴다. 이 표는 전환 배포 때 폐지되며 기록으로 보존한다. 챕터 오름 보상의 등급 확률·다른 트라이브 확률·Epic 보정은 `chapter_reward_policy`(9-3)가 대신 읽는다(옛 값 70/22/6/2와 달리 30/40/22/8, 다른 트라이브 확률 0.2와 보정 15는 같다).
 
 #### capsule_chapter_costs
 `chapter_no`(PK)와 챕터별 숫자 세 가지, `updated_at`.
@@ -1412,25 +1450,25 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 | `advance_count` | 이 챕터에서 캡슐이 100%에 닿은 횟수가 이만큼이 되면 다음 챕터로 오른다. INTEGER, NULL 허용, CHECK 1 이상(마이그레이션 300) | 6 / 7 / 7 / 8 / 9 / 9 / 10 / 11 / 12 / NULL (챕터 10은 NULL) | `capsule_auto_fill`(302부터. 301까지는 `capsule_open_counted`) |
 
 - 챕터가 표의 마지막보다 높으면 마지막 행의 양을 쓴다(`fill_amount_v2`는 값이 있는 마지막 행).
-- 앱은 이 표를 직접 읽지 않는다. 읽는 쪽은 위 DB 함수와 어드민 «밸런스 설정» 화면뿐이다.
-- 편집 화면은 어드민 «밸런스 설정»의 «캡슐» 구역이다(티켓 20261022_1132 2회, 20261028_1733 4회): **값만 바꾸고 챕터 번호를 늘리거나 줄이지 않으며**(챕터 더하기는 7-2), 행마다 `updated_at`이 따로 있어 저장은 바뀐 행만 «읽은 수정 시각이 같을 때» 갱신한다. 한 챕터의 여러 칸을 함께 바꾸면 그 행 갱신 한 번으로 쓴다. 화면은 챕터 1~10만 다룬다.
+- 앱은 이 표를 직접 읽지 않는다. 읽는 쪽은 위 DB 함수와 어드민 «밸런스 설정» 화면뿐이었다. 전환 배포 때 폐지되며 기록으로 보존한다. 챕터별 필요량은 `chapter_definitions.required_jam`(9-3, 값은 `fill_amount_v2 × advance_count`)이 대신한다.
+- 편집 화면이던 어드민 «밸런스 설정»의 «캡슐» 구역은 티켓 20261127_1742(C10b)에서 걷었다(티켓 20261022_1132 2회, 20261028_1733 4회). 옛 구역은 **값만 바꾸고 챕터 번호를 늘리거나 줄이지 않으며**(챕터 더하기는 7-2), 행마다 `updated_at`이 따로 있어 저장은 바뀐 행만 «읽은 수정 시각이 같을 때» 갱신한다. 한 챕터의 여러 칸을 함께 바꾸면 그 행 갱신 한 번으로 쓴다. 화면은 챕터 1~10만 다룬다.
 - 변경 이력의 칸 이름: `chapter:3`(`fill_amount`), `fill_v2:3`(`fill_amount_v2`), `advance:3`(`advance_count`). `advance:N`은 챕터 1~9만 있다. 챕터 10의 `advance_count`는 NULL이 정상이라 화면이 읽지도 쓰지도 않는다.
 - 화면이 읽을 때 `fill_amount`·`fill_amount_v2` 값이 숫자가 아니거나, 챕터 1~9의 `advance_count`가 숫자가 아니면 기본값으로 바꿔 보이지 않고 구역 전체가 읽기 오류가 된다.
 
 #### user_capsules
-유저당 한 행(`user_id` PK). `required`(필요량, 캡슐이 생길 때 정해 고정), `filled`(채운 양, 0~`required`), `chapter_no`(만들 때의 챕터, NULL이면 챕터 전), `alert_stage`(SMALLINT NOT NULL DEFAULT 0, CHECK 0·70·80·90 — 지금 캡슐에서 마지막으로 알린 채움 단계. 보류가 하나일 때 채움이 단계에 처음 닿으면 `capsule_auto_fill`이 올리고, 캡슐이 열리거나 보류로 옮겨지면 0으로 돌린다. 마이그레이션 302), `created_at`, `updated_at`. 처음 필요할 때 만든다(지연 생성).
+(기록 보존, 신규 쓰기 중단: 전환 배포 때.) 유저당 한 행(`user_id` PK). `required`(필요량, 캡슐이 생길 때 정해 고정), `filled`(채운 양, 0~`required`), `chapter_no`(만들 때의 챕터, NULL이면 챕터 전), `alert_stage`(SMALLINT NOT NULL DEFAULT 0, CHECK 0·70·80·90 — 지금 캡슐에서 마지막으로 알린 채움 단계. 보류가 하나일 때 채움이 단계에 처음 닿으면 `capsule_auto_fill`이 올리고, 캡슐이 열리거나 보류로 옮겨지면 0으로 돌린다. 마이그레이션 302), `created_at`, `updated_at`. 처음 필요할 때 만든다(지연 생성).
 
 #### capsule_opens
-열 때마다 한 줄(append-only): `opened_at`, `chapter_no`, `required`, `filled`, `items`(나온 개체 목록 JSONB). 캡슐 연 횟수는 이 표로 센다. `capsule_open`이 열 때마다 한 줄 쓰고, 보류를 받는 `capsule_claim_pending`도 한 줄 쓴다(챕터와 채운 양은 보류에 남은 값).
+(기록 보존, 신규 쓰기 중단: 전환 배포 때. 옛 대기 보상을 받는 `capsule_claim_pending`만 비워질 때까지 한 줄씩 더 쓴다. 제거 단계(D)에서도 보존한다.) 열 때마다 한 줄(append-only): `opened_at`, `chapter_no`, `required`, `filled`, `items`(나온 개체 목록 JSONB). 캡슐 연 횟수는 이 표로 센다. `capsule_open`이 열 때마다 한 줄 쓰고, 보류를 받는 `capsule_claim_pending`도 한 줄 쓴다(챕터와 채운 양은 보류에 남은 값).
 
 #### capsule_unseen_results
-동기화 중 저절로 열린 캡슐 결과 가운데 유저가 아직 보지 않은 것(마이그레이션 300, 티켓 20261028_1732). `id`(uuid PK), `user_id`(`users(id)` FK, 삭제 시 CASCADE), `payload`(JSONB, 기본 `{}`), `created_at`, `seen_at`(NULL이면 아직 보지 않음). `user_id`의 `seen_at IS NULL` 부분 인덱스. RLS만 켜고 정책이 없어 service_role만 읽고 쓴다.
+(기록 보존, 이미 새 행을 쓰지 않는다. 제거 단계(D)에서도 보존한다.) 동기화 중 저절로 열린 캡슐 결과 가운데 유저가 아직 보지 않은 것(마이그레이션 300, 티켓 20261028_1732). `id`(uuid PK), `user_id`(`users(id)` FK, 삭제 시 CASCADE), `payload`(JSONB, 기본 `{}`), `created_at`, `seen_at`(NULL이면 아직 보지 않음). `user_id`의 `seen_at IS NULL` 부분 인덱스. RLS만 켜고 정책이 없어 service_role만 읽고 쓴다.
 - **새 행을 쓰지 않는다**(티켓 20261106_1028, 합친 연출 제거). 이전에는 한 동기화에서 자동으로 열린 캡슐이 하나라도 있으면 `runSyncCapsuleAutoFill`이 한 건을 썼다. 표와 옛 행, 읽기·«봤어요» 라우트는 그대로 두고 정리는 후속 티켓이다. 아래 `payload` 모양은 남아 있는 옛 행을 읽을 때의 기준이다.
 - `payload`는 `{ version: 1, events: [...] }`이다. `events`는 열린 순서 그대로이고, 하나가 캡슐 열기 하나다: `openId`, `items`(나온 개체. 잠긴 개체는 이름·그림 없이 등급과 여는 데 필요한 양), `next`(열자마자 생긴 다음 캡슐), `chapterNo`(횟수를 센 챕터, 센 게 없으면 null), `reachedChapters`(이번 열기로 오른 챕터 번호, 없으면 빈 배열), `chapterCount`(센 뒤의 횟수, 오르면 0, 센 게 없으면 null).
 - 화면 쪽은 티켓 20261028_1740(U9)이 구현했으나 티켓 20261106_1028에서 걷었다. 앱 레이아웃과 화면은 이 표를 읽지 않는다. 읽기 라우트는 남아 있고 그 동작은 다음과 같다. 읽기는 `lib/capsule/unseen.ts`의 `readUnseenCapsuleResult`(`GET /api/capsule/unseen`)이고, `seen_at IS NULL`인 행을 오래된 순서로 최대 50건 읽어 이벤트를 하나로 합친다. 깨진 행은 건너뛴다. 챕터 배지는 합친 `reachedChapters`에 해당하는 것 가운데 유저가 이미 받은 것만 싣는다. «봤어요»(`POST /api/capsule/unseen/seen`)가 읽어 간 행의 `seen_at`을 채운다.
 
 #### capsule_pending_rewards
-인벤토리 빈칸이 모자라 보류한 캡슐 보상(표는 마이그레이션 300, 쓰는 함수는 302, 티켓 20261028_1734). `id`(uuid PK), `user_id`(`users(id)` FK, 삭제 시 CASCADE), `slot`(SMALLINT, CHECK 1·2), `chapter_no`(INTEGER, NULL이면 챕터 전), `fill_amount`(INTEGER, CHECK 1 이상 — 보류될 때 캡슐의 필요량), `reached_at`(100%에 닿은 시각, 기본 `now()`), `UNIQUE (user_id, slot)`. 아이템 칸이 없다: 받을 때 추첨한다. RLS만 켜고 정책이 없어 service_role만 읽고 쓴다.
+(기록 보존, 새 줄을 만들지 않는다: 전환 배포 때. 이미 저장된 줄은 비워질 때까지 같은 규칙으로 지급한다. 챕터 오름 보상의 대기는 `chapter_reward_grants`가 맡는다. 제거 단계(D)에서도 보존한다.) 인벤토리 빈칸이 모자라 보류한 캡슐 보상(표는 마이그레이션 300, 쓰는 함수는 302, 티켓 20261028_1734). `id`(uuid PK), `user_id`(`users(id)` FK, 삭제 시 CASCADE), `slot`(SMALLINT, CHECK 1·2), `chapter_no`(INTEGER, NULL이면 챕터 전), `fill_amount`(INTEGER, CHECK 1 이상 — 보류될 때 캡슐의 필요량), `reached_at`(100%에 닿은 시각, 기본 `now()`), `UNIQUE (user_id, slot)`. 아이템 칸이 없다: 받을 때 추첨한다. RLS만 켜고 정책이 없어 service_role만 읽고 쓴다.
 - 유저당 최대 2줄이다(slot 1·2). 줄을 만드는 곳은 `capsule_hold_reward`(가장 낮은 빈 slot), 지우는 곳은 `capsule_claim_pending`(받은 줄)이다. 줄을 바꾸는 두 함수는 캡슐 행을 먼저 잠가 직렬화된다.
 - 받는 순서는 `reached_at`, `slot` 순(오래된 것부터)이다. 이 순서는 호출하는 앱(`lib/capsule/claim.ts`)이 정한다. 함수는 넘겨받은 줄을 받는다.
 
@@ -1438,9 +1476,9 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 받을 수 없는 동안 사라진 잼의 주 단위 합(마이그레이션 302, `security_invoker`). `jam_transactions`에서 `reason = 'capsule_forfeit'`인 줄만 센다. 칸: `week_start_kst`(DATE, 그 주 월요일 KST), `user_count`(INTEGER, 그 주에 잼이 사라진 유저 수), `forfeited_amount`(BIGINT, 사라진 양의 합, 양수). `anon`·`authenticated`는 읽을 수 없고 service_role만 읽는다. 읽는 코드와 어드민 화면은 아직 없다. 2026-11-05부터 잼이 사라지지 않아 새 값은 0이다. 목표 수치는 두지 않는다(오픈 뒤 4주 관찰).
 
 #### user_drop_state.capsule_epic_miss
-새 칸(INTEGER, 기본 0). Epic 이상이 나오지 않은 채 연 횟수(보정 1). `pity_epic_threshold` 이상이면 다음 캡슐은 Epic 이상이고, Epic 이상이 나오면 0이 된다. `capsule_open`이 갱신한다.
+새 칸(INTEGER, 기본 0). Epic 이상이 나오지 않은 채 연 횟수(보정 1). `pity_epic_threshold` 이상이면 다음 캡슐은 Epic 이상이고, Epic 이상이 나오면 0이 된다. `capsule_open`이 갱신한다. 전환 배포 때 캡슐이 폐지돼도 이 열은 그대로 두고, 챕터 오름 보상 지급 함수 `chapter_reward_claim`이 같은 열을 «Epic 이상이 없던 보상 횟수»(보정 1)로 이어서 갱신한다(9-3).
 
-> 캡슐 변경은 세 RPC(SECURITY DEFINER, service_role 전용, `authenticated` 실행 권한 없음)로만 처리한다.
+> 캡슐 변경은 세 RPC(SECURITY DEFINER, service_role 전용, `authenticated` 실행 권한 없음)로만 처리한다. 이 함수들은 전환 배포 때 폐지되며(신규 쓰기 중단) 이름은 바꾸지 않는다.
 > - `capsule_get_or_create(p_user_id) → user_capsules`: 없으면 그때의 챕터(`user_chapters.chapter_no`)로 필요량을 정해 만든다. 챕터가 없으면 `pre_quest_fill_amount`다. 필요량은 이후 챕터가 올라도 바뀌지 않는다.
 > - (마이그레이션 305에서 지웠다) `capsule_fill(p_user_id, p_amount DEFAULT NULL) → jsonb`: 이용 정지 중이면 `user_suspended`로 거절하고, 캡슐 행을 잠근 뒤 `already_full`, `invalid_amount`, `exceeds_remaining`, `insufficient_jam` 순으로 검사한다. 기본값은 남은 양이고 가진 잼이 모자라면 가진 만큼 채운다. `jam_apply(capsule_fill, 음수)` 한 줄과 `filled` 갱신이 한 트랜잭션이다. 성공하면 `applied`·`required`·`filled`·`remaining`·`balance`를 돌려준다.
 > - `capsule_open(p_user_id, p_items JSONB) → jsonb`(233): 추첨은 앱이 하고 이 함수는 정해진 결과를 한 트랜잭션으로 확정한다. 순서는 이용 정지 확인(`user_suspended`) → 항목 검사(`invalid_items`, 항목 수는 0 이상 `guaranteed_count + bonus_count` 이하) → 캡슐 행 잠금과 가득 참 확인(`not_full`) → 인벤토리 행 잠금과 빈칸 확인(`inventory_not_found`, `insufficient_slots`와 지금 빈칸 `free`·필요한 빈칸 `needed`) → 개체마다 `grant_inventory_item_locked`와 `item_issue_log`(route `capsule`) → 보정 카운터(`common_streak`는 받은 순서대로, `capsule_epic_miss`는 Epic 이상이 있으면 0, 없으면 +1) → `capsule_opens` 한 줄 → 캡슐 행을 지우고 `capsule_get_or_create`로 다음 캡슐 생성(그때의 챕터로 필요량 고정). 항목은 `{badge_id, rarity, rolled_rarity?, locked, lock_reason, unlock_required}`이고, 성공하면 `openId`·`itemIds`·`items`(`inventoryItemId`, `badgeId`, `rarity`, `locked`, `serialNumber`)·`next`(`required`, `filled`)를 돌려준다. 한 단계라도 실패하면 전체가 되돌려진다. 되돌림은 함수만 지우며 이미 연 기록과 지급된 개체는 남는다.
@@ -1448,6 +1486,7 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 > - 채운 잼은 되돌리지 않는다. 마이그레이션을 되돌리면 원장(`jam_transactions`)의 `capsule_fill` 줄은 남지만 그 잼은 지갑으로 돌아오지 않는다.
 
 #### 자동 채움 구조 — 마이그레이션 300·301·302, 티켓 20261028_1732·1733·1734 (운영 로직 5.2·12.2절)
+(옛 구조의 기록이다. 이 소절의 함수는 전환 배포 때 폐지되며 신규 쓰기를 멈춘다. 챕터를 올리는 새 구조는 9-3의 `chapter_jam_apply`다.)
 300이 새 열과 표를 더하고(이 구조가 쓰는 것은 `capsule_chapter_costs.fill_amount_v2`·`advance_count`, `user_chapters.capsule_full_count`, `capsule_unseen_results`다. 300의 나머지 표와 열은 U4~U6이 쓴다), 301이 아래 함수 셋을 더한다. 둘 다 공용 DB에 적용했다. 302(티켓 20261028_1734)는 `capsule_auto_fill`·`capsule_open_counted`를 같은 시그니처로 교체하고 새 함수 `capsule_hold_reward`·`capsule_claim_pending`, 열 `user_capsules.alert_stage`, 뷰 `jam_forfeit_weekly`, 알림 종류 값 2개(`capsule_nearly_full`·`capsule_jam_blocked`)를 더했고 2026-10-29에 공용 DB에 적용했다(적용 기록은 티켓 20261028_1734 1회차). 옛 함수(`capsule_next_required`·`capsule_get_or_create`·`capsule_fill`·`capsule_open`·`jam_apply`)의 인자와 동작은 바뀌지 않았다. 새 함수는 `SECURITY DEFINER`·`search_path=public`이고 service_role만 실행한다(`authenticated`·`anon` 실행 불가).
 - `capsule_next_required_v2(p_user_id) → (required, chapter_no)`: 새 캡슐의 필요량. 챕터가 없으면 `capsule_policy.pre_quest_fill_amount`, 있으면 그 챕터의 `fill_amount_v2`, 그 챕터 행에 값이 없으면 값이 있는 마지막 행의 `fill_amount_v2`.
 - `capsule_auto_fill(p_user_id) → jsonb {ok, applied, required, filled, full, balance, chapterNo, forfeited, pendingCount, alertStage, reachedChapters, chapterCount}`(302에서 교체, 322와 323에서 다시 교체. 301의 앞 일곱 키는 그대로): 이용 정지 확인 → 캡슐 행 잠금 → **보류 줄이 1건 이상이면 지갑·캡슐·챕터 횟수를 바꾸지 않고 `applied = 0`, `pendingCount = 보류 수`로 돌려준다(323, 서버 코드가 `inventory_blocked`로 멈춘다)** → `filled = 0`이면 필요량을 v2로 맞춤 → «지갑 잔액과 남은 양 중 작은 만큼» `jam_apply(-n, 'capsule_fill')`로 빼고 `filled`를 올린다. 이번 호출로 `filled`가 `required`에 처음 닿으면 챕터 횟수 +1과 오름 판정을 하고 오른 챕터를 `reachedChapters`(빈 배열 또는 1개)로 돌려준다(챕터가 없는 상태의 캡슐은 세지 않고, `advance_count`가 NULL이거나 다음 챕터 정의가 없으면 횟수만 올리고 멈춘다). 지갑을 소멸시키지 않고 알림 단계를 올리지 않는다(322부터 `forfeited`는 0, `alertStage`는 null로 고정, 옛 호출부가 키 이름으로 읽기 때문에 키를 남겼다). 한 번에 캡슐 하나만 채운다. 잔액이 0이면 `applied = 0, full = false`로 정상 반환한다(반복의 종료 신호다). `chapterCount`는 호출이 끝난 시점의 `capsule_full_count`다.
@@ -1455,14 +1494,14 @@ append-only 원장. `amount`는 늘어난 양 +, 쓴 양 -, 0 불가. `reason` 5
 - `capsule_hold_reward(p_user_id) → jsonb {ok, slot, pendingCount, blockedNow, next{required, filled, chapterNo}}`(302, 새 함수): 이용 정지 확인(`user_suspended`) → 캡슐 행 잠금 → 가득 차지 않았으면 `not_full` → 보류가 이미 2개이면 `pending_full` → 가득 찬 캡슐을 `capsule_pending_rewards`의 가장 낮은 빈 slot에 옮기고(`chapter_no`, `fill_amount = required`, `reached_at = now()`) 캡슐을 v2의 새 캡슐로 바꾼다(`filled = 0`, `alert_stage = 0`). `blockedNow`는 이 호출 전 보류 1개에서 호출 뒤 2개가 된 경우만 true다(잼을 받을 수 없게 된 순간의 표식).
 - `capsule_claim_pending(p_user_id, p_pending_id, p_items jsonb) → jsonb {ok, openId, itemIds, items, pendingCount}`(302, 새 함수): 보류 한 줄을 받는다. 이용 정지 확인 → 항목 검사(`invalid_items`, `capsule_open`과 같다) → 캡슐 행 잠금 → 보류 줄 잠금(없으면 `pending_not_found`) → 인벤토리 잠금(`inventory_not_found`) → 빈칸이 `guaranteed_count + bonus_count`보다 적으면 아무것도 바꾸지 않고 `insufficient_slots`(`free`, `needed`) → 충분하면 `capsule_open`과 같은 방식으로 지급하고 `item_issue_log`(route `capsule`)·`user_drop_state`·`capsule_opens`(챕터와 채운 양은 보류의 값)를 쓰고 그 보류 줄을 지운다. 캡슐 자체(`filled`, `alert_stage`)는 바꾸지 않는다. `pendingCount`는 남은 보류 수다.
 
-앱 쪽 구현:
+앱 쪽 구현(옛 구조의 기록이다. 새 코드는 동기화·서비스 활동 잼이 아래 `runSyncCapsuleAutoFill`을 부르지 않고 챕터 진행값에 더한다. `lib/capsule/auto-fill.ts`·`open.ts`·`sync-auto-fill.ts`는 부르는 곳이 없어 제거 단계(D)에서 지운다. 대기 보상 지급 `settle-pending.ts`·`claim.ts`와 막힘 판정 `receive-block.ts`는 전환 배포 뒤에도 쓴다):
 - `lib/capsule/auto-fill.ts`의 `runCapsuleAutoFill`(던지지 않는 쪽)·`runCapsuleAutoFillOrThrow`: 한 라운드에 `capsule_auto_fill`을 부르고, `reachedChapters`가 있으면 `processChapterRise`(소식·피드·챕터 배지 판정)를 잇고, 가득 찼으면 «열기 또는 보류»를 한다. 보류가 이미 있으면 열기를 시도하지 않고 `capsule_hold_reward`로 보류하고, 없으면 `openCapsule({ counted: true })`를 시도해 `insufficient_slots`일 때만 보류한다. 그 밖의 `CapsuleError`(`no_tribe` 등)는 오류가 아닌 `blocked` 멈춤이고 채운 잼은 캡슐에 남는다. 최대 50라운드(`CAPSULE_AUTO_FILL_MAX_ROUNDS`)이고 멈춤 사유는 `wallet_empty`·`blocked`·`suspended`·`max_rounds`·`error`다. 보류가 2개이면 DB가 지갑을 소멸시키고 `applied = 0`으로 돌아와 `wallet_empty`로 멈춘다. 결과에는 `holds`·`forfeitedTotal`·`alerts`(가득 차지 않은 응답의 `alertStage`만)·`blockedNow`가 더해졌다. 가득 찬 채 남은 캡슐은 다음 라운드의 `capsule_auto_fill`이 `full = true`로 알려 주므로 맨 앞에서 먼저 처리된다.
 - `lib/capsule/open.ts`의 `openCapsule`: RPC는 `capsule_open_counted` 하나뿐이고(`counted` 옵션과 옛 `capsule_open` RPC·`awardChapterScore('capsule_open')` 분기는 티켓 20261028_1742 1회에서 지웠다) 점수는 세지 않는다. `processChapterRise`는 부르지 않는다(오름 처리는 `auto-fill.ts`가 `reachedChapters`로 부른다). 추첨·RPC 항목 변환·후속 처리는 `rollCapsuleItems`·`toRpcItems`·`recordOpenedItems`로 나뉘어 있고 보류 받기가 같은 추첨을 쓴다.
 - `lib/capsule/claim.ts`의 `claimPendingCapsules`(`POST /api/capsule/claim` 라우트는 티켓 20261105_0105 T5에서 지웠고 지급은 `settle-pending.ts`의 자동 지급만 부른다. 아래 라우트 응답 서술은 옛 동작이다): 이용 정지 확인 → 보류를 `reached_at`·`slot` 순으로 읽기 → 보류마다 추첨 후 `capsule_claim_pending`. `insufficient_slots`에서 멈추고 받은 만큼만 받는다. 라우트는 401, 정지 403(`user_suspended`), 하나도 못 받고 빈칸 모자람 409(`insufficient_slots`, `freeSlots`·`neededSlots`), 받을 보류 없음 409(`no_pending`), `no_tribe`·`capsule_changed` 409, 그 밖은 500이다. 받은 것이 하나 이상이면 응답 뒤에 캡슐 연 횟수 지표를 다시 판정한다.
 - `lib/capsule/sync-auto-fill.ts`의 `runSyncCapsuleAutoFill`: 던지지 않는다. 자동 채움을 돌리고 `opened`·`chapterRose`를 돌려줄 뿐 `capsule_unseen_results`에는 쓰지 않으며(티켓 20261106_1028), 캡슐 소식은 보내지 않는다(옛 `notifyCapsuleAlerts`의 `capsule_jam_blocked`·`capsule_nearly_full` 발송은 티켓 20261105_0105 T5에서 지웠다. 과거 행 표시 기준은 [notification/PRD.md](notification/PRD.md) 53·54번).
 - `lib/strava/sync.ts`: 잼 정산(`settleActivities`) 직후에 `runSyncCapsuleAutoFill`을 부른다. 새 활동이 없는 동기화의 이른 반환 경로에서도 맨 앞에서 부른다. 열린 캡슐이 있으면 그 동기화의 끝 판정에 `chapter_reached`와 `jamTriggersForCapsuleOpen()`을 더하고, 열기 없이 챕터만 오른 동기화(`chapterRose`)에는 `chapter_reached`만 더한다.
 - 중복 방지: 잼 정산은 `jam_apply`의 활동 단위 유일성이 지킨다. 자동 채움은 지갑 잔액만 쓰므로 같은 동기화를 다시 보내면 잔액이 0이라 아무 일도 하지 않는다. 원장의 등식은 `받은 잼(+) = 캡슐에 채운 양(−, capsule_fill) + 소멸한 양(−, capsule_forfeit) + 지금 지갑`이다(회수 `admin_deduct`는 따로 뺀다).
-- 대기 보상의 규칙(한 캡슐분, 먼저 추첨한 결과 저장, 칸이 비면 자동 지급)은 운영 로직 5.2절이 원천이고 이 문서는 DB 쪽 사실만 둔다. 보류 줄은 마이그레이션 323이 더한 `drawn_items`(JSONB)에 먼저 뽑은 결과를 담고, 저장 함수는 `capsule_hold_rolled`(323), 지급 함수는 `capsule_claim_pending`(324에서 저장된 항목으로 지급하고 빈칸 ≥ 항목 수일 때만 지급)이다. `capsule_hold_reward`(302)는 옛 함수로 남아 있다. 이용 정지 중에는 `capsule_auto_fill`·`capsule_hold_rolled`·`capsule_claim_pending`이 모두 `user_suspended`로 거절된다.
+- 대기 보상의 규칙(한 건씩, 먼저 추첨한 결과 저장, 칸이 비면 자동 지급. 옛 구조는 한 캡슐분이었고 챕터 오름 보상의 대기가 같은 규칙을 이어받았다. 9-3의 `chapter_reward_grants`)은 운영 로직 5.2절이 원천이고 이 문서는 DB 쪽 사실만 둔다. 보류 줄은 마이그레이션 323이 더한 `drawn_items`(JSONB)에 먼저 뽑은 결과를 담고, 저장 함수는 `capsule_hold_rolled`(323), 지급 함수는 `capsule_claim_pending`(324에서 저장된 항목으로 지급하고 빈칸 ≥ 항목 수일 때만 지급)이다. `capsule_hold_reward`(302)는 옛 함수로 남아 있다. 이용 정지 중에는 `capsule_auto_fill`·`capsule_hold_rolled`·`capsule_claim_pending`이 모두 `user_suspended`로 거절된다.
 - 옛 점수 장부는 쓰기를 모두 멈췄다: `lib/jam/settlement.ts`(모은 잼)와 `counted` 열기(캡슐 열기)는 티켓 20261028_1733에서, 나머지 열 곳은 서비스 활동 잼 지급으로 바뀌며(티켓 20261028_1735) 멈췄다(위 9-3 상태 표시). 서비스 활동 잼을 받은 직후의 채움은 같은 `runSyncCapsuleAutoFill`이고, 같은 유저의 자동 채움이 이미 돌고 있는 프로세스에서는 안쪽 호출을 건너뛴다(`lib/capsule/auto-fill.ts`의 유저별 잠금, 멈춤 사유 `busy`).
 
 ---
@@ -1528,7 +1567,7 @@ FK 제약도 걸지 않는다 — `strava_activities` 적재보다 이벤트 기
 - **정지 기간 활동은 정산하지 않는다**: `processFetchedActivities`가 정지 구간을 한 번 읽어 활동 `start_date`가 구간 안이면 `filter_reason = 'suspended'`로 기록만 한다(풀린 뒤 동기화해도 같다).
 - **보류 받기(`POST /api/strava/pending-items`)도 막는다**(403). 보류 조회(GET)와 내 기록 보기는 막지 않는다.
 - 조회가 실패하면 «정지 아님»으로 보지 않고 던진다(동기화·받기를 하지 않는다).
-- 캡슐·믹스·드랍·픽업·미션 참가는 각 묶음이 같은 `assertNotSuspended`를 연결한다. 정지 유저를 미션 순위에서 빼는 일은 묶음 5가 한다.
+- 캡슐(전환 배포 때 폐지된다)·믹스·드랍·픽업·미션 참가는 각 묶음이 같은 `assertNotSuspended`를 연결한다. 챕터 진행값 적립(`chapter_jam_apply`)과 챕터 오름 보상 지급(`chapter_reward_issue`·`chapter_reward_claim`)은 DB 함수 안에서 이용 정지를 확인해 거절한다(`user_suspended`). 정지 유저를 미션 순위에서 빼는 일은 묶음 5가 한다.
 - **어드민 «이용 정지» 탭**(`/admin/abusing?tab=suspensions`)이 정지를 걸고 푼다: `lib/suspension/suspension-write.ts`의 `suspendUser`(까닭 앞뒤 공백 제거 뒤 빈 값이면 `reason_required`, 없는 유저 `user_not_found`, 진행 중 정지가 있으면 부분 유니크 위반을 `already_suspended`)와 `liftSuspension`(진행 중 줄의 `lifted_at`·`lifted_by`·`lift_note`를 채움, 이미 풀렸거나 없으면 `not_suspended`). API는 `/api/admin/suspensions`(GET 목록, POST 걸기)·`/api/admin/suspensions/[id]`(PATCH 풀기)이며 어드민만 부를 수 있다(400·404·409). 이력 조회는 `lib/admin/suspension-list.ts`다.
 - **유저 목록의 제재 표시·«제재 중» 필터와 어드민 홈 «유효 제재 수»**는 `user_suspensions`의 진행 중 줄(`lifted_at IS NULL`)을 기준으로 한다. 옛 `user_shadow_bans`는 읽지 않는다.
 - **홈 상단 배너**: 정지 중인 유저의 홈 맨 위(인사말 줄 위)에 사유 전문·정지일·결과 설명·«문의하기»(→ `/voc`)를 그린다(`app/(main)/SuspensionBanner.tsx`, 값은 홈 page.tsx가 `lib/suspension/home-banner.ts`로 읽는다). 조회가 실패하면 홈은 열고 배너만 뺀다. 동기화·보류 받기가 403 `user_suspended`를 받으면 일반 실패가 아니라 `d.suspension.syncBlocked`·`pendingBlocked` 안내 토스트(info)를 낸다. 정지 중에도 로그인, 프로필·배지·인벤토리·컬렉션 보기, 문의는 막지 않는다.

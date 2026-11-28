@@ -346,10 +346,10 @@ badge-engine 밖의 세 번째 평가 경로.
 
 | 키 | 값 | 세는 것 | 판정 시점 |
 |---|---|---|---|
-| `capsule_open_count` | 정수 ≥1 | **퇴역 키(새로 고를 수 없고 옛 행만 평가, 티켓 20261127_1743)** — 어드민 폼의 새 입력 칸에서 빠졌고 옛 행의 값·평가는 그대로다. 캡슐을 연 횟수. `capsule_opens` 행 수 | 동기화 자동 채움의 열기 뒤(`syncStravaActivities`, 옛 `POST /api/capsule/open`은 티켓 20261028_1742 1회에서 지움) |
+| `capsule_open_count` | 정수 ≥1 | **퇴역 키(2026-11-28, 새로 고를 수 없고 옛 행만 평가, 티켓 20261127_1743)** — 캡슐 폐지(2026-11-27 사용자 결정, 상위 티켓 20261127_1720)로 어드민 폼의 새 입력 칸에서 빠졌고 옛 행의 값·평가는 그대로다. 캡슐을 연 횟수. `capsule_opens` 행 수. 이 키를 쓰던 J8-1 «봉투 속 한 장» 계열 배지 5개는 2026-11-28 마이그레이션 370으로 비활성(소프트 삭제)했다(티켓 20261127_1744) | 옛 동기화 자동 채움의 열기 뒤(옛 `POST /api/capsule/open`은 티켓 20261028_1742 1회에서 지움). 동기화는 챕터 게이지 승급 전환(티켓 20261127_1729) 뒤 이 지표를 더 판정하지 않는다(`strava/sync.ts` 주석) |
 | `locked_item_open_count` | 정수 ≥1 | 잠긴 아이템 배지를 연 횟수. `inventory_item_events`의 `unlocked` 행 수 | `POST /api/inventory/items/[itemId]/open` 성공 뒤 `after()` |
 | `locked_item_pickup_count` | 정수 ≥1 | 픽업 **당시 잠겨 있던 서로 다른 개체** 수. 자기 드랍 제외, 같은 개체는 1. 「당시 잠김」은 기록이 없어 개체의 현재 `locked`와 `unlocked_at`·`poi_drops.picked_up_at`으로 가린다(잠김은 한 번 열면 되돌아오지 않는다) | 픽업 성공 뒤 줍는 사람 |
-| `other_tribe_item_kinds_count` | 정수 ≥1 | 지금 가진 개체(`inventory_id`가 내 인벤토리, `destroyed_at` 없음) 가운데 내 소속과 다른 트라이브 배지의 서로 다른 종류 수. 잠긴 개체도 센다. 내 소속이나 배지의 트라이브가 없으면 세지 않는다 | 캡슐 열기·픽업·믹스 성공 뒤 |
+| `other_tribe_item_kinds_count` | 정수 ≥1 | 지금 가진 개체(`inventory_id`가 내 인벤토리, `destroyed_at` 없음) 가운데 내 소속과 다른 트라이브 배지의 서로 다른 종류 수. 잠긴 개체도 센다. 내 소속이나 배지의 트라이브가 없으면 세지 않는다 | 픽업·믹스 성공 뒤(옛 캡슐 열기 뒤 판정은 캡슐 폐지로 더는 일어나지 않는다. 챕터 오름 보상 지급 뒤 판정은 미확인) |
 | `cross_tribe_combine_success_count` | 정수 ≥1 | 믹스 성공 기록 중 재료가 `badges.tribe_id` 기준 2개 이상 트라이브에 걸친 행 수 | `POST /api/combine` 성공 뒤 |
 | `jam_total_earned` | 정수 ≥1 | 지금까지 모은 잼. `jam_wallets.total_earned`(가진 양이 아니다)에 `jam_service_daily.amount` 전체 합(서비스 활동 잼)을 더한다. 소멸한 잼은 세지 않는다 | 동기화 끝, 서비스 활동 잼 지급 직후 |
 | `jam_weekly_earned` | 정수 ≥1 | 월~일(KST) 한 주에 모은 잼의 역대 최고 주 값. `jam_daily_earned`와 `jam_service_daily`를 날짜별로 더한 뒤 주별로 합산(`kstWeekStartKey`) | 동기화 끝, 서비스 활동 잼 지급 직후 |
@@ -445,7 +445,7 @@ JAM!을 "달리기·자전거·트레일러닝·등산·걷기"와 나란한 분
 |---|---|---|
 | 트리거 | Strava 동기화 1회(배치) | `POST /api/follows`(팔로우 성공 직후) · `syncStravaActivities()`(`synced>0`일 때만) · `user_checkin_badge_earns` insert 성공 직후(체크인 배지 발급 직후) · `POST /api/combine`(믹스 결과가 나온 직후) · `POST /api/drops`(드랍 성공 직후, `after()`) · `POST /api/drops/[dropId]/pickup`(픽업 성공 직후, `after()`) · `syncStravaActivities()`의 동기화 끝(새 활동이 있으면 주 키 17개, 새 활동이 없으면 `days_since_signup`) · `POST /api/itembooks/[id]/slot`(장착 성공 직후, `after()`) · `POST /api/capsule/open`·`POST /api/inventory/items/[itemId]/open`(열기 성공 직후, `after()`, 티켓 20261018_1815) |
 | 조건 필드 | `evaluation: 'engine'` — badge-engine이 직접 수치 검사 | `follower_count`/`following_count`/`daily_sync_count`/`daily_sync_streak_days`/`checkin_category_count`/`checkin_badge_count`/`combine_attempt_count`/`combine_success_count`/`combine_fail_count`/`drop_item_count`/`pickup_item_count`/`pickup_from_user_count`/`picked_up_by_user_count`/`mission_complete_count`/`collection_complete_count`/`days_since_signup`/`weekly_active_days`/`same_spot_checkin_days`/`capsule_open_count`/`locked_item_open_count`/`locked_item_pickup_count`/`other_tribe_item_kinds_count`/`cross_tribe_combine_success_count`/`jam_total_earned`/`jam_weekly_earned`/`chapter_reached`/`active_week_streak`/`return_streak_weeks`/`full_week_count`/`full_season_year_count`/`distinct_activity_type_count`/`new_checkin_badge_count`/`checkin_season_year_count`/`dropped_item_picked_up_count`/`jam_week_count`/`jam_week_streak`(+ 보조 키 `signup_recent_active_days`·`active_week_min_days`·`jam_week_min_earned`), `role: 'meta'` + `evaluation: 'external'`(`mission_reward`와 같은 자리) — badge-engine의 `evaluateConditionDetailed`는 이 필드들을 **항상 fail** 처리(measurable 필드 없음) |
-| 실제 평가·발급 | `src/lib/badge-engine/index.ts`의 `evaluateBadgesDetailed()` | `src/lib/badge-engine/usageBadges.ts`의 `evaluateUsageBadges()`(4종)·`evaluateCheckinUsageBadges()`(체크인 2종) · `src/lib/badge-engine/jamActionBadges.ts`의 `evaluateJamActionBadges()`(믹스·드랍·픽업·미션·컬렉션·가입 경과일·활동일·체크인 일수·캡슐·잠긴 개체·다른 트라이브·잼·챕터·활동 기반·체크인·드랍·잼 주 행동 31종, 보조 키 3개 별도) — 모두 §2.2 Step 3-A(등급형 성장 티어)·Step 3-B(레벨형 연속 발급)와 같은 정책을 `issueQualifyingBadges()`로 공유 재구현(선행 배지·교차 게이트·**반복형(`repeat_count`) 미지원** — `isLeveledBadge()` 이진 판정만 써서 등급형/레벨형만 가른다. 저장 시점 가드는 아래 참고, 티켓 20260910_1719·20260914_1725) |
+| 실제 평가·발급 | `src/lib/badge-engine/index.ts`의 `evaluateBadgesDetailed()` | `src/lib/badge-engine/usageBadges.ts`의 `evaluateUsageBadges()`(4종)·`evaluateCheckinUsageBadges()`(체크인 2종) · `src/lib/badge-engine/jamActionBadges.ts`의 `evaluateJamActionBadges()`(믹스·드랍·픽업·미션·컬렉션·가입 경과일·활동일·체크인 일수·캡슐(퇴역 키 `capsule_open_count`)·잠긴 개체·다른 트라이브·잼·챕터·활동 기반·체크인·드랍·잼 주 행동 31종, 보조 키 3개 별도) — 모두 §2.2 Step 3-A(등급형 성장 티어)·Step 3-B(레벨형 연속 발급)와 같은 정책을 `issueQualifyingBadges()`로 공유 재구현(선행 배지·교차 게이트·**반복형(`repeat_count`) 미지원** — `isLeveledBadge()` 이진 판정만 써서 등급형/레벨형만 가른다. 저장 시점 가드는 아래 참고, 티켓 20260910_1719·20260914_1725) |
 | 카운터 원천 | `strava_activities` | `user_follows`(COUNT) · `user_daily_sync_counts`(`increment_daily_sync_count()` RPC로 원자 증가 — `daily_sync_count`·`daily_sync_streak_days` 파생) · `user_checkin_badge_earns` × effective category(카테고리 지표) · `user_checkin_badge_earns` × 이름→id 해석(목록 지표) · `user_combine_success_logs`(성공 기록 행 수·최초 표시 행) · `user_combine_fail_logs`(`fail_reason='no_recipe_match'` 수) · `poi_drops`(`inventory_item_id`가 있는 행의 서로 다른 개체·유저 수) · `user_mission_completions`(행 수) · `user_item_book_completions`·`user_item_book_tier_completions`(`collection_complete_count`: 두 표에서 읽은 컬렉션 id의 서로 다른 개수) · `strava_activities`(`start_date`·`normalized`)와 `user_checkin_badge_earns`(`poi_id`·`triggered_by_activity_date`)의 가입한 날 이후 행(활동한 날·같은 지점 일수), `users.created_at`(가입 경과일) |
 
 필드 스펙은 [`CONDITION_JSON_SPEC.md`](CONDITION_JSON_SPEC.md) §3(메타데이터 필드) 참고.
@@ -1718,7 +1718,7 @@ POST /api/admin/badges/reevaluate-all
 |---|---|
 | 소속 트라이브 | `users.tribe_id`의 컬렉션에서만 발급한다. 트라이브가 바뀌면 그다음 동기화부터 새 트라이브 것이다. **`tribe_id`가 비어 있으면 아이템 배지만 건너뛴다**(잼 정산 등 다른 보상은 정상, 건너뜀은 엔진 판정 로그 `drop_attempt`의 `outcome='no_tribe'`로 남는다). 온보딩 개편(묶음 6) 전까지 기존 유저는 모두 비어 있어, staging에서 받으려면 시험 계정의 `tribe_id`를 넣어야 한다 |
 | 개수 | 활동마다 확정 `sync_item_guaranteed`개(등산은 `sync_item_guaranteed_hiking`개, 기본 1·2) + 보너스를 `sync_item_bonus_rolls`번(기본 2) 굴린다. 한 번마다 확률은 그 활동의 잼 ÷ `sync_item_bonus_jam_divisor`(기본 600), 상한 `sync_item_bonus_max_probability`(기본 25%). 확정 개수 0 설정은 드랍 없음이다. 등산 여부는 `jamActivityType === 'hiking'` |
-| 등급 | `sync_rarity_*` 확률(기본 Common 84 / Rare 13 / Epic 2.5 / Mystic 0.5 %). 보정은 **하나**: `user_drop_state.common_streak`가 `common_streak_threshold`(기본 10) 이상이면 다음은 Rare 이상(상대 비율은 설정 확률의 비율). 캡슐(묶음 3)이 같은 칸을 합산해 쓴다 |
+| 등급 | `sync_rarity_*` 확률(기본 Common 84 / Rare 13 / Epic 2.5 / Mystic 0.5 %). 보정은 **하나**: `user_drop_state.common_streak`가 `common_streak_threshold`(기본 10) 이상이면 다음은 Rare 이상(상대 비율은 설정 확률의 비율). 챕터 오름 보상(§3.0-1)과 옛 캡슐(폐지)이 같은 칸을 합산해 쓴다 |
 | 후보 | 소속 트라이브 컬렉션 · 그 등급 · 컬렉션과 배지가 활성이고 공개 기간 안 · 드랍 제외 아님 · 삭제되지 않음. **후보 전체에서 균등 무작위**(없는 것 먼저·컬렉션 비중·마지막 조각 보정 없음). 공개 기간이 끝난 배지는 발급하지 않는다 |
 | 후보 없음 | 뽑힌 등급에 후보가 없으면 **한 등급씩 내려** 다시 뽑는다(후보가 있는 가장 높은 등급까지, 위로는 올라가지 않는다). 모든 등급이 비면 그 개체를 건너뛴다(`outcome='no_candidate'` 로그) |
 | 계획 | 먼저 정산한 모든 활동의 개수·등급·후보를 굴려 **이번 동기화의 발급 목록 전체**를 만든다(후보 없는 개체는 목록에 넣지 않는다). 그 뒤 목록 전체와 빈칸(`max_slots - used_slots`)을 비교해 지급하거나 보류한다 |
@@ -1727,7 +1727,7 @@ POST /api/admin/badges/reevaluate-all
 | 고르기 | 유저는 보류 가운데 **빈칸 수만큼 정확히**(`min(빈칸, 보류 수)`) 고른다. 덜 고르면 받을 수 있는 것을 잃고 더 고르면 칸이 모자라기 때문이다. 고른 것은 지급(`claimed`)하고 **고르지 않은 것은 받지 못하며 다시 받을 수 없다**(`discarded`, 되돌릴 수 없음). `resolve_sync_pending_items` 함수 한 번의 호출이 인벤토리 행을 잠그고 검증·지급·고르지 않음 처리·`item_issue_log` 기록을 한 트랜잭션으로 한다(같은 보류를 두 번 지급하지 않는다). API는 `GET·POST /api/strava/pending-items`다(`POST`의 `chosenIds`는 uuid 문자열의 중복 없는 배열, 길이 상한 500, 대상은 세션 유저뿐). 거절은 `wrong_count` 400, `invalid_selection` 400, `no_pending` 409, `inventory_not_found` 404다. 공개 기간이 끝나도 보류에서 받을 수 있다(운영 로직 6.5절). 이용 정지 중 받기 차단은 2-6이 이 API에 건다 |
 | 보류 중 동기화 | 고르지 않은 보류가 있는 동안 동기화는 **가져오기·정산 없이** 막힌다. `POST /api/strava/sync`는 409(`code: 'sync_pending_items'`, `pendingCount`)로 알린다. 보류 개수를 읽지 못해도 동기화하지 않는다(새 보류가 쌓이면 한 번의 고르기가 그것까지 닫아 버린다). 정상 응답에는 기존 필드 그대로 이번에 새로 보류된 개수 `pendingItems`(없으면 0)가 더해진다 |
 | 보정 카운터 | 목록 순서대로 받은 **실제 등급**이 Common이면 `common_streak` +1, 아니면 0으로 이어 센다(행이 없으면 만든다). 보류한 개체도 센다(받을 개체가 정해진 것이다). 후보가 없어 건너뛴 개체는 세지 않는다. 값을 읽지 못하면 이번 동기화에서는 쓰지 않는다 |
-| 잠김 배정 | 계획 단계에서 개체마다 순수 함수 `drop-engine/lockAssignment.ts`의 `assignLock`(경로 `sync`)으로 정한다(티켓 20261018_0051, 운영 로직 7.2·7.4·7.5절). **무엇이 나올지 먼저 정하고 잠김을 정한다.** 잠김으로 만든 배지(`badges.always_locked`)는 늘 잠긴다(`badge_locked`, 난수 미사용). 그 밖에는 `jam_policy.locked_roll_probability`(기본 0.25)로 잠김(`rolled`)을 정한다(0은 절대, 1은 늘). 운영자가 지정하는 경로(`designated`)는 무작위로 잠그지 않는다. 여는 데 필요한 양은 배지의 `unlock_required`, 없으면 등급 최소값(`jam_policy.locked_min_*`, 기본 Common 30·Rare 60·Epic 120·Mystic 240)이고 **배정 때 개체에 고정**한다. 같은 함수를 캡슐(3-2)이 경로 `capsule`로 쓴다. 지급은 `grant_inventory_item_locked(p_locked, p_lock_reason, p_unlock_required)`, 보류는 `locked`·`lock_reason`·`unlock_required` 칸에 저장하고 고르기 RPC가 개체로 옮긴다. 잠긴 채 받은 개체는 포인트를 주지 않고 활동 피드(`item_dropped`)에도 올리지 않는다. 결산 알림은 «잠긴 아이템 배지를 받았어요»처럼 이름·그림·등급 없는 문구로 적는다(`d.lockedItem.notice`). 연 때는 열기 경로(`openLockedItem`)가 포인트 소식과 활동 피드(`item_dropped`)를 낸다. 피드는 동기화로 받은 개체만 올리고 캡슐에서 나온 잠긴 개체는 올리지 않는다(티켓 20261026_1031, 사용자 결정 2026-10-26) |
+| 잠김 배정 | 계획 단계에서 개체마다 순수 함수 `drop-engine/lockAssignment.ts`의 `assignLock`(경로 `sync`)으로 정한다(티켓 20261018_0051, 운영 로직 7.2·7.4·7.5절). **무엇이 나올지 먼저 정하고 잠김을 정한다.** 잠김으로 만든 배지(`badges.always_locked`)는 늘 잠긴다(`badge_locked`, 난수 미사용). 그 밖에는 `jam_policy.locked_roll_probability`(기본 0.25)로 잠김(`rolled`)을 정한다(0은 절대, 1은 늘). 운영자가 지정하는 경로(`designated`)는 무작위로 잠그지 않는다. 여는 데 필요한 양은 배지의 `unlock_required`, 없으면 등급 최소값(`jam_policy.locked_min_*`, 기본 Common 30·Rare 60·Epic 120·Mystic 240)이고 **배정 때 개체에 고정**한다. 같은 함수를 챕터 오름 보상(§3.0-1)도 쓴다(`chapter/reward/roll.ts`가 경로 `capsule`과 같은 규칙으로 부른다. 옛 캡슐이 쓰던 경로 값이고 캡슐은 폐지됐다). 지급은 `grant_inventory_item_locked(p_locked, p_lock_reason, p_unlock_required)`, 보류는 `locked`·`lock_reason`·`unlock_required` 칸에 저장하고 고르기 RPC가 개체로 옮긴다. 잠긴 채 받은 개체는 포인트를 주지 않고 활동 피드(`item_dropped`)에도 올리지 않는다. 결산 알림은 «잠긴 아이템 배지를 받았어요»처럼 이름·그림·등급 없는 문구로 적는다(`d.lockedItem.notice`). 연 때는 열기 경로(`openLockedItem`)가 포인트 소식과 활동 피드(`item_dropped`)를 낸다. 피드는 동기화로 받은 개체만 올리고 챕터 오름 보상(경로 `chapter_reward`)과 옛 캡슐(경로 `capsule`)에서 나온 잠긴 개체는 올리지 않는다(티켓 20261026_1031, 사용자 결정 2026-10-26, 제외 경로 목록은 `chapter/reward/route.ts`의 `FEED_EXCLUDED_ISSUE_ROUTES`) |
 | 발급 기록 | 줄 때마다(바로 지급하는 경우 발급기가, 보류에서 받는 경우 `resolve_sync_pending_items`가) `item_issue_log`에 한 줄: 경로 `sync`, 대상 활동(`strava_activities.id`), 배지, 등급(`rarity`), **처음 뽑힌 등급(`rolled_rarity`, 폴백을 운영이 보는 칸)**, 잠김 여부(지급·보류에 쓴 값과 같다), 일련번호, 개체 id. 기록 실패는 지급과 동기화를 막지 않는다 |
 | 실패 | 활동 하나의 실패는 그 활동만 건너뛰고 `strava_sync_failures`에 `drop_attempt_failed`로 남긴다. 발급 단계 전체가 던져도 동기화는 계속된다 |
 
@@ -1743,9 +1743,29 @@ POST /api/admin/badges/reevaluate-all
 
 드랍 결정 3단계: **① 드랍 발생 → ② 트라이브 선택 → ③ 컬렉션·배지 선택** (옛 규칙 — 동기화 경로는 §3.0)
 
-### 3.0-1 JAM 2.0 캡슐 채우기와 열기 규칙 (2026-10-18, 티켓 20261018_0052 1·2회, 운영 로직 5.2·5.4절)
+### 3.0-1 챕터 오름 보상 발급 규칙 (2026-11-27 캡슐 폐지 결정, 티켓 20261127_1731·1732, 운영 로직 5.2·5.4절)
 
-캡슐은 동기화와 같은 아이템 배지 발급 장치(후보 조회, 한 등급 내림, 잠김 배정)를 쓰지만 수치가 다르다. 이 절은 채우기(1회)와 열기(2회, 추첨·보정·빈칸 검사·지급·기록)다. 저장 구조는 `02_DATA_MODEL.md` §9-4, 코드는 `src/lib/capsule/`다.
+잼은 챕터를 올리는 경험치이고, 챕터가 오르면 마친 챕터의 아이템 배지를 받는다. 동기화와 같은 아이템 배지 발급 장치(후보 조회, 한 등급 내림, 잠김 배정)를 쓰지만 개수와 등급 확률이 다르다. 코드는 `src/lib/chapter/reward/`(`roll.ts` 순수 추첨, `draw.ts` 읽기와 추첨, `grant.ts` 지급 연결, `record.ts` 후속 처리, `stored.ts` 저장 모양, `policy.ts` 설정 읽기)이고, 지급 DB 함수는 `chapter_reward_issue`·`chapter_reward_claim`(마이그레이션 368), 발급 기록 경로는 `chapter_reward`다. 저장 구조는 `02_DATA_MODEL.md`에 있다(갱신은 티켓 20261127_1749).
+
+| 항목 | 규칙 |
+|---|---|
+| 언제 | 챕터 K에 오르면 마친 챕터 K-1의 보상을 (유저, 마친 챕터)당 한 번 준다. 가입으로 챕터 1이 시작될 때는 보상이 없고, 한 번에 여러 챕터를 넘으면 마친 챕터마다 한 번씩 받는다. 오름 처리(`lib/chapter/rise.ts`)가 `grantRewardsForReachedChapters`를 부른다 |
+| 개수 | 확률이 아니라 고정이다. 마친 챕터의 `chapter_definitions.reward_count`다(챕터 1~3은 3개, 4~6은 4개, 7~9는 5개). 보상이 없는 챕터(`reward_count`가 NULL)는 추첨하지 않는다 |
+| 소속 트라이브 | `users.tribe_id`가 없으면 추첨하지 않고 기록 없이 건너뛴다(`no_tribe`). 다음 동기화 입구의 보충 지급이 다시 시도한다 |
+| 수치 설정 | `chapter_reward_policy` 한 행(`id = 1`)의 `other_tribe_probability`(다른 트라이브의 것일 확률, 기본 20%)·`rarity_common`·`rarity_rare`·`rarity_epic`·`rarity_mystic`(기본 30/40/22/8%)·`pity_epic_threshold`(15). Common 연속 임계값과 잠김 확률은 `jam_policy`의 값을 쓴다. 읽지 못하거나 비정상이면 기본값으로 대체하지 않고 던져 다음 기회로 미룬다 |
+| 추첨 순서 | `roll.ts`가 개체마다 ① 트라이브: 확률 `other_tribe_probability`로 다른 트라이브, 다른 트라이브는 후보 배지가 있는 나머지 트라이브 가운데 고르게 ② 등급(30/40/22/8) ③ 후보: 그 트라이브·등급의 활성이고 공개 기간 안인 아이템 배지 중 균등 무작위(동기화와 같은 `listIssueCandidates`·`pickWithRarityFallback`, 없으면 한 등급씩 내림) ④ 잠김: `assignLock`(경로 `capsule`과 같은 규칙)을 이 순서로 한다. 소속이 뽑혔는데 모든 등급에 후보가 없으면 후보 있는 다른 트라이브 가운데 고르게 하나를 골라 같은 처음 등급으로 한 번 다시 뽑고, 그래도 없으면 그 개체는 건너뛴다(`skipped`, 티켓 20261104_2125의 규칙을 옮김) |
+| 보정 | 보정 1: `user_drop_state.capsule_epic_miss >= pity_epic_threshold`(15)이면 **첫 개체**를 Epic 이상으로 뽑는다(epic:mystic은 설정 비율). 이 칸은 이름이 옛 캡슐에서 온 그대로이고 챕터 오름 보상이 이어 쓴다. 마친 챕터가 최대 9번이라 새 유저는 닿기 어렵고, 기존 유저의 옛 값이 이어지는지는 미검증이다. 보정 2: `common_streak >= jam_policy.common_streak_threshold`(10)이면 Rare 이상으로 뽑는다(동기화와 합산하는 `common_streak`). 둘이 겹치면 보정 1을 따른다. Common 연속은 개체를 받을 때마다 **실제로 받은 등급**으로 이어 센다 |
+| 지급과 기록 | 추첨은 지급 전에 하고, 결과를 `chapter_reward_grants`(`drawn_items`)에 저장한 채 DB 함수 `chapter_reward_issue`가 인벤토리 빈칸을 확인해 지급한다. 지급할 때 개체마다 `item_issue_log`(경로 `chapter_reward`)를 남긴다. 같은 (유저, 마친 챕터)를 다시 처리해도 두 번 주지 않고 다시 뽑지도 않는다 |
+| 빈칸이 모자랄 때 | 지급하지 않고 **뽑은 결과를 대기 보상으로 저장**한다(상태 `pending`, 기한 없음, 다시 뽑지 않는다). 빈칸이 대기 개수 이상이 되면 `claimPendingChapterRewards`가 오래된 순으로 저장된 결과 그대로 자동 지급한다(부분 지급 없음, 별도 연출 없음). 대기 보상이 있는 동안 동기화와 서비스 활동 잼이 멈춘다(운영 로직 5.2절 «대기 보상») |
+| 이용 정지 | 지급하지 않는다. 이미 저장된 대기 보상은 그대로 남는다 |
+| 후속 처리 | 지급이 확정된 뒤 개체마다 `recordIssuedRewards`(포인트)를 부른다. **잠긴 개체는 포인트를 주지 않고**, 보상으로 나온 아이템 배지는 활동 피드에 올리지 않는다(`skipFeed`, 7.3절). 후속 처리가 실패해도 지급은 되돌리지 않고 로그만 남긴다 |
+| 보충 지급 | 지급 기록이 없는 «마친 챕터»를 `findMissingRewardChapters`가 찾아 다음 동기화 입구에서 지급한다: 이관이 올린 챕터(`chapter_jam_backfill.promoted_chapters`)와, 승급은 됐지만 오름 처리 전에 프로세스가 죽어 지급이 빠진 챕터. 옛 방식으로 이미 마친 챕터는 소급하지 않는다 |
+
+#### 옛 캡슐 채우기와 열기 규칙 (폐지, 2026-10-18, 티켓 20261018_0052 1·2회, 운영 로직 5.2·5.4절의 옛 판)
+
+> **캡슐은 2026-11-27 사용자 결정으로 폐지했다**(상위 티켓 20261127_1720). 새 구조는 위 표다. 아래는 폐지 전 규칙의 기록이고, `src/lib/capsule/` 코드와 `capsule_*` 표·열은 안정화 기간 뒤 제거 배포(단계 D)까지 남아 있어 이 사실을 지우지 않았다. 수치 비교용으로만 읽는다.
+
+캡슐은 동기화와 같은 아이템 배지 발급 장치(후보 조회, 한 등급 내림, 잠김 배정)를 쓰지만 수치가 달랐다. 이 표는 채우기(1회)와 열기(2회, 추첨·보정·빈칸 검사·지급·기록)다. 저장 구조는 `02_DATA_MODEL.md` §9-4다.
 
 | 항목 | 규칙 |
 |---|---|
@@ -1769,12 +1789,12 @@ POST /api/admin/badges/reevaluate-all
 
 > 현재 사실(티켓 20261028_1737·1741): 열기는 잼을 다 채우는 것이 아니라 **포인트를 내고** 한다. 화면은 채우기를 부르지 않는다. 채우기 API·함수는 U11(마이그레이션 305)에서 지웠고, `unlock_required`·`unlock_filled` 칸은 화면과 연결이 끊긴 채 남아 있다. 아래 표는 그 옛 규칙의 기록이고, 포인트로 여는 구조는 `02_DATA_MODEL.md` «잠긴 아이템 배지를 포인트로 여는 구조»가, 화면은 인벤토리 PRD 9장이 원천이다.
 
-잠긴 개체의 채우기와 열기는 캡슐(§3.0-1)과 같은 규칙이다. 열기는 **획득이 아니고 새로 뽑지 않는다**(발급 엔진·드랍 정책·확률이 들어가지 않는다). 무엇이 나올지는 얻을 때 이미 정해져 있고 열기는 그것을 드러낸다.
+잠긴 개체의 채우기와 열기는 옛 캡슐(§3.0-1의 옛 규칙)과 같은 규칙이었다. 열기는 **획득이 아니고 새로 뽑지 않는다**(발급 엔진·드랍 정책·확률이 들어가지 않는다). 무엇이 나올지는 얻을 때 이미 정해져 있고 열기는 그것을 드러낸다.
 
 | 항목 | 규칙 |
 |---|---|
 | 채우기 | (마이그레이션 305에서 지웠다) `locked_item_fill`. 판정은 `jam_fill_decide`(기본값 남은 양, 가진 잼이 모자라면 가진 만큼, 줄인 양, 남은 양 초과 거부)이고 `capsule_fill`과 같은 규칙이다. 한 번에 개체 하나, 나눠 채울 수 있고 채운 잼은 되돌리지 않는다. `jam_apply(locked_item_badge_fill, 음수)` 한 줄, 개체의 `unlock_filled` 갱신, 이력(`filled`) 한 줄이 한 트랜잭션이다 |
-| 열기 | (마이그레이션 305에서 지웠다) `locked_item_open`. 다 채웠으면 같은 개체를 열린 상태로 바꾼다(`locked = false`, `unlocked_at` 기록, 일련번호 그대로). 이미 인벤토리 칸을 차지하므로 **빈칸이 필요 없다**(캡슐과 다른 점). 개체 행 잠금으로 동시에 두 번 열어도 한 번만 열리고, 다시 잠기지 않는다. 열기가 확정되면 앱(`openLockedItem`)이 포인트 소식(받은 포인트가 0보다 클 때)과 활동 피드 `item_dropped`를 한 번씩 낸다. 피드는 출처가 동기화인 개체만 올린다 — 올리기 전에 발급 기록(`item_issue_log`)에서 개체 id로 가장 앞선 한 줄의 `route`를 읽어, `capsule`이면 올리지 않고(운영 로직 15.3절) `sync`이거나 발급 기록 행이 없으면 올리며 경로를 읽지 못하면 올리지 않는다. 포인트 소식은 출처와 무관하다(티켓 20261026_1031) |
+| 열기 | (마이그레이션 305에서 지웠다) `locked_item_open`. 다 채웠으면 같은 개체를 열린 상태로 바꾼다(`locked = false`, `unlocked_at` 기록, 일련번호 그대로). 이미 인벤토리 칸을 차지하므로 **빈칸이 필요 없다**(옛 캡슐·챕터 오름 보상의 지급과 다른 점). 개체 행 잠금으로 동시에 두 번 열어도 한 번만 열리고, 다시 잠기지 않는다. 열기가 확정되면 앱(`openLockedItem`)이 포인트 소식(받은 포인트가 0보다 클 때)과 활동 피드 `item_dropped`를 한 번씩 낸다. 피드는 출처가 동기화인 개체만 올린다 — 올리기 전에 발급 기록(`item_issue_log`)에서 개체 id로 가장 앞선 한 줄의 `route`를 읽어, `capsule`(옛 캡슐)이나 `chapter_reward`(챕터 오름 보상)이면 올리지 않고(운영 로직 15.3절, 후자는 `FEED_EXCLUDED_ISSUE_ROUTES`) `sync`이거나 발급 기록 행이 없으면 올리며 경로를 읽지 못하면 올리지 않는다. 포인트 소식은 출처와 무관하다(티켓 20261026_1031) |
 | 필요한 양 | 배정 때 개체에 고정된 `unlock_required`다(§3.0 «잠김 배정»). 열 때 배지 값을 다시 읽지 않는다 |
 | 포인트 | 배지의 `point_reward`는 열린 상태가 될 때 **연 유저에게 한 번만** 준다(`award_points`, 사유 `badge_point_reward`). `inventory_items.point_awarded_at`이 «이미 줬다» 기록이고 열기와 같은 트랜잭션에서 채운다. 잠긴 채 받은 개체는 연 때 주고, 열린 채 받은 개체는 받을 때 준다(`recordIssuedRewards`, 믹스 결과는 `followUpCombineResultPoints` — 티켓 20261019_1314 2회). 포인트 지급이 실패하면 열기 전체가 되돌려진다. DB 안에서 주므로 포인트 알림은 나가지 않는다 |
 | 이용 정지 | 앱이 `assertNotSuspended`로 RPC보다 먼저 막고 DB 함수가 한 번 더 막는다(403 `user_suspended`). 채운 양은 그대로 남는다. 상태 조회는 정지 중에도 허용한다 |
@@ -1979,7 +1999,7 @@ DB 트리거(`log_orphan_custody_events()`)가 남긴다 — 삭제 경로에 �
 
 ### 3.6 데이터 모델 (옛 v2 설계 기록)
 
-> 발급 경로가 쓰는 열은 `common_streak`(동기화와 캡슐이 합산)와 `capsule_epic_miss`(캡슐)뿐이다. 아래 SQL의 나머지 옛 열은 **코드가 쓰지 않음. 정리 SQL 272 작성됨, 출시 뒤 실행 대기(0938 2회)**다. `last_drop_*` 두 열을 조회하던 어드민 삭제 가드는 0938 2회에서 코드를 걷었다(`02_DATA_MODEL.md`).
+> 발급 경로가 쓰는 열은 `common_streak`(동기화와 챕터 오름 보상이 합산)와 `capsule_epic_miss`(챕터 오름 보상의 Epic 보정. 이름은 옛 캡슐에서 온 그대로다)뿐이다. 아래 SQL의 나머지 옛 열은 **코드가 쓰지 않음. 정리 SQL 272 작성됨, 출시 뒤 실행 대기(0938 2회)**다. `last_drop_*` 두 열을 조회하던 어드민 삭제 가드는 0938 2회에서 코드를 걷었다(`02_DATA_MODEL.md`).
 
 ```sql
 CREATE TABLE user_drop_state (
@@ -2220,7 +2240,7 @@ tryItemDrop(userId, activity) → string[]   -- 드랍된 badge_id 목록 (20260
 **잠긴 채 놓기** (티켓 20261018_1813, 운영 로직 7.2·9.4절): 놓기 직전(`placeAmbientDrops`, `src/lib/ambient-drop/placeAmbientDrops.ts`)에 후보 배지의
 `badges.always_locked`를 읽는다. «잠김으로 만듦»인 배지만 `mint_and_place_ambient_drop_locked`(마이그레이션 240, 까닭 `badge_locked`)로 잠긴 개체로 놓고,
 아니면 옛 `mint_and_place_ambient_drop`(108)으로 열린 채 놓는다. 여는 데 필요한 양은 배지의 `unlock_required`, 값이 없으면 등급 최소값(`jam_policy.locked_min_*`)이고
-놓을 때 고정한다 — 동기화·캡슐의 잠김 배정(`lib/drop-engine/lockAssignment.ts`)과 같은 규칙이다. 무작위로 잠그지는 않는다. 배지를 읽지 못하면 그 묶음을 전부 실패로 세고
+놓을 때 고정한다 — 동기화·챕터 오름 보상(옛 캡슐 포함)의 잠김 배정(`lib/drop-engine/lockAssignment.ts`)과 같은 규칙이다. 무작위로 잠그지는 않는다. 배지를 읽지 못하면 그 묶음을 전부 실패로 세고
 열린 채 놓지 않는다. 값도 등급도 없어 필요한 양을 못 정하는 잠긴 배지는 건너뛴다. 정기 배포와 날짜 예약(행사 지정)이 같은 함수를 쓴다.
 공개 기간이 끝난 배지·`drop_excluded` 배지·꺼진 컬렉션·꺼진 장소는 후보에서 빠지는 현재 동작 그대로다.
 
