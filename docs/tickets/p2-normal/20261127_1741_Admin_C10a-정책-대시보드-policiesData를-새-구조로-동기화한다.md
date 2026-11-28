@@ -2,8 +2,9 @@
 id: "20261127_1741"
 category: Admin
 priority: P2
-status: IN_PROGRESS
+status: CLOSED
 created: 2026-11-27
+closed: 2026-11-28
 parent: "20261127_1720"
 workType: admin
 ---
@@ -60,3 +61,50 @@ workType: admin
 - 상위 티켓의 사용자 확정 결정과 «하지 않을 것»을 따른다. 확인하지 않은 수치는 «미검증»이다.
 - 계획 반환 면제 전제: 이 티켓은 파일 5개 초과 또는 100줄 이상이 예상돼 위 «구현 계획»을 파일 단위로 적었다. 사용자가 이 방식을 승인했다(2026-11-27). `/jam-work` 호출 때 카리나가 `planOnlyWaiver`로 넘기고, 면제 사유를 여기에 이어서 남긴다.
 - 결정 반영(2026-11-27, A3 20261127_1723): 챕터 보상 항목은 «미정» 표시가 아니라 후보 E의 값(개수와 등급 확률)으로 채운다. 트라이브 구성(내 80%, 다른 20%)은 캡슐 규칙을 옮긴 가정으로 표시한다.
+
+---
+## 완료 기록
+
+### 구현 내용 요약
+
+정책 대시보드 카탈로그(`policiesData.ts`)를 챕터 게이지·챕터 오름 보상 구조로 맞췄다. 새 문장은 끝난 티켓(A3, B1~B3, C1~C3b, C5a, C5b, C6~C9b)의 완료 기록 사실만 썼고 확인하지 못한 것은 «미검증»으로 적었다.
+- `ch5-costs-by-chapter`: 챕터별 필요 잼 870, 1,120, 1,260, 1,600, 1,980, 2,205, 2,700, 3,300, 3,960, 챕터 10은 필요 잼 없음, 넘친 잼 이월. `dbTable: chapter_definitions`, `dbColumn: required_jam`, 바로 가기 `/admin/balance#chapter`.
+- 챕터 오름 보상: `ch5-reward-count`(3·3·3·4·4·4·5·5·5, 옛 `ch5-guaranteed-count` 대체), `ch5-other-tribe-prob`(20%, 옮겨 온 가정으로 «미검증»), `ch5-rarity-probabilities`(30·40·22·8), `ch5-pity-epic`(15번), `ch5-feed-exclusion`. 바로 가기 `#chapter_reward`.
+- 대기 보상·누락 보충·막힘·게이지 카드 항목(`ch5-pending-reward`, `ch5-claim-pending`, `ch5-inventory-full-block`, `ch5-gauge-notice`)을 C2a·C2b·C3b·C5b 기록 기준으로 다시 썼다.
+- 지운 항목 9개: `ch5-auto-fill`, `ch5-jam-forfeit`, `ch5-forfeit-weekly`, `ch5-unseen-result`, `ch12-advance-count`(필요 잼 항목과 합침), `ch12-score-thresholds` 등. 새 항목: `ch5-past-reward-notices`, `ch12-jam-progress`(진행값 적립·승급·이월), `ch16-suspension-chapter-jam`.
+- 문구 정리: `ch1-core-loop`, `ch4-service-jam`·`ch4-jam-condition-sum`, `ch6-common-streak`, `ch7-*` 3개, `ch18-probability-page`.
+- `liveValues.ts`와 `app/api/admin/policy-dashboard/route.ts`: `getCapsulePolicy`를 `getChapterRewardPolicy`로 바꿨다. 한 묶음이 실패해도 던지지 않는다. `rarity_*` 열이 시스템 드랍 설정과 겹쳐 보상 값을 맨 앞에 두었다(다른 묶음이 이긴다).
+
+### 변경된 파일
+```
+jam-web/src/lib/admin/policyDashboard/policiesData.ts
+jam-web/src/lib/admin/policyDashboard/liveValues.ts
+jam-web/src/app/api/admin/policy-dashboard/route.ts
+jam-web/src/lib/admin/policyDashboard/__tests__/policiesData.test.ts, liveValues.test.ts (신규)
+jam-web/src/app/api/admin/policy-dashboard/__tests__/route.test.ts
+jam-web/src/components/admin/policyDashboard/__tests__/PolicyDashboardClient.test.tsx (구역 키 정규식에 _ 허용)
+docs/service/prd/admin-ui/ADMIN_PRD.md
+```
+
+### 테스트 결과
+- [x] 민지 게이트 WARN(아래 예외 1건), 관련 시험 9개 파일 139건 통과.
+- [x] 머지 전 전체 `scripts/verify.sh` 20단계 통과. 그 뒤 staging에 다른 세션 커밋이 두 번 더 올라와 다시 얹고 관련 시험 139건만 재확인했다.
+- [x] 머지 뒤 실렌더(2026-11-28, 로컬 개발 서버, 어드민 테스트 계정): `/admin/policy-dashboard`가 열리고 페이지 글에 «캡슐»이 0건이다. «챕터별 필요 잼 (870~3,960잼)» 항목이 «설정 화면에서 바꾸기»와 함께 보이고 기본값 챕터 1(870) … 9(3,960잼), 챕터 10은 필요 잼 없음이다. 바로 가기 링크가 `/admin/balance#chapter`와 `#chapter_reward`를 포함한다(옛 `#capsule` 링크 없음).
+
+### 예외로 인정한 것
+완료 조건 1(«캡슐 항목 id 0개»)이 `ch19-kpi-capsule-speed` 한 건에서 충족되지 않았다. 생태계 노드 파일(`lib/admin/ecosystem/nodes.ts`)의 `GOAL_POLICY_LINKS`와 `policyLinks.test.ts`(마디 10개 모두에 정책이 걸려야 함)가 이 id를 쓰는데 이 티켓은 그 파일을 건드리지 않기로 해서 두 조건이 충돌했다. 아현이 id만 두고 내용을 «전환 단계 진행 중, 지표 교체는 C10b»로 바꿨고 시험 허용 목록에 이 id 하나만 넣었다. 본문에 «캡슐»을 현재형으로 적지 않았다. 카리나가 이 예외를 인정하고 C10b 티켓에 id 정리를 적었다.
+
+### 실행 지표
+
+| 실행 | 에이전트 | 전체 토큰 | 출력 토큰(아현 / 게이트) | 소요 | 도구 호출 |
+|---|---|---|---|---|---|
+| 1 | 2 | 308,052 | 84,514 / 8,004 | 약 27.9분 | 102 |
+| 합계 | 2 | 308,052 | 84,514 / 8,004 | 약 27.9분 | 102 |
+
+### 주요 의사결정 / 핵심 메모
+- 새 항목의 `nodes`는 `item_badge`·`inventory`·`jam`이다(티켓이 말한 `chapter` 계열 노드는 `EcosystemNodeId`에 없다).
+- 보상 확률 카드에는 `liveField`를 쓰지 않았다(DB 값이 0~1이라 단위가 어긋난다). Epic 보정(`pity_epic_threshold`)만 실시간 값으로 읽는다.
+- **전환 배포 전 확인 항목(«미검증»으로 정책 카드에 적힘)**: ① 이관(C1b)이 옛 열기 횟수(`capsule_epic_miss`)를 이어받는지(기존 유저가 Epic 보정 15번에 닿는지), ② 확률 안내 전환 날짜 SQL(`369_probability_chapter_reward_switch_log.sql`) 실행 여부, ③ 다른 트라이브 확률 20%는 캡슐 규칙을 옮긴 가정이다.
+
+### 잔여 이슈
+- `ch19-kpi-capsule-speed` id 정리와 `nodes.ts`·`policyLinks.test.ts` 동반 수정(C10b), 어드민 «캡슐» 구역 제거(C10b).
