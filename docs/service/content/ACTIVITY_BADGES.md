@@ -1802,6 +1802,12 @@ snapshot: "2026-09-05"
 
 ---
 
+## JAM! 지표 계열(`jam:J…`) 중 비활성 계열
+
+- **J8-1 «봉투 속 한 장»(`jam:J8-1`, 조건 «캡슐 연 횟수» 5·20·50·100·200회, 5종)**: 비활성(캡슐 폐지, 보유 배지 유지). `badges.deleted_at`을 채워 신규 발급과 노출만 막고 행과 이미 받은 이력은 남긴다. SQL `jam-web/supabase/migrations/370_deactivate_capsule_open_badges.sql`(되돌림 `_down`), 적용은 챕터 게이지 전환 배포 때이며 적용 전에는 켜져 있다(티켓 `20261127_1744`).
+
+---
+
 ## 조건문 ≠ 화면 표기
 
 **이 문서의 조건문은 DB에 저장되지 않는다.** 화면은 `condition_json` + `badge_metric_labels`
