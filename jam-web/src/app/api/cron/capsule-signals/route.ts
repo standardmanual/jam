@@ -1,7 +1,7 @@
 /**
- * GET /api/cron/capsule-signals — 캡슐 운영 신호 일일 요약 (티켓 20261031_1525, 상위 20261028_1743)
+ * GET /api/cron/capsule-signals — 챕터 운영 신호 일일 요약 (티켓 20261127_1745 C12, 앞 정의는 20261031_1525)
  *
- * Vercel Cron: 매일 UTC 00:10 = KST 09:10(`10 0 * * *`, 일정은 `vercel.json`). 어제(KST) 하루의 열린 캡슐과 지금의 보류 유저 비율을 `#jam-alert`에 한 건 올린다.
+ * Vercel Cron: 매일 UTC 00:10 = KST 09:10(`10 0 * * *`, 일정은 `vercel.json`). 어제(KST) 하루의 챕터 오름과 지금의 대기 보상 유저 비율을 `#jam-alert`에 한 건 올린다. 경로 이름은 그대로 둔다(제거·이름 변경은 D2).
  * 읽기 전용이다(DB를 쓰지 않는다). 값 읽기와 글 만들기는 `lib/capsule/dailySignals.ts`.
  *
  * - `CRON_SECRET`이 비었거나 헤더가 `Bearer <값>`과 다르면 401이다(`ops-stop-signals`와 같다).
@@ -12,11 +12,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { postOpsSlack } from '@/lib/admin/opsInbox/slack'
-import { formatCapsuleDailySignals, isAllUnread, readCapsuleDailySignals } from '@/lib/capsule/dailySignals'
+import { formatChapterDailySignals, isAllUnread, readChapterDailySignals } from '@/lib/capsule/dailySignals'
 
-const LOG = '[cron/capsule-signals]'
+const LOG = '[cron/chapter-signals]'
 
-// 어제 하루의 열린 캡슐 행과 보류 표 전체를 페이지로 읽는다. 기본 제한보다 늘려 중간에 잘리지 않게 한다.
+// 어제 하루의 챕터 보상 행과 대기 보상 행 전체를 페이지로 읽는다. 기본 제한보다 늘려 중간에 잘리지 않게 한다.
 export const maxDuration = 60
 
 export async function GET(req: NextRequest) {
@@ -25,9 +25,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const signals = await readCapsuleDailySignals(createServiceClient())
+  const signals = await readChapterDailySignals(createServiceClient())
   const counts = {
-    openedCapsules: signals.opens?.total ?? null,
+    chapterRises: signals.rises?.yesterday ?? null,
     pendingUsers: signals.pending?.pendingUsers ?? null,
   }
 
@@ -36,8 +36,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, ...counts, post: 'none', error: 'load_failed' }, { status: 500 })
   }
 
-  const result = await postOpsSlack('alert', formatCapsuleDailySignals(signals))
-  const headline = `${LOG} 열린 캡슐 ${counts.openedCapsules ?? '읽지 못함'}, 보류 유저 ${counts.pendingUsers ?? '읽지 못함'}`
+  const result = await postOpsSlack('alert', formatChapterDailySignals(signals))
+  const headline = `${LOG} 챕터 오름 ${counts.chapterRises ?? '읽지 못함'}, 대기 보상 유저 ${counts.pendingUsers ?? '읽지 못함'}`
 
   if (result.ok) {
     console.info(`${headline}, 슬랙 sent`)

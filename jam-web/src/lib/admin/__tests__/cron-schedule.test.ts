@@ -148,10 +148,10 @@ describe('getWeeklyCronOccurrences', () => {
     expect(occ).toHaveLength(49)
   })
 
-  it('vercel.json의 capsule-signals 크론은 달력에서 「캡슐 운영 신호 요약」이 KST 09:10으로 보인다', () => {
+  it('vercel.json의 capsule-signals 크론은 달력에서 「챕터 운영 신호 요약」이 KST 09:10으로 보인다', () => {
     const occ = getWeeklyCronOccurrences().filter((o) => o.path === '/api/cron/capsule-signals')
     expect(occ).toHaveLength(7)
-    expect(occ.every((o) => o.label === '캡슐 운영 신호 요약' && o.hour === 9 && o.minute === 10 && !o.hourly)).toBe(true)
+    expect(occ.every((o) => o.label === '챕터 운영 신호 요약' && o.hour === 9 && o.minute === 10 && !o.hourly)).toBe(true)
   })
 
   it('vercel.json의 ops-stop-signals 크론은 달력에서 「운영 중단 신호 점검」이 「매시간」 한 줄로 보인다', () => {
