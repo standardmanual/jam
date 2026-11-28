@@ -1,10 +1,10 @@
 /**
  * 밸런스 지표 화면 (티켓 20261022_1136 1회 b) — 서버 렌더(`renderToStaticMarkup`)로 그린 모양만 고정한다. 지키는 것:
- * - 지표 6개마다 목표와 현재값이 같이 보인다
+ * - 지표 5개마다 목표와 현재값이 같이 보인다
  * - 부족이면 숫자 없이 «아직 데이터가 부족해요»와 목표만 보인다. 표본 수가 0이어도 «0»이나 «100%»가 화면 어디에도 나오지 않는다
  * - 관찰이 충분한데 실제로 0건인 것은 값 0으로 보이고 부족과 섞이지 않는다
  * - 읽기 오류는 그 지표만 오류 카드(고정 문장)이고 나머지 지표는 그대로 보인다
- * - 바로 조정 링크는 구역 단위(`/admin/balance#구역`)이고 구역 키가 BALANCE_SECTIONS에 실재하며, 월 아이템 배지는 동기화와 캡슐 두 구역을 가리킨다
+ * - 바로 조정 링크는 구역 단위(`/admin/balance#구역`)이고 구역 키가 BALANCE_SECTIONS에 실재하며, 월 아이템 배지는 동기화와 챕터 보상 두 구역을 가리킨다
  */
 import { describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -73,7 +73,7 @@ describe('BalanceDashboardView — 부족', () => {
   const markup = html(allInsufficient())
   const text = textOf(markup)
 
-  it('지표 6개가 순서대로 카드로 그려지고 제목에 마침표가 없다', () => {
+  it('지표 5개가 순서대로 카드로 그려지고 제목에 마침표가 없다', () => {
     const order = BALANCE_METRIC_KEYS.map((key) => markup.indexOf(`data-metric="${key}"`))
     expect(order.every((at) => at >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
@@ -105,9 +105,10 @@ describe('BalanceDashboardView — 부족', () => {
         expect(card, `${key}/${part.id}`).toContain(part.target ? part.target.text : NO_TARGET_TEXT)
       }
     }
-    expect(textOf(cardOf(markup, 'capsule_open'))).toContain('주 2~3번')
+    expect(textOf(cardOf(markup, 'chapter_reach'))).toContain('3개월쯤')
     expect(textOf(cardOf(markup, 'monthly_items'))).toContain('20~30개')
-    expect(text.split(NO_TARGET_TEXT).length - 1).toBe(8)
+    // 지금 지표 5개는 모든 칸에 목표가 있다
+    expect(text.split(NO_TARGET_TEXT).length - 1).toBe(0)
   })
 
   it('목표와 견준 뱃지도 없다', () => {
@@ -124,22 +125,21 @@ describe('BalanceDashboardView — 값', () => {
     const markup = html(
       data((key) =>
         okResult(key, (spec) => {
-          if (key === 'capsule_open' && spec.id === 'chapter:1') return readyPart(spec, 2.5, 12)
-          if (key === 'capsule_open' && spec.id === 'chapter:10') return readyPart(spec, 0.5, 6)
+          if (key === 'chapter_reach' && spec.id === 'chapter:5') return readyPart(spec, 0.6, 12)
+          if (key === 'chapter_reach' && spec.id === 'chapter:10') return readyPart(spec, 0.3, 6)
           if (key === 'inventory_full') return readyPart(spec, 1 / 3, 24)
           return insufficientPart(spec)
         })
       )
     )
-    const capsule = cardOf(markup, 'capsule_open')
-    expect(textOf(capsule)).toContain('주 2.5번')
-    expect(textOf(capsule)).toContain('12명 기준')
-    expect(capsule).toContain('data-fit="within"')
-    expect(textOf(capsule)).toContain('목표 안이에요')
-    expect(capsule).toContain('data-fit="below"')
-    expect(textOf(capsule)).toContain('목표보다 낮아요')
-    // 목표가 없는 챕터 2~9는 값이 없어도 뱃지가 없다
-    expect(capsule.split('data-fit=').length - 1).toBe(2)
+    const reach = cardOf(markup, 'chapter_reach')
+    expect(textOf(reach)).toContain('60%')
+    expect(textOf(reach)).toContain('12명 기준')
+    expect(reach).toContain('data-fit="within"')
+    expect(textOf(reach)).toContain('목표 안이에요')
+    expect(reach).toContain('data-fit="below"')
+    expect(textOf(reach)).toContain('목표보다 낮아요')
+    expect(reach.split('data-fit=').length - 1).toBe(2)
 
     const inventory = cardOf(markup, 'inventory_full')
     expect(textOf(inventory)).toContain('33.3%')
@@ -192,7 +192,7 @@ describe('BalanceDashboardView — 읽기 오류', () => {
 
   it('나머지 지표는 그대로 부족 상태로 보인다', () => {
     expect(markup.split('data-status="error"').length - 1).toBe(1)
-    expect(markup.split('data-status="ok"').length - 1).toBe(5)
+    expect(markup.split('data-status="ok"').length - 1).toBe(4)
     expect(markup.split('data-measurement="insufficient"').length - 1).toBe(totalParts - METRIC_SPECS.chapter_reach.parts.length)
   })
 })
@@ -206,7 +206,7 @@ describe('BalanceDashboardView — 바로 조정 링크', () => {
   it('링크는 구역 단위(/admin/balance#구역)만 있고 칸 단위(#구역-칸) 링크는 없다', () => {
     const hrefs = [...markup.matchAll(/href="([^"]+)"/g)].map((match) => match[1])
     expect(hrefs.length).toBeGreaterThan(0)
-    for (const href of hrefs) expect(href).toMatch(/^\/admin\/balance#[a-z]+$/)
+    for (const href of hrefs) expect(href).toMatch(/^\/admin\/balance#[a-z_]+$/)
   })
 
   it('링크의 구역 id가 BALANCE_SECTIONS에 실재한다', () => {
@@ -216,12 +216,12 @@ describe('BalanceDashboardView — 바로 조정 링크', () => {
     }
   })
 
-  it('지표마다 이동 칸 정의와 같은 구역으로 간다. 월 아이템 배지는 동기화와 캡슐, 챕터 도달 속도는 캡슐과 서비스 활동 잼 두 구역이다', () => {
+  it('지표마다 이동 칸 정의와 같은 구역으로 간다. 월 아이템 배지는 동기화와 챕터 보상, 챕터 도달 속도는 챕터와 서비스 활동 잼 두 구역이다', () => {
     for (const key of BALANCE_METRIC_KEYS) {
       expect(hrefsOf(key), key).toEqual(METRIC_SPECS[key].adjust.map((target) => `/admin/balance#${target.sectionId}`))
     }
-    expect(hrefsOf('monthly_items')).toEqual(['/admin/balance#sync', '/admin/balance#capsule'])
-    expect(hrefsOf('chapter_reach')).toEqual(['/admin/balance#capsule', '/admin/balance#servicejam'])
+    expect(hrefsOf('monthly_items')).toEqual(['/admin/balance#sync', '/admin/balance#chapter_reward'])
+    expect(hrefsOf('chapter_reach')).toEqual(['/admin/balance#chapter', '/admin/balance#servicejam'])
     for (const key of BALANCE_METRIC_KEYS.filter((other) => other !== 'monthly_items' && other !== 'chapter_reach')) {
       expect(hrefsOf(key)).toHaveLength(1)
     }
@@ -230,7 +230,7 @@ describe('BalanceDashboardView — 바로 조정 링크', () => {
   it('링크 글자에 구역 이름이 들어가고, 두 구역이면 함께 정해진다는 안내가 붙는다', () => {
     const monthly = textOf(cardOf(markup, 'monthly_items'))
     expect(monthly).toContain('동기화 구역에서 바꾸기')
-    expect(monthly).toContain('캡슐 구역에서 바꾸기')
+    expect(monthly).toContain('챕터 보상 구역에서 바꾸기')
     expect(monthly).toContain('이 지표는 아래 구역의 수치가 함께 정해요')
     const inventory = textOf(cardOf(markup, 'inventory_full'))
     expect(inventory).toContain('인벤토리 구역에서 바꾸기')

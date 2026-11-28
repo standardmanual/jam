@@ -3,7 +3,7 @@
  *
  * 입력은 이미 읽어 온 행에서 판정에 필요한 컬럼만 추린 최소 형태다(DB 읽기는 이 모듈 밖, ⑦b가 한다).
  * 판정 자체는 기존 함수(`isItemBookDroppable`·`isRecipeReleased`·`isMissionActive`·`isMissionExposed`,
- * 동기화·캡슐과 등급 올리기는 `listIssueCandidates`, 등급 올리기는 `listServiceIssueCandidates`·`issuableServiceRarities`)를 `compute.ts`가 그대로 다시 쓴다 — 여기에는 조건을 두지 않는다.
+ * 동기화·챕터 보상과 등급 올리기는 `listIssueCandidates`, 등급 올리기는 `listServiceIssueCandidates`·`issuableServiceRarities`)를 `compute.ts`가 그대로 다시 쓴다 — 여기에는 조건을 두지 않는다.
  */
 import type { BadgeRarity, MissionExposureMode } from '@/types/database'
 
@@ -13,7 +13,7 @@ import type { BadgeRarity, MissionExposureMode } from '@/types/database'
  */
 export interface ItemPathCollectionInput {
   id: string
-  /** 소속 트라이브 — 동기화·캡슐은 유저의 소속 트라이브 컬렉션만 푼다. 없으면 그 길이 닫힌다. 등급 올리기는 트라이브를 보지 않는다 */
+  /** 소속 트라이브 — 동기화·챕터 보상은 유저의 소속 트라이브 컬렉션만 푼다. 없으면 그 길이 닫힌다. 등급 올리기는 트라이브를 보지 않는다 */
   tribe_id: string | null
   is_active: boolean
   valid_from: string | null
@@ -32,7 +32,7 @@ export interface ItemPathItemInput {
   drop_excluded: boolean
   valid_from: string | null
   valid_until: string | null
-  /** 등급 — 동기화·캡슐은 등급을 먼저 뽑고 그 등급의 후보에서 고르므로 등급이 없으면 나올 수 없다 */
+  /** 등급 — 동기화·챕터 보상은 등급을 먼저 뽑고 그 등급의 후보에서 고르므로 등급이 없으면 나올 수 없다 */
   rarity: BadgeRarity | null
   /** 「잠김으로 만듦」 — 어느 길로 얻어도 잠긴 채 받는다(`drop-engine/lockAssignment.ts`) */
   always_locked: boolean
@@ -58,14 +58,14 @@ export interface ItemPathMissionInput {
 
 /** 길이 닫힌 사유 */
 export const ITEM_PATH_REASONS = {
-  // 드랍 길 (동기화·캡슐과 등급 올리기도 같은 컬렉션·아이템 사유를 쓴다)
+  // 드랍 길 (동기화·챕터 보상과 등급 올리기도 같은 컬렉션·아이템 사유를 쓴다)
   collectionInactive: 'collection_inactive',
   collectionNotLaunched: 'collection_not_launched',
   collectionEnded: 'collection_ended',
   collectionDropExcluded: 'collection_drop_excluded',
   itemDropExcluded: 'item_drop_excluded',
   itemOutOfPeriod: 'item_out_of_period',
-  // 동기화·캡슐 길 (그 밖의 사유는 위 드랍 길 사유를 그대로 쓴다)
+  // 동기화·챕터 보상 길 (그 밖의 사유는 위 드랍 길 사유를 그대로 쓴다)
   collectionNoTribe: 'collection_no_tribe',
   itemNoRarity: 'item_no_rarity',
   // 등급 올리기 길
@@ -111,8 +111,8 @@ export interface MissionPath {
   reasons: ItemPathReason[]
 }
 
-/** 동기화·캡슐 길 — 소속 트라이브 유저의 동기화 발급과 캡슐 열기가 같은 풀(`listIssueCandidates`)에서 고른다 */
-export interface SyncCapsulePath {
+/** 동기화·챕터 보상 길 — 소속 트라이브 유저의 동기화 발급과 챕터 오름 보상 추첨이 같은 풀(`listIssueCandidates`)에서 고른다 */
+export interface SyncChapterRewardPath {
   open: boolean
   /** 닫혔을 때만 채운다(열렸으면 빈 배열) */
   reasons: ItemPathReason[]
@@ -148,7 +148,7 @@ export interface ItemPathResult {
   drop: DropPath
   mix: MixPath
   mission: MissionPath
-  syncCapsule: SyncCapsulePath
+  syncChapterReward: SyncChapterRewardPath
   tierUp: TierUpPath
   lock: ItemLockInfo
 }

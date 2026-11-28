@@ -6,12 +6,11 @@
  * 2. 주: KST 월요일 0시 정렬. 일요일 23:59:59와 월요일 0:00:00 KST 사이에서 한 건이 이쪽저쪽으로 갈린다
  * 3. 부족 판정: 4명이면 부족, 5명이면 값(비율형은 19명 부족, 20명 값). 분모 0은 부족. 부족에는 값 칸이 없다
  * 4. 관찰 기간: 관찰이 충분한데 0건인 것은 값 0이고, 대상은 있으나 관찰이 모자라면 부족(period)이다
- * 5. 지표 1~6의 값 계산(중앙값, 비율, 유저-주·유저-월 노출량당 발급 수)
+ * 5. 지표 2~6의 값 계산(1번 지표는 지워져 비어 있다)(중앙값, 비율, 유저-주·유저-월 노출량당 발급 수)
  */
 import { describe, it, expect } from 'vitest'
 import {
   buildCohort,
-  capsuleWindow,
   chapterAt,
   DAY_MS,
   isSuspendedDuring,
@@ -21,7 +20,6 @@ import {
   type Cohort,
 } from '../cohort'
 import {
-  computeCapsuleOpens,
   computeChapterReach,
   computeCollectionComplete,
   computeInventoryFull,
@@ -30,7 +28,6 @@ import {
   judgeSufficiency,
 } from '../compute'
 import type {
-  CapsuleOpenRow,
   ChapterUpRow,
   InventoryRow,
   ItemBookRow,
@@ -47,7 +44,6 @@ const NOW = new Date('2026-10-28T03:00:00.000Z')
 const NOW_MS = NOW.getTime()
 /** 이번 주 월요일 0시 KST = 가장 최근 완결 주의 끝 */
 const WEEK_END = Date.parse('2026-10-25T15:00:00.000Z')
-const WINDOW_START = WEEK_END - 4 * WEEK_MS
 const iso = (ms: number) => new Date(ms).toISOString()
 
 interface Spec {
@@ -118,9 +114,8 @@ describe('주와 대상 유저', () => {
     expect(kstWeekStart(mondayStart + 6 * DAY_MS + 8 * 3_600_000)).toBe(mondayStart)
   })
 
-  it('가장 최근 완결 주의 끝은 이번 주 월요일 0시이고, 지표 1은 그 앞 4주를 본다', () => {
+  it('가장 최근 완결 주의 끝은 이번 주 월요일 0시다', () => {
     expect(lastCompleteWeekEnd(NOW)).toBe(WEEK_END)
-    expect(capsuleWindow(NOW)).toEqual({ start: WINDOW_START, end: WEEK_END })
   })
 
   it('시스템 계정, 어드민, 챕터 1에 오르지 않은 유저는 대상이 아니다', () => {
@@ -178,54 +173,6 @@ describe('judgeSufficiency', () => {
     const insufficient = judgeSufficiency({ ...base, sample: 0, candidates: 0 })
     expect(insufficient?.status).toBe('insufficient')
     expect(insufficient && 'value' in insufficient).toBe(false)
-  })
-})
-
-describe('지표 1 — 캡슐을 여는 속도', () => {
-  const openAt = (userId: string, at: number): CapsuleOpenRow => ({ user_id: userId, opened_at: iso(at) })
-  const inWindow = WEEK_END - DAY_MS
-
-  it('챕터 1 유저가 4명이면 부족, 5명이면 주당 열기의 중앙값을 낸다', () => {
-    const specs = many(5, () => ({ chapter1At: LONG_AGO }))
-    // 유저별 4주 열기 4, 8, 8, 12, 20번 → 주당 1, 2, 2, 3, 5
-    const counts = [4, 8, 8, 12, 20]
-    const opens = specs.flatMap((spec, index) =>
-      Array.from({ length: counts[index] }, () => openAt(spec.id, inWindow))
-    )
-    expectInsufficient(part(computeCapsuleOpens(build(specs.slice(0, 4)), opens, NOW), 'chapter:1'), 'sample')
-    expectReady(part(computeCapsuleOpens(build(specs), opens, NOW), 'chapter:1'), 2, 5)
-  })
-
-  it('구간은 월요일 0시 KST에 맞춘다: 시작 시각은 들고 끝 시각은 빠진다', () => {
-    const specs = many(5, () => ({ chapter1At: LONG_AGO }))
-    const opens = specs.flatMap((spec) => [
-      openAt(spec.id, WINDOW_START - 1),
-      openAt(spec.id, WINDOW_START),
-      openAt(spec.id, WEEK_END - 1),
-      openAt(spec.id, WEEK_END),
-    ])
-    // 4주 안에 든 것은 WINDOW_START와 WEEK_END - 1 두 건 → 주당 0.5
-    expectReady(part(computeCapsuleOpens(build(specs), opens, NOW), 'chapter:1'), 0.5)
-  })
-
-  it('관찰이 충분한데 열기가 0건이면 부족이 아니라 값 0이다', () => {
-    const parts = computeCapsuleOpens(build(many(5, () => ({ chapter1At: LONG_AGO }))), [], NOW)
-    expectReady(part(parts, 'chapter:1'), 0, 5)
-  })
-
-  it('구간 안에 챕터 1에 오른 유저는 관찰 기간이 모자라 표본이 아니다', () => {
-    const parts = computeCapsuleOpens(build(many(5, () => ({ chapter1At: WINDOW_START + DAY_MS }))), [], NOW)
-    expectInsufficient(part(parts, 'chapter:1'), 'period')
-  })
-
-  it('유저는 구간 끝의 챕터로 묶고, 이용 정지가 구간과 겹치면 표본에서 뺀다', () => {
-    const chapter1 = many(5, () => ({ chapter1At: LONG_AGO }), 'a')
-    const chapter2 = many(5, () => ({ chapter1At: LONG_AGO, reached: { 2: LONG_AGO + DAY_MS } }), 'b')
-    const suspended = many(1, () => ({ chapter1At: LONG_AGO, suspended: [{ from: WINDOW_START + DAY_MS, until: null }] }), 'c')
-    const parts = computeCapsuleOpens(build([...chapter1, ...chapter2, ...suspended]), [], NOW)
-    expectReady(part(parts, 'chapter:1'), 0, 5)
-    expectReady(part(parts, 'chapter:2'), 0, 5)
-    expectInsufficient(part(parts, 'chapter:3'), 'sample')
   })
 })
 

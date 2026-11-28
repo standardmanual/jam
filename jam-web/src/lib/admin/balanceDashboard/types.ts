@@ -9,9 +9,8 @@
  * 0이나 100%를 넣어 돌려주면 화면이 «0개 받았다», «전원 가득 찼다»로 읽히기 때문이다. 관찰이 충분한데 실제로 0건인 것은 `ready`의 `value: 0`이다.
  */
 
-/** 지표 6개의 키. 순서가 운영 로직 19.2절 표의 순서다. */
+/** 지표 5개의 키. 순서가 운영 로직 19.2절 표의 순서다. */
 export const BALANCE_METRIC_KEYS = [
-  'capsule_open',
   'chapter_reach',
   'monthly_items',
   'rarity_feel',
@@ -75,7 +74,7 @@ export type MetricResult =
 export interface BalanceDashboardData {
   /** 계산 기준 시각(ISO) */
   generatedAt: string
-  /** `BALANCE_METRIC_KEYS` 순서의 지표 6개 */
+  /** `BALANCE_METRIC_KEYS` 순서의 지표 5개 */
   metrics: readonly MetricResult[]
 }
 
@@ -114,7 +113,7 @@ export interface MetricSpec {
   key: BalanceMetricKey
   title: string
   parts: readonly MetricPartSpec[]
-  /** 지표를 움직이는 수치가 여러 구역에 나뉘면 구역마다 하나씩 둔다(월 아이템 배지는 동기화와 캡슐의 합이다). 비어 있지 않다 */
+  /** 지표를 움직이는 수치가 여러 구역에 나뉘면 구역마다 하나씩 둔다(월 아이템 배지는 동기화와 챕터 오름 보상의 합이다). 비어 있지 않다 */
   adjust: readonly AdjustTarget[]
 }
 
@@ -135,11 +134,6 @@ export interface SuspensionRow {
   user_id: string
   suspended_at: string
   lifted_at: string | null
-}
-
-export interface CapsuleOpenRow {
-  user_id: string
-  opened_at: string
 }
 
 export interface ItemIssueRow {

@@ -1,5 +1,5 @@
 /**
- * 밸런스 서브 대시보드의 지표 6개 계산 (티켓 20261022_1136 1회 a, 운영 로직 19.2절)
+ * 밸런스 서브 대시보드의 지표 5개 계산 (티켓 20261022_1136 1회 a, 운영 로직 19.2절)
  *
  * 순수 함수다. 읽기는 `load.ts`가 하고, 이 파일은 읽어 온 행과 «지금»을 받아 지표별 칸(`MetricPart`)을 만든다.
  * 대상 유저와 기간은 `cohort.ts`, 목표와 최소 표본은 `targets.ts`가 정한다.
@@ -12,7 +12,7 @@
  *
  * ## 지표별 정의
  *
- * 1. 캡슐 열기: 완결 4주 동안 유저별 캡슐 연 횟수 ÷ 4의 중앙값을 챕터별로 낸다. 유저의 챕터는 구간 끝 시점의 챕터다. 구간 시작 전에 챕터 1에 오른 유저만 표본이다.
+ * 번호는 운영 로직 19.2절 표의 번호이고 1번 지표는 지워져 비어 있다(`targets.ts` 머리말).
  * 2. 챕터 도달: 챕터 1에 오른 지 90일(챕터 5), 365일(챕터 10)이 지난 유저 중 그 기간 안에 해당 챕터에 오른 유저의 비율.
  * 3. 월 아이템 배지: 최근 30일 유저별 발급 수의 중앙값. 챕터 1에 오른 지 28일 이상 된 유저만 표본이다. 발급 경로(`route`)는 가리지 않는다.
  * 4. 등급 체감: 완결 12주 동안 등급별 발급 수 ÷ 대상 유저의 관찰 기간 합(Rare는 유저-주, Epic과 Mystic은 유저-월). 대상이 5명 미만이거나
@@ -24,8 +24,6 @@
  * 시각 구간은 «이상 ~ 미만»이다.
  */
 import {
-  capsuleWindow,
-  chapterAt,
   DAY_MS,
   isSuspendedDuring,
   monthlyWindow,
@@ -35,8 +33,6 @@ import {
   type CohortUser,
 } from './cohort'
 import {
-  CAPSULE_CHAPTER_NUMBERS,
-  CAPSULE_WINDOW_WEEKS,
   COLLECTION_HORIZON_DAYS,
   INVENTORY_LOW_FREE_SLOTS,
   MIN_SAMPLE_USERS,
@@ -48,7 +44,6 @@ import {
   REACH_HORIZONS,
 } from './targets'
 import type {
-  CapsuleOpenRow,
   InsufficientMeasurement,
   InventoryRow,
   ItemBookRow,
@@ -123,37 +118,6 @@ function groupEvents<T extends { user_id: string }>(
 function countBetween(events: readonly TimedEvent[] | undefined, from: number, to: number, rarity?: string): number {
   if (!events) return 0
   return events.filter((event) => event.at >= from && event.at < to && (rarity === undefined || event.rarity === rarity)).length
-}
-
-/** 지표 1: 챕터별 캡슐 열기 속도(유저 한 명이 한 주에 연 횟수의 중앙값) */
-export function computeCapsuleOpens(cohort: Cohort, opens: readonly CapsuleOpenRow[], now: Date): MetricPart[] {
-  const { start, end } = capsuleWindow(now)
-  const eventsByUser = groupEvents(opens, (row) => ({ at: row.opened_at, rarity: null }))
-
-  const candidatesByChapter = new Map<number, CohortUser[]>()
-  for (const user of cohort.users) {
-    if (isSuspendedDuring(user, start, end)) continue
-    const chapterNo = chapterAt(user, end)
-    if (chapterNo < 1) continue
-    const list = candidatesByChapter.get(chapterNo) ?? []
-    list.push(user)
-    candidatesByChapter.set(chapterNo, list)
-  }
-
-  return CAPSULE_CHAPTER_NUMBERS.map((chapterNo) => {
-    const spec = partSpec('capsule_open', `chapter:${chapterNo}`)
-    const inChapter = candidatesByChapter.get(chapterNo) ?? []
-    const observed = inChapter.filter((user) => user.chapter1At <= start)
-    const insufficient = judgeSufficiency({
-      sample: observed.length,
-      minSample: spec.minSample,
-      candidates: inChapter.length,
-      sampleUnit: spec.sampleUnit,
-    })
-    if (insufficient) return { id: spec.id, measurement: insufficient }
-    const perWeek = observed.map((user) => countBetween(eventsByUser.get(user.id), start, end) / CAPSULE_WINDOW_WEEKS)
-    return { id: spec.id, measurement: ready(median(perWeek), observed.length, spec.sampleUnit) }
-  })
 }
 
 /** 지표 2: 챕터 1 뒤 정해진 기간 안에 해당 챕터에 오른 유저의 비율 */

@@ -20,7 +20,7 @@ import { rarityTier } from '@/lib/rarity'
 import type { BadgeRarity } from '@/types/database'
 
 /** 화면에 보이는 길 다섯 개 — 이 순서로 보인다 */
-export const PATH_KEYS = ['drop', 'mix', 'mission', 'syncCapsule', 'tierUp'] as const
+export const PATH_KEYS = ['drop', 'mix', 'mission', 'syncChapterReward', 'tierUp'] as const
 export type PathKey = (typeof PATH_KEYS)[number]
 
 /** 한 쪽에 싣는 컬렉션 수 */
@@ -116,7 +116,7 @@ const PATH_RESULT: Record<PathKey, (result: ItemPathResult) => { open: boolean; 
   drop: (result) => result.drop,
   mix: (result) => result.mix,
   mission: (result) => result.mission,
-  syncCapsule: (result) => result.syncCapsule,
+  syncChapterReward: (result) => result.syncChapterReward,
   tierUp: (result) => result.tierUp,
 }
 

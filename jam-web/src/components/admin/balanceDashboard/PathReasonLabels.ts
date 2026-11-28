@@ -2,7 +2,7 @@
  * 컬렉션별 획득 경로 화면의 문구 (티켓 20261022_1136 2회)
  *
  * 길 이름과 길이 닫힌 사유의 한국어 문구를 한 곳에 모은다. 문구는 해요체이고 `UX_WRITING_GUIDELINE.md`의 용어를 따른다
- * (드랍·믹스·미션·동기화·캡슐 열기·등급 올리기·잠김·컬렉션·아이템 배지·트라이브). 사유 상수는 얻을 길 계산의 `ITEM_PATH_REASONS`이고,
+ * (드랍·믹스·미션·동기화·챕터 보상·등급 올리기·잠김·컬렉션·아이템 배지·트라이브). 사유 상수는 얻을 길 계산의 `ITEM_PATH_REASONS`이고,
  * 새 사유가 생기면 여기에 문구가 없어 시험이 실패한다(`Record`라 타입 검사도 걸린다).
  */
 import type { ItemPathReason, ItemPathStatus } from '@/lib/admin/itemPaths/types'
@@ -13,7 +13,7 @@ export const PATH_LABELS: Record<PathKey, string> = {
   drop: '드랍',
   mix: '믹스',
   mission: '미션',
-  syncCapsule: '동기화·캡슐',
+  syncChapterReward: '동기화·챕터 보상',
   tierUp: '등급 UP',
 }
 

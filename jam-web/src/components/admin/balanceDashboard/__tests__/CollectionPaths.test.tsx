@@ -1,7 +1,7 @@
 /**
  * 컬렉션별 획득 경로 화면 (티켓 20261022_1136 2회) — 서버 렌더(`renderToStaticMarkup`)로 그린 모양만 고정한다. 지키는 것:
  * - 컬렉션마다 이름과 막힘·열림·드랍 제외·전체 개수가 보이고, 막힘이 있는 첫 컬렉션은 펼쳐져 아이템 표가 보인다
- * - 아이템마다 열린 길의 이름(드랍·믹스·미션·동기화·캡슐·등급 올리기)과 닫힌 길의 사유가 한국어 문구로 보이고, 사유 상수(영문)가 그대로 새지 않는다
+ * - 아이템마다 열린 길의 이름(드랍·믹스·미션·동기화·챕터 보상·등급 올리기)과 닫힌 길의 사유가 한국어 문구로 보이고, 사유 상수(영문)가 그대로 새지 않는다
  * - 기간 한정 운영이 끝나 얻을 길이 없는 아이템이 «막힘»과 «컬렉션 기간이 끝났어요»로 보인다
  * - 잠긴 채 받는 아이템은 «잠긴 채 받고 포인트로 열어요»와 필요한 포인트(배지 등급의 정책값)가 보이고, 열린 아이템은 이 문구가 없다
  * - 이름을 모르면 «이름을 모르는 …», 컬렉션이 없으면 빈 상태 문구
@@ -164,7 +164,7 @@ describe('CollectionPaths — 컬렉션과 아이템', () => {
     // 길 이름은 강조 태그 안에 있어 태그를 지우면 «믹스 :»처럼 벌어진다 — 콜론 앞의 공백만 붙여 대조한다
     const joined = text.replace(/\s+:/g, ':')
     expect(joined).toContain(`${PATH_LABELS.mix}: ${PATH_REASON_LABELS.no_recipe}`)
-    expect(joined).toContain(`${PATH_LABELS.syncCapsule}: ${PATH_REASON_LABELS.collection_ended}`)
+    expect(joined).toContain(`${PATH_LABELS.syncChapterReward}: ${PATH_REASON_LABELS.collection_ended}`)
     expect(joined).toContain(`${PATH_LABELS.tierUp}: ${PATH_REASON_LABELS.collection_ended}`)
     for (const reason of Object.values(ITEM_PATH_REASONS)) expect(markup).not.toContain(reason)
   })
@@ -289,8 +289,8 @@ describe('PathReasonLabels', () => {
     for (const label of [...Object.values(PATH_LABELS), ...Object.values(STATUS_LABELS)]) expect(label.trim()).not.toBe('')
   })
 
-  it('길 이름은 용어집을 따른다 — 동기화·캡슐, 등급 UP', () => {
-    expect(PATH_LABELS.syncCapsule).toBe('동기화·캡슐')
+  it('길 이름은 용어집을 따른다 — 동기화·챕터 보상, 등급 UP', () => {
+    expect(PATH_LABELS.syncChapterReward).toBe('동기화·챕터 보상')
     expect(PATH_LABELS.tierUp).toBe('등급 UP')
   })
 })

@@ -6,7 +6,7 @@
  * 2. 컬렉션은 공개된 것 전부다 — 기간이 끝난 것은 싣고 비활성·공개 전은 뺀다. 아이템은 그 컬렉션 소속이고 삭제되지 않은 아이템 배지만 읽는다
  * 3. 표 하나라도 읽기에 실패하면 부분 결과 없이 던진다(조용히 「막힘」이 되지 않는다)
  * 4. select 목록에 관리자 ID 칸이 없다
- * 5. 동기화·캡슐·등급 올리기 길에 필요한 칸(tribe_id, rarity, always_locked)만 더 읽는다 (티켓 20261022_1136 2회)
+ * 5. 동기화·챕터 보상·등급 올리기 길에 필요한 칸(tribe_id, rarity, always_locked)만 더 읽는다 (티켓 20261022_1136 2회)
  * 6. 잠긴 배지의 필요 포인트로 jam_policy id 1의 locked_points_* 네 칸만 읽고, 읽지 못하거나 값이 올바르지 않으면 던진다. 배지의 unlock_required(잼)는 읽지 않는다 (티켓 20261031_0458 2회)
  */
 import { describe, it, expect } from 'vitest'
@@ -181,7 +181,7 @@ describe('loadItemPathInputs — 컬렉션·아이템 범위', () => {
     })
   })
 
-  it('동기화·캡슐·등급 올리기 길에 필요한 칸(컬렉션 tribe_id, 아이템 rarity·always_locked)을 그대로 담는다', async () => {
+  it('동기화·챕터 보상·등급 올리기 길에 필요한 칸(컬렉션 tribe_id, 아이템 rarity·always_locked)을 그대로 담는다', async () => {
     const db = makeDb({
       item_books: [book('c1'), book('no-tribe', { tribe_id: null })],
       badges: [

@@ -8,7 +8,7 @@
  * 4. 상태 분류 — 세 길이 모두 닫히면 막힘, 드랍 제외는 따로, 한 길이라도 열리면 열림
  * 5. 경계 시각 — 레시피 종료는 제외(`<`)·컬렉션 종료는 포함(`<=`), 기존 판정 함수와 같은 결과
  * 6. 여러 레시피·미션 ID는 중복 없이 모은다
- * 7. 동기화·캡슐 길 — `listIssueCandidates`와 열림이 같고, 트라이브·등급이 없으면 닫힌다. 컬렉션·아이템 사유는 드랍 길과 같은 상수를 쓴다 (티켓 20261022_1136 2회)
+ * 7. 동기화·챕터 보상 길 — `listIssueCandidates`와 열림이 같고, 트라이브·등급이 없으면 닫힌다. 컬렉션·아이템 사유는 드랍 길과 같은 상수를 쓴다 (티켓 20261022_1136 2회)
  * 8. 등급 올리기 길 — 트라이브와 무관하게 서비스의 활성 컬렉션 전체에서 재료 등급과 바로 윗등급이 함께 나올 수 있을 때만 열린다(Mystic은 Mystic 재료로 늘 열린다). 네 등급의 모든 조합을 대조하고, 서버 시작 검사와 같은 함수(`issuableServiceRarities`·`serviceSupportsTierUp`)로 판정한다 (티켓 20261108_2321, 20261111_0846)
  * 9. 잠긴 배지 — 어느 길이든 잠긴 채 받는 모습만 싣고 열림 판정에는 쓰지 않는다. 필요 포인트는 배지 등급의 `jam_policy.locked_points_*`다
  * 10. 새 길은 드랍 길의 부분집합이라 아이템 상태(열림/막힘/드랍 제외)를 바꾸지 않는다(격자 대조)
@@ -323,7 +323,7 @@ describe('상태 분류', () => {
     expect(r.drop.open).toBe(false)
     expect(r.mix.open).toBe(false)
     expect(r.mission.open).toBe(false)
-    expect(r.syncCapsule.open).toBe(false)
+    expect(r.syncChapterReward.open).toBe(false)
     expect(r.tierUp.open).toBe(false)
     expect(r.status).toBe('blocked')
   })
@@ -355,24 +355,24 @@ describe('상태 분류', () => {
 
   it('classifyItem은 다섯 길 열림 여부와 드랍 사유만으로 분류한다', () => {
     const closed = { open: false }
-    const base = { drop: { open: false, reasons: [] }, mix: closed, mission: closed, syncCapsule: closed, tierUp: closed }
+    const base = { drop: { open: false, reasons: [] }, mix: closed, mission: closed, syncChapterReward: closed, tierUp: closed }
     expect(classifyItem(base)).toBe('blocked')
     expect(classifyItem({ ...base, drop: { open: true, reasons: [] } })).toBe('open')
     expect(classifyItem({ ...base, drop: { open: false, reasons: ['item_drop_excluded'] } })).toBe('drop_excluded')
   })
 
-  it('classifyItem은 동기화·캡슐 길이나 등급 올리기 길 하나만 열려도 열림이다', () => {
+  it('classifyItem은 동기화·챕터 보상 길이나 등급 올리기 길 하나만 열려도 열림이다', () => {
     const closed = { open: false }
-    const base = { drop: { open: false, reasons: [] }, mix: closed, mission: closed, syncCapsule: closed, tierUp: closed }
-    expect(classifyItem({ ...base, syncCapsule: { open: true } })).toBe('open')
+    const base = { drop: { open: false, reasons: [] }, mix: closed, mission: closed, syncChapterReward: closed, tierUp: closed }
+    expect(classifyItem({ ...base, syncChapterReward: { open: true } })).toBe('open')
     expect(classifyItem({ ...base, tierUp: { open: true } })).toBe('open')
   })
 
   it('classifyItem은 드랍 제외여도 새 길이 열려 있으면 열림이고, 모두 닫히면 드랍 제외를 지킨다', () => {
     const closed = { open: false }
     const excluded = { drop: { open: false, reasons: ['collection_drop_excluded' as const] }, mix: closed, mission: closed }
-    expect(classifyItem({ ...excluded, syncCapsule: { open: true }, tierUp: closed })).toBe('open')
-    expect(classifyItem({ ...excluded, syncCapsule: closed, tierUp: closed })).toBe('drop_excluded')
+    expect(classifyItem({ ...excluded, syncChapterReward: { open: true }, tierUp: closed })).toBe('open')
+    expect(classifyItem({ ...excluded, syncChapterReward: closed, tierUp: closed })).toBe('drop_excluded')
   })
 })
 
@@ -436,7 +436,7 @@ describe('결과 범위와 컬렉션 요약', () => {
   })
 })
 
-// ── 동기화·캡슐·등급 올리기 길과 잠긴 배지 (티켓 20261022_1136 2회) ──────────────────────────────
+// ── 동기화·챕터 보상·등급 올리기 길과 잠긴 배지 (티켓 20261022_1136 2회) ──────────────────────────────
 
 const ORDER: readonly BadgeRarity[] = ['common', 'rare', 'epic', 'mystic']
 
@@ -456,22 +456,22 @@ function runRarities(
   return Object.fromEntries(result.items.map((r) => [r.itemId.replace('i-', ''), r])) as Record<BadgeRarity, ItemPathResult>
 }
 
-describe('동기화·캡슐 길', () => {
+describe('동기화·챕터 보상 길', () => {
   it('소속 트라이브와 등급이 있는 정상 아이템이면 열린다', () => {
     const r = run({})
-    expect(r.syncCapsule).toEqual({ open: true, reasons: [] })
+    expect(r.syncChapterReward).toEqual({ open: true, reasons: [] })
   })
 
   it('컬렉션에 소속 트라이브가 없으면 닫히고(collection_no_tribe) 드랍 길만 남는다', () => {
     const r = run({ collection: { tribe_id: null } })
-    expect(r.syncCapsule).toEqual({ open: false, reasons: ['collection_no_tribe'] })
+    expect(r.syncChapterReward).toEqual({ open: false, reasons: ['collection_no_tribe'] })
     expect(r.drop.open).toBe(true)
     expect(r.status).toBe('open')
   })
 
   it('등급이 없는 아이템은 닫힌다(item_no_rarity)', () => {
     const r = run({ item: { rarity: null } })
-    expect(r.syncCapsule).toEqual({ open: false, reasons: ['item_no_rarity'] })
+    expect(r.syncChapterReward).toEqual({ open: false, reasons: ['item_no_rarity'] })
     expect(r.tierUp.open).toBe(false)
   })
 
@@ -482,19 +482,19 @@ describe('동기화·캡슐 길', () => {
     ['드랍 제외', { drop_excluded: true }, 'collection_drop_excluded'],
   ] as const)('컬렉션이 %s이면 드랍 길과 같은 사유로 닫힌다', (_label, over, reason) => {
     const r = run({ collection: over })
-    expect(r.syncCapsule).toEqual({ open: false, reasons: [reason] })
-    expect(r.syncCapsule.reasons).toEqual(r.drop.reasons)
+    expect(r.syncChapterReward).toEqual({ open: false, reasons: [reason] })
+    expect(r.syncChapterReward.reasons).toEqual(r.drop.reasons)
   })
 
   it('아이템이 드랍 제외이거나 유효기간 밖이면 닫힌다', () => {
-    expect(run({ item: { drop_excluded: true } }).syncCapsule.reasons).toEqual(['item_drop_excluded'])
-    expect(run({ item: { valid_until: PAST } }).syncCapsule.reasons).toEqual(['item_out_of_period'])
-    expect(run({ item: { valid_from: FUTURE } }).syncCapsule.reasons).toEqual(['item_out_of_period'])
+    expect(run({ item: { drop_excluded: true } }).syncChapterReward.reasons).toEqual(['item_drop_excluded'])
+    expect(run({ item: { valid_until: PAST } }).syncChapterReward.reasons).toEqual(['item_out_of_period'])
+    expect(run({ item: { valid_from: FUTURE } }).syncChapterReward.reasons).toEqual(['item_out_of_period'])
   })
 
   it('컬렉션 닫힘과 트라이브 없음이 겹치면 사유를 모두 담는다', () => {
     const r = run({ collection: { is_active: false, tribe_id: null } })
-    expect(r.syncCapsule.reasons).toEqual(['collection_inactive', 'collection_no_tribe'])
+    expect(r.syncChapterReward.reasons).toEqual(['collection_inactive', 'collection_no_tribe'])
   })
 
   it('열림은 listIssueCandidates와 같고, 열림과 «사유 없음»이 늘 일치한다 — 컬렉션·아이템 조합을 전부 대조한다', () => {
@@ -513,10 +513,10 @@ describe('동기화·캡슐 길', () => {
                     const r = computeItemPaths({ collections: [c], items: [i], recipes: [], missions: [], lockedPoints: { common: 50, rare: 100, epic: 200, mystic: 400 }, now: NOW }).items[0]
                     const expectedOpen =
                       tribe_id !== null && listIssueCandidates({ tribeId: tribe_id, rarity: 'common', books: [c], badges: [i], now: NOW }).length > 0
-                    expect(r.syncCapsule.open).toBe(expectedOpen)
-                    expect(r.syncCapsule.reasons.length === 0).toBe(r.syncCapsule.open)
-                    // 동기화·캡슐 ⊂ 드랍, 등급 올리기 ⊂ 드랍(등급 올리기는 트라이브를 보지 않아 동기화·캡슐의 부분집합이 아니다) — 새 길은 아이템 상태를 바꾸지 않는다
-                    if (r.syncCapsule.open) expect(r.drop.open).toBe(true)
+                    expect(r.syncChapterReward.open).toBe(expectedOpen)
+                    expect(r.syncChapterReward.reasons.length === 0).toBe(r.syncChapterReward.open)
+                    // 동기화·챕터 보상 ⊂ 드랍, 등급 올리기 ⊂ 드랍(등급 올리기는 트라이브를 보지 않아 동기화·챕터 보상의 부분집합이 아니다) — 새 길은 아이템 상태를 바꾸지 않는다
+                    if (r.syncChapterReward.open) expect(r.drop.open).toBe(true)
                     if (r.tierUp.open) expect(r.drop.open).toBe(true)
                     expect(r.status === 'open').toBe(r.drop.open)
                   }
@@ -537,10 +537,10 @@ describe('등급 올리기 길', () => {
     expect(r.rare.tierUp).toEqual({ open: true, reasons: [] })
   })
 
-  it('한 등급만 나올 수 있는 서비스는 닫히고(tier_up_rarity_pair_missing) 동기화·캡슐 길은 그대로 열린다', () => {
+  it('한 등급만 나올 수 있는 서비스는 닫히고(tier_up_rarity_pair_missing) 동기화·챕터 보상 길은 그대로 열린다', () => {
     const r = runRarities(['rare'])
     expect(r.rare.tierUp).toEqual({ open: false, reasons: ['tier_up_rarity_pair_missing'] })
-    expect(r.rare.syncCapsule.open).toBe(true)
+    expect(r.rare.syncChapterReward.open).toBe(true)
     expect(r.rare.status).toBe('open')
   })
 
@@ -620,11 +620,11 @@ describe('등급 올리기 길', () => {
     }
   })
 
-  it('소속 트라이브가 없는 컬렉션도 열린다 — 동기화·캡슐 길은 닫혀도(collection_no_tribe) 등급 올리기 길은 트라이브를 보지 않는다', () => {
+  it('소속 트라이브가 없는 컬렉션도 열린다 — 동기화·챕터 보상 길은 닫혀도(collection_no_tribe) 등급 올리기 길은 트라이브를 보지 않는다', () => {
     const r = runRarities(['common', 'rare'], { collection: { tribe_id: null } })
     expect(r.common.tierUp).toEqual({ open: true, reasons: [] })
     expect(r.rare.tierUp).toEqual({ open: true, reasons: [] })
-    expect(r.common.syncCapsule).toEqual({ open: false, reasons: ['collection_no_tribe'] })
+    expect(r.common.syncChapterReward).toEqual({ open: false, reasons: ['collection_no_tribe'] })
   })
 
   it('등급이 없는 아이템은 닫힌다(item_no_rarity)', () => {
@@ -647,10 +647,10 @@ describe('등급 올리기 길', () => {
     }
   })
 
-  it('컬렉션 기간이 끝났으면 어느 등급도 열리지 않고 사유는 동기화·캡슐 길과 같다', () => {
+  it('컬렉션 기간이 끝났으면 어느 등급도 열리지 않고 사유는 동기화·챕터 보상 길과 같다', () => {
     const r = runRarities(['common', 'rare'], { collection: { valid_until: PAST } })
     expect(r.common.tierUp).toEqual({ open: false, reasons: ['collection_ended'] })
-    expect(r.rare.tierUp.reasons).toEqual(r.rare.syncCapsule.reasons)
+    expect(r.rare.tierUp.reasons).toEqual(r.rare.syncChapterReward.reasons)
     expect(r.common.status).toBe('blocked')
   })
 })

@@ -2,7 +2,7 @@
  * 컬렉션별 획득 경로 화면의 보기 모델 (티켓 20261022_1136 2회) — 순수 함수만 시험한다. 지키는 것:
  * 1. 컬렉션은 막힘이 많은 순서이고 같으면 ID 순서다. 한 쪽은 10개이고, 범위를 벗어난 쪽 번호는 마지막·첫 쪽으로 맞춘다. 컬렉션이 없어도 1쪽이 있다
  * 2. 탭(`?tab=`)과 쪽 번호(`?page=`)는 잘못된 값이면 기본값(지표, 1쪽)이다
- * 3. 아이템마다 길 다섯 개를 열린 길과 닫힌 길(사유)로 나누고, 길 순서는 드랍·믹스·미션·동기화와 캡슐·등급 올리기다
+ * 3. 아이템마다 길 다섯 개를 열린 길과 닫힌 길(사유)로 나누고, 길 순서는 드랍·믹스·미션·동기화와 챕터 보상·등급 올리기다
  * 4. 한 컬렉션 안에서 막힘 → 드랍 제외 → 열림 순서이고 같은 상태끼리는 이름 순서다. 이름을 모르는 것은 같은 상태의 맨 뒤다
  * 5. 기간 한정 운영이 끝나 얻을 길이 없는 아이템이 «막힘»으로 먼저 보이고, 끝난 컬렉션에서도 미션으로 열린 것은 «열림»이다
  * 6. 고른 컬렉션 순서를 지키고, 이름을 모르는 컬렉션은 이름이 null이다
@@ -144,10 +144,10 @@ describe('아이템 한 줄', () => {
       now: NOW,
     }).items[0]
     const row = itemPathRowOf(result, '첫 숨결')
-    expect(PATH_KEYS).toEqual(['drop', 'mix', 'mission', 'syncCapsule', 'tierUp'])
+    expect(PATH_KEYS).toEqual(['drop', 'mix', 'mission', 'syncChapterReward', 'tierUp'])
     expect(row.name).toBe('첫 숨결')
     expect(row.status).toBe('open')
-    expect(row.openPaths).toEqual(['drop', 'syncCapsule'])
+    expect(row.openPaths).toEqual(['drop', 'syncChapterReward'])
     expect(row.closedPaths).toEqual([
       { path: 'mix', reasons: ['no_recipe'] },
       { path: 'mission', reasons: ['no_mission'] },

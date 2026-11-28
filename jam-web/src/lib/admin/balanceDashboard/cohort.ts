@@ -21,7 +21,6 @@
 import { TEST_ACCOUNT_USER_IDS } from '@/lib/env/test-accounts'
 import { KST_OFFSET_MS } from '@/lib/notifications/kst'
 import {
-  CAPSULE_WINDOW_WEEKS,
   MONTH_DAYS,
   RARITY_WINDOW_WEEKS,
 } from './targets'
@@ -47,12 +46,6 @@ export function kstWeekStart(atMs: number): number {
 /** 가장 최근 완결 주의 끝(= 지금이 속한 주의 월요일 0시 KST) */
 export function lastCompleteWeekEnd(now: Date): number {
   return kstWeekStart(now.getTime())
-}
-
-/** 지표 1이 보는 구간: 완결 4주 */
-export function capsuleWindow(now: Date): TimeWindow {
-  const end = lastCompleteWeekEnd(now)
-  return { start: end - CAPSULE_WINDOW_WEEKS * WEEK_MS, end }
 }
 
 /** 지표 3이 보는 구간: 지금까지 최근 30일(주에 맞추지 않는다) */

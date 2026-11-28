@@ -1,13 +1,13 @@
 /**
- * loadBalanceDashboard — 지표 6개 읽기와 계산 (티켓 20261022_1136 1회 a)
+ * loadBalanceDashboard — 지표 5개 읽기와 계산 (티켓 20261022_1136 1회 a)
  *
  * 서비스 클라이언트만 메모리 안의 가짜 테이블로 바꾼다(필터·정렬·`range`·`gte`·`or` 구문을 실제로 처리한다). 지키는 것:
  * 1. 1,000행을 넘는 표는 쪽을 넘겨 끝까지 읽는다. 쪽마다 정렬을 붙인다
- * 2. 날짜가 있는 표(캡슐 열기, 발급 기록)는 지표가 보는 구간의 시작 이후만 읽는다
- * 3. 표 하나를 읽지 못하면 그 표를 쓰는 지표만 오류 카드가 되고 나머지는 계산된다. 공통 표를 읽지 못하면 여섯 개 모두 오류 카드다. 던지지 않는다
+ * 2. 날짜가 있는 표(발급 기록)는 지표가 보는 구간의 시작 이후만 읽는다
+ * 3. 표 하나를 읽지 못하면 그 표를 쓰는 지표만 오류 카드가 되고 나머지는 계산된다. 공통 표를 읽지 못하면 다섯 개 모두 오류 카드다. 던지지 않는다
  * 4. 오류 문장은 고정 문장이고 DB 오류 원문이나 표 이름을 싣지 않는다. 원인은 서버 로그에 남는다
  * 5. select 목록에 이메일과 관리자 ID 칸이 없다
- * 6. 가입자가 적은 지금 상태(시스템 계정 4, 어드민 2, 일반 2)에서는 지표 여섯 개가 모두 «부족»이고 숫자 값이 없다
+ * 6. 가입자가 적은 지금 상태(시스템 계정 4, 어드민 2, 일반 2)에서는 지표 다섯 개가 모두 «부족»이고 숫자 값이 없다
  * 7. 공개된 컬렉션만 트라이브 전체 완성의 분모에 든다
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
@@ -144,7 +144,6 @@ function partsOf(metric: MetricResult): readonly MetricPart[] {
 }
 
 const ORDER: BalanceMetricKey[] = [
-  'capsule_open',
   'chapter_reach',
   'monthly_items',
   'rarity_feel',
@@ -155,7 +154,7 @@ const ORDER: BalanceMetricKey[] = [
 afterEach(() => vi.restoreAllMocks())
 
 describe('loadBalanceDashboard — 가입자가 적은 지금 상태', () => {
-  it('시스템 계정 4, 어드민 2, 일반 2명이면 여섯 지표가 모두 부족이고 숫자 값이 없다', async () => {
+  it('시스템 계정 4, 어드민 2, 일반 2명이면 다섯 지표가 모두 부족이고 숫자 값이 없다', async () => {
     const normal = normalIds(2)
     const admins = ['admin-1', 'admin-2']
     const everyone = [...SYSTEM_IDS, ...admins, ...normal]
@@ -163,7 +162,6 @@ describe('loadBalanceDashboard — 가입자가 적은 지금 상태', () => {
       users: [...userRows(SYSTEM_IDS), ...userRows(admins, { is_admin: true }), ...userRows(normal)],
       chapter_ups: chapterOneRows(everyone),
       user_suspensions: [],
-      capsule_opens: [],
       item_issue_log: [],
       user_item_book_tier_completions: [],
       item_books: [],
@@ -182,41 +180,14 @@ describe('loadBalanceDashboard — 가입자가 적은 지금 상태', () => {
 })
 
 describe('loadBalanceDashboard — 값을 내는 경우', () => {
-  it('대상이 5명이면 캡슐 열기 속도를 내고, 어드민과 시스템 계정은 세지 않는다', async () => {
-    const normal = normalIds(5)
-    const opens = normal.flatMap((id, index) =>
-      Array.from({ length: 8 }, (_, n) => ({ id: `open-${index}-${n}`, user_id: id, opened_at: iso(WEEK_END - DAY) }))
-    )
-    const db = makeDb({
-      users: [...userRows(SYSTEM_IDS), ...userRows(['admin-1'], { is_admin: true }), ...userRows(normal)],
-      chapter_ups: chapterOneRows([...SYSTEM_IDS, 'admin-1', ...normal]),
-      user_suspensions: [],
-      capsule_opens: [
-        ...opens,
-        // 시스템 계정의 열기는 표본에 들지 않는다
-        ...Array.from({ length: 40 }, (_, n) => ({ id: `sys-${n}`, user_id: SYSTEM_IDS[0], opened_at: iso(WEEK_END - DAY) })),
-      ],
-    })
-    const metric = byKey((await load(db)).metrics).capsule_open
-    const chapter1 = partsOf(metric).find((p) => p.id === 'chapter:1')?.measurement
-    expect(chapter1).toMatchObject({ status: 'ready', sample: 5, value: 2 })
-  })
-
-  it('지표 1은 구간 시작 이후, 지표 3·4는 12주 시작 이후만 읽는다', async () => {
+  it('지표 3·4는 12주 시작 이후만 읽는다', async () => {
     const normal = normalIds(5)
     const db = makeDb({
       users: userRows(normal),
       chapter_ups: chapterOneRows(normal),
-      capsule_opens: [
-        { id: 'old', user_id: normal[0], opened_at: iso(WEEK_END - 5 * 7 * DAY) },
-        { id: 'new', user_id: normal[0], opened_at: iso(WEEK_END - DAY) },
-      ],
       item_issue_log: [],
     })
     await load(db)
-    expect(db.gtes.filter((g) => g.table === 'capsule_opens')).toEqual([
-      { table: 'capsule_opens', column: 'opened_at', value: iso(WEEK_END - 4 * 7 * DAY) },
-    ])
     expect(db.gtes.filter((g) => g.table === 'item_issue_log')).toEqual([
       { table: 'item_issue_log', column: 'created_at', value: iso(WEEK_END - 12 * 7 * DAY) },
     ])
@@ -246,20 +217,21 @@ describe('loadBalanceDashboard — 값을 내는 경우', () => {
 })
 
 describe('loadBalanceDashboard — 1,000행 넘는 쪽 읽기', () => {
-  it('캡슐 열기 2,500건을 끝까지 읽고 쪽마다 정렬한다', async () => {
+  it('아이템 배지 발급 2,500건을 끝까지 읽고 쪽마다 정렬한다', async () => {
     const normal = normalIds(5)
-    const opens = Array.from({ length: 2500 }, (_, index) => ({
-      id: `open-${String(index).padStart(5, '0')}`,
+    const issues = Array.from({ length: 2500 }, (_, index) => ({
+      id: `issue-${String(index).padStart(5, '0')}`,
       user_id: normal[index % 5],
-      opened_at: iso(WEEK_END - DAY),
+      rarity: 'common',
+      created_at: iso(NOW.getTime() - DAY),
     }))
-    const db = makeDb({ users: userRows(normal), chapter_ups: chapterOneRows(normal), capsule_opens: opens })
-    const metric = byKey((await load(db)).metrics).capsule_open
+    const db = makeDb({ users: userRows(normal), chapter_ups: chapterOneRows(normal), item_issue_log: issues })
+    const metric = byKey((await load(db)).metrics).monthly_items
 
-    // 유저마다 500건 ÷ 4주 = 주 125번
-    const chapter1 = partsOf(metric).find((p) => p.id === 'chapter:1')?.measurement
-    expect(chapter1).toMatchObject({ status: 'ready', value: 125, sample: 5 })
-    expect(db.ranges.filter((r) => r.table === 'capsule_opens').map((r) => r.from)).toEqual([0, 1000, 2000])
+    // 유저마다 500건이 최근 30일 안에 있다
+    const monthly = partsOf(metric).find((p) => p.id === 'monthly')?.measurement
+    expect(monthly).toMatchObject({ status: 'ready', value: 500, sample: 5 })
+    expect(db.ranges.filter((r) => r.table === 'item_issue_log').map((r) => r.from)).toEqual([0, 1000, 2000])
     expect(db.unordered).toBe(0)
   })
 })
@@ -271,7 +243,6 @@ describe('loadBalanceDashboard — 읽기 실패', () => {
       users: userRows(normal),
       chapter_ups: chapterOneRows(normal),
       user_suspensions: [],
-      capsule_opens: [],
       item_issue_log: [],
       user_item_book_tier_completions: [],
       item_books: [{ id: 'b1', tribe_id: 't1', is_active: true, valid_from: null }],
@@ -283,7 +254,6 @@ describe('loadBalanceDashboard — 읽기 실패', () => {
     ['users', ORDER],
     ['chapter_ups', ORDER],
     ['user_suspensions', ORDER],
-    ['capsule_opens', ['capsule_open']],
     ['item_issue_log', ['monthly_items', 'rarity_feel']],
     ['user_item_book_tier_completions', ['collection_complete']],
     ['item_books', ['collection_complete']],

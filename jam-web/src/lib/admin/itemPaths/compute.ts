@@ -1,7 +1,7 @@
 /**
- * 컬렉션별 아이템 얻을 길 계산 — 순수 함수 (티켓 20261004_1640, 상위 20260930_1503 ⑦a, 동기화·캡슐·등급 올리기 길은 티켓 20261022_1136 2회, 등급 올리기 길을 서비스 전체 풀로 바꿈 20261111_0846).
+ * 컬렉션별 아이템 얻을 길 계산 — 순수 함수 (티켓 20261004_1640, 상위 20260930_1503 ⑦a, 동기화·챕터 보상·등급 올리기 길은 티켓 20261022_1136 2회, 등급 올리기 길을 서비스 전체 풀로 바꿈 20261111_0846).
  *
- * 이미 읽어 온 컬렉션·아이템·레시피·미션 행과 기준 시각을 받아, 아이템마다 드랍·믹스·미션·동기화와 캡슐·등급 올리기 다섯 길이 열려
+ * 이미 읽어 온 컬렉션·아이템·레시피·미션 행과 기준 시각을 받아, 아이템마다 드랍·믹스·미션·동기화와 챕터 보상·등급 올리기 다섯 길이 열려
  * 있는지 계산한다. DB를 읽지 않는다(읽기·API는 ⑦b, 「획득 경로가 막힌 컬렉션」 신호는 ⑧이 이 함수를 쓴다).
  *
  * 판정은 기존 함수를 그대로 다시 쓴다. 조건을 새로 베껴 쓰지 않는다.
@@ -11,16 +11,16 @@
  * | 드랍 | 컬렉션: `isItemBookDroppable`(노출 중) + `drop_excluded` 아님. 아이템: 삭제 안 됨·`drop_excluded` 아님·유효기간 안 |
  * | 믹스 | `isRecipeReleased`로 공개 중인 레시피의 `reward_badge_ids`에 그 아이템이 있다 |
  * | 미션 | `isMissionExposed`(노출) 그리고 `isMissionActive`(진행 중)인 미션의 `reward_badge_ids`에 그 아이템이 있다 |
- * | 동기화·캡슐 | `drop-engine/syncIssue.ts`의 `listIssueCandidates`(안에서 `isIssuableBook`)가 그 아이템을 후보로 돌려준다. 컬렉션의 `tribe_id`가 그 풀의 트라이브다 |
+ * | 동기화·챕터 보상 | `drop-engine/syncIssue.ts`의 `listIssueCandidates`(안에서 `isIssuableBook`)가 그 아이템을 후보로 돌려준다. 컬렉션의 `tribe_id`가 그 풀의 트라이브다 |
  * | 등급 올리기 | 아이템이 서비스 풀(`listServiceIssueCandidates`, 트라이브 무관)에 들고, 서비스의 활성 컬렉션 전체가 `combine/tierUpCollections.ts`의 `issuableServiceRarities`와 `combine/tierUpOdds.ts`의 `serviceSupportsTierUp`으로 그 등급이 나올 재료 등급을 받는다 |
  *
- * ## 드랍 길과 동기화·캡슐 길은 무엇이 같고 다른가
+ * ## 드랍 길과 동기화·챕터 보상 길은 무엇이 같고 다른가
  *
  * - 같은 점: 컬렉션이 활성이고 공개 기간 안, 컬렉션과 아이템이 `drop_excluded`가 아님, 아이템이 삭제되지 않고 유효기간 안이다. 닫힌 사유도 같은 상수를 쓴다.
- * - 다른 점 1: 동기화와 캡슐은 **유저의 소속 트라이브 컬렉션**에서만 고른다. 이 계산의 드랍 길은 트라이브를 보지 않는다. 그래서 `tribe_id`가 없는 컬렉션은
- *   동기화·캡슐이 닫히고(`collection_no_tribe`) 드랍 길만 남을 수 있다.
- * - 다른 점 2: 동기화와 캡슐은 등급을 먼저 뽑고 **그 등급의 아이템 중에서** 고른다. 등급이 없는 아이템은 나올 수 없다(`item_no_rarity`).
- * - 그 결과 지금 정의에서는 동기화·캡슐이 열린 아이템은 드랍 길도 늘 열려 있다(동기화·캡슐 ⊂ 드랍). 새 길은 아이템의 상태(열림/막힘/드랍 제외)를 바꾸지 않고
+ * - 다른 점 1: 동기화와 챕터 보상은 **유저의 소속 트라이브 컬렉션**을 기준으로 판정한다(챕터 보상은 확률로 다른 트라이브에서도 뽑히지만 같은 후보 판정을 쓰고, 이 계산은 소속 트라이브 기준만 본다). 이 계산의 드랍 길은 트라이브를 보지 않는다. 그래서 `tribe_id`가 없는 컬렉션은
+ *   동기화·챕터 보상이 닫히고(`collection_no_tribe`) 드랍 길만 남을 수 있다.
+ * - 다른 점 2: 동기화와 챕터 보상은 등급을 먼저 뽑고 **그 등급의 아이템 중에서** 고른다. 등급이 없는 아이템은 나올 수 없다(`item_no_rarity`).
+ * - 그 결과 지금 정의에서는 동기화·챕터 보상이 열린 아이템은 드랍 길도 늘 열려 있다(동기화·챕터 보상 ⊂ 드랍). 새 길은 아이템의 상태(열림/막힘/드랍 제외)를 바꾸지 않고
  *   「어느 길로 얻는가」를 보이게 한다. 이 포함 관계는 시험이 격자로 지킨다(드랍 길 정의가 바뀌면 그때 상태가 달라질 수 있다).
  * - 누적 조건(`condition_json`)과 보너스 굴림 같은 확률·정책 값은 읽지 않는다. 뽑힐 수 있는지(가용성)만 본다.
  *
@@ -71,7 +71,7 @@ import {
   type ItemPathStatus,
   type MissionPath,
   type MixPath,
-  type SyncCapsulePath,
+  type SyncChapterRewardPath,
   type TierUpPath,
 } from './types'
 
@@ -82,7 +82,7 @@ function unique<T>(values: readonly T[]): T[] {
 
 /**
  * 컬렉션과 아이템의 «풀에 드는가» 닫힘 사유 — 컬렉션 공개·기간, 컬렉션·아이템 드랍 제외, 아이템 유효기간.
- * 드랍 길과 동기화·캡슐·등급 올리기 길이 같은 사유 목록을 쓴다(위 머리 주석의 «같은 점»).
+ * 드랍 길과 동기화·챕터 보상·등급 올리기 길이 같은 사유 목록을 쓴다(위 머리 주석의 «같은 점»).
  */
 function poolClosedReasons(
   collection: ItemPathCollectionInput,
@@ -116,15 +116,15 @@ function computeDropPath(
 }
 
 /**
- * 동기화·캡슐 길 — 소속 트라이브 유저의 발급 풀(`listIssueCandidates`)에 이 아이템이 드는가.
+ * 동기화·챕터 보상 길 — 소속 트라이브 유저의 발급 풀(`listIssueCandidates`)에 이 아이템이 드는가.
  * 열림은 그 함수가 정한다. 닫혔을 때의 사유만 «풀에 드는가» 사유에 트라이브·등급 사유를 더해 만든다.
  */
-function computeSyncCapsulePath(
+function computeSyncChapterRewardPath(
   collection: ItemPathCollectionInput,
   item: ItemPathItemInput,
   now: Date,
   nowIso: string,
-): SyncCapsulePath {
+): SyncChapterRewardPath {
   const tribeId = collection.tribe_id
   if (tribeId && item.rarity) {
     const candidates = listIssueCandidates({ tribeId, rarity: item.rarity, books: [collection], badges: [item], now })
@@ -219,18 +219,18 @@ function indexByRewardBadge<T extends { id: string; reward_badge_ids: string[] |
 /**
  * 아이템 상태 분류 — 한 길이라도 열려 있으면 `open`.
  * 다섯 길이 모두 닫혔을 때, 컬렉션 또는 아이템이 `drop_excluded`이면 `drop_excluded`(다른 길이 없는 드랍 제외),
- * 아니면 `blocked`. 동기화·캡슐과 등급 올리기도 `drop_excluded`를 거르므로 제외 여부는 드랍 길 사유로 본다.
+ * 아니면 `blocked`. 동기화·챕터 보상과 등급 올리기도 `drop_excluded`를 거르므로 제외 여부는 드랍 길 사유로 본다.
  */
 export function classifyItem(
   paths: {
     drop: Pick<DropPath, 'open' | 'reasons'>
     mix: Pick<MixPath, 'open'>
     mission: Pick<MissionPath, 'open'>
-    syncCapsule: Pick<SyncCapsulePath, 'open'>
+    syncChapterReward: Pick<SyncChapterRewardPath, 'open'>
     tierUp: Pick<TierUpPath, 'open'>
   },
 ): ItemPathStatus {
-  if (paths.drop.open || paths.mix.open || paths.mission.open || paths.syncCapsule.open || paths.tierUp.open) return 'open'
+  if (paths.drop.open || paths.mix.open || paths.mission.open || paths.syncChapterReward.open || paths.tierUp.open) return 'open'
   const excluded =
     paths.drop.reasons.includes(R.collectionDropExcluded) || paths.drop.reasons.includes(R.itemDropExcluded)
   return excluded ? 'drop_excluded' : 'blocked'
@@ -270,7 +270,7 @@ export function computeItemPaths(input: ComputeItemPathsInput): ComputeItemPaths
     if (!collection) continue
 
     const drop = computeDropPath(collection, item, nowIso)
-    const syncCapsule = computeSyncCapsulePath(collection, item, now, nowIso)
+    const syncChapterReward = computeSyncChapterRewardPath(collection, item, now, nowIso)
     const tierUp = computeTierUpPath(collection, item, now, nowIso, serviceRarities)
 
     const recipesOfItem = recipesByBadge.get(item.id) ?? []
@@ -306,11 +306,11 @@ export function computeItemPaths(input: ComputeItemPathsInput): ComputeItemPaths
       itemId: item.id,
       collectionId: collection.id,
       rarity: item.rarity,
-      status: classifyItem({ drop, mix, mission, syncCapsule, tierUp }),
+      status: classifyItem({ drop, mix, mission, syncChapterReward, tierUp }),
       drop,
       mix,
       mission,
-      syncCapsule,
+      syncChapterReward,
       tierUp,
       lock: lockInfoOf(item, lockedPoints),
     })

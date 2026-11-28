@@ -2,11 +2,11 @@
  * 밸런스 서브 대시보드의 목표·최소 표본·이동 칸 (티켓 20261022_1136 1회 a)
  *
  * 지키는 것:
- * 1. 지표 6개가 운영 로직 19.2절 표의 순서로 있고, 칸 id가 지표 안에서 겹치지 않는다
+ * 1. 지표 5개가 운영 로직 19.2절 표의 순서로 있고, 칸 id가 지표 안에서 겹치지 않는다
  * 2. 최소 표본: 비율형(지표 2·5·6)은 20명, 나머지는 5명이고 등급 체감은 기대 건수 5건에서 나온 노출량이다
  * 3. 이동 칸의 구역 키가 밸런스 설정 화면의 구역 레지스트리(`BALANCE_SECTIONS`)에 실제로 있고, 칸 키가 그 구역의 칸 정의에 있다
  *    (이름이 어긋나면 «바로 조정» 링크가 빈 곳으로 간다. 구역이 레지스트리에서 빠져도 잡는다)
- * 4. 월 아이템 배지(지표 3)는 동기화와 캡슐 두 구역을 가리킨다 (월 개수가 두 길의 합이다)
+ * 4. 월 아이템 배지(지표 3)는 동기화와 챕터 보상 두 구역을 가리킨다 (월 개수가 두 길의 합이다)
  */
 import { describe, it, expect, vi } from 'vitest'
 
@@ -31,9 +31,8 @@ import {
 import { BALANCE_METRIC_KEYS } from '../types'
 
 describe('지표 정의', () => {
-  it('지표 6개가 운영 로직 19.2절의 순서로 있다', () => {
+  it('지표 5개가 운영 로직 19.2절의 순서로 있다', () => {
     expect(BALANCE_METRIC_KEYS.map((key) => METRIC_SPECS[key].title)).toEqual([
-      '캡슐을 여는 속도',
       '챕터 도달 속도',
       '한 달에 받는 아이템 배지',
       '등급 체감',
@@ -53,29 +52,30 @@ describe('지표 정의', () => {
     }
   })
 
-  it('목표 문장은 챕터 1과 10의 열기 속도에만 있고 챕터 2~9에는 없다', () => {
-    const targets = METRIC_SPECS.capsule_open.parts.map((p) => p.target?.text ?? null)
-    expect(targets[0]).toBe('주 2~3번')
-    expect(targets[9]).toBe('주 1번')
-    expect(targets.slice(1, 9).every((text) => text === null)).toBe(true)
+  it('챕터 도달 속도는 챕터 5와 10 두 칸이고 둘 다 과반 도달이 목표다', () => {
+    expect(METRIC_SPECS.chapter_reach.parts.map((p) => p.id)).toEqual(['chapter:5', 'chapter:10'])
+    for (const spec of METRIC_SPECS.chapter_reach.parts) expect(spec.target).toMatchObject({ low: 0.5, high: 1 })
+  })
+
+  it('지워진 «캡슐을 여는 속도» 지표 키는 없다', () => {
+    expect(BALANCE_METRIC_KEYS).not.toContain('capsule_open')
+    expect(Object.keys(METRIC_SPECS)).toEqual([...BALANCE_METRIC_KEYS])
   })
 
   it('없는 칸을 찾으면 던진다', () => {
-    expect(() => partSpec('capsule_open', 'chapter:11')).toThrow()
+    expect(() => partSpec('chapter_reach', 'chapter:11')).toThrow()
   })
 })
 
 describe('최소 표본', () => {
-  it('비율을 내는 지표 2·5·6은 20명, 사람 수로 세는 지표 1·3은 5명이다', () => {
+  it('비율을 내는 지표 2·5·6은 20명, 사람 수로 세는 지표 3은 5명이다', () => {
     for (const key of ['chapter_reach', 'collection_complete', 'inventory_full'] as const) {
       for (const spec of METRIC_SPECS[key].parts) {
         expect(spec.minSample).toBe(MIN_RATIO_SAMPLE_USERS)
         expect(spec.sampleUnit).toBe('user')
       }
     }
-    for (const key of ['capsule_open', 'monthly_items'] as const) {
-      for (const spec of METRIC_SPECS[key].parts) expect(spec.minSample).toBe(MIN_SAMPLE_USERS)
-    }
+    for (const spec of METRIC_SPECS.monthly_items.parts) expect(spec.minSample).toBe(MIN_SAMPLE_USERS)
     expect(MIN_RATIO_SAMPLE_USERS).toBe(20)
     expect(MIN_SAMPLE_USERS).toBe(5)
   })
@@ -117,33 +117,30 @@ describe('이동 칸', () => {
     }
   })
 
-  it('티켓 표의 이동 구역과 같다. 월 아이템 배지는 동기화와 캡슐, 챕터 도달 속도는 캡슐과 서비스 활동 잼 두 구역이다', () => {
+  it('이동 구역: 월 아이템 배지는 동기화와 챕터 보상, 챕터 도달 속도는 챕터와 서비스 활동 잼 두 구역이다', () => {
     const sections = Object.fromEntries(
       BALANCE_METRIC_KEYS.map((key) => [key, METRIC_SPECS[key].adjust.map((target) => target.sectionId)])
     )
     expect(sections).toEqual({
-      capsule_open: ['capsule'],
-      chapter_reach: ['capsule', 'servicejam'],
-      monthly_items: ['sync', 'capsule'],
+      chapter_reach: ['chapter', 'servicejam'],
+      monthly_items: ['sync', 'chapter_reward'],
       rarity_feel: ['sync'],
       collection_complete: ['collection'],
       inventory_full: ['inventory'],
     })
     expect(METRIC_SPECS.monthly_items.adjust.map((target) => target.fieldKeys)).toEqual([
       ['sync_item_guaranteed'],
-      ['guaranteed_count', 'bonus_count'],
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `reward_count:${n}`),
     ])
     expect(METRIC_SPECS.collection_complete.adjust[0].fieldKeys).toEqual(['tier_up_probability'])
     expect(METRIC_SPECS.inventory_full.adjust[0].fieldKeys).toEqual(['max_slots'])
   })
 
-  it('캡슐 열기·챕터 도달 속도는 옛 칸(chapter:N, required:N)이 아니라 채울 양 fill_v2:N(1~10)과 100% 횟수 advance:N(1~9)을 가리킨다', () => {
-    const speedKeys = [
-      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `fill_v2:${n}`),
-      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `advance:${n}`),
-    ]
-    expect(METRIC_SPECS.capsule_open.adjust.map((target) => target.fieldKeys)).toEqual([speedKeys])
-    expect(METRIC_SPECS.chapter_reach.adjust[0]).toEqual({ sectionId: 'capsule', fieldKeys: speedKeys })
+  it('챕터 도달 속도는 챕터 구역의 필요 잼 required_jam:N(1~9)과 서비스 활동 잼 구역의 칸을 가리킨다', () => {
+    expect(METRIC_SPECS.chapter_reach.adjust[0]).toEqual({
+      sectionId: 'chapter',
+      fieldKeys: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `required_jam:${n}`),
+    })
     expect(METRIC_SPECS.chapter_reach.adjust[1].sectionId).toBe('servicejam')
     expect(METRIC_SPECS.chapter_reach.adjust[1].fieldKeys).toEqual([
       'rule:locked_unlock:amount',
@@ -156,11 +153,6 @@ describe('이동 칸', () => {
       'service_jam_daily_cap',
       'service_jam_weekly_cap',
     ])
-    for (const key of ['capsule_open', 'chapter_reach'] as const) {
-      for (const target of METRIC_SPECS[key].adjust) {
-        for (const fieldKey of target.fieldKeys) expect(fieldKey, `${key}의 칸 ${fieldKey}`).not.toMatch(/^(chapter|required):/)
-      }
-    }
   })
 })
 

@@ -244,7 +244,7 @@ describe('GET /api/admin/item-paths — 인증', () => {
     expect(collections[2].items.map((i) => `${i.itemId}:${i.status}`)).toEqual(['o1:open'])
   })
 
-  it('아이템마다 다섯 길(drop·mix·mission·syncCapsule·tierUp)과 잠긴 채 받는 모습(lock)이 실린다 — 티켓 20261022_1136 2회', async () => {
+  it('아이템마다 다섯 길(drop·mix·mission·syncChapterReward·tierUp)과 잠긴 채 받는 모습(lock)이 실린다 — 티켓 20261022_1136 2회', async () => {
     h.db.tables.item_books = [bookRow('c1'), bookRow('c2-no-tribe', { tribe_id: null })]
     h.db.tables.badges = [
       itemRow('a', 'c1', { rarity: 'common', always_locked: true }),
@@ -258,21 +258,21 @@ describe('GET /api/admin/item-paths — 인증', () => {
 
     for (const item of items) {
       expect(Object.keys(item).sort()).toEqual(
-        ['collectionId', 'drop', 'itemId', 'lock', 'mission', 'mix', 'rarity', 'status', 'syncCapsule', 'tierUp'].sort(),
+        ['collectionId', 'drop', 'itemId', 'lock', 'mission', 'mix', 'rarity', 'status', 'syncChapterReward', 'tierUp'].sort(),
       )
     }
     expect(byId.a).toMatchObject({
       status: 'open',
-      syncCapsule: { open: true, reasons: [] },
+      syncChapterReward: { open: true, reasons: [] },
       tierUp: { open: true, reasons: [] },
       lock: { receivedLocked: true, unlockPoints: 50 },
     })
     expect(byId.b).toMatchObject({ tierUp: { open: true }, lock: { receivedLocked: false, unlockPoints: null } })
-    // 소속 트라이브가 없는 컬렉션은 동기화·캡슐이 닫히지만 드랍 길이 열려 있어 아이템은 열림이다. 등급 올리기는 트라이브와 무관하게 서비스 전체 풀에서 굴려 열려 있다(티켓 20261111_0846)
+    // 소속 트라이브가 없는 컬렉션은 동기화·챕터 보상이 닫히지만 드랍 길이 열려 있어 아이템은 열림이다. 등급 올리기는 트라이브와 무관하게 서비스 전체 풀에서 굴려 열려 있다(티켓 20261111_0846)
     expect(byId.c).toMatchObject({
       status: 'open',
       drop: { open: true },
-      syncCapsule: { open: false, reasons: ['collection_no_tribe'] },
+      syncChapterReward: { open: false, reasons: ['collection_no_tribe'] },
       tierUp: { open: true, reasons: [] },
     })
   })

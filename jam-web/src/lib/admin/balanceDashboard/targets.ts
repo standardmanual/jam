@@ -6,6 +6,8 @@
  *
  * ## 이 계획이 가정한 값 (티켓 «공통 규칙(제안)»)
  *
+ * 지표 번호는 운영 로직 19.2절 표의 번호다. 1번 지표는 티켓 20261127_1742에서 지웠고 번호는 그대로 둔다(챕터 신호는 지표 2 하나다).
+ *
  * - 최소 표본은 5명이고, 비율을 내는 지표 2·5·6은 20명이다. 등급 체감(지표 4)은 대상 5명에 더해 «기대 건수 5건»을 기준으로 노출량(유저-주, 유저-월)을 요구한다.
  * - 비율형 지표의 목표 «과반이면 충족»(0.5 이상)은 티켓이 지표 2에만 적었고 지표 5에도 같은 틀을 쓴다.
  * - 지표 6의 «여유가 남아 있는 상태»는 가득 찬 유저 20% 미만으로 제안된 값이다. «가득 참»은 남은 칸 3 이하다(마이그레이션 237 알림 기준).
@@ -27,11 +29,6 @@ export const MIN_EXPECTED_COUNT = 5
 
 /** 한 달의 길이(일). 유저-월(지표 4)과 지표 3의 최근 구간이 같은 길이를 쓴다 */
 export const MONTH_DAYS = 30
-
-/** 지표 1: 완결 주 몇 개를 보나 */
-export const CAPSULE_WINDOW_WEEKS = 4
-/** 지표 1: 챕터 번호 범위(밸런스 설정 캡슐 구역의 채울 양 `fill_v2:1`~`fill_v2:10`과 100% 횟수 `advance:1`~`advance:9`) */
-export const CAPSULE_CHAPTER_NUMBERS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 /** 지표 2: 챕터 1에 오른 뒤 며칠 안에 해당 챕터에 올랐나 */
 export const REACH_HORIZONS: readonly { chapterNo: number; days: number }[] = [
@@ -73,20 +70,6 @@ export function targetRate(rarity: RarityKey): number {
 
 const RATIO_TARGET = { low: 0.5, high: 1 }
 
-const CAPSULE_PARTS: readonly MetricPartSpec[] = CAPSULE_CHAPTER_NUMBERS.map((chapterNo) => ({
-  id: `chapter:${chapterNo}`,
-  label: `챕터 ${chapterNo}`,
-  unit: 'per_week' as const,
-  sampleUnit: 'user' as const,
-  minSample: MIN_SAMPLE_USERS,
-  target:
-    chapterNo === 1
-      ? { low: 2, high: 3, text: '주 2~3번' }
-      : chapterNo === 10
-        ? { low: 1, high: 1, text: '주 1번' }
-        : null,
-}))
-
 const REACH_PARTS: readonly MetricPartSpec[] = REACH_HORIZONS.map(({ chapterNo }) => ({
   id: `chapter:${chapterNo}`,
   label: `챕터 ${chapterNo}까지`,
@@ -125,17 +108,16 @@ const RARITY_PARTS: readonly MetricPartSpec[] = [
 ]
 
 /**
- * 캡슐 열기 속도와 챕터 도달 속도를 움직이는 캡슐 구역의 칸(운영 로직 5.4절, 12.2절).
- * 채울 양 `fill_v2:1~10`(`fill_amount_v2`)과 100% 횟수 `advance:1~9`(`advance_count`)다. 챕터 10은 다음 챕터가 없어 `advance_count`가 NULL이라 칸이 없다.
- * 챕터는 캡슐이 100%에 닿은 횟수로만 오른다(점수로 오르지 않는다).
+ * 챕터 도달 속도를 움직이는 챕터 구역의 칸. 챕터마다 오르는 데 필요한 잼 `required_jam:1~9`이다.
+ * 챕터 10은 다음 챕터가 없어 필요한 잼이 NULL이라 칸이 없다. 챕터는 잼이 필요한 만큼 쌓이면 오르고 넘친 잼은 이월한다.
  */
-const CAPSULE_SPEED_FIELD_KEYS: readonly string[] = [
-  ...CAPSULE_CHAPTER_NUMBERS.map((chapterNo) => `fill_v2:${chapterNo}`),
-  ...CAPSULE_CHAPTER_NUMBERS.filter((chapterNo) => chapterNo <= 9).map((chapterNo) => `advance:${chapterNo}`),
-]
+const CHAPTER_REQUIRED_JAM_FIELD_KEYS: readonly string[] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((chapterNo) => `required_jam:${chapterNo}`)
+
+/** 챕터 보상 구역의 칸. 챕터를 마칠 때 받는 아이템 배지 수 `reward_count:1~9`이다(챕터 10은 보상이 없다). */
+const CHAPTER_REWARD_COUNT_FIELD_KEYS: readonly string[] = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((chapterNo) => `reward_count:${chapterNo}`)
 
 /**
- * 서비스 활동 잼 구역의 칸. 서비스 활동 잼은 받는 즉시 캡슐을 채우므로(운영 로직 4.2절) 캡슐이 100%에 닿는 속도, 곧 챕터 도달 속도를 움직인다.
+ * 서비스 활동 잼 구역의 칸. 서비스 활동 잼은 받는 즉시 챕터의 잼으로 쌓이므로(운영 로직 4.2절) 챕터가 오르는 속도, 곧 챕터 도달 속도를 움직인다.
  * 종류별 잼(`rule:<종류>:amount`)과 하루·주간 상한이다.
  */
 const SERVICE_JAM_FIELD_KEYS: readonly string[] = [
@@ -148,17 +130,16 @@ const SERVICE_JAM_FIELD_KEYS: readonly string[] = [
 
 /**
  * 이동 칸. 구역 키와 칸 키는 밸런스 설정 구역 연결의 정의와 같다(시험이 `BALANCE_SECTIONS`와 대조한다).
- * 월 아이템 배지(지표 3)는 동기화로 받는 개수와 캡슐로 받는 개수의 합이라 두 구역을 모두 가리킨다.
+ * 월 아이템 배지(지표 3)는 동기화로 받는 개수와 챕터 오름 보상으로 받는 개수의 합이라 두 구역을 모두 가리킨다.
  */
 const ADJUST: Record<BalanceMetricKey, readonly AdjustTarget[]> = {
-  capsule_open: [{ sectionId: 'capsule', fieldKeys: CAPSULE_SPEED_FIELD_KEYS }],
   chapter_reach: [
-    { sectionId: 'capsule', fieldKeys: CAPSULE_SPEED_FIELD_KEYS },
+    { sectionId: 'chapter', fieldKeys: CHAPTER_REQUIRED_JAM_FIELD_KEYS },
     { sectionId: 'servicejam', fieldKeys: SERVICE_JAM_FIELD_KEYS },
   ],
   monthly_items: [
     { sectionId: 'sync', fieldKeys: ['sync_item_guaranteed'] },
-    { sectionId: 'capsule', fieldKeys: ['guaranteed_count', 'bonus_count'] },
+    { sectionId: 'chapter_reward', fieldKeys: CHAPTER_REWARD_COUNT_FIELD_KEYS },
   ],
   rarity_feel: [
     {
@@ -170,9 +151,8 @@ const ADJUST: Record<BalanceMetricKey, readonly AdjustTarget[]> = {
   inventory_full: [{ sectionId: 'inventory', fieldKeys: ['max_slots'] }],
 }
 
-/** 지표 6개의 정의. 키 순서는 `BALANCE_METRIC_KEYS`와 같다 */
+/** 지표 5개의 정의. 키 순서는 `BALANCE_METRIC_KEYS`와 같다 */
 export const METRIC_SPECS: Readonly<Record<BalanceMetricKey, MetricSpec>> = {
-  capsule_open: { key: 'capsule_open', title: '캡슐을 여는 속도', parts: CAPSULE_PARTS, adjust: ADJUST.capsule_open },
   chapter_reach: { key: 'chapter_reach', title: '챕터 도달 속도', parts: REACH_PARTS, adjust: ADJUST.chapter_reach },
   monthly_items: {
     key: 'monthly_items',
