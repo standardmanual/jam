@@ -64,7 +64,7 @@ CREATE TYPE notification_type AS ENUM (
   'admin_points_changed', 'announcement',
   'inventory_slots_low',  -- 20261018_0056 마이그레이션 237. 남은 칸 3개 이하 단계 알림. payload { remaining_slots: 1|2|3(실제 남은 칸, 20261018_1613), max_slots }. 남은 칸 0개는 만들지 않는다
   'mission_participation_cancelled',  -- 20261019_1313 마이그레이션 251. ④ 미션. 트라이브 변경에 따른 참가 취소. payload { missions: [{ mission_id, title }] } — 개수는 배열 길이
-  'chapter_up',  -- 20261019_1316 마이그레이션 255. 챕터 오름(챕터 2 이상으로 오를 때만). payload { chapter_no } — 한 번에 여러 챕터를 넘으면 가장 높은 챕터 하나
+  'chapter_up',  -- 20261019_1316 마이그레이션 255. 챕터 오름(챕터 1 시작도 보낸다. 활동 피드는 챕터 2 이상일 때만 올린다, `lib/chapter/rise.ts`). payload { chapter_no } — 한 번에 여러 챕터를 넘으면 가장 높은 챕터 하나
   'tribe_changed',  -- 20261021_1247 마이그레이션 261. 어드민 트라이브 변경. payload { new_tribe_name } — 사유는 싣지 않는다(운영 기록은 user_tribe_changes에만)
   'capsule_nearly_full',  -- 20261028_1734 마이그레이션 302. 보류가 1개인 동안 다음 캡슐의 채움이 70·80·90%에 닿음. payload { stage: 70|80|90 }. 캡슐은 전환 배포 때 폐지되며(상위 티켓 20261127_1720) 2026-11-05부터 앱은 보내지 않는다. 값과 이미 받은 행은 기록으로 보존한다
   'capsule_jam_blocked'  -- 20261028_1734 마이그레이션 302. 보류가 1개에서 2개가 되어 잼을 받을 수 없게 됨. payload {} (담을 값 없음). 캡슐은 전환 배포 때 폐지되며(상위 티켓 20261127_1720) 2026-11-05부터 앱은 보내지 않는다. 값과 이미 받은 행은 기록으로 보존한다
@@ -512,7 +512,7 @@ Strava 동기화는 webhook이 없어 100% 수동이다. 유저가 버튼을 눌
 | `mission_completed` | `{ mission_id, mission_title, reward_badge_count, reward_points }` |
 | `mission_rank_up` | `{ mission_id, mission_title, rank }` |
 | `mission_participation_cancelled` | `{ missions: [{ mission_id, title }] }` — 한 번의 트라이브 변경으로 취소된 미션 전부. 개수는 배열 길이로 세고 `target_count`는 두지 않는다 |
-| `chapter_up` | `{ chapter_no }` — 오른 챕터 가운데 가장 높은 번호(2 이상). 챕터 이름·점수는 싣지 않는다(챕터는 숫자로만 표기한다) |
+| `chapter_up` | `{ chapter_no }` — 오른 챕터 가운데 가장 높은 번호(챕터 1 시작이면 1). 챕터 이름·점수는 싣지 않는다(챕터는 숫자로만 표기한다) |
 | `tribe_changed` | `{ new_tribe_name }` — 바뀐 트라이브 이름. 사유(코드·메모)는 싣지 않는다. 이름이 비면 렌더러가 이름 없는 문장을 쓴다 |
 | `capsule_nearly_full` | `{ stage }` — 70·80·90 중 하나. 그 밖의 값이면 렌더러가 숫자 없는 문장을 쓴다. 잼 양과 보상 내용은 싣지 않는다 |
 | `capsule_jam_blocked` | `{}` — 담을 값이 없다 |
