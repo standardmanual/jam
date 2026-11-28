@@ -1055,7 +1055,7 @@ export default function BadgeForm({ badge, tribes, itemBooks, poiCategories, loc
                         잠긴 채로 받아요
                       </label>
                       <FieldMessage id="badge-always-locked-help">
-                        켜면 이 배지로 받은 개체는 늘 잠겨 있어요. 끄면 동기화·캡슐에서 설정한 확률로 잠길 수 있어요.
+                        켜면 이 배지로 받은 개체는 늘 잠겨 있어요. 끄면 동기화·챕터 보상에서 설정한 확률로 잠길 수 있어요.
                       </FieldMessage>
                     </div>
                   </div>

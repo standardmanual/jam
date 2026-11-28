@@ -10,7 +10,7 @@
  *
  * **등급 비율은 화면에서 퍼센트, DB에서 0~1이다.** 읽을 때 ×100, 쓸 때 ÷100으로 바꾼다. DB 열이 `NUMERIC(4,3)`이라 소수 셋째 자리까지 담고, 화면 퍼센트는 소수 첫째 자리(0.1%가 0.001)라 두 눈금이 정확히 맞는다.
  * 부동소수 곱셈이 `0.333 * 100 = 33.300000000000004`처럼 어긋나므로 곱하고 나눈 뒤 반올림으로 눈금에 맞춘다(`fields.ts`의 `fractionToPercent`·`percentToFraction`). 이력 값(`balance_setting_changes.changes`)도 화면 단위인 퍼센트로 남는다.
- * 합계 100 검사는 캡슐 구역과 같은 `validateSumTo100`을 쓴다(허용 오차 0.001이고 눈금이 0.1이라 소수 퍼센트의 부동소수 오차로 잘못 거절하지 않는다).
+ * 합계 100 검사는 동기화 구역과 같은 `validateSumTo100`을 쓴다(허용 오차 0.001이고 눈금이 0.1이라 소수 퍼센트의 부동소수 오차로 잘못 거절하지 않는다).
  *
  * 등급 네 칸은 확률 안내 페이지가 읽는 칸(`AMBIENT_COLUMNS`)이라 `affectsDisclosure: true`다(확률 안내 확인창이 뜨고, 이력의 `affects_disclosure`가 켜져 확률 안내의 «바뀐 날짜» 표에 오른다).
  * 단 `rarity_mode`가 random이면 서비스는 이 비율을 쓰지 않는다(`lib/ambient-drop/index.ts`). 구역 본문(`AmbientSection`)이 그때 안내 한 줄을 둔다.
