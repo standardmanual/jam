@@ -84,7 +84,7 @@ describe('PolicyDashboardClient — 값 읽기와 설정 화면 링크', () => {
     const changeLinks = [...out.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)</g)].filter((match) => match[2].includes('바꾸기'))
     expect(changeLinks.length).toBe(POLICIES_DATA.filter((p) => p.type === 'admin_link').length)
     for (const [, href, text] of changeLinks) {
-      expect(href, href).toMatch(/^\/admin\/balance#[a-z]+$/)
+      expect(href, href).toMatch(/^\/admin\/balance#[a-z_]+$/)
       expect(text.trim(), href).toBe('밸런스 설정에서 바꾸기')
     }
     expect(out).not.toMatch(/<a [^>]*>설정 화면에서 바꾸기/)

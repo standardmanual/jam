@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
 import { AMBIENT_DROP_EXCLUSION_WINDOW_MAX_MINUTES } from '@/lib/ambient-drop/schedule'
 import { SERVICE_JAM_DEFAULT_AMOUNTS, SERVICE_JAM_DEFAULT_CAPS } from '@/lib/admin/balance/serviceJam'
-import { CAPSULE_CHAPTER_DEFAULT_ADVANCE, CAPSULE_CHAPTER_DEFAULT_FILL_V2 } from '@/lib/admin/balance/capsule'
+import { CHAPTER_DEFAULT_REQUIRED_JAM } from '@/lib/admin/balance/chapter'
+import { CHAPTER_REWARD_DEFAULT_COUNTS, CHAPTER_REWARD_DEFAULT_POLICY } from '@/lib/admin/balance/chapterReward'
+import { BALANCE_SECTIONS } from '@/lib/admin/balance/sections'
 import { INVENTORY_LOW_FREE_SLOTS, METRIC_SPECS, REACH_HORIZONS } from '@/lib/admin/balanceDashboard/targets'
 import { POLICIES_DATA } from '../policiesData'
 
@@ -80,7 +82,7 @@ describe('POLICIES_DATA 카탈로그 정합성 검사 (티켓 20261022_1631)', (
     // 잠긴 아이템 배지 구역
     expect(hrefOf('ch7-locked-min-requirements')).toBe('/admin/balance#locked')
     // 챕터 구역
-    expect(hrefOf('ch12-score-thresholds')).toBe('/admin/balance#chapter')
+    expect(hrefOf('ch5-costs-by-chapter')).toBe('/admin/balance#chapter')
     // 서비스 활동 잼 구역
     expect(hrefOf('ch4-service-jam')).toBe('/admin/balance#servicejam')
     expect(hrefOf('ch7-locked-open-score')).toBe('/admin/balance#servicejam')
@@ -133,7 +135,7 @@ describe('POLICIES_DATA 카탈로그 정합성 검사 (티켓 20261022_1631)', (
     const linked = POLICIES_DATA.filter((p) => p.type === 'admin_link')
     expect(linked.length).toBeGreaterThan(5)
     for (const p of linked) {
-      expect(p.adminLink?.href, p.id).toMatch(/^\/admin\/balance#[a-z]+$/)
+      expect(p.adminLink?.href, p.id).toMatch(/^\/admin\/balance#[a-z_]+$/)
     }
   })
 
@@ -264,51 +266,181 @@ describe('컬렉션 4등급 완성 체계 항목 (티켓 20261028_1408)', () => 
   })
 })
 
-describe('캡슐 자동 채움과 챕터 100% 횟수 항목 (티켓 20261028_1733 4회)', () => {
+describe('챕터 필요 잼·진행값·보상 항목 (티켓 20261127_1741 C10a)', () => {
   const find = (id: string) => POLICIES_DATA.find((p) => p.id === id)
   const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url))
+  const format = (n: number) => n.toLocaleString('en-US')
 
-  it('챕터별 채울 양 카드는 자동 채움 값(fill_amount_v2) 기본값을 적고 밸런스 설정 캡슐 구역으로 이어진다', () => {
+  it('필요 잼 카드는 챕터 1~9의 기본값(870~3,960)을 적고 챕터 10은 필요 잼 없음이라고 적으며 챕터 구역으로 이어진다', () => {
     const card = find('ch5-costs-by-chapter')
     expect(card?.type).toBe('admin_link')
-    expect(card?.dbTable).toBe('capsule_chapter_costs')
-    expect(card?.dbColumn).toBe('fill_amount_v2')
-    expect(card?.adminLink?.href).toBe('/admin/balance#capsule')
-    for (const [index, fill] of CAPSULE_CHAPTER_DEFAULT_FILL_V2.entries()) {
-      expect(card?.currentSpec, `챕터 ${index + 1}`).toContain(`${index + 1}(${fill}`)
+    expect(card?.dbTable).toBe('chapter_definitions')
+    expect(card?.dbColumn).toBe('required_jam')
+    expect(card?.adminLink?.href).toBe('/admin/balance#chapter')
+    expect(CHAPTER_DEFAULT_REQUIRED_JAM).toEqual([870, 1120, 1260, 1600, 1980, 2205, 2700, 3300, 3960])
+    for (const [index, jam] of CHAPTER_DEFAULT_REQUIRED_JAM.entries()) {
+      expect(card?.currentSpec, `챕터 ${index + 1}`).toContain(`${index + 1}(${format(jam)}`)
     }
-    expect(card?.currentSpec).toContain('퀘스트 전 첫 캡슐은 5잼')
+    expect(card?.currentSpec).toContain('챕터 10은 필요 잼 없음')
+    expect(card?.currentSpec).toContain('넘친 잼은 다음 챕터로 이월')
   })
 
-  it('100% 횟수 카드는 advance_count 기본값(챕터 1~9)을 적고 챕터 10은 횟수 없음이라고 적으며 캡슐 구역으로 이어진다', () => {
-    const card = find('ch12-advance-count')
-    expect(card?.type).toBe('admin_link')
-    expect(card?.dbTable).toBe('capsule_chapter_costs')
-    expect(card?.dbColumn).toBe('advance_count')
-    expect(card?.adminLink?.href).toBe('/admin/balance#capsule')
-    for (const [index, advance] of CAPSULE_CHAPTER_DEFAULT_ADVANCE.entries()) {
-      expect(card?.currentSpec, `챕터 ${index + 1}`).toContain(`${index + 1}(${advance}`)
+  it('옛 100% 횟수·누적 점수표 카드는 없고 필요 잼 값은 한 카드에만 있다', () => {
+    expect(find('ch12-advance-count')).toBeUndefined()
+    expect(find('ch12-score-thresholds')).toBeUndefined()
+    expect(POLICIES_DATA.filter((p) => p.dbColumn === 'required_jam').map((p) => p.id)).toEqual(['ch5-costs-by-chapter'])
+    for (const dead of ['capsule_chapter_costs', 'required_score', 'advance_count', 'fill_amount_v2']) {
+      expect(POLICIES_DATA.some((p) => p.dbTable === dead || p.dbColumn === dead), dead).toBe(false)
     }
-    expect(card?.currentSpec).toContain('챕터 10은 횟수 없음')
-  })
-
-  it('자동 채움·보지 않은 결과 카드의 코드 위치가 실재한다', () => {
-    for (const id of ['ch5-auto-fill', 'ch5-unseen-result']) {
-      const card = find(id)
-      expect(card?.ticketId, id).toBe(id === 'ch5-auto-fill' ? '20261028_1733' : '20261028_1740')
-      expect(existsSync(`${repoRoot}${card?.codeLocation}`), `${id}의 코드 위치가 실재해야 합니다`).toBe(true)
-    }
-  })
-
-  it('합친 연출 카드는 없고 보지 않은 결과 카드는 새 행을 쓰지 않는다고 적는다 (티켓 20261106_1028)', () => {
-    expect(find('ch5-result-overlay')).toBeUndefined()
-    expect(find('ch5-unseen-result')?.currentSpec).toContain('새 행을 쓰지 않음')
-  })
-
-  it('점수표 카드는 모든 활동이 점수를 쌓지 않는다고 적고, 활동별 점수 규칙 카드(chapter_score_rules)는 없다', () => {
-    expect(find('ch12-score-thresholds')?.currentSpec).toContain('모든 활동이 점수를 쌓지 않음')
-    expect(find('ch12-jam-weekly-cap')).toBeUndefined()
     expect(POLICIES_DATA.some((p) => p.dbTable === 'chapter_score_rules')).toBe(false)
+  })
+
+  it('진행값 적립 카드는 12장에 있고 멱등 키·이용 정지 거절·넘친 잼 이월을 적는다', () => {
+    const card = find('ch12-jam-progress')
+    expect(card?.chapter).toBe(12)
+    expect(card?.dbTable).toBe('user_chapters')
+    expect(card?.dbColumn).toBe('chapter_jam')
+    for (const text of ['chapter_jam_apply', 'chapter_jam_events', 'duplicate', 'user_suspended', '넘친 잼을 이월', 'reachedChapters']) {
+      expect(card?.currentSpec, text).toContain(text)
+    }
+    expect(existsSync(`${repoRoot}${card?.codeLocation}`), '코드 위치가 실재해야 합니다').toBe(true)
+  })
+
+  it('챕터 오름 보상 개수 카드는 A3 확정 개수(3·3·3·4·4·4·5·5·5)를 적고 챕터 보상 구역으로 이어진다', () => {
+    const card = find('ch5-reward-count')
+    expect(card?.type).toBe('admin_link')
+    expect(card?.dbTable).toBe('chapter_definitions')
+    expect(card?.dbColumn).toBe('reward_count')
+    expect(card?.adminLink?.href).toBe('/admin/balance#chapter_reward')
+    expect(CHAPTER_REWARD_DEFAULT_COUNTS).toEqual([3, 3, 3, 4, 4, 4, 5, 5, 5])
+    for (const text of ['1~3은 3개', '4~6은 4개', '7~9는 5개', '챕터 10은 NULL', '(유저, 챕터)당 1회']) {
+      expect(card?.currentSpec, text).toContain(text)
+    }
+  })
+
+  it('챕터 오름 보상 확률 카드는 A3 확정 값을 적고 챕터 보상 구역으로 이어진다', () => {
+    const P = CHAPTER_REWARD_DEFAULT_POLICY
+    const rarity = find('ch5-rarity-probabilities')
+    expect(rarity?.dbTable).toBe('chapter_reward_policy')
+    expect(rarity?.adminLink?.href).toBe('/admin/balance#chapter_reward')
+    expect(rarity?.currentSpec).toContain(
+      `Common ${P.rarity_common}% · Rare ${P.rarity_rare}% · Epic ${P.rarity_epic}% · Mystic ${P.rarity_mystic}%`
+    )
+    const tribe = find('ch5-other-tribe-prob')
+    expect(tribe?.dbTable).toBe('chapter_reward_policy')
+    expect(tribe?.dbColumn).toBe('other_tribe_probability')
+    expect(tribe?.adminLink?.href).toBe('/admin/balance#chapter_reward')
+    expect(tribe?.currentSpec).toContain(`기본값 ${P.other_tribe_probability * 100}%`)
+    // 트라이브 구성은 옛 규칙을 옮긴 가정이라고 밝힌다
+    expect(tribe?.currentSpec).toContain('가정')
+    const pity = find('ch5-pity-epic')
+    expect(pity?.dbColumn).toBe('pity_epic_threshold')
+    expect(pity?.adminLink?.href).toBe('/admin/balance#chapter_reward')
+    expect(pity?.adminLink?.liveField).toBe(pity?.dbColumn)
+    expect(pity?.currentSpec).toContain(`기본값 ${P.pity_epic_threshold}번`)
+    expect(pity?.currentSpec).toContain('최대 9번')
+    expect(pity?.currentSpec).toContain('미검증')
+  })
+
+  it('대기 보상·막힘·피드 제외 카드는 챕터 오름 보상의 실제 동작과 코드 위치를 적는다', () => {
+    const pending = find('ch5-pending-reward')
+    for (const text of ['chapter_reward_issue', 'chapter_reward_grants', 'drawn_items', 'pending', 'duplicate', 'user_suspended']) {
+      expect(pending?.currentSpec, text).toContain(text)
+    }
+    const claim = find('ch5-claim-pending')
+    for (const text of ['chapter_reward_claim', '오래된 순', 'insufficient_slots', '부분 지급은 없음', 'promoted_chapters', '소급하지 않음']) {
+      expect(claim?.currentSpec, text).toContain(text)
+    }
+    const feed = find('ch5-feed-exclusion')
+    for (const text of ['chapter_reward', '활동 피드에 올리지 않음', '잠긴 개체']) {
+      expect(feed?.currentSpec, text).toContain(text)
+    }
+    for (const id of ['ch5-pending-reward', 'ch5-claim-pending', 'ch5-feed-exclusion', 'ch5-inventory-full-block', 'ch5-gauge-notice', 'ch5-past-reward-notices']) {
+      expect(existsSync(`${repoRoot}${find(id)?.codeLocation}`), `${id}의 코드 위치가 실재해야 합니다`).toBe(true)
+    }
+  })
+
+  it('막힘 카드는 이전 잼 보상 대기와 챕터 보상 대기의 합산과 서비스 활동 잼 거절을 적는다', () => {
+    const card = find('ch5-inventory-full-block')
+    expect(card?.chapter).toBe(5)
+    for (const text of ['capsule_receive_blocked', 'chapter_reward_grants', 'capsule_inventory_blocked', 'user_suspended', 'tribe_required', 'sync_pending_items', '이 막힘 안내가 먼저', 'shortfall', '지급 0·blocked', '읽지 못하면 막지 않고 진행함']) {
+      expect(card?.currentSpec, text).toContain(text)
+    }
+  })
+
+  it('게이지 카드 항목은 필요 잼 숫자 위치·모은 잼 숫자 움직임·막힘 안내를 적고 옛 위젯 서술이 없다', () => {
+    const card = find('ch5-gauge-notice')
+    for (const text of ['필요 잼 숫자(오렌지)는 트랙 안 오른쪽 끝', '모은 잼 숫자는 채움 끝을 따라 움직임', '마지막 챕터', '«인벤토리 가기»']) {
+      expect(card?.currentSpec, text).toContain(text)
+    }
+    expect(`${card?.title} ${card?.currentSpec} ${card?.userExperience}`).not.toContain('퍼센트')
+  })
+
+  it('이용 정지 카드는 진행값 적립과 챕터 오름 보상 지급을 막는다고 적는다', () => {
+    const card = find('ch16-suspension-chapter-jam')
+    expect(card?.chapter).toBe(16)
+    for (const text of ['chapter_jam_apply', 'chapter_reward_issue', 'user_suspended', '풀린 뒤에 동기화해도 정산하지 않음']) {
+      expect(card?.currentSpec, text).toContain(text)
+    }
+    expect(existsSync(`${repoRoot}${card?.codeLocation}`), '코드 위치가 실재해야 합니다').toBe(true)
+  })
+
+  it('확률 안내 페이지 카드는 보상 설정 표를 읽는다고 적고 옛 정책 표를 적지 않는다', () => {
+    const spec = find('ch18-probability-page')?.currentSpec ?? ''
+    for (const text of ['chapter_reward_policy', 'chapter_definitions.reward_count', 'jam_policy', 'combine_policy']) {
+      expect(spec, text).toContain(text)
+    }
+    expect(spec).not.toContain('capsule_policy')
+  })
+
+  it('옛 자동 채움·소멸·보지 않은 결과 카드는 지웠고 과거 소식 보존 카드가 남는다', () => {
+    for (const id of ['ch5-auto-fill', 'ch5-jam-forfeit', 'ch5-forfeit-weekly', 'ch5-unseen-result', 'ch5-result-overlay', 'ch5-guaranteed-count']) {
+      expect(find(id), id).toBeUndefined()
+    }
+    const card = find('ch5-past-reward-notices')
+    for (const text of ['capsule_nearly_full', 'capsule_jam_blocked', '더는 보내지 않음', '그대로 보이고', '지우지 않음']) {
+      expect(card?.currentSpec, text).toContain(text)
+    }
+  })
+})
+
+describe('카탈로그에서 옛 캡슐 기능 용어를 걷는다 (티켓 20261127_1741 C10a)', () => {
+  // 생태계 마디(nodes.ts)와 밸런스 지표(capsule_open)가 아직 이 카드를 id로 가리켜 C10b가 지표를 바꿀 때까지 남는다
+  const ALLOWED_LEGACY_IDS = ['ch19-kpi-capsule-speed']
+  // 코드 식별자(capsule_*, lib/capsule)와 DB 표 이름은 그대로 쓴다. 화면·설명 글에 쓰는 «캡슐»만 센다
+  const textOf = (p: (typeof POLICIES_DATA)[number]) => [p.title, p.currentSpec, p.userExperience, p.basisDoc].join(' ')
+
+  it('허용 목록 밖의 항목은 제목·설명·유저 경험·근거 문서에 «캡슐»이 없다', () => {
+    const offenders = POLICIES_DATA.filter((p) => !ALLOWED_LEGACY_IDS.includes(p.id) && textOf(p).includes('캡슐')).map((p) => p.id)
+    expect(offenders).toEqual([])
+  })
+
+  it('허용 목록의 항목도 «캡슐»을 현재형으로 적지 않는다(옛 지표 이름만 남는다)', () => {
+    for (const id of ALLOWED_LEGACY_IDS) {
+      const p = POLICIES_DATA.find((item) => item.id === id)
+      expect(textOf(p!), id).not.toContain('캡슐')
+      expect(p?.currentSpec, id).toContain('전환 단계 진행 중')
+    }
+  })
+
+  it('«캡슐» 글자가 들어간 id는 허용 목록뿐이다', () => {
+    const ids = POLICIES_DATA.filter((p) => /capsule/i.test(p.id)).map((p) => p.id)
+    expect(ids).toEqual(ALLOWED_LEGACY_IDS)
+  })
+
+  it('모든 adminLink의 구역 키가 BALANCE_SECTIONS에 있고, 새 항목은 옛 «capsule» 구역을 가리키지 않는다', () => {
+    const sectionIds = new Set(BALANCE_SECTIONS.map((section) => section.binding.id))
+    for (const p of POLICIES_DATA) {
+      if (!p.adminLink) continue
+      const key = p.adminLink.href.split('#')[1]
+      expect(sectionIds.has(key), `${p.id}의 구역 키 ${key}`).toBe(true)
+      expect(key, `${p.id}는 옛 capsule 구역을 가리키지 않아야 합니다`).not.toBe('capsule')
+    }
+  })
+
+  it('모든 id는 유일하다', () => {
+    const ids = POLICIES_DATA.map((p) => p.id)
+    expect(new Set(ids).size).toBe(ids.length)
   })
 })
 
@@ -346,24 +478,25 @@ describe('서비스 활동 잼 항목 (티켓 20261028_1735 4회)', () => {
     }
   })
 
-  it('상한 0은 «지급 0»이고 일부 지급·한 번만 지급·이용 정지·지급 직후 채움·재진입 건너뜀을 적는다', () => {
+  it('상한 0은 «지급 0»이고 일부 지급·한 번만 지급·이용 정지·지급 직후 진행값 적립을 적는다', () => {
     const spec = find('ch4-service-jam')?.currentSpec ?? ''
     for (const text of [
       '상한 0은 «상한 없음»이 아니라 지급 0',
       '남은 만큼만 일부 지급',
       '한 번만 지급',
       '이용 정지 중에는 지급하지 않음',
-      '캡슐 가득 참은 종류에 없음',
-      '지급 직후 캡슐 자동 채움',
-      '안쪽 호출은 건너뜀',
+      '지급 직후 이번 챕터 진행값에 적립함',
+      'chapter_jam_apply',
+      'chapter_reached',
     ]) {
       expect(spec, text).toContain(text)
     }
+    expect(spec).not.toContain('자동 채움')
   })
 
-  it('막혀 있으면 지급하지 않음(거절, 나중에 보충하지 않음)과 운영자 지급 예외를 적는다 (티켓 20261105_0102)', () => {
+  it('막혀 있으면 지급하지 않음(거절, 나중에 보충하지 않음)과 운영자 지급 예외를 적는다 (티켓 20261105_0102, 20261127_1730)', () => {
     const spec = find('ch4-service-jam')?.currentSpec ?? ''
-    for (const text of ['지급하지 않음(거절, 나중에 보충하지 않음', 'capsule_receive_blocked', 'blocked', '실패 기록도 남기지 않음', '운영자 지급·회수는 이 함수를 지나지 않아 막히지 않음']) {
+    for (const text of ['지급하지 않음(거절, 나중에 보충하지 않음', '챕터 오름 보상 대기를 읽어', 'capsule_receive_blocked', 'blocked', '실패 기록도 남기지 않음', '운영자 지급·회수는 이 함수를 지나지 않아 막히지 않음']) {
       expect(spec, text).toContain(text)
     }
   })
@@ -375,87 +508,6 @@ describe('서비스 활동 잼 항목 (티켓 20261028_1735 4회)', () => {
     expect(card?.adminLink?.href).toBe('/admin/balance#servicejam')
     expect(`${card?.title} ${card?.userExperience}`).not.toContain('챕터 점수')
     expect(card?.currentSpec).not.toContain('10점 가산')
-  })
-
-  it('챕터 점수표 카드는 활동별 점수 규칙 칸과 점수 기록 코드를 걷었다고 적는다 (티켓 20261028_1742)', () => {
-    const card = find('ch12-score-thresholds')
-    expect(card?.currentSpec).toContain('활동별 점수 규칙 칸과 점수 기록 코드는 걷었고')
-    expect(card?.currentSpec).not.toContain('U11')
-    expect(card?.ticketId).toBe('20261028_1742')
-    expect(card?.adminLink?.href).toBe('/admin/balance#chapter')
-  })
-})
-
-describe('캡슐 보류·잼 소멸·알림 항목 (티켓 20261028_1734 4회, 20261105_0105 T5)', () => {
-  const find = (id: string) => POLICIES_DATA.find((p) => p.id === id)
-  const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url))
-  const IDS = [
-    'ch5-pending-reward',
-    'ch5-claim-pending',
-    'ch5-jam-forfeit',
-    'ch5-forfeit-weekly',
-    'ch5-capsule-alerts',
-    'ch16-suspension-capsule-hold',
-  ]
-
-  it('새 항목 6개가 있고 코드 위치가 실재한다', () => {
-    for (const id of IDS) {
-      const card = find(id)
-      expect(card, id).toBeDefined()
-      // 대기 보상 자동 지급(티켓 20261105_1438 R2)이 «대기 보상» 항목의 근거 티켓을 바꿨다
-      expect(card?.ticketId, id).toBe(
-        id === 'ch5-pending-reward'
-          ? '20261105_1438'
-          : id === 'ch5-claim-pending' || id === 'ch5-capsule-alerts'
-            ? '20261105_0105'
-            : '20261028_1734'
-      )
-      expect(existsSync(`${repoRoot}${card?.codeLocation}`), `${id}의 코드 위치가 실재해야 합니다`).toBe(true)
-    }
-  })
-
-  it('인벤토리가 모자라면 먼저 추첨해 대기 보상으로 저장하고 inventory_blocked로 멈춘다 (티켓 20261105_1437 R1)', () => {
-    const spec = find('ch5-pending-reward')?.currentSpec ?? ''
-    expect(spec).toContain('capsule_hold_rolled')
-    expect(spec).toContain('drawn_items')
-    expect(spec).toContain('inventory_blocked')
-    expect(spec).toContain('inventoryBlocked: true')
-    expect(spec).toContain('소멸하지 않음')
-    expect(spec).not.toContain('새 보류는 만들지 않음')
-    expect(find('ch5-auto-fill')?.currentSpec).toContain('대기 보상으로 저장하고 멈춤')
-  })
-
-  it('대기 보상 지급은 오래된 것부터이고 받기 버튼·보상을 포기하는 버튼이 없다 (티켓 20261105_0105 T5)', () => {
-    const card = find('ch5-claim-pending')
-    const spec = card?.currentSpec ?? ''
-    expect(spec).toContain('오래된 보류')
-    expect(spec).toContain('포기하는 버튼은 없음')
-    expect(spec).toContain('settleAfterSlotsFreed')
-    expect(card?.userExperience).not.toContain('«받기»를 누르면')
-  })
-
-  it('잼은 소멸하지 않고 capsule_forfeit 새 줄이 없으며 정지 중에는 채우지 않고 주간 뷰는 남아 있다 (티켓 20261105_0103 T3)', () => {
-    const spec = find('ch5-jam-forfeit')?.currentSpec ?? ''
-    expect(spec).toContain('소멸시키지 않음')
-    expect(spec).toContain('capsule_forfeit')
-    expect(spec).toContain('새 줄이 만들어지지 않음')
-    expect(spec).toContain('이용 정지 중에는')
-    expect(find('ch5-forfeit-weekly')?.dbTable).toBe('jam_forfeit_weekly')
-    expect(find('ch16-suspension-capsule-hold')?.currentSpec).toContain('user_suspended')
-  })
-
-  it('캡슐 채움 단계 알림과 잼을 받을 수 없음 알림은 더는 보내지 않고 과거 행은 남는다 (티켓 20261105_0105 T5)', () => {
-    const card = find('ch5-capsule-alerts')
-    const spec = card?.currentSpec ?? ''
-    for (const text of ['capsule_nearly_full', 'capsule_jam_blocked', '더는 보내지 않음', 'alert_stage', '그대로 보이고', '지우지 않음']) {
-      expect(spec, text).toContain(text)
-    }
-    expect(spec).not.toContain('단계마다 최대 1회')
-    expect(card?.userExperience).not.toContain('«받기» 버튼은')
-  })
-
-  it('챕터 횟수 카드는 100%에 닿는 시점에 센다고 적는다', () => {
-    expect(find('ch12-advance-count')?.currentSpec).toContain('100%에 처음 닿는 시점')
   })
 })
 
@@ -516,29 +568,5 @@ describe('잠긴 아이템 배지 여는 포인트 항목 (티켓 20261028_1737 
     expect(find('ch14-non-negative-wallet')?.currentSpec).toContain('locked_item_open_points')
     expect(find('ch14-non-negative-wallet')?.currentSpec).toContain('admin_deduct_points')
     expect(find('ch14-ledger-audit')?.currentSpec).toContain('locked_unlock_cost')
-  })
-})
-
-describe('인벤토리 가득 참 잼 차단 항목 (티켓 20261105_0101)', () => {
-  const card = POLICIES_DATA.find((p) => p.id === 'ch5-inventory-full-block')
-  const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url))
-
-  it('캡슐 챕터에 있고 코드 위치가 실재한다', () => {
-    expect(card).toBeDefined()
-    expect(card?.chapter).toBe(5)
-    // 동기화 입구가 지급을 먼저 시도하도록 바뀌어(티켓 20261105_1438 R2) 근거 티켓이 바뀌었다
-    expect(card?.ticketId).toBe('20261105_1438')
-    expect(existsSync(`${repoRoot}${card?.codeLocation}`)).toBe(true)
-  })
-
-  it('판정 함수·응답 코드와 먼저 적용되는 막힘의 순서를 적는다', () => {
-    const spec = card?.currentSpec ?? ''
-    for (const text of ['capsule_receive_blocked', 'capsule_inventory_blocked', 'user_suspended', 'tribe_required', 'sync_pending_items', '이 막힘 안내가 먼저', '대기 보상', 'shortfall']) {
-      expect(spec, text).toContain(text)
-    }
-  })
-
-  it('서비스 활동 잼 지급 거절을 적는다 (티켓 20261105_0102)', () => {
-    expect(card?.currentSpec ?? '').toContain('서비스 활동 잼(믹스·미션 완료·배지 받기 등) 지급도 같은 막힘 동안에는 거절됨')
   })
 })

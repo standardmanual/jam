@@ -30,8 +30,18 @@ vi.mock('@/lib/ambient-drop/config', () => ({
   getAmbientDropConfig: async () => ({ schedule_hour_kst: 9, max_active_per_poi: 3 }),
 }))
 
-vi.mock('@/lib/capsule/policy', () => ({
-  getCapsulePolicy: async () => ({ guaranteed_count: 1 }),
+const rewardState = vi.hoisted(() => ({ fail: false }))
+
+vi.mock('@/lib/supabase/server', () => ({
+  createServiceClient: () => ({}),
+}))
+
+// 챕터 오름 보상 설정(`chapter_reward_policy`). 시스템 드랍 설정과 `rarity_*` 열 이름이 겹치는지 보려고 같은 키를 둔다.
+vi.mock('@/lib/chapter/reward/policy', () => ({
+  getChapterRewardPolicy: async () => {
+    if (rewardState.fail) throw new Error('chapter_reward_policy 조회 실패')
+    return { pity_epic_threshold: 15, other_tribe_probability: 0.2, rarity_common: 30 }
+  },
 }))
 
 const routeModule = await import('../route')
@@ -40,6 +50,7 @@ const { GET } = routeModule
 describe('/api/admin/policy-dashboard API 라우트 검증', () => {
   beforeEach(() => {
     authState.isAdmin = true
+    rewardState.fail = false
     vi.clearAllMocks()
   })
 
@@ -55,6 +66,22 @@ describe('/api/admin/policy-dashboard API 라우트 검증', () => {
     const data = await res.json()
     expect(data.policies.length).toBeGreaterThan(10)
     expect(data.liveValues.vehicle_speed_filter_kmh).toBe(60)
+    expect(data.liveValues.max_slots).toBe(50)
+  })
+
+  it('챕터 오름 보상 설정을 실시간 값으로 싣는다 (옛 캡슐 정책을 읽지 않는다)', async () => {
+    const res = await GET()
+    const data = await res.json()
+    expect(data.liveValues.pity_epic_threshold).toBe(15)
+    expect(data.liveValues.other_tribe_probability).toBe(0.2)
+  })
+
+  it('보상 설정을 읽지 못해도 던지지 않고 그 묶음의 값만 빠진다', async () => {
+    rewardState.fail = true
+    const res = await GET()
+    expect(res.status).toBe(200)
+    const data = await res.json()
+    expect(data.liveValues.pity_epic_threshold).toBeUndefined()
     expect(data.liveValues.max_slots).toBe(50)
   })
 })

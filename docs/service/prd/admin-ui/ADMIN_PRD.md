@@ -428,7 +428,7 @@ GPX 파일:  hangang_ride.gpx
   **챕터 번호는 늘리거나 줄이지 않고 값만 바꾼다**(챕터 더하기는 후속 티켓 20261022_1718. 챕터 11 이상 행이 생겨도 이 구역은 읽지도 쓰지도 않는다).
   폼 위에 안내를 둔다: 이미 오른 유저의 챕터는 내려가지 않고, 챕터는 잼을 모아 오르며 넘친 잼은 다음 챕터로 이월되고, 이 값은 홈·프로필 챕터 게이지 카드의 필요 잼으로 보이며, 챕터 번호는 늘리거나 줄이지 않고 값만 바꾼다는 것.
   확률 안내 페이지가 읽는 칸이 없어 확인창이 없다. 구역의 수정 시각은 읽는 모든 행(챕터 1~10)의 `updated_at` 가운데 가장 늦은 것이다. 표를 정렬해(`chapter_no`) 읽고 고정된 순서(챕터 번호 순)로 계산하므로,
-  수정 시각이 밀리초까지 같고 마이크로초만 다른 행이 있어도 읽을 때마다 같은 값이 나온다(불필요한 409가 나지 않는다). 정책 대시보드의 챕터 카드(`챕터 1~10 누적 요구 점수표`)는 티켓 20261022_1717에서 이 구역(`/admin/balance#chapter`)으로 이어 주도록 맞췄다.
+  수정 시각이 밀리초까지 같고 마이크로초만 다른 행이 있어도 읽을 때마다 같은 값이 나온다(불필요한 409가 나지 않는다). 정책 대시보드의 «챕터별 필요 잼»(`ch5-costs-by-chapter`) 카드가 이 구역(`/admin/balance#chapter`)으로 이어 준다(옛 «챕터 1~10 누적 요구 점수표»·«챕터별 100% 횟수» 카드는 티켓 20261127_1741에서 지웠다).
 - **챕터 보상 구역의 칸**(구역 키 `chapter_reward`, 「챕터」 바로 뒤, 티켓 20261127_1740 C9b): 챕터를 마칠 때 한 번 받는 아이템 배지의 개수와 확률이다. 표는 마이그레이션 366(DB 변경 없음)이고 추첨(`lib/chapter/reward/draw.ts`)이 읽는 같은 표다. 15칸:
   `chapter_definitions.reward_count` 챕터 1~9 아홉 칸(칸 이름 `reward_count:1`~`reward_count:9`, 단위 개, 1 이상 정수. 기본 챕터 1~3은 3개·4~6은 4개·7~9는 5개), `chapter_reward_policy` id=1의 등급 확률 네 칸(`rarity_common`·`rarity_rare`·`rarity_epic`·`rarity_mystic`, 합 100±0.001, 기본 30·40·22·8),
   다른 트라이브 확률 `other_tribe_probability`(0~1, 기본 0.2), Epic 보정 `pity_epic_threshold`(1 이상 정수, 기본 15, 안내: 챕터 오름 보상은 챕터 1~9에서 최대 9번이라 9보다 크면 이관된 유저의 기록이 있을 때만 닿는다). 챕터 10은 마지막이라 `reward_count`가 NULL이고 칸이 없으며 읽지도 쓰지도 않는다.
@@ -436,7 +436,7 @@ GPX 파일:  hangang_ride.gpx
   **확인창**: 정책 여섯 칸(`CHAPTER_REWARD_COLUMNS`)과 챕터별 개수 아홉 칸이 모두 `affectsDisclosure`다(개수도 확률 안내 «개수» 표에 보인다). 같은 등급 연속 보정(`common_streak_threshold`)과 잠길 확률(`locked_roll_probability`)은 동기화와 한 값이라 **동기화 구역에서만 편집하고** 이 구역에는 «동기화와 같은 값이에요» 안내와 동기화 구역 링크만 둔다.
   **저장(행 단위)**: 구역의 수정 시각은 정책 행과 챕터 1~9 행의 `updated_at` 가운데 가장 늦은 것이고, 정책 행 → 챕터 번호 순서로 `rowwise.ts`가 쓴다(막히면 이미 쓴 행을 이전 값과 이전 수정 시각으로 되돌린다). 챕터 구역이 같은 `chapter_definitions` 행의 `required_jam`을 편집하므로 두 구역은 서로 다른 열을 쓰지만,
   한 구역이 챕터 행을 저장하면 다른 구역 화면이 읽은 수정 시각이 낡아 그 구역의 다음 저장이 409가 된다(새로 불러온 뒤 다시 저장한다). 이력의 `section_key`는 `chapter_reward`이고 칸 이름은 열 이름과 `reward_count:N` 그대로 남는다. 확률 안내 «바뀐 날짜»는 `reward_count:N`을 «N번째 챕터를 마칠 때 받는 개수»로 읽는다(`lib/probability/changeLog.ts`).
-  어드민 «캡슐» 구역은 이 티켓에서 그대로 두고 C10b에서 걷는다. 정책 대시보드(`policiesData.ts`)는 C10a 소관이다.
+  어드민 «캡슐» 구역은 이 티켓에서 그대로 두고 C10b에서 걷는다. 정책 대시보드(`policiesData.ts`)는 티켓 20261127_1741(C10a)에서 맞췄다: 챕터 오름 보상 카드 4개(개수 `ch5-reward-count`, 타 트라이브 확률 `ch5-other-tribe-prob`, 등급 확률 `ch5-rarity-probabilities`, 에픽 보정 `ch5-pity-epic`)가 이 구역(`/admin/balance#chapter_reward`)으로 이어 주고, 값을 읽어 보이는 칸(`liveField`)은 `chapter_reward_policy`를 읽는다.
 - **인벤토리 구역의 칸**(`inventory_policy` id=1, 한 칸, 티켓 20261022_1134 1회): 인벤토리 최대 칸 수 `max_slots`(단위 개, 1 이상 정수, 마이그레이션 129의 CHECK와 같다)다. 코드 기본값(`DEFAULT_INVENTORY_POLICY`)은 50이다.
   읽기는 가공하지 않은 행(값과 `updated_at`)이다. **저장은 옛 화면과 같은 경로**(`lib/inventory/policy.ts`의 `updateInventoryMaxSlots` → RPC `set_inventory_max_slots`, 마이그레이션 129·181)를 거치므로,
   저장하면 **기존 유저 전원의 `inventory.max_slots`와 정책 행이 한 트랜잭션에서 바뀌고** 앞으로 가입할 유저의 기본값도 함께 바뀐다(`handle_new_user` 트리거가 정책 행을 읽는다).
