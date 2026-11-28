@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { goBackOrPush } from '@/lib/appHistory'
 import { IconX } from '@tabler/icons-react'
@@ -59,7 +59,7 @@ import {
 } from '@/lib/admin/badge-sections'
 // 조건 입력 UI는 **레지스트리 선언에서 생성한다**(티켓 20260905_0032 A-2) — 그리는 쪽은
 // BadgeConditionSection.tsx다. 여기서는 짝 필드 판정에 필드 메타만 읽는다.
-import { CONDITION_FORM_SECTIONS, conditionFormEntriesOf, findBlockingConditionKeys, getConditionField } from '@/lib/badge-engine/conditionRegistry'
+import { CONDITION_FORM_SECTIONS, conditionFormEntriesOf, findBlockingConditionKeys, getConditionField, retiredConditionKeysIn } from '@/lib/badge-engine/conditionRegistry'
 // 등급형/레벨형 판정은 여기 한 곳에만 있다 — 다시 선언하지 않는다(티켓 20260905_0030).
 import { isLeveledBadge } from '@/lib/badge-engine/badgeKind'
 // 저장 API가 쓰는 것과 **같은 판정·같은 문구**. 서버 전용 의존(drop-engine → next/headers)이
@@ -194,6 +194,8 @@ export default function BadgeForm({ badge, tribes, itemBooks, poiCategories, loc
   // 폼이 입력 UI를 갖지 않는 조건 필드(day_of_week 등) — 값이 있으면 저장 시 원본 그대로
   // 보존되지만 이 폼에서 보거나 고칠 수는 없다는 걸 안내한다(티켓 20260825_032).
   const unsupportedConditionKeys = getUnsupportedConditionKeys(initCond)
+  // 퇴역 키(새로 고를 수 없는 키)를 이미 가진 행은 그 칸을 계속 그려 값이 조용히 사라지지 않게 한다(티켓 20261127_1743)
+  const keepRetiredKeys = useMemo(() => retiredConditionKeysIn(initCond), [initCond])
   // 폼 지원 필드인데도 **왕복이 성립하지 않는** 값 — 저장하면 바뀌거나 사라진다.
   const unrepresentableConditionKeys = findUnrepresentableConditionKeys(initCond)
 
@@ -427,7 +429,7 @@ export default function BadgeForm({ badge, tribes, itemBooks, poiCategories, loc
     if (conditionGroupsVisible) {
       // 조건 그룹 화면 순서대로 — 필드 간 제약 위반과 아이템에 쓸 수 없는 누적 조건
       for (const section of CONDITION_FORM_SECTIONS) {
-        for (const entry of conditionFormEntriesOf(section)) {
+        for (const entry of conditionFormEntriesOf(section, keepRetiredKeys)) {
           const field = entry.control.field
           const blockedWithValue = blockedKeys.has(entry.meta.key) && condPreview?.[entry.meta.key] !== undefined
           if (fieldErrors[field] || blockedWithValue) list.push({ key: `cond:${field}`, focusId: conditionControlDomId(field) })
@@ -955,6 +957,7 @@ export default function BadgeForm({ badge, tribes, itemBooks, poiCategories, loc
         repeatConditionWarning={repeatConditionWarning}
         themeContainer={themeContainer}
         poiCategories={poiCategories}
+        keepRetiredKeys={keepRetiredKeys}
       />
     </BadgeSectionCard>
   )

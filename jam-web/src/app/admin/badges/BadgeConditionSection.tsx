@@ -93,6 +93,8 @@ export interface BadgeConditionSectionProps {
   /** `checkin_category_count` 조건의 카테고리 select 선택지(`poi_categories` 재사용, 티켓
    *  20260914_1725) — DB 테이블 기준이라 레지스트리에 정적으로 선언할 수 없어 여기서 주입한다. */
   poiCategories: { slug: string; label: string }[]
+  /** 퇴역 키 가운데 이 행이 이미 가진 키 — 새로 고를 수 없는 키라도 옛 값은 보이고 고칠 수 있게 입력 칸을 계속 그린다(티켓 20261127_1743) */
+  keepRetiredKeys?: ReadonlySet<string>
 }
 
 /** 레지스트리가 정적으로 선언하지 못하는 select 컨트롤의 동적 선택지 — 필드명 → 옵션 목록 */
@@ -131,6 +133,7 @@ export default function BadgeConditionSection({
   repeatConditionWarning,
   themeContainer,
   poiCategories,
+  keepRetiredKeys,
 }: BadgeConditionSectionProps) {
   const jam = type === 'activity' && isJam
   // 발급 방식(자동/미션)은 일반 액티비티 배지에서만 고른다. 아이템·JAM!에서는 숨긴다.
@@ -364,7 +367,7 @@ export default function BadgeConditionSection({
 
   /** 그룹 본문 — 소제목·짝 입력·검색 필터를 적용해 그리드로 그린다 */
   const renderGroupFields = (section: ConditionFormSection, showAll: boolean) => {
-    const entries = conditionFormEntriesOf(section)
+    const entries = conditionFormEntriesOf(section, keepRetiredKeys)
     const byField = new Map(entries.map((e) => [e.control.field, e]))
     const partnerFields = new Set(entries.flatMap((e) => (e.control.pair ? [e.control.pair.with] : [])))
     const out: ReactNode[] = []
@@ -462,7 +465,7 @@ export default function BadgeConditionSection({
   const renderGateGroup = () => (
     <div className="flex flex-col gap-4">
       <div className="@container">
-        <div className={FIELD_GRID_CLASS}>{conditionFormEntriesOf('gate').map(renderField)}</div>
+        <div className={FIELD_GRID_CLASS}>{conditionFormEntriesOf('gate', keepRetiredKeys).map(renderField)}</div>
       </div>
       <div className="flex flex-col gap-3.5 rounded-lg border border-border bg-muted/40 p-3.5">
         <p className="text-xs font-medium text-foreground/80">교차 게이트 — 둘 중 하나만 충족해도 통과해요 (OR)</p>
@@ -484,7 +487,7 @@ export default function BadgeConditionSection({
   const groupHasMatch = (section: ConditionFormSection) => {
     if (groupMatches(section)) return true
     if (section === 'gate') return GATE_SEARCH_LABELS.some((l) => includesQuery(l, q))
-    const entries = conditionFormEntriesOf(section)
+    const entries = conditionFormEntriesOf(section, keepRetiredKeys)
     const byField = new Map(entries.map((e) => [e.control.field, e]))
     return entries.some((e) => entryMatches(e, e.control.pair ? byField.get(e.control.pair.with) : undefined))
   }

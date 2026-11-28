@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { AdminBackLink } from '@/components/admin/AdminBackLink'
 import type { MissionRow, MissionType } from '@/types/database'
 import { checkMissionCondition, usesNightCondition } from '@/lib/missions/condition-keys'
+import { retiredConditionKeysIn } from '@/lib/badge-engine/conditionRegistry'
 import { MISSION_SCOPE_LABEL, type MissionScope } from '@/lib/admin/mission-tribes'
 import { MISSION_TYPES, MISSION_TYPE_LABEL } from '@/lib/admin/badge-labels'
 import { contentImageSourceLabel } from '@/lib/admin/contentImageSource'
@@ -432,6 +433,7 @@ export default function MissionForm({ mission, badgeLabels, poiLabel, tribes, po
             setField={setConditionField}
             conditionPreview={missionConditionPreview}
             unsupportedKeys={unsupportedMissionConditionKeys(initCondition)}
+            keepRetiredKeys={retiredConditionKeysIn(initCondition)}
             poiCategories={poiCategories}
             badgeIdInitialLabel={formatBadgeLabel(badgeLabelCache.get(conditionFields.badgeId))}
             poiIdInitialLabel={poiLabel}

@@ -405,10 +405,10 @@ const cases: Array<[string, () => void]> = [
       assert.ok(!(MISSION_DB_FORM_KEYS as readonly string[]).includes(key), `기온 키가 DB 기록 폼 목록에 있다: ${key}`)
     }
   }],
-  ['기록으로 세는 조건은 소제목 7개로 나뉜다 — 믹스 4, 드랍·픽업 4, 완료 수 2, 캡슐·잠긴 아이템 배지 3, 날짜·체크인 5, 잼 1, 동기화 1', () => {
+  ['기록으로 세는 조건은 소제목 7개로 나뉜다 — 믹스 4, 드랍·픽업 4, 완료 수 2, 잠긴 아이템 배지 3, 날짜·체크인 5, 잼 1, 동기화 1', () => {
     assert.deepStrictEqual(
       MISSION_DB_FORM_GROUPS.map((g) => [g.title, g.keys.length]),
-      [['믹스', 4], ['드랍·픽업', 4], ['완료 수', 2], ['캡슐·잠긴 아이템 배지', 3], ['날짜·체크인', 5], ['잼', 1], ['동기화', 1]]
+      [['믹스', 4], ['드랍·픽업', 4], ['완료 수', 2], ['잠긴 아이템 배지', 3], ['날짜·체크인', 5], ['잼', 1], ['동기화', 1]]
     )
     assert.deepStrictEqual(MISSION_DB_FORM_GROUPS[0]!.keys, [
       'combine_attempt_count', 'combine_success_count', 'combine_fail_count', 'cross_tribe_combine_success_count',

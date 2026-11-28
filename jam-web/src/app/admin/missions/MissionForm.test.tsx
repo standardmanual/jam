@@ -233,6 +233,16 @@ describe('MissionForm — 시간대·요일·계절·운동 속성 입력 칸 (�
     expect(out).not.toContain('값이 이미 설정돼 있어요')
     expect(out).toMatch(/id="mc-eng-capsuleOpenCount"[^>]*value="3"/)
   })
+
+  it('퇴역 키 capsule_open_count는 새로 고를 수 없다 — 이 키가 없는 미션에는 입력 칸이 없다 (티켓 20261127_1743)', () => {
+    const out = render({ mission: engine({ distance_km: 10 }) })
+
+    expect(out).not.toContain('id="mc-eng-capsuleOpenCount"')
+    expect(out).not.toContain('캡슐 연 횟수')
+    // 같은 묶음의 이웃 키는 그대로 있다
+    expect(out).toContain('id="mc-eng-lockedItemOpenCount"')
+    expect(render()).not.toContain('id="mc-eng-capsuleOpenCount"')
+  })
 })
 
 describe('MissionForm — 기록으로 세는 조건 입력 칸 (티켓 20261021_1114 2회)', () => {
@@ -267,7 +277,7 @@ describe('MissionForm — 기록으로 세는 조건 입력 칸 (티켓 20261021
 
     expect(out).toContain('기록으로 세는 조건')
     expect(out).toContain('참가한 뒤 미션 기간 안의 기록만 세요.')
-    const titles = ['믹스', '드랍·픽업', '완료 수', '캡슐·잠긴 아이템 배지', '날짜·체크인', '잼']
+    const titles = ['믹스', '드랍·픽업', '완료 수', '잠긴 아이템 배지', '날짜·체크인', '잼']
     const area = out.slice(out.indexOf('기록으로 세는 조건'))
     // 소제목은 각자 묶음의 라벨(aria-labelledby)이다. 같은 글자가 다른 곳에 있어도 묶음 id로 순서를 확인한다
     const positions = titles.map((_, i) => area.indexOf(`id="mc-db-group-${i}"`))

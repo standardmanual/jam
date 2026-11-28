@@ -84,6 +84,8 @@ export interface MissionConditionSectionProps {
   badgeIdInitialLabel?: string
   /** 체크인(poi_id) 초기 라벨 — 수정 화면에서 기존 값을 보여준다 */
   poiIdInitialLabel?: string
+  /** 퇴역 키(`retired`) 가운데 이 미션이 이미 가진 키 — 새로 고를 수 없는 키라도 옛 값은 보이고 고칠 수 있게 칸을 계속 그린다(티켓 20261127_1743) */
+  keepRetiredKeys?: ReadonlySet<string>
 }
 
 export default function MissionConditionSection({
@@ -95,6 +97,7 @@ export default function MissionConditionSection({
   poiCategories,
   badgeIdInitialLabel,
   poiIdInitialLabel,
+  keepRetiredKeys,
 }: MissionConditionSectionProps) {
   const [jsonOpen, setJsonOpen] = useState(false)
 
@@ -263,6 +266,8 @@ export default function MissionConditionSection({
   }
   const dbGroupNodes = MISSION_DB_FORM_GROUPS.map((group, index) => {
     const nodes = group.keys.flatMap((key): ReactElement[] => {
+      // 퇴역 키는 새로 고를 수 없다 — 이 미션이 이미 가진 경우에만 칸을 그린다
+      if (getConditionField(key)?.retired && !keepRetiredKeys?.has(key)) return []
       if (key === 'jam_period_earned') return [renderJamPeriodEarnedField(fields, setField)]
       if (key === 'sync_count') return [renderSyncCountField(fields, setField)]
       const meta = getConditionField(key)

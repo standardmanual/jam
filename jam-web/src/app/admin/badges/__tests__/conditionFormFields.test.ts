@@ -38,6 +38,7 @@ import {
   conditionFormEntriesOf,
   conditionFormSectionOf,
   findNonIntegerFormInputs,
+  retiredConditionKeysIn,
   formatConditionChipEntries,
   formatConditionChips,
   formatConditionDetail,
@@ -392,8 +393,9 @@ describe('조건 폼 그룹 재편 (티켓 20260911_0901)', () => {
     }
   })
 
-  it('그리는 입력은 conditionFormEntriesOf()로 빠짐없이 한 번씩만 나온다', () => {
-    const drawn = CONDITION_FORM_SECTIONS.flatMap((s) => conditionFormEntriesOf(s).map((e) => e.control.field))
+  it('그리는 입력은 conditionFormEntriesOf()로 빠짐없이 한 번씩만 나온다 (퇴역 키는 옛 행이 가진 경우에만)', () => {
+    const keep = new Set(CONDITION_FIELDS.filter((f) => f.retired).map((f) => f.key as string))
+    const drawn = CONDITION_FORM_SECTIONS.flatMap((s) => conditionFormEntriesOf(s, keep).map((e) => e.control.field))
     expect([...drawn].sort()).toEqual(CONDITION_FORM_ENTRIES.map((e) => e.control.field).sort())
   })
 
@@ -674,6 +676,36 @@ describe('새 JAM 조건 5종과 잼·챕터 3종 — 폼 입력·저장·복원
     expect(fields.chapterReached).toBe('3')
     expect(fields.capsuleOpenCount).toBe('')
     expect(fields.jamTotalEarned).toBe('')
+  })
+})
+
+describe('퇴역 키 capsule_open_count — 새로 고를 수 없고 옛 행은 보존한다 (티켓 20261127_1743)', () => {
+  const drawnFields = (keep?: ReadonlySet<string>) =>
+    CONDITION_FORM_SECTIONS.flatMap((s) => conditionFormEntriesOf(s, keep).map((e) => e.control.field))
+
+  it('새 입력 칸 목록에 없다', () => {
+    expect(drawnFields()).not.toContain('capsuleOpenCount')
+    expect(drawnFields(new Set())).not.toContain('capsuleOpenCount')
+    // 퇴역이 아닌 이웃 키는 그대로 나온다
+    expect(drawnFields()).toContain('lockedItemOpenCount')
+  })
+
+  it('옛 행이 이 키를 가졌으면 칸을 계속 그린다', () => {
+    const keep = retiredConditionKeysIn({ capsule_open_count: 5 })
+    expect([...keep]).toEqual(['capsule_open_count'])
+    expect(drawnFields(keep)).toContain('capsuleOpenCount')
+  })
+
+  it('이 키가 없는 행은 퇴역 키 집합이 비어 있다', () => {
+    expect(retiredConditionKeysIn({ total_count: 3 }).size).toBe(0)
+    expect(retiredConditionKeysIn(null).size).toBe(0)
+  })
+
+  it('옛 행을 열어 저장해도 값이 남는다 (읽기·쓰기는 그대로)', () => {
+    const init = { capsule_open_count: 20, locked_item_open_count: 3 }
+    const fields = conditionFormFieldsFrom(init)
+    expect(fields.capsuleOpenCount).toBe('20')
+    expect(buildConditionJsonFromFields(fields, init)).toEqual(init)
   })
 })
 

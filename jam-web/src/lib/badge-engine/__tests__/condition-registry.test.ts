@@ -1110,6 +1110,16 @@ describe('새 JAM 조건 5종과 잼·챕터 3종 (티켓 20261018_1815)', () =>
     }
   })
 
+  it('퇴역 키는 capsule_open_count 하나뿐이고, 평가기·칩·상세 문구·폼 읽기/쓰기는 그대로라 옛 행을 계속 평가한다 (티켓 20261127_1743)', () => {
+    expect(CONDITION_FIELDS.filter((f) => f.retired).map((f) => f.key)).toEqual(['capsule_open_count'])
+    const field = getConditionField('capsule_open_count')
+    expect(field?.evaluation).toBe('external')
+    expect(EVALUATED_CONDITION_KEYS).toContain('capsule_open_count')
+    expect(field?.form?.read({ capsuleOpenCount: '5' })).toBe(5)
+    expect(field?.form?.write(5)).toEqual({ capsuleOpenCount: '5' })
+    expect(formatConditionDetail({ capsule_open_count: 5 })).toEqual(['캡슐을 5번 이상 열기'])
+  })
+
   it('8키 모두 사용량 지표 목록에 있다 — 한 배지에 사용량 지표 하나 가드가 따라온다', () => {
     for (const key of NEW_KEYS) expect(USAGE_METRIC_CONDITION_KEYS, key).toContain(key)
   })

@@ -106,7 +106,7 @@ export interface MissionDbFormGroup {
 
 /**
  * DB 기록으로 세는 키 20개를 6개 소제목으로 나눈 화면 묶음 (티켓 20261021_1114 2회, 사용자 결정).
- * 믹스 5, 드랍·픽업 4, 완료 수 2, 캡슐·잠긴 아이템 배지 3, 날짜·체크인 5, 잼 1. 키 타입이 `MissionDbConditionKey`라
+ * 믹스 5, 드랍·픽업 4, 완료 수 2, 잠긴 아이템 배지 3(캡슐 연 횟수는 퇴역이라 옛 행에서만 칸을 그린다), 날짜·체크인 5, 잼 1. 키 타입이 `MissionDbConditionKey`라
  * 정본에 없는 키를 적으면 컴파일 오류다. 20개가 한 번씩만 들어 있는지는 회귀 테스트가 정본과 대조한다.
  */
 export const MISSION_DB_FORM_GROUPS: readonly MissionDbFormGroup[] = [
@@ -121,7 +121,9 @@ export const MISSION_DB_FORM_GROUPS: readonly MissionDbFormGroup[] = [
   },
   { title: '드랍·픽업', keys: ['drop_item_count', 'pickup_item_count', 'pickup_from_user_count', 'picked_up_by_user_count'] },
   { title: '완료 수', keys: ['mission_complete_count', 'collection_complete_count'] },
-  { title: '캡슐·잠긴 아이템 배지', keys: ['capsule_open_count', 'locked_item_open_count', 'locked_item_pickup_count'] },
+  // `capsule_open_count`는 퇴역 키라 새로 고를 수 없다(티켓 20261127_1743). 키는 목록에 남아 읽기·쓰기·범위 검사가 그대로이고,
+  // 입력 칸만 이 키를 이미 가진 행에서 그린다(`MissionConditionSection`의 `keepRetiredKeys`)
+  { title: '잠긴 아이템 배지', keys: ['capsule_open_count', 'locked_item_open_count', 'locked_item_pickup_count'] },
   {
     title: '날짜·체크인',
     keys: [

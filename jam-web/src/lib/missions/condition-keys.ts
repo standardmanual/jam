@@ -167,7 +167,7 @@ export const ENGINE_DELEGATED_DB_CONDITION_KEY_LIST = [
   // 완료 수 2
   'mission_complete_count',
   'collection_complete_count',
-  // 새 키 4
+  // 새 키 4 — `capsule_open_count`는 퇴역 키(어드민 폼에서 새로 고를 수 없다, 티켓 20261127_1743). 옛 행·저장된 미션 검증이 깨지지 않게 목록에 남긴다
   'capsule_open_count',
   'locked_item_open_count',
   'locked_item_pickup_count',

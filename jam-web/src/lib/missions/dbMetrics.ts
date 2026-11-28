@@ -150,6 +150,7 @@ const READERS: Record<MissionDbConditionKey, MetricReader> = {
   picked_up_by_user_count: (s, u, w) => countPickedUpByUsers(s, u, w),
   mission_complete_count: (s, u, w) => countMissionCompletions(s, u, w),
   collection_complete_count: (s, u, w) => countCollectionCompletions(s, u, w),
+  // 퇴역 키(어드민 폼에서 새로 고를 수 없음, 티켓 20261127_1743) — 옛 행을 계속 평가하려고 평가기는 그대로 둔다
   capsule_open_count: (s, u, w) => countCapsuleOpens(s, u, w),
   locked_item_open_count: (s, u, w) => countLockedItemOpens(s, u, w),
   locked_item_pickup_count: (s, u, w) => countLockedItemPickups(s, u, w),

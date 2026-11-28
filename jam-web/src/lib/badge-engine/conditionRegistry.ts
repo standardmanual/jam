@@ -124,6 +124,12 @@ export interface ConditionFieldMeta<K extends keyof BadgeCondition = keyof Badge
    * 「데이터 없음 = 카운트 안 함」이 기본 동작이다.
    */
   activityField?: keyof NormalizedActivity
+  /**
+   * 퇴역 키 — 새로 고를 수 없고 옛 행만 읽는 키(티켓 20261127_1743). 평가기·칩·상세 문구·`form.read/write`는 그대로 두고
+   * 어드민 폼의 «새 입력 칸 목록»에서만 뺀다. 이미 이 키를 가진 행을 열면 `conditionFormEntriesOf`의 `keepRetiredKeys`로 칸을 계속 보여 준다
+   * (값이 사라지면 조용히 조건이 바뀌므로 옛 행의 값은 반드시 보존한다).
+   */
+  retired?: boolean
   /** 어드민 목록의 압축 칩. null을 돌려주면 그 배지에서는 칩을 만들지 않는다 */
   chip?: (c: BadgeCondition) => string | null
   /** 어드민 상세의 한 줄. null을 돌려주면 그 배지에서는 줄을 만들지 않는다 */
@@ -2168,6 +2174,8 @@ export const CONDITION_FIELDS = [
     key: 'capsule_open_count',
     label: '캡슐 연 횟수',
     unit: '번',
+    // 캡슐 폐지(티켓 20261127_1720) — 새로 고를 수 없다. 옛 행은 계속 평가한다(티켓 20261127_1743)
+    retired: true,
     role: 'meta',
     input: 'integer',
     min: 1,
@@ -2702,11 +2710,30 @@ export const CONDITION_FORM_ENTRIES: readonly ConditionFormEntry[] = CONDITION_F
  * 한 섹션이 그릴 입력 목록 — 화면 순서대로(티켓 20260911_0901).
  * `form.order`가 작은 것부터, 순서가 없으면 그 뒤에 선언 순서대로 선다(안정 정렬).
  */
-export function conditionFormEntriesOf(section: ConditionFormSection): ConditionFormEntry[] {
-  return CONDITION_FORM_ENTRIES.filter((e) => e.section === section)
+export function conditionFormEntriesOf(
+  section: ConditionFormSection,
+  keepRetiredKeys?: ReadonlySet<string>
+): ConditionFormEntry[] {
+  return CONDITION_FORM_ENTRIES.filter(
+    (e) => e.section === section && (!e.meta.retired || keepRetiredKeys?.has(e.meta.key as string) === true)
+  )
     .map((entry, index) => ({ entry, index, order: entry.meta.form?.order ?? Number.POSITIVE_INFINITY }))
     .sort((a, b) => (a.order === b.order ? a.index - b.index : a.order - b.order))
     .map((x) => x.entry)
+}
+
+/**
+ * 조건에 든 퇴역 키(`retired`) 집합 — 옛 행을 폼에서 열 때 그 키의 입력 칸을 계속 그리는 데 쓴다(티켓 20261127_1743).
+ * `conditionFormEntriesOf`의 `keepRetiredKeys`로 넘긴다.
+ */
+export function retiredConditionKeysIn(condition: unknown): ReadonlySet<string> {
+  if (typeof condition !== 'object' || condition === null || Array.isArray(condition)) return new Set()
+  const c = condition as Record<string, unknown>
+  return new Set(
+    CONDITION_FIELDS.filter((f) => (f as AnyConditionFieldMeta).retired && c[f.key as string] !== undefined).map(
+      (f) => f.key as string
+    )
+  )
 }
 
 /**
