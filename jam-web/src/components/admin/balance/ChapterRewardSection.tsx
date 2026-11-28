@@ -4,7 +4,6 @@
  * 칸 정의와 읽기·쓰기는 `lib/admin/balance/chapterReward.ts`의 연결 객체가 담고, 화면 뼈대는 `BalanceSectionBody`가 맡는다.
  *
  * Common 연속 보정과 잠길 확률은 동기화와 한 값이라 여기서 편집하지 않는다. 폼 위에 «동기화와 같은 값이에요» 안내만 두고 동기화 구역으로 이어 준다.
- * 이 파일의 안내 컴포넌트는 «캡슐» 구역 파일(`CapsuleSection.tsx`)에서 가져오지 않는다(그 파일은 C10b에서 지워진다).
  */
 import { Alert } from '@/components/admin/ui/alert'
 import { CHAPTER_REWARD_BINDING } from '@/lib/admin/balance/chapterReward'

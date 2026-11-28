@@ -3,13 +3,12 @@
  * **구역을 더하는 일은 구역 연결 객체(`lib/admin/balance/<구역>.ts`) 하나, 구역 본문 컴포넌트 하나, 이 배열 한 줄이다.**
  * 화면(`app/admin/balance/page.tsx`)과 구역 이동 링크(`OpsSettingsNav`)와 저장 라우트(`/api/admin/balance/[section]`)가 이 배열 하나를 읽는다.
  *
- * 지금 구역: 잼(`jam`, 7-1 1회), 동기화(`sync`)와 캡슐(`capsule`, 7-1 2회), 잠긴 아이템 배지(`locked`)와 컬렉션과 믹스(`collection`, 7-2 1회), 챕터(`chapter`, 7-2 2회, 필요 잼 편집으로 바뀜 — 티켓 20261127_1739), 챕터 보상(`chapter_reward`, 티켓 20261127_1740 C9b, 「챕터」 바로 뒤), 인벤토리(`inventory`, 7-3 1회), 어뷰징(`abusing`, 7-3 2회), 시스템 드랍(`ambient`, 7-3 3회), 배지와 포인트(`badgepoints`, 7-4 1회), 서비스 활동 잼(`servicejam`, 티켓 20261028_1735 4회, 「잼」 바로 뒤).
+ * 지금 구역: 잼(`jam`, 7-1 1회), 동기화(`sync`, 7-1 2회), 잠긴 아이템 배지(`locked`)와 컬렉션과 믹스(`collection`, 7-2 1회), 챕터(`chapter`, 7-2 2회, 필요 잼 편집으로 바뀜 — 티켓 20261127_1739), 챕터 보상(`chapter_reward`, 티켓 20261127_1740 C9b, 「챕터」 바로 뒤), 인벤토리(`inventory`, 7-3 1회), 어뷰징(`abusing`, 7-3 2회), 시스템 드랍(`ambient`, 7-3 3회), 배지와 포인트(`badgepoints`, 7-4 1회), 서비스 활동 잼(`servicejam`, 티켓 20261028_1735 4회, 「잼」 바로 뒤).
  */
 import type { ReactElement } from 'react'
 import { AbusingSection } from '@/components/admin/balance/AbusingSection'
 import { AmbientSection } from '@/components/admin/balance/AmbientSection'
 import { BadgePointsSection } from '@/components/admin/balance/BadgePointsSection'
-import { CapsuleSection } from '@/components/admin/balance/CapsuleSection'
 import { ChapterRewardSection } from '@/components/admin/balance/ChapterRewardSection'
 import { ChapterSection } from '@/components/admin/balance/ChapterSection'
 import { CollectionSection } from '@/components/admin/balance/CollectionSection'
@@ -21,7 +20,6 @@ import { SyncSection } from '@/components/admin/balance/SyncSection'
 import { ABUSING_BINDING } from './abusing'
 import { AMBIENT_BINDING } from './ambient'
 import { BADGEPOINTS_BINDING } from './badgepoints'
-import { CAPSULE_BINDING } from './capsule'
 import { CHAPTER_BINDING } from './chapter'
 import { CHAPTER_REWARD_BINDING } from './chapterReward'
 import { COLLECTION_BINDING } from './collection'
@@ -75,16 +73,6 @@ export const BALANCE_SECTIONS: readonly BalanceSectionDef[] = [
       '설정값은 유저 확률 안내 페이지에 실시간 반영돼요.',
     ],
     Body: SyncSection,
-  },
-  {
-    binding: CAPSULE_BINDING,
-    label: '캡슐',
-    title: '캡슐',
-    description: [
-      '캡슐 개봉 시 배지 개수·확률, Epic 보정 장치, 챕터별 충전 게이지 요구량을 설정해요.',
-      '변경된 충전 게이지는 신규 생성되는 캡슐부터 적용돼요.',
-    ],
-    Body: CapsuleSection,
   },
   {
     binding: LOCKED_BINDING,

@@ -66,9 +66,9 @@ describe('동기화 칸 정의', () => {
     expect(SYNC_FIELDS.filter((def) => def.sumTo !== undefined).every((def) => def.group === '등급 확률')).toBe(true)
   })
 
-  it('두 구역이 함께 쓰는 보정과 잠길 확률은 같은 묶음 «캡슐과 함께 쓰는 값»이다', () => {
-    expect(byKey.common_streak_threshold.group).toBe('캡슐과 함께 쓰는 값')
-    expect(byKey.locked_roll_probability.group).toBe('캡슐과 함께 쓰는 값')
+  it('두 구역이 함께 쓰는 보정과 잠길 확률은 같은 묶음 «챕터 보상과 함께 쓰는 값»이다', () => {
+    expect(byKey.common_streak_threshold.group).toBe('챕터 보상과 함께 쓰는 값')
+    expect(byKey.locked_roll_probability.group).toBe('챕터 보상과 함께 쓰는 값')
   })
 
   it('0개를 허용한다: 확정 개수(일반·등산)와 보너스 기회는 0이 통과하고, 나눗수·보정 횟수는 0이 거절된다', () => {

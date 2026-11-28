@@ -2,7 +2,7 @@
  * 밸런스 설정 «동기화» 구역의 연결 (티켓 20261022_1132 2회, 운영 로직 6.2·6.7·19.1절)
  *
  * `jam_policy` id=1 한 행 중 **동기화 아이템 배지 발급 값**을 편집한다: 확정 개수 2칸(일반 활동·등산), 보너스 3칸(기회·확률 나눗수·확률 상한),
- * 등급 확률 4칸(합 100), 그리고 동기화와 캡슐이 **한 값**으로 쓰는 보정 `common_streak_threshold`와 잠길 확률 `locked_roll_probability`(가정 아). 이 두 칸은 캡슐 구역에서
+ * 등급 확률 4칸(합 100), 그리고 동기화와 챕터 보상이 **한 값**으로 쓰는 보정 `common_streak_threshold`와 잠길 확률 `locked_roll_probability`(가정 아). 이 두 칸은 챕터 보상 구역에서
  * 편집하지 않고 안내만 둔다. 잠긴 아이템 배지 등급별 최소값(`locked_min_*`)은 같은 행이지만 7-2 구역이다.
  *
  * 열한 칸은 모두 확률 안내 페이지가 읽는 칸이다(`lib/probability/disclosure.ts`의 `JAM_COLUMNS`). **«확률 안내에 반영되는 칸»은 그 목록에서 가져오고 여기에 다시 적지 않는다**(단일 원천).
@@ -46,7 +46,7 @@ const DISCLOSED = new Set<string>(JAM_COLUMNS)
 const COUNT_GROUP = '확정으로 받는 개수'
 const BONUS_GROUP = '보너스'
 const RARITY_GROUP = '등급 확률'
-const SHARED_GROUP = '캡슐과 함께 쓰는 값'
+const SHARED_GROUP = '챕터 보상과 함께 쓰는 값'
 
 const PROBABILITY_HINT = '0과 1 사이의 소수로 써요. 0.25는 25%예요.'
 
@@ -118,7 +118,7 @@ export const SYNC_FIELDS: readonly BalanceFieldDef[] = [
     key: 'common_streak_threshold',
     label: 'Common 연속 보정',
     unit: '번',
-    hint: 'Common 아이템 배지가 이만큼 이어서 나오면 그다음은 Rare 이상이에요. 동기화와 캡슐에서 나온 것을 합쳐 세는 한 값이에요.',
+    hint: 'Common 아이템 배지가 이만큼 이어서 나오면 그다음은 Rare 이상이에요. 동기화와 챕터 보상에서 나온 것을 합쳐 세는 한 값이에요.',
     group: SHARED_GROUP,
     decimals: 0,
     min: 1,
@@ -127,7 +127,7 @@ export const SYNC_FIELDS: readonly BalanceFieldDef[] = [
   syncField({
     key: 'locked_roll_probability',
     label: '잠긴 채 받을 확률',
-    hint: `동기화와 캡슐에서 나온 아이템 배지가 잠긴 채로 정해질 확률이에요. 두 구역이 쓰는 한 값이에요. ${PROBABILITY_HINT}`,
+    hint: `동기화와 챕터 보상에서 나온 아이템 배지가 잠긴 채로 정해질 확률이에요. 두 구역이 쓰는 한 값이에요. ${PROBABILITY_HINT}`,
     group: SHARED_GROUP,
     decimals: 3,
     min: 0,

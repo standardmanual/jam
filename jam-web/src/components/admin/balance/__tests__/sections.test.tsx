@@ -2,7 +2,7 @@
  * 밸런스 설정 구역 레지스트리와 구역 본문 (티켓 20261022_1132 1회)
  *
  * - 레지스트리(`lib/admin/balance/sections.tsx`): 구역 키가 겹치지 않고, 구역마다 연결 객체·제목·본문이 있으며, 키로 구역을 찾는다(없으면 `undefined`).
- *   지금 구역은 잼·서비스 활동 잼·동기화·캡슐·잠긴 아이템 배지·컬렉션과 믹스·챕터·챕터 보상·인벤토리·어뷰징·시스템 드랍·배지와 포인트다
+ *   지금 구역은 잼·서비스 활동 잼·동기화·잠긴 아이템 배지·컬렉션과 믹스·챕터·챕터 보상·인벤토리·어뷰징·시스템 드랍·배지와 포인트다
  * - 구역 본문(`BalanceSectionBody`, 서버 컴포넌트): 가짜 클라이언트로 값을 읽어 폼과 최근 변경을 그린다. **값을 읽지 못하면 던지지 않고** 오류 카드가 되고
  *   (한 구역이 실패해도 다른 구역은 보인다), 최근 변경만 못 읽으면 폼은 열린다. 읽기만 하고 아무것도 쓰지 않는다
  */
@@ -26,7 +26,6 @@ import { BALANCE_SECTIONS, findBalanceSection } from '@/lib/admin/balance/sectio
 import { JAM_BINDING } from '@/lib/admin/balance/jam'
 import { SERVICE_JAM_BINDING } from '@/lib/admin/balance/serviceJam'
 import { SYNC_BINDING } from '@/lib/admin/balance/sync'
-import { CAPSULE_BINDING } from '@/lib/admin/balance/capsule'
 import { CHAPTER_BINDING } from '@/lib/admin/balance/chapter'
 import { CHAPTER_REWARD_BINDING } from '@/lib/admin/balance/chapterReward'
 import { COLLECTION_BINDING } from '@/lib/admin/balance/collection'
@@ -40,8 +39,6 @@ import {
   abusingPolicyRow,
   ambientDropConfigRow,
   badgePointPolicyRow,
-  capsulePolicyRow,
-  chapterCostRows,
   chapterDefinitionRows,
   chapterRewardPolicyRow,
   combinePolicyRow,
@@ -54,7 +51,6 @@ import {
   type FakeDb,
 } from '@/lib/admin/balance/__tests__/fakeDb'
 import { BalanceSectionBody } from '../BalanceSectionBody'
-import { SHARED_VALUES_NOTICE_LINK, SHARED_VALUES_NOTICE_PREFIX, SharedValuesNotice } from '../CapsuleSection'
 import {
   CHAPTER_LAST_NOTICE,
   CHAPTER_RISEN_NOTICE,
@@ -93,8 +89,6 @@ beforeEach(() => {
   db = createFakeDb({
     jam_policy: [jamPolicyRow()],
     service_jam_rules: serviceJamRuleRows(),
-    capsule_policy: [capsulePolicyRow()],
-    capsule_chapter_costs: chapterCostRows(),
     item_book_tier_default_rewards: tierDefaultRewardRows(),
     combine_policy: [combinePolicyRow()],
     chapter_definitions: chapterDefinitionRows(),
@@ -124,12 +118,11 @@ beforeEach(() => {
 const html = async () => renderToStaticMarkup(await BalanceSectionBody({ binding: JAM_BINDING })).replace(/<!-- -->/g, '')
 
 describe('구역 레지스트리', () => {
-  it('지금 구역은 잼·서비스 활동 잼·동기화·캡슐·잠긴 아이템 배지·컬렉션과 믹스·챕터·챕터 보상·인벤토리·어뷰징·시스템 드랍·배지와 포인트 순서이고 구역 키는 겹치지 않는다', () => {
+  it('지금 구역은 잼·서비스 활동 잼·동기화·잠긴 아이템 배지·컬렉션과 믹스·챕터·챕터 보상·인벤토리·어뷰징·시스템 드랍·배지와 포인트 순서이고 구역 키는 겹치지 않는다', () => {
     expect(BALANCE_SECTIONS.map((section) => section.binding.id)).toEqual([
       'jam',
       'servicejam',
       'sync',
-      'capsule',
       'locked',
       'collection',
       'chapter',
@@ -166,7 +159,7 @@ describe('구역 레지스트리', () => {
     expect(findBalanceSection('jam')?.binding).toBe(JAM_BINDING)
     expect(findBalanceSection('servicejam')?.binding).toBe(SERVICE_JAM_BINDING)
     expect(findBalanceSection('sync')?.binding).toBe(SYNC_BINDING)
-    expect(findBalanceSection('capsule')?.binding).toBe(CAPSULE_BINDING)
+    expect(findBalanceSection('capsule')).toBeUndefined()
     expect(findBalanceSection('locked')?.binding).toBe(LOCKED_BINDING)
     expect(findBalanceSection('collection')?.binding).toBe(COLLECTION_BINDING)
     expect(findBalanceSection('chapter')?.binding).toBe(CHAPTER_BINDING)
@@ -226,7 +219,7 @@ describe('BalanceSectionBody — 동기화 구역 (2회)', () => {
       '확정으로 받는 개수',
       '보너스',
       '등급 확률',
-      '캡슐과 함께 쓰는 값',
+      '챕터 보상과 함께 쓰는 값',
     ])
     expect(out).toMatch(/id="balance-sync-sync_rarity_common"[^>]*value="84"/)
     expect(out).toMatch(/id="balance-sync-sync_rarity_epic"[^>]*value="2.5"/)
@@ -249,70 +242,6 @@ describe('BalanceSectionBody — 동기화 구역 (2회)', () => {
   it('저장된 개수가 모두 0이면 경고가 서버 렌더에도 보인다(0개 허용)', async () => {
     db.tables.jam_policy = [jamPolicyRow({ sync_item_guaranteed: 0, sync_item_guaranteed_hiking: 0, sync_item_bonus_rolls: 0 })]
     expect(await syncHtml()).toContain('아이템 배지가 나오지 않아요')
-  })
-})
-
-describe('BalanceSectionBody — 캡슐 구역 (2회)', () => {
-  const capsuleHtml = async () => renderToStaticMarkup(await BalanceSectionBody({ binding: CAPSULE_BINDING })).replace(/<!-- -->/g, '')
-
-  it('서른아홉 칸의 입력(저장된 값)과 여덟 묶음 제목, 등급 확률 합계 줄이 보인다', async () => {
-    const out = await capsuleHtml()
-    expect([...out.matchAll(/<input /g)]).toHaveLength(39)
-    expect(out).not.toContain('pre_quest_unlock_required')
-    expect([...out.matchAll(/<legend[^>]*>([^<]*)<\/legend>/g)].map((m) => m[1])).toEqual([
-      '나오는 개수',
-      '확률',
-      '등급 확률',
-      '보정',
-      '퀘스트 전 캡슐',
-      '챕터별 채울 양 (동기화 자동 채움)',
-      '챕터별 100% 횟수 (다음 챕터로 오르는 횟수)',
-      '챕터별 채울 양 (옛 수동 채우기)',
-    ])
-    expect(out).toMatch(/id="balance-capsule-rarity_common"[^>]*value="70"/)
-    expect(out).toMatch(/id="balance-capsule-bonus_probability"[^>]*value="0.2"/)
-    expect(out).toMatch(/id="balance-capsule-chapter:1"[^>]*value="90"/)
-    expect(out).toMatch(/id="balance-capsule-chapter:10"[^>]*value="220"/)
-    expect(out).toMatch(/id="balance-capsule-fill_v2:1"[^>]*value="145"/)
-    expect(out).toMatch(/id="balance-capsule-fill_v2:10"[^>]*value="365"/)
-    expect(out).toMatch(/id="balance-capsule-advance:1"[^>]*value="6"/)
-    expect(out).toMatch(/id="balance-capsule-advance:9"[^>]*value="12"/)
-    expect(out).not.toContain('balance-capsule-advance:10')
-    expect(out).toContain('챕터 10은 마지막이라 횟수가 없어요.')
-    expect(out).toContain('기본값 6번')
-    expect(out).toContain('챕터 10')
-    expect(out).toContain('기본값 220잼')
-    expect(out).toMatch(/<p role="status"[^>]*>합계 100%<\/p>/)
-    expect(out).not.toContain('아이템 배지가 나오지 않아요')
-  })
-
-  it('Common 연속 보정과 잠길 확률 칸은 이 구역에 없다(동기화 구역에서 편집한다)', async () => {
-    const out = await capsuleHtml()
-    expect(out).not.toContain('common_streak_threshold')
-    expect(out).not.toContain('locked_roll_probability')
-  })
-
-  it('읽기만 한다(쓰기 호출이 없다)', async () => {
-    await capsuleHtml()
-    expect(db.calls.filter((call) => call.endsWith('.update') || call.endsWith('.insert'))).toEqual([])
-  })
-
-  it('챕터 행이 비어 있으면 던지지 않고 이 구역만 오류 카드가 된다', async () => {
-    db.tables.capsule_chapter_costs = chapterCostRows().slice(0, 9)
-    const out = await capsuleHtml()
-    expect(out).toContain(BALANCE_LOAD_FAILED_MESSAGE)
-    expect(out).not.toContain('<form')
-  })
-
-  it('«동기화와 같은 값이에요» 안내가 있고 동기화 구역 링크가 레지스트리의 구역 키를 가리킨다', () => {
-    const out = renderToStaticMarkup(<SharedValuesNotice />).replace(/<!-- -->/g, '')
-    expect(out).toContain(SHARED_VALUES_NOTICE_PREFIX)
-    expect(SHARED_VALUES_NOTICE_PREFIX).toContain('동기화와 같은 값이에요')
-    expect(out).toContain(`href="#${SYNC_BINDING.id}"`)
-    expect(out).toContain(`>${SHARED_VALUES_NOTICE_LINK}</a>`)
-    expect(out).toContain('role="note"')
-    expect(out).not.toContain('role="alert"')
-    expect(out).toMatch(/class="[^"]*break-keep[^"]*wrap-break-word/)
   })
 })
 
@@ -540,8 +469,8 @@ describe('BalanceSectionBody — 챕터 구역 (7-2 2회, 티켓 20261127_1739 C
     expect(children[2].props.binding).toBe(CHAPTER_BINDING)
   })
 
-  it('«캡슐» 구역은 구역 배열에 그대로 남아 있다(걷는 일은 C10b)', () => {
-    expect(findBalanceSection('capsule')).toBeDefined()
+  it('«캡슐» 구역은 구역 배열에 없다(티켓 20261127_1742 C10b)', () => {
+    expect(findBalanceSection('capsule')).toBeUndefined()
   })
 })
 
@@ -592,13 +521,12 @@ describe('BalanceSectionBody — 챕터 보상 구역 (티켓 20261127_1740 C9b)
     expect(form).not.toContain('locked_roll_probability')
   })
 
-  it('구역 본문은 동기화 공유 안내, 챕터 보상 설명, 폼 뼈대(챕터 보상 연결) 순서이고 «캡슐» 구역 파일에서 가져오지 않는다', () => {
+  it('구역 본문은 동기화 공유 안내, 챕터 보상 설명, 폼 뼈대(챕터 보상 연결) 순서다', () => {
     const children = Children.toArray(ChapterRewardSection().props.children) as ReactElement<{ binding?: unknown; children?: unknown }>[]
     expect(children[0].type).toBe(ChapterRewardSharedNotice)
     expect(children[1].props.children).toBe(CHAPTER_REWARD_NOTICE)
     expect(children[2].type).toBe(BalanceSectionBody)
     expect(children[2].props.binding).toBe(CHAPTER_REWARD_BINDING)
-    expect(ChapterRewardSharedNotice).not.toBe(SharedValuesNotice)
   })
 
   it('읽기만 한다(쓰기 호출이 없다)', async () => {
@@ -618,8 +546,8 @@ describe('BalanceSectionBody — 챕터 보상 구역 (티켓 20261127_1740 C9b)
     expect(out).not.toContain('<form')
   })
 
-  it('«캡슐» 구역은 구역 배열에 그대로 남아 있다(걷는 일은 C10b)', () => {
-    expect(findBalanceSection('capsule')).toBeDefined()
+  it('«캡슐» 구역은 구역 배열에 없다(티켓 20261127_1742 C10b)', () => {
+    expect(findBalanceSection('capsule')).toBeUndefined()
   })
 })
 
