@@ -115,14 +115,14 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
-describe('POST /api/admin/ranking-modes — 기간 동안 모은 잼 미션 연결', () => {
-  it('기간 동안 모은 잼 미션을 연결하면 400이고 저장하지 않는다', async () => {
+describe('POST /api/admin/ranking-modes — 기간 동안 모은 JAM 미션 연결', () => {
+  it('기간 동안 모은 JAM 미션을 연결하면 400이고 저장하지 않는다', async () => {
     const res = await post({ ...payload, target_mission_id: 'm-period' })
 
     expect(res.status).toBe(400)
     const body = await res.json()
     expect(body.error).toContain('연결할 수 없어요')
-    expect(body.error).toContain('기간 동안 모은 잼')
+    expect(body.error).toContain('기간 동안 모은 JAM')
     expect(state.inserts).toEqual([])
   })
 
@@ -152,12 +152,12 @@ describe('POST /api/admin/ranking-modes — 기간 동안 모은 잼 미션 연�
   })
 })
 
-describe('PATCH /api/admin/ranking-modes/[id] — 기간 동안 모은 잼 미션 연결', () => {
-  it('기간 동안 모은 잼 미션으로 바꾸면 400이고 수정하지 않는다', async () => {
+describe('PATCH /api/admin/ranking-modes/[id] — 기간 동안 모은 JAM 미션 연결', () => {
+  it('기간 동안 모은 JAM 미션으로 바꾸면 400이고 수정하지 않는다', async () => {
     const res = await patch({ ...payload, target_mission_id: 'm-period' })
 
     expect(res.status).toBe(400)
-    expect((await res.json()).error).toContain('기간 동안 모은 잼')
+    expect((await res.json()).error).toContain('기간 동안 모은 JAM')
     expect(state.updates).toEqual([])
   })
 
@@ -175,14 +175,14 @@ describe('PATCH /api/admin/ranking-modes/[id] — 기간 동안 모은 잼 미�
     expect(state.updates).toEqual([{ title: '새 제목' }])
   })
 
-  it('본문에 미션이 없는 수정도 기존 연결이 기간 동안 모은 잼 미션이면 400이고 수정하지 않는다 (직접 API 호출)', async () => {
+  it('본문에 미션이 없는 수정도 기존 연결이 기간 동안 모은 JAM 미션이면 400이고 수정하지 않는다 (직접 API 호출)', async () => {
     state.existingMode = { target_type: 'mission_participants', target_mission_id: 'm-period' }
     const res = await patch({ title: '새 제목' })
 
     expect(res.status).toBe(400)
     const error = (await res.json()).error as string
     expect(error).toContain('수정을 저장하지 못했어요')
-    expect(error).toContain('기간 동안 모은 잼')
+    expect(error).toContain('기간 동안 모은 JAM')
     expect(error).toContain('다른 랭킹형 미션으로 바꿔 저장하거나')
     expect(state.updates).toEqual([])
   })

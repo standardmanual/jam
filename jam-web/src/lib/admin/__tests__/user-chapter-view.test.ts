@@ -73,7 +73,7 @@ const happy = () => ({
 })
 
 describe('loadUserChapterView — 정상', () => {
-  it('지금 챕터와 모은 잼·필요 잼, 오른 기록을 담는다', async () => {
+  it('지금 챕터와 모은 JAM·필요 JAM, 오른 기록을 담는다', async () => {
     const { client } = fakeClient(happy())
     const view = await loadUserChapterView(client, USER)
 
@@ -110,7 +110,7 @@ describe('loadUserChapterView — 정상', () => {
     expect(calls.some((c) => (c.select ?? '').includes('total_score'))).toBe(false)
   })
 
-  it('마지막 챕터는 필요 잼이 null이고 마지막 챕터로 표시한다', async () => {
+  it('마지막 챕터는 필요 JAM이 null이고 마지막 챕터로 표시한다', async () => {
     const { client } = fakeClient({ ...happy(), user_chapters: { data: { chapter_no: 4, chapter_jam: 77 }, error: null } })
     const view = await loadUserChapterView(client, USER)
     expect(view.current).toEqual({ ok: true, value: { chapterNo: 4, chapterJam: 77, requiredJam: null, isLastChapter: true } })
@@ -124,7 +124,7 @@ describe('loadUserChapterView — 정상', () => {
 })
 
 describe('loadUserChapterView — 챕터가 없는 유저는 기록 없음이다', () => {
-  it('user_chapters 행이 없으면 챕터 없음, 잼 없음이고 읽기 실패가 아니다', async () => {
+  it('user_chapters 행이 없으면 챕터 없음, JAM 없음이고 읽기 실패가 아니다', async () => {
     const { client } = fakeClient({ ...happy(), user_chapters: { data: null, error: null }, chapter_ups: { data: [], error: null } })
     const view = await loadUserChapterView(client, USER)
     expect(view.current).toEqual({ ok: true, value: { chapterNo: null, chapterJam: null, requiredJam: null, isLastChapter: false } })
@@ -132,7 +132,7 @@ describe('loadUserChapterView — 챕터가 없는 유저는 기록 없음이다
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
-  it('chapter_no가 NULL인 행도 챕터 없음이고 잼은 보이지 않는다', async () => {
+  it('chapter_no가 NULL인 행도 챕터 없음이고 JAM은 보이지 않는다', async () => {
     const { client } = fakeClient({ ...happy(), user_chapters: { data: { chapter_no: null, chapter_jam: 0 }, error: null } })
     const view = await loadUserChapterView(client, USER)
     expect(view.current).toEqual({ ok: true, value: { chapterNo: null, chapterJam: null, requiredJam: null, isLastChapter: false } })
@@ -182,7 +182,7 @@ describe('loadUserChapterView — 구역마다 실패가 독립이다', () => {
     expect(view.ups.ok).toBe(true)
   })
 
-  it('계약 밖 값(문자열 잼, 숫자가 아닌 챕터)은 그 구역만 읽기 실패로 본다', async () => {
+  it('계약 밖 값(문자열 JAM, 숫자가 아닌 챕터)은 그 구역만 읽기 실패로 본다', async () => {
     const { client } = fakeClient({
       ...happy(),
       user_chapters: { data: { chapter_no: 3, chapter_jam: 'x' }, error: null },

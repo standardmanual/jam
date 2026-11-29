@@ -247,7 +247,7 @@ describe('processFetchedActivities — 아이템 배지 발급 대상과 순서'
     expect(events.list.indexOf('missions')).toBeGreaterThan(events.list.indexOf('issue'))
   })
 
-  it('대상에 정산 잼과 저장된 활동 id, 시작 시각이 실린다', async () => {
+  it('대상에 정산 JAM과 저장된 활동 id, 시작 시각이 실린다', async () => {
     await run([dated(1)])
 
     expect(lastTargets()).toEqual([

@@ -19,7 +19,7 @@ export interface EcosystemNodeDef {
 /** 마디 10개. 배열 순서가 `EcosystemSnapshot.nodes`의 순서다 */
 export const ECOSYSTEM_NODES: readonly EcosystemNodeDef[] = [
   { id: 'sync', label: '활동 동기화', loop: 'growth', order: 0 },
-  { id: 'jam', label: '잼', loop: 'growth', order: 1 },
+  { id: 'jam', label: 'JAM', loop: 'growth', order: 1 },
   { id: 'chapter', label: '챕터', loop: 'growth', order: 2 },
   { id: 'item_badge', label: '아이템 배지', loop: 'growth', order: 3 },
   { id: 'inventory', label: '인벤토리', loop: 'growth', order: 4 },

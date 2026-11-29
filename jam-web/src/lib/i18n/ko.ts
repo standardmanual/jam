@@ -263,7 +263,7 @@ export const ko = {
     syncButton: '동기화',
     syncDone: '동기화 완료',
     /** 이번 동기화로 받은 잼의 합계 한 줄(티켓 20261025_2050). `{n}`은 toLocaleString('ko-KR') 문자열. 합계가 0이면 이 줄을 그리지 않는다 */
-    syncJamEarned: '이번에 JAM {n}만큼 받았어요',
+    syncJamEarned: '이번에 {n} JAM을 받았어요',
     syncFailed: 'Strava 동기화에 실패했어요. 잠시 후 다시 시도해 주세요.',
 
     // 유저 검색
@@ -353,8 +353,8 @@ export const ko = {
     ariaLabel: '챕터 {chapterNo}, {tribeName}',
     ariaLabelNoTribe: '챕터 {chapterNo}',
     /** 트랙(img)의 접근성 이름. 마지막 챕터는 필요한 잼이 없어 `trackAriaLabelLast`를 쓴다 */
-    trackAriaLabel: '다음 챕터까지 JAM {filled} / {required}',
-    trackAriaLabelLast: 'JAM {filled}',
+    trackAriaLabel: '다음 챕터까지 {filled} / {required} JAM',
+    trackAriaLabelLast: '{filled} JAM',
     /** 불러오기에 실패했을 때 카드 자리에 놓이는 블록의 문구와 버튼 */
     loadFailed: '챕터를 불러오지 못했어요',
     retry: '다시 시도',
@@ -955,7 +955,7 @@ export const ko = {
     seenFailed: '캡슐 결과를 확인한 것으로 남기지 못했어요. 다음에 다시 보일 수 있어요.',
     /**
      * 캡슐 화면 문구 — 티켓 20261018_0054 1회 (채원 판정 2026-10-18). 투데이와 내 프로필의 알약, 알약을 누르면 뜨는 시트다.
-     * 고정 용어는 «채우기»·«열기»·«JAM»이고, 받침이 갈리는 조사는 «JAM {n}만큼»처럼 «만큼»으로 피한다.
+     * 고정 용어는 «채우기»·«열기»·«JAM»이고, 양은 «{n} JAM» 순서로 쓴다(재화명을 숫자 앞에 두지 않는다).
      * 게이지에는 숫자와 퍼센트를 쓰지 않는다(운영 로직 4.3절). 다시 열기를 부추기는 말과 낮은 등급을 낮추어 보는 말은 쓰지 않는다.
      */
     title: '캡슐',

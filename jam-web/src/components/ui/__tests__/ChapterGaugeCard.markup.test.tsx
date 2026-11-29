@@ -26,7 +26,7 @@ const base = {
   filled: 1500,
   required: 2344 as number | null,
   ariaLabel: '챕터 12, 야간 러너',
-  trackAriaLabel: '다음 챕터까지 잼 모은양 / 필요양',
+  trackAriaLabel: '다음 챕터까지 JAM 모은양 / 필요양',
 }
 const html = (over: Partial<typeof base> = {}) => renderToStaticMarkup(<ChapterGaugeCard {...base} {...over} />)
 
@@ -69,7 +69,7 @@ describe('채움', () => {
 })
 
 describe('숫자와 문구', () => {
-  it('필요 잼에 천 단위 쉼표가 들어가고 영문 라벨은 넘긴 값 그대로다', () => {
+  it('필요 JAM에 천 단위 쉼표가 들어가고 영문 라벨은 넘긴 값 그대로다', () => {
     const h = html({ required: 2344, chapterLabel: 'CHAPTER' })
     expect(h).toContain('>2,344<')
     expect(h).toContain('>CHAPTER<')
@@ -77,7 +77,7 @@ describe('숫자와 문구', () => {
   it('챕터 번호는 있는 그대로 그린다(9999도)', () => {
     expect(html({ chapterNo: 9999 })).toContain('>9999<')
   })
-  it('필요 잼 숫자는 트랙 안 오른쪽 끝의 aria-hidden 오렌지 글자이고 카드 아래 줄은 없다', () => {
+  it('필요 JAM 숫자는 트랙 안 오른쪽 끝의 aria-hidden 오렌지 글자이고 카드 아래 줄은 없다', () => {
     const h = html()
     const el = h.match(/<span[^>]*data-chapter-required="value"[^>]*>/)?.[0] ?? ''
     expect(el).toContain('aria-hidden="true"')
@@ -89,7 +89,7 @@ describe('숫자와 문구', () => {
     expect(h.indexOf('role="img"')).toBeLessThan(h.indexOf('data-chapter-required="value"'))
     expect(h.indexOf('data-chapter-required="value"')).toBeLessThan(h.lastIndexOf('</div>'))
   })
-  it('챕터 10(필요량 없음): 필요 잼 숫자도 자리도 없고 문구가 없다', () => {
+  it('챕터 10(필요량 없음): 필요 JAM 숫자도 자리도 없고 문구가 없다', () => {
     const last = html({ required: null, chapterNo: 10 })
     expect(last).not.toContain('data-chapter-required')
     for (const word of ['마지막', 'MAX', '만렙', 'Max']) expect(last).not.toContain(word)

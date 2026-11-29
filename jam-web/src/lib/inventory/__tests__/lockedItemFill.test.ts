@@ -279,7 +279,7 @@ describe('openLockedItem', () => {
     expect(payload).toEqual({ itemId: ITEM_ID, badgeId: BADGE_ID, serialNumber: 7, serialPrefix: null, pointsAwarded: 50, pointsSpent: 50, pointBalance: 120, item: null })
   })
 
-  it('포인트가 모자라면 insufficient_points와 필요한 포인트·가진 포인트를 싣고, 잼·소식·피드·개체 정보 조회 없이 거절한다(잔액 불변)', async () => {
+  it('포인트가 모자라면 insufficient_points와 필요한 포인트·가진 포인트를 싣고, JAM·소식·피드·개체 정보 조회 없이 거절한다(잔액 불변)', async () => {
     const { client, rpc, reads } = fakeClient({
       rpc: { locked_item_open_points: { data: { ok: false, error: 'insufficient_points', required: 50, balance: 20 }, error: null } },
       tables: INFO_TABLES,
@@ -337,7 +337,7 @@ describe('openLockedItem', () => {
   })
 })
 
-describe('openLockedItem — 서비스 활동 잼 «잠긴 아이템 배지 열기» (티켓 20261028_1735 3회)', () => {
+describe('openLockedItem — 서비스 활동 JAM «잠긴 아이템 배지 열기» (티켓 20261028_1735 3회)', () => {
   const JAM_ARGS = { p_user_id: USER_ID, p_kind: 'locked_unlock', p_event_key: `locked_unlock:${ITEM_ID}` }
   const jamCalls = (rpc: { mock: { calls: unknown[][] } }) => rpc.mock.calls.filter(([name]) => name === 'jam_apply_service_activity')
 
@@ -391,7 +391,7 @@ describe('openLockedItem — 서비스 활동 잼 «잠긴 아이템 배지 열�
     expect(calls2[1]).toEqual(calls2[0])
   })
 
-  it('정지·DB 거절·해석할 수 없는 응답은 잼을 주지 않는다', async () => {
+  it('정지·DB 거절·해석할 수 없는 응답은 JAM을 주지 않는다', async () => {
     assertNotSuspendedMock.mockRejectedValueOnce(new UserSuspendedError({ reason: '어뷰징', suspendedAt: '2026-10-18T00:00:00Z' }))
     const suspended = fakeClient({ rpc: { locked_item_open_points: { data: OPEN_OK, error: null } }, tables: INFO_TABLES })
     await openLockedItem(suspended.client, USER_ID, ITEM_ID).catch(() => {})
@@ -408,7 +408,7 @@ describe('openLockedItem — 서비스 활동 잼 «잠긴 아이템 배지 열�
     expect(applyJamMock).not.toHaveBeenCalled()
   })
 
-  it('개체 정보 조회가 실패해도 잼은 준다(열기가 확정된 뒤의 일이다)', async () => {
+  it('개체 정보 조회가 실패해도 JAM은 준다(열기가 확정된 뒤의 일이다)', async () => {
     const { client, rpc } = fakeClient({
       rpc: { locked_item_open_points: { data: OPEN_OK, error: null } },
       tables: { badges: { data: null, error: { message: 'down' } } },
@@ -420,7 +420,7 @@ describe('openLockedItem — 서비스 활동 잼 «잠긴 아이템 배지 열�
     expect(rpc).toHaveBeenCalledWith('jam_apply_service_activity', JAM_ARGS)
   })
 
-  it('잼 RPC가 오류를 돌려줘도 열기와 응답은 그대로이고 실패를 기록한다', async () => {
+  it('JAM RPC가 오류를 돌려줘도 열기와 응답은 그대로이고 실패를 기록한다', async () => {
     const { client } = fakeClient({
       rpc: { locked_item_open_points: { data: OPEN_OK, error: null } },
       tables: INFO_TABLES,
@@ -435,7 +435,7 @@ describe('openLockedItem — 서비스 활동 잼 «잠긴 아이템 배지 열�
     expect(applyJamMock).not.toHaveBeenCalled()
   })
 
-  it('잼 RPC가 예외를 던져도 열기와 응답은 그대로다', async () => {
+  it('JAM RPC가 예외를 던져도 열기와 응답은 그대로다', async () => {
     const { client } = fakeClient({ rpc: { locked_item_open_points: { data: OPEN_OK, error: null } }, tables: INFO_TABLES, jamThrows: true })
 
     const payload = await openLockedItem(client, USER_ID, ITEM_ID)
@@ -456,7 +456,7 @@ describe('openLockedItem — 응답 모양', () => {
 })
 
 describe('openLockedItem — 포인트 소식 (티켓 20261026_1031)', () => {
-  it('열기가 확정되면 받은 포인트로 소식을 한 번 내고, 서비스 활동 잼 다음이며 개체 정보 조회보다 앞이다', async () => {
+  it('열기가 확정되면 받은 포인트로 소식을 한 번 내고, 서비스 활동 JAM 다음이며 개체 정보 조회보다 앞이다', async () => {
     const { client, reads } = fakeClient({ rpc: { locked_item_open_points: { data: OPEN_OK, error: null } }, tables: INFO_TABLES })
     let readsWhenCalled = -1
     recapMock.mockImplementation(async () => {
@@ -472,7 +472,7 @@ describe('openLockedItem — 포인트 소식 (티켓 20261026_1031)', () => {
     expect(reads.length).toBeGreaterThan(0)
   })
 
-  it('소식은 알림 RPC를 직접 부르지 않는다 — 부르는 RPC는 열기와 서비스 활동 잼뿐이다', async () => {
+  it('소식은 알림 RPC를 직접 부르지 않는다 — 부르는 RPC는 열기와 서비스 활동 JAM뿐이다', async () => {
     const { client, rpc } = fakeClient({ rpc: { locked_item_open_points: { data: OPEN_OK, error: null } }, tables: INFO_TABLES })
 
     await openLockedItem(client, USER_ID, ITEM_ID)
@@ -672,7 +672,7 @@ describe('openLockedItem — 활동 피드 item_dropped (티켓 20261026_1031)',
       expect(feedMock.mock.calls[0][1]).toBe('item_dropped')
     })
 
-    it("경로가 'capsule'(캡슐에서 나온 잠긴 개체)이면 피드를 올리지 않는다 — 포인트 소식·잼 지급·응답은 그대로다", async () => {
+    it("경로가 'capsule'(캡슐에서 나온 잠긴 개체)이면 피드를 올리지 않는다 — 포인트 소식·JAM 지급·응답은 그대로다", async () => {
       const { client } = fakeClient({
         rpc: { locked_item_open_points: { data: OPEN_OK, error: null } },
         tables: { ...INFO_TABLES, item_issue_log: { data: { route: 'capsule' }, error: null } },

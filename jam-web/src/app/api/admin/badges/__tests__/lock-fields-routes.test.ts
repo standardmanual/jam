@@ -117,7 +117,7 @@ describe('POST /api/admin/badges — 잠금 칸', () => {
     const res = await post({ always_locked: true, unlock_required: 59 })
 
     expect(res.status).toBe(400)
-    expect((await res.json()).error).toContain('60잼')
+    expect((await res.json()).error).toContain('60 JAM')
     expect(state.inserts).toEqual([])
   })
 
@@ -184,7 +184,7 @@ describe('PUT /api/admin/badges/[id] — 잠금 칸', () => {
     const res = await put({ rarity: 'epic' })
 
     expect(res.status).toBe(400)
-    expect((await res.json()).error).toContain('120잼')
+    expect((await res.json()).error).toContain('120 JAM')
   })
 
   it('아이템 배지가 아닌 종류로 바꾸면 잠금 칸을 비운다', async () => {

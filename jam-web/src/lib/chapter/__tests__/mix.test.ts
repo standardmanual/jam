@@ -66,7 +66,7 @@ describe('parseMixSuccessRecord — 응답 계약', () => {
 })
 
 describe('awardMixSuccessScore', () => {
-  it('올바른 응답이면 성공 행 id를 원천 id로 combine_success 서비스 활동 잼을 1회 지급한다', async () => {
+  it('올바른 응답이면 성공 행 id를 원천 id로 combine_success 서비스 활동 JAM을 1회 지급한다', async () => {
     const { client, rpc } = fakeClient()
 
     await awardMixSuccessScore(client, USER, { id: LOG_ID, is_recipe_first: false })

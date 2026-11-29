@@ -154,8 +154,8 @@ describe('POST /api/admin/missions — DB 기록 키', () => {
   })
 })
 
-describe('POST /api/admin/missions — 기간 동안 모은 잼 (티켓 20261019_1445 3-A회)', () => {
-  it('순위형·달성형 어느 틀로든 경고 없이 저장한다 (모은 잼은 순위 기준으로 쓸 수 있다)', async () => {
+describe('POST /api/admin/missions — 기간 동안 모은 JAM (티켓 20261019_1445 3-A회)', () => {
+  it('순위형·달성형 어느 틀로든 경고 없이 저장한다 (모은 JAM은 순위 기준으로 쓸 수 있다)', async () => {
     for (const frame of ['ranking', 'achievement']) {
       state.inserts = []
       const condition = { jam_period_earned: 500 }
@@ -262,7 +262,7 @@ describe('POST /api/admin/missions — DB 기록 키 기준 값 검증 (티켓 2
     })
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.warning).toContain('기간 동안 모은 잼(jam_period_earned)')
+    expect(body.warning).toContain('기간 동안 모은 JAM(jam_period_earned)')
     expect(body.warning).toContain('판정하지 않아서')
     expect(state.inserts).toHaveLength(1)
     expect(state.inserts[0]).not.toHaveProperty('warning')

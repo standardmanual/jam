@@ -71,8 +71,8 @@ describe('BadgeDetailSheet 잠긴 변형', () => {
     expect(html.split(d.drops.pickupLockedHint).length - 1).toBe(1)
   })
 
-  it('«잼»·필요한 양 서술이 없다(여는 비용은 줍고 나서 잠긴 상세에서 본다)', () => {
-    expect(html).not.toContain('잼')
+  it('«JAM»·필요한 양 서술이 없다(여는 비용은 줍고 나서 잠긴 상세에서 본다)', () => {
+    expect(html).not.toContain('JAM')
     expect(html).not.toContain('{n}')
     expect(d.drops.pickupLockedHint).toContain('포인트')
   })

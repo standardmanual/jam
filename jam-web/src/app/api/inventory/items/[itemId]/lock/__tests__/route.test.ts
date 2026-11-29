@@ -68,7 +68,7 @@ describe('GET /api/inventory/items/[itemId]/lock', () => {
     expect(statusMock).not.toHaveBeenCalled()
   })
 
-  it('채운 양·필요량·남은 양·잼·열 수 있는지만 싣는다(세션 유저만 대상)', async () => {
+  it('채운 양·필요량·남은 양·JAM·열 수 있는지만 싣는다(세션 유저만 대상)', async () => {
     const res = await get()
 
     expect(res.status).toBe(200)

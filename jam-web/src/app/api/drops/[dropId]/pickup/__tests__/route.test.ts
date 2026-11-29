@@ -510,7 +510,7 @@ describe('실패 분기에서는 판정을 예약하지 않는다 — 응답은 
     expect(state.afterCallbacks).toHaveLength(0)
   })
 
-  it('403 GPS 조작 의심 — 행동 지표·서비스 활동 잼 판정은 예약하지 않고 운영자 알림 한 건만 예약한다 (티켓 20261022_0940)', async () => {
+  it('403 GPS 조작 의심 — 행동 지표·서비스 활동 JAM 판정은 예약하지 않고 운영자 알림 한 건만 예약한다 (티켓 20261022_0940)', async () => {
     state.gpsDetected = true
     const res = await POST(request(), params())
     expect(res.status).toBe(403)
@@ -716,7 +716,7 @@ describe('GPS 조작 의심 운영자 알림 (티켓 20261022_0940, 운영 로�
   })
 })
 
-describe('서비스 활동 잼 «픽업» (티켓 20261028_1735 3회)', () => {
+describe('서비스 활동 JAM «픽업» (티켓 20261028_1735 3회)', () => {
   const SCORE_ARGS = { p_user_id: PICKER, p_kind: 'pickup', p_event_key: 'pickup:drop-1' }
 
   it('다른 유저의 드랍을 주우면 응답을 보낸 뒤 드랍 id를 원천으로 한 번 부른다(양·날짜는 보내지 않는다 — 값은 DB 설정이 갖는다)', async () => {
@@ -794,7 +794,7 @@ describe('서비스 활동 잼 «픽업» (티켓 20261028_1735 3회)', () => {
     expect(state.scoreCalls).toEqual([])
   })
 
-  it('잼 RPC가 오류를 돌려줘도 응답은 같고 판정은 돌며 실패를 기록한다', async () => {
+  it('JAM RPC가 오류를 돌려줘도 응답은 같고 판정은 돌며 실패를 기록한다', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     state.scoreResult = { data: null, error: { message: 'jam rpc failed' } }
 
@@ -808,7 +808,7 @@ describe('서비스 활동 잼 «픽업» (티켓 20261028_1735 3회)', () => {
     consoleError.mockRestore()
   })
 
-  it('잼 RPC가 예외를 던져도 응답은 같고 판정은 돈다', async () => {
+  it('JAM RPC가 예외를 던져도 응답은 같고 판정은 돈다', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     state.scoreResult = 'throw'
 
@@ -820,7 +820,7 @@ describe('서비스 활동 잼 «픽업» (티켓 20261028_1735 3회)', () => {
     consoleError.mockRestore()
   })
 
-  it('판정이 거부돼도 잼 지급은 부른다', async () => {
+  it('판정이 거부돼도 JAM 지급은 부른다', async () => {
     runJamActionMock.mockRejectedValue(new Error('판정 장애'))
 
     await POST(request(), params())

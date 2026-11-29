@@ -202,10 +202,10 @@ describe('CollectionPaths — 잠긴 채 받는 모습', () => {
     expect(lockLabel(1200)).toBe('잠긴 채 받고 포인트로 열어요 (필요한 포인트 1,200)')
   })
 
-  it('옛 «잼» 표기와 «등급 기본값»이 남지 않는다', () => {
+  it('옛 «JAM» 표기와 «등급 기본값»이 남지 않는다', () => {
     const text = textOf(render(lockedViews({ always_locked: true })))
     expect(text).toContain('필요한 포인트 50')
-    expect(text).not.toContain('잼')
+    expect(text).not.toContain('JAM')
     expect(text).not.toContain('등급 기본값')
     expect(text).not.toContain('필요한 양')
   })

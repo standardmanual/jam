@@ -538,7 +538,7 @@ export function checkMissionCondition(
   if (periodUnsupported.length > 0) {
     const reasons = periodUnsupported.map((k) => `${k}: ${MISSION_PERIOD_UNSUPPORTED_CONDITION_KEYS[k]}`).join(' ')
     return {
-      error: `조건 JSON을 저장하지 못했어요. 미션 기간 안의 값으로 셀 수 없는 조건이 있어요 — ${labelKeys(periodUnsupported)}. ${reasons} 이 필드를 빼고, 기간 안에 쌓이는 조건(믹스 성공 횟수·캡슐 연 횟수·드랍한 아이템 수·기간 동안 모은 잼 등)으로 바꿔 다시 저장해주세요.`,
+      error: `조건 JSON을 저장하지 못했어요. 미션 기간 안의 값으로 셀 수 없는 조건이 있어요 — ${labelKeys(periodUnsupported)}. ${reasons} 이 필드를 빼고, 기간 안에 쌓이는 조건(믹스 성공 횟수·캡슐 연 횟수·드랍한 아이템 수·기간 동안 모은 JAM 등)으로 바꿔 다시 저장해주세요.`,
       warning: null,
     }
   }
@@ -592,7 +592,7 @@ export function checkMissionCondition(
 const MISSION_ONLY_KEY_LABEL: Record<string, string> = {
   count: '목표 횟수',
   badge_id: '목표 배지',
-  jam_period_earned: '기간 동안 모은 잼',
+  jam_period_earned: '기간 동안 모은 JAM',
   sync_count: '동기화 횟수',
 }
 
@@ -682,7 +682,7 @@ function engineDbThresholdError(condition: Record<string, unknown>): string | nu
     if (!isPositiveIntegerThreshold(raw)) problems.push(`${label}: ${describeThreshold(raw)}`)
   }
   if (problems.length === 0) return null
-  return `조건 JSON을 저장하지 못했어요. DB 기록으로 세는 조건의 기준 값이 올바르지 않아요 — ${problems.join(', ')}. 이 값은 횟수나 개수, 잼의 양이라 1 이상의 정수여야 해요. 0 이하면 참가하자마자 달성되고, 소수나 숫자가 아닌 값은 비교할 수 없어 달성되지 않아요. 1 이상의 정수로 고쳐서 다시 저장해주세요.`
+  return `조건 JSON을 저장하지 못했어요. DB 기록으로 세는 조건의 기준 값이 올바르지 않아요 — ${problems.join(', ')}. 이 값은 횟수나 개수, JAM의 양이라 1 이상의 정수여야 해요. 0 이하면 참가하자마자 달성되고, 소수나 숫자가 아닌 값은 비교할 수 없어 달성되지 않아요. 1 이상의 정수로 고쳐서 다시 저장해주세요.`
 }
 
 // ── 수치 범위 검사 (티켓 20261023_1613) ───────────────────────────────────
@@ -721,13 +721,19 @@ export const JAM_PERIOD_EARNED_RANGE = { min: 1, max: 1000000, step: 1 } as cons
 /** 미션 전용 키 `sync_count`의 값 범위 — 위쪽 한계는 도달할 수 없는 값을 막는다(티켓 20261104_2234) */
 export const SYNC_COUNT_RANGE = { min: 1, max: 1000, step: 1 } as const
 
-const JAM_PERIOD_EARNED_LABEL = { label: '기간 동안 모은 잼', unit: '잼' } as const
+const JAM_PERIOD_EARNED_LABEL = { label: '기간 동안 모은 JAM', unit: 'JAM' } as const
 const SYNC_COUNT_LABEL = { label: '동기화 횟수', unit: '회' } as const
 
+/** 단위 글자: 재화 단위 «JAM»은 숫자와 한 칸 띄우고, «회»·«일» 같은 단위는 붙여 쓴다 */
+function unitText(unit: string): string {
+  return unit === 'JAM' ? ` ${unit}` : unit
+}
+
 function rangeText(min: number | undefined, max: number | undefined, unit: string): string {
-  if (min !== undefined && max !== undefined) return `${min}~${max}${unit}`
-  if (min !== undefined) return `${min}${unit} 이상`
-  return `${max}${unit} 이하`
+  const suffix = unitText(unit)
+  if (min !== undefined && max !== undefined) return `${min}~${max}${suffix}`
+  if (min !== undefined) return `${min}${suffix} 이상`
+  return `${max}${suffix} 이하`
 }
 
 /** 범위를 검사할 값 하나 — 라벨·단위·허용 범위와 입력된 값. `integerOnly`면 소수도 막는다 */
@@ -788,7 +794,7 @@ export function missionConditionRangeError(condition: unknown): string | null {
     if (min === undefined && max === undefined) continue
     const outOfRange = (min !== undefined && value < min) || (max !== undefined && value > max)
     if (outOfRange || (integerOnly && !Number.isInteger(value))) {
-      problems.push(`${label} ${value}${unit}(허용 범위 ${rangeText(min, max, unit)}${integerOnly ? '의 정수' : ''})`)
+      problems.push(`${label} ${value}${unitText(unit)}(허용 범위 ${rangeText(min, max, unit)}${integerOnly ? '의 정수' : ''})`)
     }
   }
   if (problems.length === 0) return null

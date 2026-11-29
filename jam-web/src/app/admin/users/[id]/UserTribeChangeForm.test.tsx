@@ -416,14 +416,14 @@ describe('확인창', () => {
     expect(postCalls()).toHaveLength(0)
   })
 
-  it('옛 → 새 트라이브, 배지·잼·챕터 유지, 취소되는 미션 수, 알림, 되돌리는 법을 알린다', async () => {
+  it('옛 → 새 트라이브, 배지·JAM·챕터 유지, 취소되는 미션 수, 알림, 되돌리는 법을 알린다', async () => {
     const tree = await fillAll()
     press(buttonText(tree, '트라이브 바꾸기'))
     const t = textOf(dialog(draw()))
 
     expect(t).toContain('트라이브를 바꿀까요?')
     expect(t).toContain('낭만 미식가 → 아스팔트 레인저')
-    expect(t).toContain('이미 가진 배지·잼·챕터는 그대로예요.')
+    expect(t).toContain('이미 가진 배지·JAM·챕터는 그대로예요.')
     expect(t).toContain('참가 중인 트라이브 미션 2개가 취소돼요.')
     expect(t).toContain('바꾼 뒤 유저에게 알림이 가요.')
     expect(t).toContain('되돌릴 때는 다시 바꾸면 돼요.')

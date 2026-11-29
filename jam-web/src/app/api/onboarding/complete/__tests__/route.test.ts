@@ -115,11 +115,11 @@ beforeEach(() => {
 
 describe('POST /api/onboarding/complete — 트라이브가 비어 있을 때만 저장 (티켓 20261021_1247)', () => {
   it('2단계 갱신은 내 행에 «tribe_id IS NULL» 조건을 걸고 바뀐 행을 되받는다', async () => {
-    const res = await POST(request({ username: 'jam.user', display_name: '잼유저', tribe_id: TRIBE_ID }))
+    const res = await POST(request({ username: 'jam.user', display_name: 'JAM유저', tribe_id: TRIBE_ID }))
 
     expect(res.status).toBe(200)
     expect(usersUpdate.payloads).toHaveLength(1)
-    expect(usersUpdate.payloads[0]).toMatchObject({ username: 'jam.user', display_name: '잼유저', tribe_id: TRIBE_ID })
+    expect(usersUpdate.payloads[0]).toMatchObject({ username: 'jam.user', display_name: 'JAM유저', tribe_id: TRIBE_ID })
     expect(typeof usersUpdate.payloads[0].onboarding_completed_at).toBe('string')
     expect(usersUpdate.eqs).toEqual([['id', USER_ID]])
     expect(usersUpdate.iss).toEqual([['tribe_id', null]])
@@ -129,7 +129,7 @@ describe('POST /api/onboarding/complete — 트라이브가 비어 있을 때만
   it('바뀐 행이 없으면(다른 요청이 먼저 저장) 이미 설정됨 409로 응답한다', async () => {
     usersUpdate.updatedRows = []
 
-    const res = await POST(request({ username: 'jam.user', display_name: '잼유저', tribe_id: TRIBE_ID }))
+    const res = await POST(request({ username: 'jam.user', display_name: 'JAM유저', tribe_id: TRIBE_ID }))
     const body = await res.json()
 
     expect(res.status).toBe(409)
@@ -139,7 +139,7 @@ describe('POST /api/onboarding/complete — 트라이브가 비어 있을 때만
   it('읽을 때 이미 트라이브가 있으면 갱신을 시도하지 않고 같은 409로 응답한다(기존 동작)', async () => {
     usersUpdate.currentTribeId = 'tribe-0'
 
-    const res = await POST(request({ username: 'jam.user', display_name: '잼유저', tribe_id: TRIBE_ID }))
+    const res = await POST(request({ username: 'jam.user', display_name: 'JAM유저', tribe_id: TRIBE_ID }))
 
     expect(res.status).toBe(409)
     expect(await res.json()).toEqual({ error: 'ALREADY_SET' })
@@ -150,23 +150,23 @@ describe('POST /api/onboarding/complete — 트라이브가 비어 있을 때만
     usersUpdate.error = { message: 'DB 오류' }
     usersUpdate.updatedRows = []
 
-    const res = await POST(request({ username: 'jam.user', display_name: '잼유저', tribe_id: TRIBE_ID }))
+    const res = await POST(request({ username: 'jam.user', display_name: 'JAM유저', tribe_id: TRIBE_ID }))
 
     expect(res.status).toBe(500)
     expect(await res.json()).toEqual({ error: 'SERVER_ERROR' })
   })
 
   it('1단계(tribe_id 없이) 갱신에는 트라이브 조건을 걸지 않고 tribe_id·onboarding_completed_at을 쓰지 않는다', async () => {
-    const res = await POST(request({ username: 'jam.user', display_name: '잼유저' }))
+    const res = await POST(request({ username: 'jam.user', display_name: 'JAM유저' }))
 
     expect(res.status).toBe(200)
-    expect(usersUpdate.payloads).toEqual([{ username: 'jam.user', display_name: '잼유저' }])
+    expect(usersUpdate.payloads).toEqual([{ username: 'jam.user', display_name: 'JAM유저' }])
     expect(usersUpdate.iss).toEqual([])
   })
 })
 
 describe('POST /api/onboarding/complete — 챕터 1 시작·완료 배지 지급 (티켓 20261115_2056)', () => {
-  const body2 = { username: 'jam.user', display_name: '잼유저', tribe_id: TRIBE_ID }
+  const body2 = { username: 'jam.user', display_name: 'JAM유저', tribe_id: TRIBE_ID }
 
   it('2단계 성공 시 챕터 1 시작과 완료 배지 지급을 이 유저로 한 번씩 부른다', async () => {
     const res = await POST(request(body2))
@@ -180,7 +180,7 @@ describe('POST /api/onboarding/complete — 챕터 1 시작·완료 배지 지�
   })
 
   it('1단계 호출은 챕터 시작도 배지 지급도 하지 않는다', async () => {
-    await POST(request({ username: 'jam.user', display_name: '잼유저' }))
+    await POST(request({ username: 'jam.user', display_name: 'JAM유저' }))
 
     expect(chapterMocks.ensure).not.toHaveBeenCalled()
     expect(chapterMocks.grant).not.toHaveBeenCalled()

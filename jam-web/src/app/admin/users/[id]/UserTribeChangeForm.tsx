@@ -331,7 +331,7 @@ export function UserTribeChangeForm({ userId, currentTribeName, options, reasons
                 <p className="text-foreground font-bold">
                   {currentTribeName} → {selectedTribe?.name ?? ''}
                 </p>
-                <p>이미 가진 배지·잼·챕터는 그대로예요.</p>
+                <p>이미 가진 배지·JAM·챕터는 그대로예요.</p>
                 <p>
                   {preview.status === 'ready' && preview.missions.length > 0
                     ? `참가 중인 트라이브 미션 ${preview.missions.length}개가 취소돼요.`

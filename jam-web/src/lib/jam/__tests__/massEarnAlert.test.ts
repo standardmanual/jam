@@ -54,7 +54,7 @@ describe('isMassEarn', () => {
     expect(isMassEarn(90, none, DEFAULT_JAM_POLICY)).toBe(false)
   })
 
-  it('받은 잼이 없으면 거짓이다', () => {
+  it('받은 JAM이 없으면 거짓이다', () => {
     expect(isMassEarn(0, baseline, DEFAULT_JAM_POLICY)).toBe(false)
     expect(isMassEarn(0, { pastTotal: 0, weeks: 4 }, DEFAULT_JAM_POLICY)).toBe(false)
   })
@@ -189,10 +189,10 @@ describe('alertMassEarnIfNeeded', () => {
 describe('describeMassEarn', () => {
   it('지난 기록이 있으면 주간 평균과 배수를, 없으면 기록 없음과 기준을 적는다', () => {
     expect(describeMassEarn('user-1', 2160, { pastTotal: 400, weeks: 4 }, DEFAULT_JAM_POLICY)).toBe(
-      '유저(user-1)가 한 번의 동기화로 잼 2,160을 받았어요 (지난 4주 주간 평균 100, 기준 3배 초과)'
+      '유저(user-1)가 한 번의 동기화로 2,160 JAM을 받았어요 (지난 4주 주간 평균 100, 기준 3배 초과)'
     )
     expect(describeMassEarn('user-1', 2160, { pastTotal: 0, weeks: 4 }, DEFAULT_JAM_POLICY)).toBe(
-      '유저(user-1)가 한 번의 동기화로 잼 2,160을 받았어요 (지난 4주 기록 없음, 기준 1,200 초과)'
+      '유저(user-1)가 한 번의 동기화로 2,160 JAM을 받았어요 (지난 4주 기록 없음, 기준 1,200 초과)'
     )
   })
 })

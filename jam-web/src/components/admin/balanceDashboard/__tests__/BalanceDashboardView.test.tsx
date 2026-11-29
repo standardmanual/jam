@@ -216,7 +216,7 @@ describe('BalanceDashboardView — 바로 조정 링크', () => {
     }
   })
 
-  it('지표마다 이동 칸 정의와 같은 구역으로 간다. 월 아이템 배지는 동기화와 챕터 보상, 챕터 도달 속도는 챕터와 서비스 활동 잼 두 구역이다', () => {
+  it('지표마다 이동 칸 정의와 같은 구역으로 간다. 월 아이템 배지는 동기화와 챕터 보상, 챕터 도달 속도는 챕터와 서비스 활동 JAM 두 구역이다', () => {
     for (const key of BALANCE_METRIC_KEYS) {
       expect(hrefsOf(key), key).toEqual(METRIC_SPECS[key].adjust.map((target) => `/admin/balance#${target.sectionId}`))
     }

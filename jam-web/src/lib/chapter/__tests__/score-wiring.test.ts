@@ -163,7 +163,7 @@ describe('호출 지점 목록 — 소스 검색', () => {
     expect([...counts].filter(([, n]) => n > 1)).toEqual([['combine_success', 2]])
   })
 
-  it('드랍·픽업은 호출이 남아 있지만 규칙값 시드가 0이라 잼이 없다 (밸런스에서 값을 올리면 켜진다)', () => {
+  it('드랍·픽업은 호출이 남아 있지만 규칙값 시드가 0이라 JAM이 없다 (밸런스에서 값을 올리면 켜진다)', () => {
     expect(Object.values(SERVICE_JAM_SITES)).toEqual(expect.arrayContaining(['drop', 'pickup']))
     expect(SEEDED_SERVICE_AMOUNTS.drop).toBe(0)
     expect(SEEDED_SERVICE_AMOUNTS.pickup).toBe(0)
@@ -171,7 +171,7 @@ describe('호출 지점 목록 — 소스 검색', () => {
     for (const kind of SERVICE_JAM_KINDS.filter((k) => k !== 'drop' && k !== 'pickup')) expect(SEEDED_SERVICE_AMOUNTS[kind], kind).toBeGreaterThan(0)
   })
 
-  it('멈춘 종류를 쓰는 코드가 없다 — 잼 정산은 점수·서비스 활동 잼을 가져오지 않고 jam_earned를 적은 파일이 없다', () => {
+  it('멈춘 종류를 쓰는 코드가 없다 — JAM 정산은 점수·서비스 활동 JAM을 가져오지 않고 jam_earned를 적은 파일이 없다', () => {
     // 새 진행값 적립 래퍼(`@/lib/chapter/applyJam`, B4 티켓 20261127_1727)만 예외다 — 옛 점수 장부는 가져오지 않는다
     expect(SOURCES.get('lib/jam/settlement.ts')).not.toMatch(/@\/lib\/chapter(?!\/applyJam')|awardChapterScore|chapter_add_score|awardServiceJam/)
     const writers = [...SOURCES].filter(([file, source]) => file !== 'lib/chapter/kinds.ts' && /['"]jam_earned['"]/.test(source)).map(([file]) => file)
@@ -200,7 +200,7 @@ describe('호출 지점 목록 — 소스 검색', () => {
     expect(callSites('awardMixSuccessScore')).toEqual({ 'lib/combine/index.ts': 1 })
   })
 
-  it('시스템 드랍(앰비언트 배치)은 잼을 주지 않는다 — 드랍·픽업 호출은 유저 드랍 라우트와 줍기 라우트에만 있다', () => {
+  it('시스템 드랍(앰비언트 배치)은 JAM을 주지 않는다 — 드랍·픽업 호출은 유저 드랍 라우트와 줍기 라우트에만 있다', () => {
     const ambient = [...SOURCES].filter(([file]) => file.startsWith('lib/ambient-drop/'))
     expect(ambient.length).toBeGreaterThan(0)
     for (const [file, source] of ambient) expect(source, file).not.toMatch(/@\/lib\/chapter|@\/lib\/jam\/serviceActivity/)
@@ -563,7 +563,7 @@ describe('제외 규칙 종합 — DB에 기록이 남는가', () => {
     expect(serviceRows('badge_earned')).toHaveLength(1)
   })
 
-  it('같은 배지를 초기화나 삭제 뒤 다시 받아도 잼은 다시 들어가지 않는다 (사용자 결정 2)', async () => {
+  it('같은 배지를 초기화나 삭제 뒤 다시 받아도 JAM은 다시 들어가지 않는다 (사용자 결정 2)', async () => {
     await awardBadgeReceiveScore(client, { userId: USER_A, badge: badge(uuid(833)), origin: NATURAL })
     await awardBadgeReceiveScore(client, { userId: USER_A, badge: badge(uuid(833)), origin: NATURAL })
     expect(serviceRows('badge_earned')).toHaveLength(1)
@@ -581,7 +581,7 @@ describe('제외 규칙 종합 — DB에 기록이 남는가', () => {
     ['어드민 시뮬레이터', badge(uuid(848)), { triggeredBy: 'admin_simulate' }, false],
     ['어드민 테스트', badge(uuid(849)), { triggeredBy: 'admin_test' }, false],
     ['어드민 진단(dryRun)', badge(uuid(850)), { triggeredBy: 'admin_diagnosis', dryRun: true }, false],
-    ['잼 조건 배지(포인트가 아니라 제외하지 않는다)', badge(uuid(851), { condition_json: { jam_total_earned: 100 } }), NATURAL, true],
+    ['JAM 조건 배지(포인트가 아니라 제외하지 않는다)', badge(uuid(851), { condition_json: { jam_total_earned: 100 } }), NATURAL, true],
   ]
 
   it.each(EXCLUDED)('%s', async (_label, target, origin, counted) => {
@@ -609,13 +609,13 @@ describe('제외 규칙 종합 — DB에 기록이 남는가', () => {
 // ---------------------------------------------------------------------------------------------
 // 모은 잼 — 정산은 점수도 서비스 활동 잼도 부르지 않는다
 
-describe('모은 잼 — 정산은 점수도 서비스 활동 잼도 부르지 않는다 (티켓 20261028_1733 3회)', () => {
+describe('모은 JAM — 정산은 점수도 서비스 활동 JAM도 부르지 않는다 (티켓 20261028_1733 3회)', () => {
   async function settle(targets: JamSettleTarget[]) {
     for (const t of targets) world.activityIds[t.stravaId] = uuid(1000 + t.stravaId)
     return settleActivities(client, USER_A, targets, DEFAULT_JAM_POLICY, NOW)
   }
 
-  it('잼은 원장에 들어가지만 점수·서비스 활동 잼 줄은 생기지 않는다 — 주 300점 상한을 넘는 양이어도 마찬가지다', async () => {
+  it('JAM은 원장에 들어가지만 점수·서비스 활동 JAM 줄은 생기지 않는다 — 주 300점 상한을 넘는 양이어도 마찬가지다', async () => {
     const result = await settle([walking(1, '2026-10-19T01:00:00Z', 250), walking(2, '2026-10-20T01:00:00Z', 100)])
 
     expect(result.total).toBe(350)
@@ -625,7 +625,7 @@ describe('모은 잼 — 정산은 점수도 서비스 활동 잼도 부르지 �
     expect(logMock).not.toHaveBeenCalled()
   })
 
-  it('같은 활동을 다시 정산해도 점수·서비스 활동 잼 줄은 없다 (재동기화)', async () => {
+  it('같은 활동을 다시 정산해도 점수·서비스 활동 JAM 줄은 없다 (재동기화)', async () => {
     const targets = [walking(1, '2026-10-19T01:00:00Z', 250), walking(2, '2026-10-20T01:00:00Z', 100)]
     await settle(targets)
     await settle(targets)
@@ -642,7 +642,7 @@ describe('모은 잼 — 정산은 점수도 서비스 활동 잼도 부르지 �
 describe('지급 실패 — 본 동작의 결과는 그대로이고 같은 원천 id로 다시 보내면 한 번만 지급한다', () => {
   const FAILURES: FailureMode[] = ['rpc_error', 'throws', 'garbage']
 
-  it.each(FAILURES)('지급 RPC가 %s여도 잼 정산 결과(항목·합계)는 정상일 때와 같고 지급 RPC는 아예 부르지 않는다', async (mode) => {
+  it.each(FAILURES)('지급 RPC가 %s여도 JAM 정산 결과(항목·합계)는 정상일 때와 같고 지급 RPC는 아예 부르지 않는다', async (mode) => {
     const targets = [walking(1, '2026-10-19T01:00:00Z', 250), walking(2, '2026-10-20T01:00:00Z', 100)]
 
     const healthyWorld = newWorld()

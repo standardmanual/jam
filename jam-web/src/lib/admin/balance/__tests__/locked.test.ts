@@ -68,11 +68,11 @@ describe('잠긴 아이템 배지 칸 정의', () => {
     }
   })
 
-  it('등급별 최소값 네 칸은 잼 단위의 1 이상 정수이고 한 묶음이며, 확률 안내에는 반영되지 않는다', () => {
+  it('등급별 최소값 네 칸은 JAM 단위의 1 이상 정수이고 한 묶음이며, 확률 안내에는 반영되지 않는다', () => {
     const defs = LOCKED_FIELDS.filter((def) => (MIN_KEYS as readonly string[]).includes(def.key))
     expect(defs).toHaveLength(4)
     for (const def of defs) {
-      expect(def.unit, def.key).toBe('잼')
+      expect(def.unit, def.key).toBe('JAM')
       expect(def.group, def.key).toBe('등급별 최소값')
       expect(def.decimals, def.key).toBe(0)
       expect(def.min, def.key).toBe(1)
@@ -132,7 +132,7 @@ describe('잠긴 아이템 배지 칸 정의', () => {
 })
 
 describe('LOCKED_BINDING.read', () => {
-  it('여덟 칸을 숫자로 읽고 수정 시각을 돌려준다(잼·동기화 칸은 읽지 않는다)', async () => {
+  it('여덟 칸을 숫자로 읽고 수정 시각을 돌려준다(JAM·동기화 칸은 읽지 않는다)', async () => {
     const snapshot = await LOCKED_BINDING.read(db.client)
     expect(snapshot).toEqual({ values: ALL_VALUES, updatedAt: JAM_ROW_STAMP })
     expect(db.selects).toEqual([LOCKED_SELECT])
@@ -305,7 +305,7 @@ describe('잠긴 아이템 배지 구역 저장 (공용 저장을 지난다)', (
     expect(out.fieldErrors).toEqual({ locked_min_common: '숫자로 입력해 주세요.' })
   })
 
-  it('잠길 확률·잼·동기화 칸은 이 구역에서 «알 수 없는 칸»으로 거절한다', async () => {
+  it('잠길 확률·JAM·동기화 칸은 이 구역에서 «알 수 없는 칸»으로 거절한다', async () => {
     const out = await save({ locked_roll_probability: 0.5, intensity_light: 2 })
     expect(out).toMatchObject({ ok: false, status: 400 })
     if (out.ok) return

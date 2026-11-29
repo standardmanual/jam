@@ -17,12 +17,12 @@ import {
 } from '../capsule-gauge'
 
 describe('그래프 눈금 변환', () => {
-  it('잼 0%는 그래프 2%에, 잼 100%는 그래프 100%에 대응한다', () => {
+  it('JAM 0%는 그래프 2%에, JAM 100%는 그래프 100%에 대응한다', () => {
     expect(jamPercentToGraphPercent(0)).toBe(GRAPH_MIN_PERCENT)
     expect(jamPercentToGraphPercent(100)).toBe(100)
   })
 
-  it('잼 비율이 같은 간격으로 늘면 그래프 눈금도 같은 간격으로 는다', () => {
+  it('JAM 비율이 같은 간격으로 늘면 그래프 눈금도 같은 간격으로 는다', () => {
     expect(jamPercentToGraphPercent(50)).toBeCloseTo(51, 10)
     expect(jamPercentToGraphPercent(25)).toBeCloseTo(26.5, 10)
   })

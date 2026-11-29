@@ -88,7 +88,7 @@ describe('조사 — 따옴표를 건너뛰고 실제 글자의 받침을 읽는
     expect(hasBatchim("'한강 100km'")).toBe(false)
   })
 
-  it('JAM으로 끝나는 글자는 «잼»으로 읽혀 받침 있음 — 다른 영문은 그대로 받침 없음', () => {
+  it('JAM으로 끝나는 글자는 «JAM»으로 읽혀 받침 있음 — 다른 영문은 그대로 받침 없음', () => {
     expect(hasBatchim('120 JAM')).toBe(true)
     expect(hasBatchim('50 포인트, 120 JAM')).toBe(true)
     expect(hasBatchim('JAM')).toBe(true)

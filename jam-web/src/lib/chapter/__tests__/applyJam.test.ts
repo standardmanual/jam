@@ -246,7 +246,7 @@ describe('applyChapterJam — 입력 검사', () => {
   })
 })
 
-describe('applyDeferredChapterJam — 챕터 시작 뒤에 미룬 활동의 잼을 더한다 (티켓 20261128_2318)', () => {
+describe('applyDeferredChapterJam — 챕터 시작 뒤에 미룬 활동의 JAM을 더한다 (티켓 20261128_2318)', () => {
   const item = (n: number, earnedOn: string, amount = 90) => ({ activityId: `act-${n}`, amount, earnedOn })
 
   /** 키별로 응답을 정하는 가짜. 정하지 않은 키는 적립 성공이다 */

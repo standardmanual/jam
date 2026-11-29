@@ -46,21 +46,21 @@ export interface BalanceSectionDef {
 export const BALANCE_SECTIONS: readonly BalanceSectionDef[] = [
   {
     binding: JAM_BINDING,
-    label: '잼',
-    title: '잼',
+    label: 'JAM',
+    title: 'JAM',
     description: [
-      '활동 시간 기반 잼 산정식(강도 배율 × 활동 시간)과 대량 획득 경보 기준을 설정해요.',
+      '활동 시간 기반 JAM 산정식(강도 배율 × 활동 시간)과 대량 획득 경보 기준을 설정해요.',
       '경보는 운영 알림 전용이며 자동으로 제재하지 않아요.',
     ],
     Body: JamSection,
   },
   {
     binding: SERVICE_JAM_BINDING,
-    label: '서비스 활동 잼',
-    title: '서비스 활동 잼',
+    label: '서비스 활동 JAM',
+    title: '서비스 활동 JAM',
     description: [
-      '배지 받기·잠긴 아이템 배지 열기·믹스 성공·미션 완료·컬렉션 완성·드랍·픽업 같은 서비스 활동이 줄 때 받는 잼의 종류별 고정값과, 유저 한 명이 하루·한 주에 받을 수 있는 상한이에요.',
-      '상한이 0이면 «상한 없음»이 아니라 서비스 활동으로 받는 잼이 없어요. 종류별 값이 0인 활동은 잼을 주지 않아요. 같은 활동은 한 번만 주고, 저장하면 다음에 받는 잼부터 적용돼요.',
+      '배지 받기·잠긴 아이템 배지 열기·믹스 성공·미션 완료·컬렉션 완성·드랍·픽업 같은 서비스 활동이 줄 때 받는 JAM의 종류별 고정값과, 유저 한 명이 하루·한 주에 받을 수 있는 상한이에요.',
+      '상한이 0이면 «상한 없음»이 아니라 서비스 활동으로 받는 JAM이 없어요. 종류별 값이 0인 활동은 JAM을 주지 않아요. 같은 활동은 한 번만 주고, 저장하면 다음에 받는 JAM부터 적용돼요.',
     ],
     Body: ServiceJamSection,
   },
@@ -79,7 +79,7 @@ export const BALANCE_SECTIONS: readonly BalanceSectionDef[] = [
     label: '잠긴 아이템 배지',
     title: '잠긴 아이템 배지',
     description: [
-      '잠긴 아이템 배지를 여는 데 드는 포인트와, 잼을 채워 여는 옛 방식에서 쓰는 등급별 최소값이에요.',
+      '잠긴 아이템 배지를 여는 데 드는 포인트와, JAM을 채워 여는 옛 방식에서 쓰는 등급별 최소값이에요.',
       '여는 포인트는 아이템 배지가 배정될 때 고정되므로, 값을 바꾸면 그 뒤에 배정되는 아이템 배지부터 적용돼요.',
     ],
     Body: LockedSection,
@@ -99,8 +99,8 @@ export const BALANCE_SECTIONS: readonly BalanceSectionDef[] = [
     label: '챕터',
     title: '챕터',
     description: [
-      '챕터 1~9에서 다음 챕터로 오르는 데 필요한 잼이에요. 챕터는 잼을 모아 오르고, 넘친 잼은 다음 챕터로 이월돼요.',
-      '챕터 10은 마지막이라 필요한 잼이 없어요. 챕터 번호는 늘리거나 줄이지 않고 값만 바꿔요. 저장하면 홈과 프로필의 챕터 게이지 카드에 바로 적용돼요.',
+      '챕터 1~9에서 다음 챕터로 오르는 데 필요한 JAM이에요. 챕터는 JAM을 모아 오르고, 넘친 JAM은 다음 챕터로 이월돼요.',
+      '챕터 10은 마지막이라 필요한 JAM이 없어요. 챕터 번호는 늘리거나 줄이지 않고 값만 바꿔요. 저장하면 홈과 프로필의 챕터 게이지 카드에 바로 적용돼요.',
     ],
     Body: ChapterSection,
   },

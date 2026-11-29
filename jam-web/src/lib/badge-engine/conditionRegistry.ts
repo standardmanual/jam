@@ -2283,8 +2283,8 @@ export const CONDITION_FIELDS = [
     step: 1,
     direction: 'higher',
     evaluation: 'external',
-    chip: (c) => `모은 JAM ${c.jam_total_earned}↑`,
-    detail: (c) => `지금까지 모은 JAM ${c.jam_total_earned} 이상`,
+    chip: (c) => `모은 ${c.jam_total_earned} JAM↑`,
+    detail: (c) => `지금까지 모은 ${c.jam_total_earned} JAM 이상`,
     form: integerForm('jamTotalEarned', {
       section: 'meta',
       label: '지금까지 모은 JAM',
@@ -2303,8 +2303,8 @@ export const CONDITION_FIELDS = [
     step: 1,
     direction: 'higher',
     evaluation: 'external',
-    chip: (c) => `주간 모은 JAM ${c.jam_weekly_earned}↑`,
-    detail: (c) => `한 주(월~일, 한국 시간)에 모은 JAM ${c.jam_weekly_earned} 이상`,
+    chip: (c) => `주간 모은 ${c.jam_weekly_earned} JAM↑`,
+    detail: (c) => `한 주(월~일, 한국 시간)에 모은 ${c.jam_weekly_earned} JAM 이상`,
     form: integerForm('jamWeeklyEarned', {
       section: 'meta',
       label: '한 주에 모은 JAM',
@@ -2540,8 +2540,8 @@ export const CONDITION_FIELDS = [
     step: 1,
     direction: 'higher',
     evaluation: 'external',
-    chip: (c) => `JAM ${c.jam_week_min_earned ?? 1}↑ 모은 주 ${c.jam_week_count}주↑`,
-    detail: (c) => `한 주(월~일, 한국 시간)에 JAM ${c.jam_week_min_earned ?? 1} 이상 모은 주 ${c.jam_week_count}주 이상`,
+    chip: (c) => `${c.jam_week_min_earned ?? 1} JAM↑ 모은 주 ${c.jam_week_count}주↑`,
+    detail: (c) => `한 주(월~일, 한국 시간)에 ${c.jam_week_min_earned ?? 1} JAM 이상 모은 주 ${c.jam_week_count}주 이상`,
     form: integerForm('jamWeekCount', {
       section: 'meta',
       label: 'JAM을 모은 주',
@@ -2560,9 +2560,9 @@ export const CONDITION_FIELDS = [
     step: 1,
     direction: 'higher',
     evaluation: 'external',
-    chip: (c) => `JAM ${c.jam_week_min_earned ?? 1}↑ 모은 주 ${c.jam_week_streak}주↑ 연속`,
+    chip: (c) => `${c.jam_week_min_earned ?? 1} JAM↑ 모은 주 ${c.jam_week_streak}주↑ 연속`,
     detail: (c) =>
-      `한 주(월~일, 한국 시간)에 JAM ${c.jam_week_min_earned ?? 1} 이상 모은 주가 ${c.jam_week_streak}주 이상 연속`,
+      `한 주(월~일, 한국 시간)에 ${c.jam_week_min_earned ?? 1} JAM 이상 모은 주가 ${c.jam_week_streak}주 이상 연속`,
     form: integerForm('jamWeekStreak', {
       section: 'meta',
       label: 'JAM을 모은 주의 연속',
@@ -2582,13 +2582,13 @@ export const CONDITION_FIELDS = [
     direction: 'higher',
     evaluation: 'external',
     pairedWith: ['jam_week_count', 'jam_week_streak'],
-    chip: (c) => `주 JAM ${c.jam_week_min_earned}↑`,
-    detail: (c) => `한 주(월~일, 한국 시간)에 모은 JAM ${c.jam_week_min_earned} 이상을 채운 주로 침`,
+    chip: (c) => `주 ${c.jam_week_min_earned} JAM↑`,
+    detail: (c) => `한 주(월~일, 한국 시간)에 모은 ${c.jam_week_min_earned} JAM 이상을 채운 주로 침`,
     form: integerForm('jamWeekMinEarned', {
       section: 'meta',
       label: '한 주 최소 JAM',
       placeholder: '200',
-      help: 'JAM을 모은 주(또는 그 연속)와 함께 써요. 비워 두면 JAM 1로 봐요. 주마다 움직여서 받은 JAM과 서비스에서 한 일로 받은 JAM을 합해 비교하고, 사라진 JAM은 세지 않아요.',
+      help: 'JAM을 모은 주(또는 그 연속)와 함께 써요. 비워 두면 1 JAM으로 봐요. 주마다 움직여서 받은 JAM과 서비스에서 한 일로 받은 JAM을 합해 비교하고, 사라진 JAM은 세지 않아요.',
     }),
   }),
 ] as const

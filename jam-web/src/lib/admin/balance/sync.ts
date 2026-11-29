@@ -94,8 +94,8 @@ export const SYNC_FIELDS: readonly BalanceFieldDef[] = [
   syncField({
     key: 'sync_item_bonus_jam_divisor',
     label: '확률 나눗수',
-    unit: '잼',
-    hint: '보너스 한 번의 확률은 활동의 잼 ÷ 이 값이에요.',
+    unit: 'JAM',
+    hint: '보너스 한 번의 확률은 활동의 JAM ÷ 이 값이에요.',
     group: BONUS_GROUP,
     decimals: 0,
     min: 1,

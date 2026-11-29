@@ -265,7 +265,7 @@ function scoredSourceIds(): string[] {
 // ═══════════════════════════════════════════════════════════════════════
 
 describe('엔진 새 발급 → «배지 받기» 점수', () => {
-  it('새로 발급한 배지는 badge_earned 서비스 활동 잼을 한 번 준다 — 이벤트 키는 badge_earned:(유저, 배지) 결정적 id', async () => {
+  it('새로 발급한 배지는 badge_earned 서비스 활동 JAM을 한 번 준다 — 이벤트 키는 badge_earned:(유저, 배지) 결정적 id', async () => {
     state.badges = [makeGradedBadge('G-common', 'common')]
     oneRun()
 

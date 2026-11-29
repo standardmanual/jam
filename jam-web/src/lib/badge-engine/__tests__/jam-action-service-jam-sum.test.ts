@@ -33,13 +33,13 @@ const wallet = (totalEarned: number, userId = U): FakeRow => ({ user_id: userId,
 const settled = (earnedOn: string, amount: number, userId = U): FakeRow => ({ user_id: userId, earned_on: earnedOn, amount })
 const serviceDay = (kstDate: string, amount: number, userId = U): FakeRow => ({ user_id: userId, kst_date: kstDate, amount })
 
-describe('readJamTotalEarned — 지갑 total_earned + 서비스 활동 잼 합', () => {
-  it('활동 잼만 있으면 지갑 값 그대로다', async () => {
+describe('readJamTotalEarned — 지갑 total_earned + 서비스 활동 JAM 합', () => {
+  it('활동 JAM만 있으면 지갑 값 그대로다', async () => {
     const { client } = makeFakeDb({ jam_wallets: [wallet(1500)] })
     expect(await readJamTotalEarned(client, U)).toBe(1500)
   })
 
-  it('서비스 활동 잼만 있으면(지갑 행 없음) 일별 표 전체 합이다', async () => {
+  it('서비스 활동 JAM만 있으면(지갑 행 없음) 일별 표 전체 합이다', async () => {
     const { client } = makeFakeDb({ jam_service_daily: [serviceDay('2026-10-12', 20), serviceDay('2026-10-13', 35)] })
     expect(await readJamTotalEarned(client, U)).toBe(55)
   })
@@ -52,7 +52,7 @@ describe('readJamTotalEarned — 지갑 total_earned + 서비스 활동 잼 합'
     expect(await readJamTotalEarned(client, U)).toBe(1060)
   })
 
-  it('다른 유저의 지갑과 서비스 활동 잼은 세지 않는다', async () => {
+  it('다른 유저의 지갑과 서비스 활동 JAM은 세지 않는다', async () => {
     const { client } = makeFakeDb({
       jam_wallets: [wallet(1000), wallet(9999, OTHER)],
       jam_service_daily: [serviceDay('2026-10-12', 20), serviceDay('2026-10-12', 777, OTHER)],
@@ -93,12 +93,12 @@ describe('readJamTotalEarned — 지갑 total_earned + 서비스 활동 잼 합'
 })
 
 describe('fetchDailyEarnedRows — 두 표를 날짜별로 더한 행', () => {
-  it('활동 잼만 있으면 그 행 그대로다', async () => {
+  it('활동 JAM만 있으면 그 행 그대로다', async () => {
     const { client } = makeFakeDb({ jam_daily_earned: [settled('2026-10-14', 200)] })
     expect(await fetchDailyEarnedRows(client, U)).toEqual([{ earned_on: '2026-10-14', amount: 200 }])
   })
 
-  it('서비스 활동 잼만 있으면 kst_date를 earned_on으로 읽는다', async () => {
+  it('서비스 활동 JAM만 있으면 kst_date를 earned_on으로 읽는다', async () => {
     const { client } = makeFakeDb({ jam_service_daily: [serviceDay('2026-10-14', 25)] })
     expect(await fetchDailyEarnedRows(client, U)).toEqual([{ earned_on: '2026-10-14', amount: 25 }])
   })
@@ -123,20 +123,20 @@ describe('fetchDailyEarnedRows — 두 표를 날짜별로 더한 행', () => {
     expect(await fetchDailyEarnedRows(client, U)).toEqual([{ earned_on: '2026-10-14', amount: 225 }])
   })
 
-  it('활동 잼 표 조회 오류는 던진다', async () => {
+  it('활동 JAM 표 조회 오류는 던진다', async () => {
     const { client } = makeFakeDb({}, { errors: { jam_daily_earned: '활동 표 장애' } })
     await expect(fetchDailyEarnedRows(client, U)).rejects.toThrow(/날짜별 모은 잼 조회 오류.*활동 표 장애/)
   })
 
-  it('서비스 활동 잼 표 조회 오류는 활동 잼만 돌려주지 않고 던진다', async () => {
+  it('서비스 활동 JAM 표 조회 오류는 활동 JAM만 돌려주지 않고 던진다', async () => {
     const { client } = makeFakeDb({ jam_daily_earned: [settled('2026-10-14', 200)] }, { errors: { jam_service_daily: '일별 표 장애' } })
     await expect(fetchDailyEarnedRows(client, U)).rejects.toThrow(/날짜별 서비스 활동 잼 조회 오류.*일별 표 장애/)
   })
 })
 
-describe('한 주 최고·채운 주 횟수·연속 주 — 활동 잼과 서비스 활동 잼이 함께 합산된다', () => {
+describe('한 주 최고·채운 주 횟수·연속 주 — 활동 JAM과 서비스 활동 JAM이 함께 합산된다', () => {
   // 2026-10-12(월)~10-18(일)이 한 주, 10-19(월)부터 다음 주
-  it('한 주 최고 — 활동 잼만 / 서비스 활동 잼만', async () => {
+  it('한 주 최고 — 활동 JAM만 / 서비스 활동 JAM만', async () => {
     const onlySettled = makeFakeDb({ jam_daily_earned: [settled('2026-10-12', 120), settled('2026-10-14', 80)] })
     expect(await readJamWeeklyEarned(onlySettled.client, U)).toBe(200)
     const onlyService = makeFakeDb({ jam_service_daily: [serviceDay('2026-10-12', 20), serviceDay('2026-10-15', 30)] })
@@ -152,7 +152,7 @@ describe('한 주 최고·채운 주 횟수·연속 주 — 활동 잼과 서비
     expect(await readJamWeeklyEarned(client, U)).toBe(200)
   })
 
-  it('주 경계 — 일요일(10/18)은 앞 주, 월요일(10/19)은 다음 주다 (서비스 활동 잼도 같은 경계)', async () => {
+  it('주 경계 — 일요일(10/18)은 앞 주, 월요일(10/19)은 다음 주다 (서비스 활동 JAM도 같은 경계)', async () => {
     const { client } = makeFakeDb({
       jam_daily_earned: [settled('2026-10-18', 150)],
       jam_service_daily: [serviceDay('2026-10-19', 70)],
@@ -167,7 +167,7 @@ describe('한 주 최고·채운 주 횟수·연속 주 — 활동 잼과 서비
     expect(await readJamWeeklyEarned(merged.client, U)).toBe(110) // 같은 주(10/12~10/18)라 합쳐진다
   })
 
-  it('채운 주 횟수 — 활동 잼만으로는 모자란 주를 서비스 활동 잼이 채운다', async () => {
+  it('채운 주 횟수 — 활동 JAM만으로는 모자란 주를 서비스 활동 JAM이 채운다', async () => {
     const { client } = makeFakeDb({
       jam_daily_earned: [settled('2026-10-12', 200), settled('2026-10-19', 180), settled('2026-10-26', 190)],
       jam_service_daily: [serviceDay('2026-10-20', 20), serviceDay('2026-10-27', 5)],
@@ -177,7 +177,7 @@ describe('한 주 최고·채운 주 횟수·연속 주 — 활동 잼과 서비
     expect(countJamWeeks(rows, 200)).toBe(2)
   })
 
-  it('연속 주 — 서비스 활동 잼만 있는 주도 이어지고, 빈 주가 끼면 끊긴다', async () => {
+  it('연속 주 — 서비스 활동 JAM만 있는 주도 이어지고, 빈 주가 끼면 끊긴다', async () => {
     const { client } = makeFakeDb({
       jam_daily_earned: [settled('2026-10-05', 200), settled('2026-10-19', 200)],
       jam_service_daily: [serviceDay('2026-10-12', 200)],

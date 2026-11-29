@@ -20,6 +20,12 @@ export function formatBalanceNumber(n: number): string {
   return n.toLocaleString('ko-KR', { maximumFractionDigits: 6 })
 }
 
+/** 숫자 글자에 단위를 붙인다. 재화 단위 «JAM»은 한 칸 띄우고, «배»·«주»·«km/h» 같은 단위는 붙여 쓴다. */
+export function joinBalanceUnit(valueText: string, unit?: string): string {
+  if (!unit) return valueText
+  return unit === 'JAM' ? `${valueText} ${unit}` : `${valueText}${unit}`
+}
+
 /**
  * 입력 글자를 숫자로 읽는다. 숫자와 소수점만 받는다(앞뒤 공백은 버린다). `1e3`·`0x10`·쉼표·빈 글자는 `null`이다.
  */

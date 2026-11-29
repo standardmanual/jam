@@ -71,7 +71,7 @@ export const JAM_FIELDS: readonly BalanceFieldDef[] = [
     key: 'mass_earn_alert_multiplier',
     label: '경보 배수',
     unit: '배',
-    hint: '한 번의 동기화로 받은 잼이 지난 기간 주간 평균의 이 배수를 넘으면 경보',
+    hint: '한 번의 동기화로 받은 JAM이 지난 기간 주간 평균의 이 배수를 넘으면 경보',
     group: ALERT_GROUP,
     decimals: 2,
     min: 0.01,
@@ -94,7 +94,7 @@ export const JAM_FIELDS: readonly BalanceFieldDef[] = [
   {
     key: 'mass_earn_alert_no_history_amount',
     label: '지난 기록이 없을 때 기준',
-    unit: '잼',
+    unit: 'JAM',
     hint: '지난 기록이 없는 유저는 한 번에 이만큼 넘게 받으면 경보',
     group: ALERT_GROUP,
     decimals: 0,

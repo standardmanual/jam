@@ -558,7 +558,7 @@ function expectNothingChanged() {
 }
 
 describe('tierUp — 성공', () => {
-  it('Common 6개를 내면 소각하고 서비스 풀의 결과 1개를 지급하고 서비스 활동 잼을 한 번 준다 (난수 고정: 윗등급 굴림)', async () => {
+  it('Common 6개를 내면 소각하고 서비스 풀의 결과 1개를 지급하고 서비스 활동 JAM을 한 번 준다 (난수 고정: 윗등급 굴림)', async () => {
     // 등급 0.5 → rare(윗등급), 아이템 0.0 → 서비스의 첫 Rare(own-r1)
     const result = await tierUp(USER, ITEM_IDS, { rand: seq(0.5, 0.0), now: NOW })
 
@@ -659,7 +659,7 @@ describe('tierUp — 성공', () => {
     expect(blank.success && blank.resultBadges[0].description).toBeNull()
   })
 
-  it('서비스 활동 잼 «믹스 성공»(combine_success)은 새 UUID를 원천 id로 한 번만 준다 — 시도마다 다른 id다', async () => {
+  it('서비스 활동 JAM «믹스 성공»(combine_success)은 새 UUID를 원천 id로 한 번만 준다 — 시도마다 다른 id다', async () => {
     await tierUp(USER, ITEM_IDS, { rand: seq(0.5, 0.0) })
     await tierUp(USER, ITEM_IDS, { rand: seq(0.5, 0.0) })
 
@@ -673,7 +673,7 @@ describe('tierUp — 성공', () => {
     expect(second.sourceId).not.toBe(first.sourceId)
   })
 
-  it('순서: 서비스 후보 검사·굴림(풀 읽기, 정책 읽기)은 소각보다 앞이고, 소각 → 지급 → 후속 → 서비스 활동 잼이다', async () => {
+  it('순서: 서비스 후보 검사·굴림(풀 읽기, 정책 읽기)은 소각보다 앞이고, 소각 → 지급 → 후속 → 서비스 활동 JAM이다', async () => {
     await tierUp(USER, ITEM_IDS, { rand: seq(0.5, 0.0) })
 
     expect(mocks.callOrder).toEqual([
@@ -725,7 +725,7 @@ describe('tierUp — 성공', () => {
     expect(db.rpcCalls.map((c) => c.fnName)).toEqual(['combine_grant_results'])
   })
 
-  it('서비스 활동 잼 쪽이 실패해도(ok: false) 응답은 성공 그대로다', async () => {
+  it('서비스 활동 JAM 쪽이 실패해도(ok: false) 응답은 성공 그대로다', async () => {
     mocks.awardServiceJam.mockResolvedValue({ ok: false })
 
     const result = await tierUp(USER, ITEM_IDS, { rand: seq(0.5, 0.0) })

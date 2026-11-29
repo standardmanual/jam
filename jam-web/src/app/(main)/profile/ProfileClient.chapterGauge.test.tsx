@@ -62,7 +62,7 @@ function flat(html: string): string {
 }
 
 describe('프로필의 챕터 게이지 카드', () => {
-  it('내 프로필 + 서버 값이 있으면 어두운 카드가 보인다 — 트라이브·CHAPTER 번호·필요 잼', () => {
+  it('내 프로필 + 서버 값이 있으면 어두운 카드가 보인다 — 트라이브·CHAPTER 번호·필요 JAM', () => {
     const html = render({ chapter: CHAPTER, blocked: null })
     expect(html).toContain(CARD_LABEL)
     expect(html).toContain('새벽러너스')
@@ -191,18 +191,18 @@ describe('프로필 기본 화면', () => {
 })
 
 /** 가진 잼 줄 삭제 (티켓 20261028_1739 3회) — 새 게이지가 마지막 잼 양을 대신 보이므로 프로필은 잔액 숫자를 그리지 않는다. */
-describe('프로필에는 가진 잼 줄이 없다', () => {
+describe('프로필에는 가진 JAM 줄이 없다', () => {
   const label = '가진 JAM'
 
-  it('내 프로필에서 카드가 있어도 «가진 잼» 줄이 없다', () => {
+  it('내 프로필에서 카드가 있어도 «가진 JAM» 줄이 없다', () => {
     expect(render({ chapter: CHAPTER })).not.toContain(label)
   })
 
-  it('타인이 보는 프로필에도 가진 잼이 없다', () => {
+  it('타인이 보는 프로필에도 가진 JAM이 없다', () => {
     expect(render({ isOwnProfile: false })).not.toContain(label)
   })
 
-  it('서버 조회가 실패해 null이거나 prop이 없으면(undefined) 가진 잼 줄이 없다', () => {
+  it('서버 조회가 실패해 null이거나 prop이 없으면(undefined) 가진 JAM 줄이 없다', () => {
     expect(render({ chapter: null })).not.toContain(label)
     expect(render({})).not.toContain(label)
   })

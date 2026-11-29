@@ -84,7 +84,7 @@ describe('countSyncFailures', () => {
 })
 
 describe('sumJam', () => {
-  it('지급은 amount > 0이고 운영자 지급이 아닌 행의 합, 쓴 잼은 amount < 0 행의 합(양수)이다', () => {
+  it('지급은 amount > 0이고 운영자 지급이 아닌 행의 합, 쓴 JAM은 amount < 0 행의 합(양수)이다', () => {
     const rows = [
       { amount: 100, admin_user_id: null, created_at: iso(START + DAY) },
       { amount: 50, admin_user_id: null, created_at: iso(START + DAY) },

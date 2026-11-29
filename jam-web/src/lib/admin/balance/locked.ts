@@ -56,7 +56,7 @@ function lockedField({ key, label }: LockedFieldInit): BalanceFieldDef {
   return {
     key,
     label,
-    unit: '잼',
+    unit: 'JAM',
     group: MIN_GROUP,
     decimals: 0,
     min: 1,

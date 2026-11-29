@@ -56,7 +56,7 @@ const COPY_RULES: readonly CopyRule[] = [
     subjects: ['mission'],
     fields: ['description'],
     // 보상 수량(`10포인트`·`100잼`)과 「보상」이라는 말. 보상은 화면이 따로 보여 주므로 미션 설명에서 말하지 않는다(티켓 20261104_2148).
-    pattern: /\d[\d,]*\s*(?:포인트|잼)|보상/,
+    pattern: /\d[\d,]*\s*(?:포인트|JAM)|보상/,
     message: '미션 설명에는 보상을 쓰지 않아요. 보상은 화면에 따로 보여 줘요. 미션이 주는 재미를 유저 입장의 장면으로 써 주세요.',
   },
   {

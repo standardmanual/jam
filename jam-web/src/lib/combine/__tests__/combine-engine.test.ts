@@ -932,7 +932,7 @@ describe('성공 기록 — record_combine_success_with_id (티켓 20261001_0631
   })
 })
 
-describe('서비스 활동 잼 «믹스 성공» — jam_apply_service_activity (티켓 20261019_1315 3회, 20261028_1735 2회)', () => {
+describe('서비스 활동 JAM «믹스 성공» — jam_apply_service_activity (티켓 20261019_1315 3회, 20261028_1735 2회)', () => {
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
   /** 성공하는 레시피 1개를 준비한다 */
@@ -941,7 +941,7 @@ describe('서비스 활동 잼 «믹스 성공» — jam_apply_service_activity 
     stub.slots = itemSlots()
   }
 
-  it('성공하면 돌려받은 성공 행 id를 원천 id로 combine_success 서비스 활동 잼을 1회 지급한다 — 이벤트 키는 combine_success:<성공 행 id>다', async () => {
+  it('성공하면 돌려받은 성공 행 id를 원천 id로 combine_success 서비스 활동 JAM을 1회 지급한다 — 이벤트 키는 combine_success:<성공 행 id>다', async () => {
     givenSuccessRecipe()
 
     const result = await combineRecipeAttempt(USER, 'recipe-1', [ITEM_1, ITEM_2])

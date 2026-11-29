@@ -22,9 +22,9 @@ describe('formatHeadlineValue', () => {
     expect(formatHeadlineValue('count', 0)).toBe('0건')
   })
 
-  it('잼은 «N잼»', () => {
-    expect(formatHeadlineValue('jam', 1500)).toBe('1,500잼')
-    expect(formatHeadlineValue('jam', 0)).toBe('0잼')
+  it('JAM은 «NJAM»', () => {
+    expect(formatHeadlineValue('jam', 1500)).toBe('1,500 JAM')
+    expect(formatHeadlineValue('jam', 0)).toBe('0 JAM')
   })
 
   it('밸런스 단위는 밸런스 지표 카드와 같은 글자다', () => {

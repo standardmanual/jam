@@ -225,8 +225,8 @@ const USER_PHRASE: Partial<Record<ConditionKey, (c: BadgeCondition) => string | 
   locked_item_pickup_count: (c) => `잠긴 아이템 배지 ${c.locked_item_pickup_count}개 이상 픽업`,
   other_tribe_item_kinds_count: (c) => `다른 트라이브의 아이템 배지 ${c.other_tribe_item_kinds_count}종 이상 보유`,
   cross_tribe_combine_success_count: (c) => `트라이브를 넘나드는 믹스 ${c.cross_tribe_combine_success_count}번 이상 성공`,
-  jam_total_earned: (c) => `JAM ${c.jam_total_earned} 이상 모으기`,
-  jam_weekly_earned: (c) => `한 주(월~일)에 JAM ${c.jam_weekly_earned} 이상 모으기`,
+  jam_total_earned: (c) => `${c.jam_total_earned} JAM 이상 모으기`,
+  jam_weekly_earned: (c) => `한 주(월~일)에 ${c.jam_weekly_earned} JAM 이상 모으기`,
   chapter_reached: (c) => `챕터 ${c.chapter_reached} 도달`,
 
   // ── 활동 기반 새 지표 6종 (티켓 20261019_0542) ─
@@ -246,8 +246,8 @@ const USER_PHRASE: Partial<Record<ConditionKey, (c: BadgeCondition) => string | 
   checkin_season_year_count: (c) => `네 계절 모두 체크인 배지를 처음 받은 해 ${c.checkin_season_year_count}해 이상`,
   dropped_item_picked_up_count: (c) => `내가 드랍한 아이템 ${c.dropped_item_picked_up_count}개 이상이 다른 유저에게 픽업되기`,
   jam_week_min_earned: () => null, // 보조 키 — `jam_week_count`·`jam_week_streak` 문구가 값을 함께 말한다
-  jam_week_count: (c) => `한 주(월~일)에 JAM ${c.jam_week_min_earned ?? 1} 이상 모은 주 ${c.jam_week_count}주 이상`,
-  jam_week_streak: (c) => `한 주(월~일)에 JAM ${c.jam_week_min_earned ?? 1} 이상 모은 주 ${c.jam_week_streak}주 연속`,
+  jam_week_count: (c) => `한 주(월~일)에 ${c.jam_week_min_earned ?? 1} JAM 이상 모은 주 ${c.jam_week_count}주 이상`,
+  jam_week_streak: (c) => `한 주(월~일)에 ${c.jam_week_min_earned ?? 1} JAM 이상 모은 주 ${c.jam_week_streak}주 연속`,
 }
 
 /**
@@ -306,7 +306,7 @@ function phraseOf(meta: AnyConditionFieldMeta, condition: BadgeCondition): strin
 
   const value = condition[meta.key]
   if (value === undefined || value === null) return null
-  const unit = meta.unit ?? ''
+  const unit = meta.unit === 'JAM' ? ' JAM' : (meta.unit ?? '')
 
   if (typeof value === 'boolean') return value ? meta.label : null
   if (typeof value === 'number') {

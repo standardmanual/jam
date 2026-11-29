@@ -80,7 +80,7 @@ const RULES: Record<Exclude<BadgeTemplateClassKey, 'etc'>, Rule[]> = {
     ...rules(suffix('종'), ['other_tribe_item_kinds_count']),
     ...rules(suffix('명'), ['follower_count', 'following_count']),
     ...rules((n) => `챕터 ${num(n)}`, ['chapter_reached']),
-    ...rules((n) => `잼 ${num(n)}`, ['jam_total_earned', 'jam_weekly_earned']),
+    ...rules((n) => `${num(n)} JAM`, ['jam_total_earned', 'jam_weekly_earned']),
   ],
 }
 

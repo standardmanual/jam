@@ -35,9 +35,9 @@ function classNames(html: string): string[] {
 
 describe('ToastRow — 문구 칸', () => {
   it('문구 span에 min-w-0 break-keep wrap-break-word가 있고 문구를 담는다', () => {
-    const html = render('info', '이번에 잼 12,345만큼 받았어요')
+    const html = render('info', '이번에 12,345 JAM을 받았어요')
     expect(html).toContain(
-      '<span class="min-w-0 break-keep wrap-break-word">이번에 잼 12,345만큼 받았어요</span>'
+      '<span class="min-w-0 break-keep wrap-break-word">이번에 12,345 JAM을 받았어요</span>'
     )
   })
 

@@ -1075,11 +1075,11 @@ export default function BadgeForm({ badge, tribes, itemBooks, poiCategories, loc
                     value={unlockRequired}
                     onChange={(e) => setUnlockRequired(e.target.value)}
                     placeholder={String(lockedMinimums[rarity])}
-                    suffix="잼"
+                    suffix="JAM"
                     describedBy="badge-unlock-required-help"
                   />
                   <FieldMessage id="badge-unlock-required-help">
-                    {`비우면 등급 최소값(${lockedMinimums[rarity]}잼)을 써요. 최소값보다 적게는 저장할 수 없어요. 개체가 만들어질 때 값이 고정돼 나중에 바꿔도 이미 받은 개체는 그대로예요.`}
+                    {`비우면 등급 최소값(${lockedMinimums[rarity]} JAM)을 써요. 최소값보다 적게는 저장할 수 없어요. 개체가 만들어질 때 값이 고정돼 나중에 바꿔도 이미 받은 개체는 그대로예요.`}
                   </FieldMessage>
                 </div>
               </>

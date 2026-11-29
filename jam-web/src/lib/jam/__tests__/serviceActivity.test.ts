@@ -316,7 +316,7 @@ describe('awardServiceJam — 챕터 오름 처리', () => {
 })
 
 describe('awardServiceJam — JAM! 행동 지표 판정', () => {
-  it('오른 챕터가 있으면 응답 뒤(after)에 잼 조건 4개 + chapter_reached를 한 번 판정한다 — 캡슐 열기 지표는 없다', async () => {
+  it('오른 챕터가 있으면 응답 뒤(after)에 JAM 조건 4개 + chapter_reached를 한 번 판정한다 — 캡슐 열기 지표는 없다', async () => {
     const { client } = fakeClient(undefined, risen([2]))
 
     await awardServiceJam(client, { userId: USER, kind: 'badge_earned', sourceId: SOURCE })
@@ -329,7 +329,7 @@ describe('awardServiceJam — JAM! 행동 지표 판정', () => {
     expect(evaluationMock).toHaveBeenCalledWith(USER, [...JAM_KEYS, 'chapter_reached'])
   })
 
-  it('챕터가 오르지 않아도 새 지급이면 잼 조건 4개는 판정한다 (서비스 활동 잼이 잼 조건에 합산된다)', async () => {
+  it('챕터가 오르지 않아도 새 지급이면 JAM 조건 4개는 판정한다 (서비스 활동 JAM이 JAM 조건에 합산된다)', async () => {
     const { client } = fakeClient()
 
     await awardServiceJam(client, { userId: USER, kind: 'badge_earned', sourceId: SOURCE })
@@ -340,7 +340,7 @@ describe('awardServiceJam — JAM! 행동 지표 판정', () => {
     expect(evaluationMock).toHaveBeenCalledWith(USER, JAM_KEYS)
   })
 
-  it('일부 지급(capped인데 granted > 0)도 잼 조건 4개를 판정한다', async () => {
+  it('일부 지급(capped인데 granted > 0)도 JAM 조건 4개를 판정한다', async () => {
     const { client } = fakeClient({ data: { ...GRANTED, granted: 7, capped: true }, error: null })
 
     await awardServiceJam(client, { userId: USER, kind: 'collection_complete', sourceId: SOURCE })

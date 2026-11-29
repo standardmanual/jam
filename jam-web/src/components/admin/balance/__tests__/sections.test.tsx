@@ -119,7 +119,7 @@ beforeEach(() => {
 const html = async () => renderToStaticMarkup(await BalanceSectionBody({ binding: JAM_BINDING })).replace(/<!-- -->/g, '')
 
 describe('구역 레지스트리', () => {
-  it('지금 구역은 잼·서비스 활동 잼·동기화·잠긴 아이템 배지·컬렉션과 믹스·챕터·챕터 보상·인벤토리·어뷰징·시스템 드랍·배지와 포인트 순서이고 구역 키는 겹치지 않는다', () => {
+  it('지금 구역은 JAM·서비스 활동 JAM·동기화·잠긴 아이템 배지·컬렉션과 믹스·챕터·챕터 보상·인벤토리·어뷰징·시스템 드랍·배지와 포인트 순서이고 구역 키는 겹치지 않는다', () => {
     expect(BALANCE_SECTIONS.map((section) => section.binding.id)).toEqual([
       'jam',
       'servicejam',
@@ -234,7 +234,7 @@ describe('BalanceSectionBody — 동기화 구역 (2회)', () => {
     expect(db.calls.filter((call) => call.endsWith('.update') || call.endsWith('.insert'))).toEqual([])
   })
 
-  it('최근 변경은 이 구역(sync)의 줄만 보인다(잼 구역 줄은 보이지 않는다)', async () => {
+  it('최근 변경은 이 구역(sync)의 줄만 보인다(JAM 구역 줄은 보이지 않는다)', async () => {
     const out = await syncHtml()
     expect(out).not.toContain('karina')
     expect(out).toContain('아직 바꾼 기록이 없어요.')
@@ -262,7 +262,7 @@ describe('BalanceSectionBody — 잠긴 아이템 배지 구역 (7-2 1회)', () 
     expect(out).toMatch(/id="balance-locked-locked_min_rare"[^>]*value="60"/)
     expect(out).toMatch(/id="balance-locked-locked_min_epic"[^>]*value="120"/)
     expect(out).toMatch(/id="balance-locked-locked_min_mystic"[^>]*value="240"/)
-    expect(out).toContain('기본값 240잼')
+    expect(out).toContain('기본값 240 JAM')
     expect(out).not.toContain('role="status"')
   })
 
@@ -296,7 +296,7 @@ describe('BalanceSectionBody — 잠긴 아이템 배지 구역 (7-2 1회)', () 
     const out = renderToStaticMarkup(<LockedAmountNotice />).replace(/<!-- -->/g, '')
     expect(LOCKED_AMOUNT_NOTICE).toContain('따로 정해 둔 경우에는 그 값이 먼저')
     expect(LOCKED_AMOUNT_NOTICE).toContain('새 최소값보다 낮은 값이 남아 있을 수 있어요')
-    expect(LOCKED_AMOUNT_NOTICE).toContain('잼을 채워 여는 옛 방식')
+    expect(LOCKED_AMOUNT_NOTICE).toContain('JAM을 채워 여는 옛 방식')
     expect(out).toContain(LOCKED_AMOUNT_NOTICE)
     expect(out).toMatch(/class="[^"]*break-keep[^"]*wrap-break-word/)
   })
@@ -376,7 +376,7 @@ describe('BalanceSectionBody — 컬렉션과 믹스 구역 (7-2 1회)', () => {
   })
 })
 
-describe('BalanceSectionBody — 챕터 구역 (7-2 2회, 티켓 20261127_1739 C9a에서 필요 잼으로 바뀜)', () => {
+describe('BalanceSectionBody — 챕터 구역 (7-2 2회, 티켓 20261127_1739 C9a에서 필요 JAM으로 바뀜)', () => {
   const chapterHtml = async () => renderToStaticMarkup(await BalanceSectionBody({ binding: CHAPTER_BINDING })).replace(/<!-- -->/g, '')
   const chapterScreen = async () =>
     (await chapterHtml()) +
@@ -387,25 +387,25 @@ describe('BalanceSectionBody — 챕터 구역 (7-2 2회, 티켓 20261127_1739 C
       </>
     ).replace(/<!-- -->/g, '')
 
-  it('챕터 1~9의 입력 아홉 칸(저장된 필요 잼)과 한 개 묶음 제목이 보이고, 합계 줄은 없다', async () => {
+  it('챕터 1~9의 입력 아홉 칸(저장된 필요 JAM)과 한 개 묶음 제목이 보이고, 합계 줄은 없다', async () => {
     const out = await chapterHtml()
     expect([...out.matchAll(/<input /g)]).toHaveLength(9)
-    expect([...out.matchAll(/<legend[^>]*>([^<]*)<\/legend>/g)].map((m) => m[1])).toEqual(['챕터별 필요 잼'])
+    expect([...out.matchAll(/<legend[^>]*>([^<]*)<\/legend>/g)].map((m) => m[1])).toEqual(['챕터별 필요 JAM'])
     const expected = [870, 1120, 1260, 1600, 1980, 2205, 2700, 3300, 3960]
     expected.forEach((jam, index) => {
       expect(out).toMatch(new RegExp(`id="balance-chapter-required_jam:${index + 1}"[^>]*value="${jam}"`))
     })
     // 챕터 10은 칸이 없다
     expect(out).not.toContain('id="balance-chapter-required_jam:10"')
-    expect(out).toContain('기본값 3,960잼')
+    expect(out).toContain('기본값 3,960 JAM')
     expect(out).not.toContain('주간 상한')
     expect(out).not.toContain('role="status"')
   })
 
-  it('챕터 10은 칸 없이 «필요한 잼이 없어요(마지막 챕터)»로만 보인다', () => {
-    expect(CHAPTER_LAST_NOTICE).toBe('챕터 10은 필요한 잼이 없어요(마지막 챕터).')
+  it('챕터 10은 칸 없이 «필요한 JAM이 없어요(마지막 챕터)»로만 보인다', () => {
+    expect(CHAPTER_LAST_NOTICE).toBe('챕터 10은 필요한 JAM이 없어요(마지막 챕터).')
     expect(renderToStaticMarkup(<ChapterLastNotice />).replace(/<!-- -->/g, '')).toContain(CHAPTER_LAST_NOTICE)
-    expect(CHAPTER_LAST_NOTICE).not.toContain('0잼')
+    expect(CHAPTER_LAST_NOTICE).not.toContain('0 JAM')
   })
 
   it('챕터 구역 화면에 «캡슐»·«점수» 글자가 없다(안내·구역 설명·폼·칸 이름 모두)', async () => {
@@ -429,7 +429,7 @@ describe('BalanceSectionBody — 챕터 구역 (7-2 2회, 티켓 20261127_1739 C
     expect(out).not.toContain('<form')
   })
 
-  it('챕터 1~9의 필요 잼이 NULL이면(정의 위반) 이 구역만 오류 카드가 된다', async () => {
+  it('챕터 1~9의 필요 JAM이 NULL이면(정의 위반) 이 구역만 오류 카드가 된다', async () => {
     db.tables.chapter_definitions = chapterDefinitionRows().map((row) => (row.chapter_no === 4 ? { ...row, required_jam: null } : row))
     const out = await chapterHtml()
     expect(out).toContain(BALANCE_LOAD_FAILED_MESSAGE)
@@ -441,11 +441,11 @@ describe('BalanceSectionBody — 챕터 구역 (7-2 2회, 티켓 20261127_1739 C
     expect(await chapterHtml()).toContain(BALANCE_LOAD_FAILED_MESSAGE)
   })
 
-  it('안내에 «이미 오른 유저는 내려가지 않고, 잼을 모아 오르며 넘친 잼은 이월되고, 챕터 게이지 카드의 필요 잼으로 보인다»가 있다', () => {
+  it('안내에 «이미 오른 유저는 내려가지 않고, JAM을 모아 오르며 넘친 JAM은 이월되고, 챕터 게이지 카드의 필요 JAM으로 보인다»가 있다', () => {
     const out = renderToStaticMarkup(<ChapterNotice />).replace(/<!-- -->/g, '')
     expect(CHAPTER_RISEN_NOTICE).toContain('이미 오른 유저의 챕터는 내려가지 않아요')
-    expect(CHAPTER_RISEN_NOTICE).toContain('챕터는 잼을 모아 오르고, 넘친 잼은 다음 챕터로 이월돼요')
-    expect(CHAPTER_RISEN_NOTICE).toContain('챕터 게이지 카드에 필요한 잼으로 보여요')
+    expect(CHAPTER_RISEN_NOTICE).toContain('챕터는 JAM을 모아 오르고, 넘친 JAM은 다음 챕터로 이월돼요')
+    expect(CHAPTER_RISEN_NOTICE).toContain('챕터 게이지 카드에 필요한 JAM으로 보여요')
     expect(CHAPTER_RISEN_NOTICE).toContain('챕터 번호는 늘리거나 줄이지 않고 값만 바꿔요')
     expect(out).toContain(CHAPTER_RISEN_NOTICE)
     expect(out).not.toContain('U11')
@@ -454,11 +454,11 @@ describe('BalanceSectionBody — 챕터 구역 (7-2 2회, 티켓 20261127_1739 C
     expect(out).toMatch(/class="[^"]*break-keep[^"]*wrap-break-word/)
   })
 
-  it('구역 설명에 필요 잼·이월·챕터 10 없음·번호 불변이 적혀 있고, 옛 점수 설명은 없다', () => {
+  it('구역 설명에 필요 JAM·이월·챕터 10 없음·번호 불변이 적혀 있고, 옛 점수 설명은 없다', () => {
     const description = (findBalanceSection('chapter')?.description ?? []).join(' ')
-    expect(description).toContain('챕터 1~9에서 다음 챕터로 오르는 데 필요한 잼이에요')
-    expect(description).toContain('넘친 잼은 다음 챕터로 이월돼요')
-    expect(description).toContain('챕터 10은 마지막이라 필요한 잼이 없어요')
+    expect(description).toContain('챕터 1~9에서 다음 챕터로 오르는 데 필요한 JAM이에요')
+    expect(description).toContain('넘친 JAM은 다음 챕터로 이월돼요')
+    expect(description).toContain('챕터 10은 마지막이라 필요한 JAM이 없어요')
     expect(description).toContain('늘리거나 줄이지 않고 값만 바꿔요')
     expect(description).not.toContain('앞 챕터보다 커야 해요')
     expect(description).not.toContain('주간 상한')
@@ -552,19 +552,19 @@ describe('BalanceSectionBody — 챕터 보상 구역 (티켓 20261127_1740 C9b)
   })
 })
 
-describe('BalanceSectionBody — 서비스 활동 잼 구역 (티켓 20261028_1735 4회)', () => {
+describe('BalanceSectionBody — 서비스 활동 JAM 구역 (티켓 20261028_1735 4회)', () => {
   const serviceJamHtml = async () => renderToStaticMarkup(await BalanceSectionBody({ binding: SERVICE_JAM_BINDING })).replace(/<!-- -->/g, '')
 
   it('아홉 칸의 입력(저장된 값)과 두 묶음 제목이 보이고, 합계 줄은 없다', async () => {
     const out = await serviceJamHtml()
     expect([...out.matchAll(/<input /g)]).toHaveLength(9)
-    expect([...out.matchAll(/<legend[^>]*>([^<]*)<\/legend>/g)].map((m) => m[1])).toEqual(['활동 종류별 잼', '받을 수 있는 양의 상한'])
+    expect([...out.matchAll(/<legend[^>]*>([^<]*)<\/legend>/g)].map((m) => m[1])).toEqual(['활동 종류별 JAM', '받을 수 있는 양의 상한'])
     expect(out).toMatch(/id="balance-servicejam-rule:mission_complete:amount"[^>]*value="20"/)
     expect(out).toMatch(/id="balance-servicejam-rule:collection_complete:amount"[^>]*value="30"/)
     expect(out).toMatch(/id="balance-servicejam-rule:drop:amount"[^>]*value="0"/)
     expect(out).toMatch(/id="balance-servicejam-service_jam_daily_cap"[^>]*value="40"/)
     expect(out).toMatch(/id="balance-servicejam-service_jam_weekly_cap"[^>]*value="100"/)
-    expect(out).toContain('0이면 «상한 없음»이 아니라 서비스 활동으로 받는 잼이 없어요.')
+    expect(out).toContain('0이면 «상한 없음»이 아니라 서비스 활동으로 받는 JAM이 없어요.')
     expect(out).not.toContain('role="status"')
   })
 
@@ -580,12 +580,12 @@ describe('BalanceSectionBody — 서비스 활동 잼 구역 (티켓 20261028_17
     expect(out).not.toContain('<form')
   })
 
-  it('구역 설명에 상한 0은 상한 없음이 아니라 받는 잼이 없다는 뜻이라고 적혀 있다', () => {
+  it('구역 설명에 상한 0은 상한 없음이 아니라 받는 JAM이 없다는 뜻이라고 적혀 있다', () => {
     const description = (findBalanceSection('servicejam')?.description ?? []).join(' ')
-    expect(description).toContain('상한이 0이면 «상한 없음»이 아니라 서비스 활동으로 받는 잼이 없어요')
+    expect(description).toContain('상한이 0이면 «상한 없음»이 아니라 서비스 활동으로 받는 JAM이 없어요')
   })
 
-  it('구역 본문은 폼 뼈대(서비스 활동 잼 구역 연결)다', () => {
+  it('구역 본문은 폼 뼈대(서비스 활동 JAM 구역 연결)다', () => {
     const element = ServiceJamSection() as ReactElement<{ binding?: unknown }>
     expect(element.type).toBe(BalanceSectionBody)
     expect(element.props.binding).toBe(SERVICE_JAM_BINDING)

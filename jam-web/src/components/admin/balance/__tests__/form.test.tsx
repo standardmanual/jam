@@ -97,7 +97,7 @@ describe('BalanceSectionFormView — 처음 모양', () => {
     expect(out).toContain('기본값 1배')
     expect(out).toContain('기본값 3배')
     expect(out).toContain('기본값 4주')
-    expect(out).toContain('기본값 1,200잼')
+    expect(out).toContain('기본값 1,200 JAM')
   })
 
   it('바꾼 칸이 없으면 «바꾼 값» 줄이 없고 [저장]은 비활성이다', () => {
@@ -123,7 +123,7 @@ describe('BalanceSectionFormView — 고치는 중', () => {
     const draft = { ...draftFromValues(JAM_FIELDS, SAVED), intensity_normal: '4', mass_earn_alert_no_history_amount: '2400' }
     const out = view({ draft, canSave: true })
     expect(out).toContain('바꾼 값 2배 → 4배')
-    expect(out).toContain('바꾼 값 1,200잼 → 2,400잼')
+    expect(out).toContain('바꾼 값 1,200 JAM → 2,400 JAM')
     expect([...out.matchAll(/바꾼 값/g)]).toHaveLength(2)
     expect(out).toContain('바뀐 칸 2개')
     expect(out).not.toMatch(new RegExp(`<button[^>]*type="submit"[^>]*disabled`))

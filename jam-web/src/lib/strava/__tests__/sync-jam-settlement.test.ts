@@ -337,7 +337,7 @@ beforeEach(() => {
 const run = (raws: StravaSummaryActivity[], isFirstSync = false) =>
   processFetchedActivities(makeFakeSupabase(world), USER_ID, 'token', raws, isFirstSync, 'sync')
 
-describe('잼 정산 — 대상과 계산', () => {
+describe('JAM 정산 — 대상과 계산', () => {
   it('인정 활동은 jam_apply(activity_settlement, 저장된 활동 id)로 정산되고 합계가 결과에 실린다', async () => {
     const result = await run([makeRaw(1)])
 
@@ -417,7 +417,7 @@ describe('잼 정산 — 대상과 계산', () => {
   })
 })
 
-describe('잼 정산 — 활동한 날(KST)과 한 활동 한 번', () => {
+describe('JAM 정산 — 활동한 날(KST)과 한 활동 한 번', () => {
   it('UTC 14:59:59 시작은 그날, 15:00:00 시작은 다음 날로 jam_daily_earned에 간다', async () => {
     await run([
       makeRaw(1, { start_date: '2026-09-12T14:59:59Z' }),
@@ -444,7 +444,7 @@ describe('잼 정산 — 활동한 날(KST)과 한 활동 한 번', () => {
   })
 })
 
-describe('잼 정산 — 승급과 오름 처리 연결 (C2a, 티켓 20261127_1729)', () => {
+describe('JAM 정산 — 승급과 오름 처리 연결 (C2a, 티켓 20261127_1729)', () => {
   it('정산이 chapter_jam_apply를 승급 모드로 부르고, 오른 챕터가 있으면 오름 처리를 skipBadgeEvaluation 켜고 한 번 부른다', async () => {
     world.chapterReached = { 'act-1': [2], 'act-2': [2, 3] }
 
@@ -492,7 +492,7 @@ describe('잼 정산 — 승급과 오름 처리 연결 (C2a, 티켓 20261127_17
   })
 })
 
-describe('잼 정산 — 실패가 동기화를 막지 않는다', () => {
+describe('JAM 정산 — 실패가 동기화를 막지 않는다', () => {
   it('jam_apply가 실패해도 동기화는 끝나고(활동 저장·settledCount) jamEarned는 0이다', async () => {
     world.rpcError = true
     const result = await run([makeRaw(1)])
@@ -554,13 +554,13 @@ describe('대량 수령 경보', () => {
     expect(thrown).toEqual(baselineResult)
   })
 
-  it('받은 잼이 0이면 경보 판정도 하지 않는다', async () => {
+  it('받은 JAM이 0이면 경보 판정도 하지 않는다', async () => {
     await run([makeRaw(1, { manual: true })])
     expect(postOpsSlackMock).not.toHaveBeenCalled()
   })
 })
 
-describe('챕터 없는 유저의 첫 동기화 잼 — 챕터 시작 뒤에 더한다 (티켓 20261128_2318)', () => {
+describe('챕터 없는 유저의 첫 동기화 JAM — 챕터 시작 뒤에 더한다 (티켓 20261128_2318)', () => {
   const sync = async (raws: StravaSummaryActivity[]) => {
     createServiceClientMock.mockReturnValue(makeFakeSupabase(world))
     getAllActivitiesMock.mockResolvedValue(raws)
@@ -585,7 +585,7 @@ describe('챕터 없는 유저의 첫 동기화 잼 — 챕터 시작 뒤에 더
     expect(result.chapterDeferred).toEqual([])
   })
 
-  it('챕터가 없던 유저는 챕터 1이 시작된 직후 그 동기화의 잼이 같은 키로 더해진다', async () => {
+  it('챕터가 없던 유저는 챕터 1이 시작된 직후 그 동기화의 JAM이 같은 키로 더해진다', async () => {
     world.noChapter = true
 
     const result = await sync([makeRaw(1), makeRaw(2)])
@@ -603,7 +603,7 @@ describe('챕터 없는 유저의 첫 동기화 잼 — 챕터 시작 뒤에 더
     expect([...world.chapterKeys]).toEqual(['activity_settlement:act-1', 'activity_settlement:act-2'])
   })
 
-  it('더한 잼으로 오른 챕터는 오름 처리하되, 챕터 시작이 이미 처리한 챕터는 다시 처리하지 않는다', async () => {
+  it('더한 JAM으로 오른 챕터는 오름 처리하되, 챕터 시작이 이미 처리한 챕터는 다시 처리하지 않는다', async () => {
     world.noChapter = true
     world.chapterStartReached = [1]
     world.chapterReached = { 'act-1': [2], 'act-2': [2, 3] }
@@ -657,7 +657,7 @@ describe('챕터 없는 유저의 첫 동기화 잼 — 챕터 시작 뒤에 더
 })
 
 describe('syncStravaActivities — 응답의 jamEarned', () => {
-  it('이번 동기화로 받은 잼 합계가 실리고 기존 응답 필드는 그대로다', async () => {
+  it('이번 동기화로 받은 JAM 합계가 실리고 기존 응답 필드는 그대로다', async () => {
     createServiceClientMock.mockReturnValue(makeFakeSupabase(world))
     getAllActivitiesMock.mockResolvedValue([makeRaw(1), makeRaw(2)])
 

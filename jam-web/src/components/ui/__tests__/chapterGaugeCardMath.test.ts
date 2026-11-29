@@ -62,7 +62,7 @@ describe('채움 길이', () => {
   })
 })
 
-describe('모은 잼 숫자 자리', () => {
+describe('모은 JAM 숫자 자리', () => {
   it('필요 길이는 칩 44 + 간격 4 + 글자 수 × 10 + 12다', () => {
     expect(insideNumberNeededPx(1)).toBe(44 + 4 + 10 + 12)
     expect(insideNumberNeededPx(5)).toBe(44 + 4 + 50 + 12)
@@ -99,7 +99,7 @@ describe('모은 잼 숫자 자리', () => {
   })
 })
 
-describe('필요 잼 영역', () => {
+describe('필요 JAM 영역', () => {
   it('12 + 글자 수 × 글자 폭 + 8이고 마지막 챕터(0자)는 0이다', () => {
     expect(requiredReservedPx(3)).toBe(12 + 30 + 8)
     expect(requiredReservedPx(7, 10)).toBe(12 + 70 + 8)
@@ -107,7 +107,7 @@ describe('필요 잼 영역', () => {
   })
 })
 
-describe('모은 잼 숫자 자리 — 필요 잼 영역', () => {
+describe('모은 JAM 숫자 자리 — 필요 JAM 영역', () => {
   const W = 298
   it('채움 안에 둘 폭이 안 되고 바깥 자리도 영역에 닿으면 안쪽(클램프)이다', () => {
     // 글자 150% + 안쪽 300px: 모은 잼 5자(75px), 필요 잼 7자(105px) → 영역 125, 바깥 오른쪽 끝 한도 175
@@ -121,7 +121,7 @@ describe('모은 잼 숫자 자리 — 필요 잼 영역', () => {
     // 영역이 없으면 같은 채움 끝도 바깥이다
     expect(collectedNumberPlacement(inner, at(92.2), 5, cw, 0, rw)).toBe('outside')
   })
-  it('바깥 자리는 필요 잼 숫자와 8px 이상 떨어진다', () => {
+  it('바깥 자리는 필요 JAM 숫자와 8px 이상 떨어진다', () => {
     const inner = 298
     const ratio = chapterFillRatio(40, 870)
     const fillEnd = fillWidthPx(inner, ratio)
@@ -130,14 +130,14 @@ describe('모은 잼 숫자 자리 — 필요 잼 영역', () => {
     const requiredLeft = inner - 12 - 3 * 10
     expect(requiredLeft - numberRight).toBeGreaterThanOrEqual(8)
   })
-  it('필요 잼 숫자가 없으면(마지막 챕터) 영역이 없어 바깥은 트랙 끝까지 쓸 수 있다', () => {
+  it('필요 JAM 숫자가 없으면(마지막 챕터) 영역이 없어 바깥은 트랙 끝까지 쓸 수 있다', () => {
     expect(collectedNumberPlacement(W, 0.5, 2, 10, 0, 10)).toBe('inside')
     expect(collectedNumberPlacement(W, 1, 5, 10, 0, 10)).toBe('inside')
   })
-  it('값 0은 바깥이다(필요 잼 영역이 있어도)', () => {
+  it('값 0은 바깥이다(필요 JAM 영역이 있어도)', () => {
     expect(collectedNumberPlacement(W, 0, 1, 10, 3, 10)).toBe('outside')
   })
-  it('글자 150% + 360px(안쪽 약 300) + 5자리 조합: 안쪽이어도 필요 잼 영역을 침범하지 않는다', () => {
+  it('글자 150% + 360px(안쪽 약 300) + 5자리 조합: 안쪽이어도 필요 JAM 영역을 침범하지 않는다', () => {
     const inner = 300
     const cw = 10 * 1.5
     const rw = 10 * 1.5
@@ -154,7 +154,7 @@ describe('안쪽 숫자의 오른쪽 여백', () => {
     expect(insideNumberRightPaddingPx(298, 0.5, 3, 10)).toBe(12)
     expect(insideNumberRightPaddingPx(298, 1, 0, 10)).toBe(12)
   })
-  it('채움 끝이 필요 잼 영역에 닿으면 채움 끝 - (트랙 폭 - 영역)까지 커진다', () => {
+  it('채움 끝이 필요 JAM 영역에 닿으면 채움 끝 - (트랙 폭 - 영역)까지 커진다', () => {
     // 8xx/870: 채움 끝 ≈ 44 + 254 × (850/870) = 292.2, 영역 50 → 248 → 여백 ≈ 44.2
     const ratio = chapterFillRatio(850, 870)
     const pad = insideNumberRightPaddingPx(298, ratio, 3, 10)
@@ -168,7 +168,7 @@ describe('안쪽 숫자의 오른쪽 여백', () => {
   })
 })
 
-describe('필요 잼 숫자 걸침', () => {
+describe('필요 JAM 숫자 걸침', () => {
   const W = 298
   // «870»: 숫자 구간 = [298 - 12 - 30, 298 - 12] = [256, 286]
   const at = (fillEnd: number) => (fillEnd - 44) / (W - 44)
@@ -220,18 +220,18 @@ describe('모션 시간', () => {
 describe('두 숫자가 한 트랙에 들어가는가', () => {
   // 360px 폭, 글자 150%: 트랙 안쪽 약 300px, 모은 잼 글자 폭 18.75, 필요 잼 글자 폭 15
   const W = 300
-  it('필요 잼 숫자가 없거나 폭을 모르면 늘 들어간다', () => {
+  it('필요 JAM 숫자가 없거나 폭을 모르면 늘 들어간다', () => {
     expect(requiredNumberFits(W, 1, 6, 18.75, 0, 15)).toBe(true)
     expect(requiredNumberFits(0, 1, 6, 18.75, 6, 15)).toBe(true)
   })
-  it('채움이 안쪽 필요 길이 이상이고 필요 잼 영역에 닿지 않으면(클램프가 필요 없으면) 들어간다', () => {
+  it('채움이 안쪽 필요 길이 이상이고 필요 JAM 영역에 닿지 않으면(클램프가 필요 없으면) 들어간다', () => {
     expect(requiredNumberFits(W, 0.6, 6, 18.75, 6, 15)).toBe(true)
   })
   it('현재 가능한 가장 큰 값(3,960 대 3,960)은 글자 150%·360px에서도 들어간다', () => {
     expect(requiredNumberFits(W, 3900 / 3960, 5, 18.75, 5, 15)).toBe(true)
     expect(requiredNumberFits(W, 1, 5, 18.75, 5, 15)).toBe(true)
   })
-  it('채움이 짧아 안쪽에 못 두는데 바깥 자리도 필요 잼 영역에 닿는 극단(12,345 대 90,000, 글자 150%)은 들어가지 않는다', () => {
+  it('채움이 짧아 안쪽에 못 두는데 바깥 자리도 필요 JAM 영역에 닿는 극단(12,345 대 90,000, 글자 150%)은 들어가지 않는다', () => {
     expect(requiredNumberFits(W, 12345 / 90000, 6, 18.75, 6, 15)).toBe(false)
   })
   it('같은 극단이어도 채움이 충분히 길면 클램프해서 들어간다', () => {

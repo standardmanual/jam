@@ -59,10 +59,10 @@ function fakeMissions(
   return { client, log }
 }
 
-const PERIOD = { id: 'm-period', title: '잼 모으기', status_display_type: 'ranking', condition_json: { jam_period_earned: 500 } }
+const PERIOD = { id: 'm-period', title: 'JAM 모으기', status_display_type: 'ranking', condition_json: { jam_period_earned: 500 } }
 const MIXED = {
   id: 'm-mixed',
-  title: '잼과 믹스',
+  title: 'JAM과 믹스',
   status_display_type: 'ranking',
   condition_json: { jam_period_earned: 300, combine_success_count: 2 },
 }
@@ -88,13 +88,13 @@ describe('isPeriodEarnedMission', () => {
 })
 
 describe('rankingModeMissionRejection', () => {
-  it('기간 동안 모은 잼 미션이면 [현상]→[원인]→[해결책] 문구를 돌려준다', async () => {
+  it('기간 동안 모은 JAM 미션이면 [현상]→[원인]→[해결책] 문구를 돌려준다', async () => {
     const { client } = fakeMissions([PERIOD])
     const message = await rankingModeMissionRejection(client, { target_mission_id: 'm-period' })
 
     expect(message).toBe(PERIOD_EARNED_RANKING_ERROR)
     expect(message).toContain('연결할 수 없어요') // 현상
-    expect(message).toContain('기간 동안 모은 잼') // 원인
+    expect(message).toContain('기간 동안 모은 JAM') // 원인
     expect(message).toContain('다른 랭킹형 미션을 고르거나') // 해결책
   })
 
@@ -122,13 +122,13 @@ describe('rankingModeMissionRejection — PATCH가 본문에 미션이 없어도
   const MODE_PLAIN = { id: 'mode-2', target_type: 'mission_participants', target_mission_id: 'm-plain' }
   const MODE_MANUAL = { id: 'mode-3', target_type: 'manual_users', target_mission_id: null }
 
-  it('기존 연결이 기간 동안 모은 잼 미션이면 [현상]→[원인]→[해결책] 문구로 거절한다', async () => {
+  it('기존 연결이 기간 동안 모은 JAM 미션이면 [현상]→[원인]→[해결책] 문구로 거절한다', async () => {
     const { client } = fakeMissions([PERIOD], null, [MODE_PERIOD])
     const message = await rankingModeMissionRejection(client, { title: '제목만 바꿈' } as never, 'mode-1')
 
     expect(message).toBe(PERIOD_EARNED_EXISTING_LINK_ERROR)
     expect(message).toContain('저장하지 못했어요') // 현상
-    expect(message).toContain('기간 동안 모은 잼') // 원인
+    expect(message).toContain('기간 동안 모은 JAM') // 원인
     expect(message).toContain('다른 랭킹형 미션으로 바꿔 저장하거나') // 해결책
   })
 
@@ -190,7 +190,7 @@ describe('rankingModeMissionRejection — PATCH가 본문에 미션이 없어도
 })
 
 describe('fetchRankingMissionOptions', () => {
-  it('랭킹형 미션 가운데 기간 동안 모은 잼 미션만 뺀 id·제목을 돌려준다', async () => {
+  it('랭킹형 미션 가운데 기간 동안 모은 JAM 미션만 뺀 id·제목을 돌려준다', async () => {
     const { client, log } = fakeMissions([PERIOD, MIXED, PLAIN, ACHIEVEMENT])
     const options = await fetchRankingMissionOptions(client)
 
@@ -198,12 +198,12 @@ describe('fetchRankingMissionOptions', () => {
     expect(log.eq).toEqual([['status_display_type', 'ranking']])
   })
 
-  it('수정 화면: 지금 연결된 기간 동안 모은 잼 미션은 «연결할 수 없는 미션» 표시와 함께 남기고, 다른 모은 잼 미션은 계속 뺀다 (4회)', async () => {
+  it('수정 화면: 지금 연결된 기간 동안 모은 JAM 미션은 «연결할 수 없는 미션» 표시와 함께 남기고, 다른 모은 JAM 미션은 계속 뺀다 (4회)', async () => {
     const { client } = fakeMissions([PERIOD, MIXED, PLAIN, ACHIEVEMENT])
     const options = await fetchRankingMissionOptions(client, 'm-period')
 
     expect(options).toEqual([
-      { id: 'm-period', title: `잼 모으기${PERIOD_EARNED_OPTION_SUFFIX}` },
+      { id: 'm-period', title: `JAM 모으기${PERIOD_EARNED_OPTION_SUFFIX}` },
       { id: 'm-plain', title: '달리기' },
     ])
   })

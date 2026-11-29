@@ -22,7 +22,7 @@ const ITEMS: RevealBadge[] = [
   { id: 'a', name: '들꽃', description: '길가에서 만났어요', imageUrl: null, rarity: 'common' },
   { id: 'b', name: '바람의 깃', description: '바람이 부는 날', imageUrl: null, rarity: 'rare' },
 ]
-const SUMMARY = '이번에 JAM 1,240만큼 받았어요'
+const SUMMARY = '이번에 1,240 JAM을 받았어요'
 /** 헤더 패널만 가진 모서리 값(카드도 `--surface` 면을 쓰므로 면 색으로는 가를 수 없다) */
 const HEADER_PANEL = 'rounded-b-2xl px-6 pb-4' // 헤더 패널의 아래 모서리·여백 클래스(티켓 20261126_2025에서 인라인 값을 클래스로 옮김)
 

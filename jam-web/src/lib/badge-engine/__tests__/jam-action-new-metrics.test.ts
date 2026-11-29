@@ -222,7 +222,7 @@ describe('countCrossTribeCombines — 재료가 트라이브 2개 이상에 걸�
   })
 })
 
-describe('bestWeekJamEarned — 월~일(KST) 한 주에 모은 잼의 최댓값', () => {
+describe('bestWeekJamEarned — 월~일(KST) 한 주에 모은 JAM의 최댓값', () => {
   it('주(월~일) 단위로 합산해 가장 많은 주를 돌려준다', () => {
     // 2026-10-12(월)~10-18(일) 주: 100 + 200 = 300 / 2026-10-19(월) 주: 250
     expect(
@@ -381,13 +381,13 @@ describe('countCrossTribeCombineSuccess', () => {
 })
 
 describe('readJamTotalEarned · readJamWeeklyEarned · readChapterReached', () => {
-  it('지금까지 모은 잼은 지갑의 total_earned이고(가진 양이 아니다), 지갑이 없으면 0이다', async () => {
+  it('지금까지 모은 JAM은 지갑의 total_earned이고(가진 양이 아니다), 지갑이 없으면 0이다', async () => {
     db.tables = { jam_wallets: [{ user_id: ME, balance: 10, total_earned: 1500 }] }
     expect(await readJamTotalEarned(mockSupabase(), ME)).toBe(1500)
     expect(await readJamTotalEarned(mockSupabase(), OTHER)).toBe(0)
   })
 
-  it('한 주에 모은 잼은 내 날짜별 모은 양을 월~일 주로 합산한 최댓값이다', async () => {
+  it('한 주에 모은 JAM은 내 날짜별 모은 양을 월~일 주로 합산한 최댓값이다', async () => {
     db.tables = {
       jam_daily_earned: [
         { user_id: ME, earned_on: '2026-10-12', amount: 120 },

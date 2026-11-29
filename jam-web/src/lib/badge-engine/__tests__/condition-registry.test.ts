@@ -1130,10 +1130,10 @@ describe('새 JAM 조건 5종과 JAM·챕터 3종 (티켓 20261018_1815)', () =>
     expect(formatConditionChips({ locked_item_pickup_count: 3 })).toEqual(['잠긴 배지 픽업 3개↑'])
     expect(formatConditionChips({ other_tribe_item_kinds_count: 5 })).toEqual(['다른 트라이브 5종↑'])
     expect(formatConditionChips({ cross_tribe_combine_success_count: 3 })).toEqual(['트라이브 믹스 성공 3번↑'])
-    expect(formatConditionChips({ jam_total_earned: 1000 })).toEqual(['모은 JAM 1000↑'])
-    expect(formatConditionChips({ jam_weekly_earned: 300 })).toEqual(['주간 모은 JAM 300↑'])
+    expect(formatConditionChips({ jam_total_earned: 1000 })).toEqual(['모은 1000 JAM↑'])
+    expect(formatConditionChips({ jam_weekly_earned: 300 })).toEqual(['주간 모은 300 JAM↑'])
     expect(formatConditionChips({ chapter_reached: 3 })).toEqual(['챕터 3↑'])
-    expect(formatConditionDetail({ jam_weekly_earned: 300 })).toEqual(['한 주(월~일, 한국 시간)에 모은 JAM 300 이상'])
+    expect(formatConditionDetail({ jam_weekly_earned: 300 })).toEqual(['한 주(월~일, 한국 시간)에 모은 300 JAM 이상'])
     expect(formatConditionDetail({ chapter_reached: 3 })).toEqual(['챕터 3 이상 도달'])
   })
 
@@ -1253,10 +1253,10 @@ describe('체크인·드랍·JAM 새 지표 6종 — 레지스트리 선언', ()
     expect(formatConditionChips({ new_checkin_badge_count: 3 })).toEqual(['새 체크인 배지 3종류↑'])
     expect(formatConditionChips({ checkin_season_year_count: 1 })).toEqual(['네 계절 새 체크인 배지 1해↑'])
     expect(formatConditionChips({ dropped_item_picked_up_count: 5 })).toEqual(['내 드랍 픽업됨 5개↑'])
-    expect(formatConditionChips({ jam_week_count: 5, jam_week_min_earned: 200 })).toEqual(['JAM 200↑ 모은 주 5주↑', '주 JAM 200↑'])
+    expect(formatConditionChips({ jam_week_count: 5, jam_week_min_earned: 200 })).toEqual(['200 JAM↑ 모은 주 5주↑', '주 200 JAM↑'])
     expect(formatConditionDetail({ jam_week_streak: 3, jam_week_min_earned: 200 })).toEqual([
-      '한 주(월~일, 한국 시간)에 JAM 200 이상 모은 주가 3주 이상 연속',
-      '한 주(월~일, 한국 시간)에 모은 JAM 200 이상을 채운 주로 침',
+      '한 주(월~일, 한국 시간)에 200 JAM 이상 모은 주가 3주 이상 연속',
+      '한 주(월~일, 한국 시간)에 모은 200 JAM 이상을 채운 주로 침',
     ])
   })
 

@@ -244,7 +244,7 @@ describe('getJamPolicy', () => {
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
-  it('배율 0은 허용한다 (운영자가 해당 강도의 잼을 끌 수 있다)', async () => {
+  it('배율 0은 허용한다 (운영자가 해당 강도의 JAM을 끌 수 있다)', async () => {
     const policy = await getJamPolicy(fakeClient({ data: { ...DEFAULT_JAM_POLICY, intensity_light: 0 }, error: null }))
     expect(policy.intensity_light).toBe(0)
   })

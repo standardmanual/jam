@@ -50,15 +50,15 @@ function meanCount(policy: SyncIssuePolicy, jam: number, isHiking: boolean, seed
 }
 
 describe('rollItemCount — 개수', () => {
-  it('60분 걷기(잼 60)의 평균은 운영 로직 6.7절 값 약 1.2개다 (±0.01)', () => {
+  it('60분 걷기(60 JAM)의 평균은 운영 로직 6.7절 값 약 1.2개다 (±0.01)', () => {
     expect(Math.abs(meanCount(POLICY, 60, false, 1) - 1.2)).toBeLessThan(0.01)
   })
 
-  it('37분 러닝(잼 111)의 평균은 약 1.37개다 (±0.01)', () => {
+  it('37분 러닝(111 JAM)의 평균은 약 1.37개다 (±0.01)', () => {
     expect(Math.abs(meanCount(POLICY, 111, false, 2) - 1.37)).toBeLessThan(0.01)
   })
 
-  it('잼 300 이상은 상한 25%라 평균 1.5개다 (±0.01), 잼이 더 커도 같다', () => {
+  it('300 JAM 이상은 상한 25%라 평균 1.5개다 (±0.01), JAM이 더 커도 같다', () => {
     expect(Math.abs(meanCount(POLICY, 300, false, 3) - 1.5)).toBeLessThan(0.01)
     expect(Math.abs(meanCount(POLICY, 5000, false, 4) - 1.5)).toBeLessThan(0.01)
   })
@@ -93,7 +93,7 @@ describe('rollItemCount — 개수', () => {
     expect(max).toBeLessThanOrEqual(4)
   })
 
-  it('잼이 0 이하이면 보너스 없이 확정 개수만이다', () => {
+  it('JAM이 0 이하이면 보너스 없이 확정 개수만이다', () => {
     const rand = mulberry32(7)
     for (let i = 0; i < 1000; i++) {
       expect(rollItemCount(POLICY, { jam: 0, isHiking: false }, rand)).toBe(1)
@@ -131,7 +131,7 @@ describe('rollItemCount — 개수', () => {
     expect(rollItemCount(POLICY, { jam: 1000, isHiking: false }, () => 0)).toBe(3)
   })
 
-  it('보너스 확률 경계: 난수가 확률과 같으면 실패, 바로 아래면 성공 (잼 60 → 0.1)', () => {
+  it('보너스 확률 경계: 난수가 확률과 같으면 실패, 바로 아래면 성공 (60 JAM → 0.1)', () => {
     expect(rollItemCount(POLICY, { jam: 60, isHiking: false }, () => 0.1)).toBe(1)
     expect(rollItemCount(POLICY, { jam: 60, isHiking: false }, () => 0.0999)).toBe(3)
   })

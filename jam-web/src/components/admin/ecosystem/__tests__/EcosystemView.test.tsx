@@ -170,8 +170,8 @@ describe('EcosystemLoopMap', () => {
     const text = textOf(markup(null))
     expect(text).toContain('1,234건') // 활동 동기화
     expect(text).toContain('동기화 실패 건수 2건')
-    expect(text).toContain('0잼') // 잼
-    expect(text).toContain('쓴 잼 합계 40잼')
+    expect(text).toContain('0 JAM') // JAM
+    expect(text).toContain('쓴 JAM 합계 40 JAM')
     expect(text).toContain('2,063건') // 지점
     expect(text).toContain('최근 7일')
     expect(text).toContain('30명 기준') // 밸런스 마디의 표본

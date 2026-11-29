@@ -249,7 +249,7 @@ describe('MissionDetailClient 나의 진행 상황 카드', () => {
     expect(card).not.toContain('>달성<')
   })
 
-  it('기간 동안 모은 잼 미션은 1잼만 모아도(진행값 1) 달성으로 그리지 않는다', () => {
+  it('기간 동안 모은 JAM 미션은 1 JAM만 모아도(진행값 1) 달성으로 그리지 않는다', () => {
     const card = progressCard(
       render(CONDITION_TEXT, { participating: true, progressValue: 1, conditionJson: { jam_period_earned: 500 } }),
     )
@@ -257,7 +257,7 @@ describe('MissionDetailClient 나의 진행 상황 카드', () => {
     expect(card).not.toContain('>달성<')
   })
 
-  it('기간 동안 모은 잼 미션도 완료 기록이 있으면 달성으로 그린다', () => {
+  it('기간 동안 모은 JAM 미션도 완료 기록이 있으면 달성으로 그린다', () => {
     const card = progressCard(
       render(CONDITION_TEXT, { completed: true, progressValue: 500, conditionJson: { jam_period_earned: 500 } }),
     )
