@@ -1073,8 +1073,9 @@ export default function CombineClient({
           </div>
 
           {/* 유의사항 — 버튼 아래 구역(사용자 지시 2026-11-10, 티켓 20261110_1757). 첫 줄은 이전에 버튼 아래 한 줄로 있던 재료 소각 안내(티켓 20260924_0813)다.
-              확률·결과가 갈리는 내용은 싣지 않는다 */}
-          <section className="flex-1 bg-background-secondary px-4 py-6" aria-labelledby="combine-notice-title">
+              확률·결과가 갈리는 내용은 싣지 않는다.
+              바탕은 연한 회색 면(--background-secondary)에서 서비스 바탕(--background, #262626)으로 바꿨다(사용자 지시 2026-11-29, 티켓 20261129_1636) — 글자는 바탕 위 값(흰색 계열)이다 */}
+          <section className="flex-1 bg-background px-4 py-6" aria-labelledby="combine-notice-title">
             <h2 id="combine-notice-title" className="m-0 text-base font-semibold text-foreground">
               {d.combine.notice.title}
             </h2>

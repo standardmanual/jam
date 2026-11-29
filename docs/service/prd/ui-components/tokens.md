@@ -172,8 +172,8 @@ code:
 
 | 이름 | 정의 값 | 최종 값 | 클래스 | var() | 클래스 사용 | 문자열 | 쓰는 파일 | 토큰 안 참조 | 비고 |
 |---|---|---|---|---|---|---|---|---|---|
-| `--background` | `var(--base-neutral-800)` | `#262626` | `*-background` | 12 | 75 | 0 | 51 | 1 | — |
-| `--background-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-background-secondary` | 17 | 13 | 0 | 18 | 1 | — |
+| `--background` | `var(--base-neutral-800)` | `#262626` | `*-background` | 12 | 76 | 0 | 52 | 1 | — |
+| `--background-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-background-secondary` | 17 | 12 | 0 | 17 | 1 | — |
 | `--page-bg` | `var(--base-neutral-200)` | `#e5e5e5` | `*-page-bg` | 2 | 0 | 0 | 1 | 3 | — |
 | `--card-bg` | `var(--base-white)` | `#ffffff` | `*-card-bg` | 13 | 11 | 0 | 19 | 2 | — |
 | `--btn-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-btn-secondary` | 5 | 5 | 0 | 4 | 1 | — |
@@ -471,7 +471,7 @@ code:
 | `--blur` | `8px` | 〃 | `blur · backdrop-blur` | 0 | 51 | 0 | 11 | 0 | — |
 | `--shadow` | `0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)` | 〃 | `shadow` | 0 | 2 | 0 | 1 | 0 | — |
 | `--radius` | `0.25rem` | 〃 | `rounded` | 0 | 79 | 0 | 45 | 6 | reference 정의(클래스 값만)와 별개로 globals.css에 변수 정의가 있음 |
-| `--background` | `oklch(1 0 0)` | 〃 | `*-background` | 12 | 75 | 0 | 51 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--background` | `oklch(1 0 0)` | 〃 | `*-background` | 12 | 76 | 0 | 52 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-foreground` | 76 | 597 | 2 | 220 | 6 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--card` | `oklch(1 0 0)` | 〃 | `*-card` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--popover` | `oklch(1 0 0)` | 〃 | `*-popover` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |

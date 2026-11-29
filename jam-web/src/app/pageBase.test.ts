@@ -107,3 +107,11 @@ describe('지도는 밝은 면이다 (티켓 20261129_1640)', () => {
     expect(map).toContain("const bg = hasDrops ? DROP_MARKER_ACTIVE_BG : 'var(--muted)'")
   })
 })
+
+describe('믹스 레시피 유의사항은 서비스 바탕이다 (티켓 20261129_1636)', () => {
+  it('연한 회색 면(bg-background-secondary)이 아니라 bg-background다', () => {
+    const combine = read('src/app/(main)/combine/CombineClient.tsx')
+    expect(combine).toContain('<section className="flex-1 bg-background px-4 py-6" aria-labelledby="combine-notice-title">')
+    expect(combine).not.toContain('flex-1 bg-background-secondary px-4 py-6')
+  })
+})
