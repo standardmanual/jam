@@ -63,12 +63,12 @@ code:
 | `MixerSlot.tsx` | ActionCircle, MixerSlot | 믹스·등급 올리기에서 재료 배지를 담는 슬롯 카드다. 빈 칸·잠긴 칸·채운 칸 세 상태를 그린다. | UI/Patterns/MixerSlot (4개) |
 | `NotificationBell.tsx` | NotificationBell | 읽지 않은 알림이 있으면 빨간 점이 뜨는 종 버튼이다. 상단 바 오른쪽에서 쓴다. | UI/Navigation/NotificationBell (2개) |
 | `PointText.tsx` | PointText | 포인트 값과 «포인트» 단위를 주황색 한 덩어리로 보여 준다. 미션·레시피 보상, 포인트 내역, 문장 속 포인트에서 쓴다. | UI/Patterns/PointText (3개) |
-| `PopInNumber.tsx` | PopInNumber | 숫자가 바뀔 때 각 자리가 블러와 함께 아래에서 들어오는 숫자 전환이다. 프로필의 팔로워 수와 캡슐 게이지의 채운 양에서 쓴다. | UI/Patterns/PopInNumber (2개) |
+| `PopInNumber.tsx` | PopInNumber | 숫자가 바뀔 때 각 자리가 블러와 함께 아래에서 들어오는 숫자 전환이다. 프로필의 팔로워 수와 챕터 게이지 카드의 모은 잼에서 쓴다. | UI/Patterns/PopInNumber (2개) |
 | `ProgressBar.tsx` | ProgressBar | 진행률을 가로 막대로 보여 주는 바다. 미션 상세·오늘 상태 띠·랭킹 줄에서 쓴다. | UI/Feedback/ProgressBar (4개) |
 | `ProgressCountBar.tsx` | ProgressCountBar | 진행 막대와 오른쪽 «n/n» 수치를 한 줄로 보여 준다. 컬렉션 상세와 인벤토리에서 쓴다. | UI/Feedback/ProgressCountBar (2개) |
 | `RarityBadge.tsx` | RarityBadge | 배지 등급(Rare·Epic·Mystic 등)을 보여 주는 칩이다. 홈 피드·미션 목록·배지 상세·컬렉션·등급 올리기에서 쓴다. | UI/Cards/RarityBadge (7개) |
 | `Select.tsx` | Select | 캡슐 모양의 선택 상자다. 배지 목록의 필터·정렬과 미션 목록의 정렬에서 쓴다. | UI/Forms/Select (1개) |
-| `Skeleton.tsx` | Skeleton | 불러오는 동안 자리를 채우는 반짝이는 막대다. 프로필·캡슐 위젯·합성 결과 시트에서 쓴다. | UI/Feedback/Skeleton (3개) |
+| `Skeleton.tsx` | Skeleton | 불러오는 동안 자리를 채우는 반짝이는 막대다. 프로필·챕터 게이지 카드·합성 결과 시트에서 쓴다. | UI/Feedback/Skeleton (3개) |
 | `SlidingTabs.tsx` | SlidingTabs | 활성 알약이 탭 사이를 미끄러지는 탭 전환이다. 배지·미션 목록, 홈 피드, 문의 화면에서 쓴다. | UI/Navigation/SlidingTabs (3개) |
 | `SlotCircleButton.tsx` | SlotCircleButton | 컬렉션 칸 모서리의 «빼기»·«추가» 원형 버튼이다. 컬렉션 상세 칸 격자와 조합 레시피 칸에서 쓴다. | UI/Buttons/SlotCircleButton (5개) |
 | `SlotOutline.tsx` | SlotOutline | 컬렉션 슬롯에서 아직 없는 배지의 윤곽을 점선으로만 그리는 외곽선이다. 배지 격자 카드의 빈 칸에서 쓴다. | UI/Cards/SlotOutline (3개) |

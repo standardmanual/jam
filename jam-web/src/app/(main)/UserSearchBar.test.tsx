@@ -30,9 +30,9 @@ describe('UserSearchBar', () => {
     expect(html).not.toContain('--field-border')
   })
 
-  it('«검색» 버튼이 입력칸 안쪽 오른쪽에 있고 높이는 32px이다', () => {
+  it('«검색» 버튼이 입력칸 안쪽 오른쪽에 있고 입력칸 높이는 64px이다', () => {
     expect(html).toContain('>검색</button>')
-    expect(html).toContain('min-height:32px')
+    expect(html).toContain('min-height:64px')
   })
 
   it('초기 검색어를 채울 수 있다', () => {

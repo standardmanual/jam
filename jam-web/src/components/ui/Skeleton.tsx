@@ -28,7 +28,7 @@ const RADIUS = {
  * width/height accept any CSS length value (px, %, rem, etc.).
  * radius는 'lg'(기본)·'2xl'·'full' 가운데 고른다.
  *
- * @summary 불러오는 동안 자리를 채우는 반짝이는 막대다. 프로필·캡슐 위젯·합성 결과 시트에서 쓴다.
+ * @summary 불러오는 동안 자리를 채우는 반짝이는 막대다. 프로필·챕터 게이지 카드·합성 결과 시트에서 쓴다.
  */
 export function Skeleton({
   width = '100%',
