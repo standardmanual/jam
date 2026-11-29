@@ -17,12 +17,12 @@ import ServiceButton from '../Button'
 import { IconButton } from '@/components/ui/IconButton'
 
 describe('서비스 Button — sub 면의 글자색 쌍', () => {
-  it('primary는 accent 면 위에 accent-foreground 글자다(흰 글자 아님)', () => {
+  it('primary는 action 면 위에 action-foreground 글자다(흰 글자 아님)', () => {
     const html = renderToStaticMarkup(
       <ServiceButton surface="sub" variant="primary">확인</ServiceButton>
     )
-    expect(html).toContain('text-accent-foreground')
-    expect(html).toContain('bg-accent')
+    expect(html).toContain('text-action-foreground')
+    expect(html).toContain('bg-action')
     expect(html).not.toContain('text-white')
     expect(html).not.toContain('text-snow')
   })

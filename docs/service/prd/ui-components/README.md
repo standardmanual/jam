@@ -19,7 +19,7 @@ code:
 - 어드민 화면(`jam-web/src/app/admin/`)은 이 규칙 밖이다(shadcn 표준).
 - `jam-web/src/components/ui/` 폴더의 기본값(`--base-*`·`--spacing-*` 등) 직접 참조는 허용 구역이다(`scripts/check-ui-rules.mjs`의 허용 구역). 화면 코드는 계속 의미·컴포넌트 토큰만 쓴다.
 - 기계가 거르는 것: `scripts/check-ui-rules.mjs`가 임의값·색 리터럴·인라인 시각 값·원시 요소·기본값 직접 참조·팔레트 클래스를 거절한다(verify·CI·pre-commit·편집 훅). `scripts/check-ui-approval.mjs`가 승인 줄 없는 정본·토큰 변경과 스토리 없는 새 정본을 거절한다(로컬 commit-msg 훅뿐이고 CI는 다시 보지 않는다). 정본 폴더 밖 컴포넌트가 의미 토큰 클래스로 자기 모양을 갖는 경우는 기계가 못 보므로 채원①·민지가 판단한다.
-- **서비스 기본 바탕은 블랙 계열이다**(2026-11-29, 티켓 20261129_1238·20261129_1406): `--background`가 #262626(`--base-neutral-800`)이다. **디스플레이 다크 모드가 아니라 서비스의 기본 디자인 토큰을 바꾼 것**이고 라이트/다크 전환은 없다(결정 4). 글자·선은 둘로 나뉜다: 바탕 위는 `--foreground-on-page`·`--muted-on-page`·`--border-on-page`(흰색 계열), 흰·회색 카드·탭바 같은 면 위는 `--foreground-on-surface`·`--muted-on-surface`·`--border-on-surface`(검정 계열)다. 열 래퍼의 `data-page-base`가 둘을 가르고(규칙은 `design-system/tokens/page-base.css`), 면을 목록에 없는 방식으로 칠하면 `data-light-surface` 표식을 단다. TopNav의 로고·로고 글자·뒤로가기·제목은 `--foreground-on-page`(흰색)를 명시한다.
+- **서비스 기본 바탕은 블랙 계열이다**(2026-11-29, 티켓 20261129_1238·20261129_1406): `--background`가 #262626(`--base-neutral-800`)이다. **디스플레이 다크 모드가 아니라 서비스의 기본 디자인 토큰을 바꾼 것**이고 라이트/다크 전환은 없다(결정 4). 글자·선은 둘로 나뉜다: 바탕 위는 `--foreground-on-page`·`--muted-on-page`·`--border-on-page`(흰색 계열), 흰·회색 카드·탭바 같은 면 위는 `--foreground-on-surface`·`--muted-on-surface`·`--border-on-surface`(검정 계열)다. 열 래퍼의 `data-page-base`가 둘을 가르고(규칙은 `design-system/tokens/page-base.css`), 면을 목록에 없는 방식으로 칠하면 `data-light-surface` 표식을 단다. TopNav의 로고·로고 글자·뒤로가기·제목은 `--foreground-on-page`(흰색)를 명시한다. 기본 행동 버튼(primary 알약, `Button` main·sub)은 `--action`·`--action-foreground` 쌍이라 **서비스 바탕 위는 흰 알약(글자 검정), 카드·면 위는 검정 알약**이다(티켓 20261129_1513, 사용자 지시 2026-11-29). 호출부는 색을 고르지 않고 놓인 자리가 정한다.
 
 ## 목록과 생성
 
@@ -40,7 +40,7 @@ code:
 | `BadgeLevelChip.tsx` | BadgeLevelChip | 무한레벨형 배지의 «Lv.N» 칩이다. 등급 칩 대신 홈 피드·미션 목록·배지 상세·획득 연출에서 쓴다. | UI/Cards/BadgeLevelChip (3개) |
 | `BadgeRevealCarousel.tsx` | BadgeRevealCarousel | 배지를 얻은 순간 카드를 3D로 넘겨 보는 전체 화면 캐러셀이다. 배지 획득 연출과 보류 아이템 배지 고르기에서 쓴다. | UI/Patterns/BadgeRevealCarousel (12개) |
 | `BottomSheet.tsx` | BottomSheet | 화면 아래에서 올라와 끌어 내려 닫는 시트다. 배지 공유·합성·컬렉션 등 여러 화면에서 쓴다. | UI/Feedback/BottomSheet (4개) |
-| `Button.tsx` | Button | 변형·크기·면을 고르는 기본 버튼이다. 로그인·팔로우·배지 상세 등 거의 모든 화면에서 쓴다. | UI/Buttons/Button (18개) |
+| `Button.tsx` | Button | 변형·크기·면을 고르는 기본 버튼이다. 로그인·팔로우·배지 상세 등 거의 모든 화면에서 쓴다. | UI/Buttons/Button (20개) |
 | `Card.tsx` | Card | 흰 면의 둥근 카드 틀이다. 서비스 화면 대부분의 묶음 면이며 tint는 카드 안 구획, inverse는 선택·안내 신호에 쓴다. | UI/Cards/Card (4개) |
 | `Carousel.tsx` | Carousel | 가운데 카드가 선택되는 무한 순환 가로 캐러셀이다. 지도의 장소 카드 모달에서 쓴다. | UI/Navigation/Carousel (3개) |
 | `CategorySticker.tsx` | CategorySticker | 홈 피드 카드 모서리에 붙는 분류 스티커다. 정원 바탕에 분류 문구와 JAM 로고 글자를 얹는다. | UI/Cards/CategorySticker (3개) |

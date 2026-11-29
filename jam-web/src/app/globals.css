@@ -53,6 +53,8 @@
   --color-foreground-on-surface: var(--foreground-on-surface);
   --color-muted-on-surface: var(--muted-on-surface);
   --color-border-on-surface: var(--border-on-surface);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
   --color-snow: var(--snow);
   --color-muted-on-inverse: var(--muted-on-inverse);
   --color-surface-on-inverse: var(--surface-on-inverse);

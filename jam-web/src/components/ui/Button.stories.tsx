@@ -147,3 +147,20 @@ export const Ghost: Story = {
   name: '글자 버튼',
   args: { variant: 'ghost', children: d.missions.pendingCard.retry },
 };
+
+/** 서비스 바탕(#262626) 위의 primary는 흰 알약이다(티켓 20261129_1513). 스토리북 캔버스가 바탕이라 기본 렌더가 그 모습이다. */
+export const PrimaryOnPage: Story = {
+  name: '바탕 위 — 흰 알약',
+  args: { variant: 'primary', surface: 'main', fullWidth: true, children: d.badges.shareButtonLabel },
+};
+
+/** 흰·회색 면(카드) 위의 primary는 검정 알약이다. 면에 표식 클래스를 달아 같은 토큰 쌍이 면 위 값으로 되돌아오는 것을 보여 준다. */
+export const PrimaryOnSurface: Story = {
+  name: '카드 위 — 검정 알약',
+  render: (args) => (
+    <div className="bg-card-bg rounded-2xl p-4" style={{ width: 320 }}>
+      <Button {...args} />
+    </div>
+  ),
+  args: { variant: 'primary', surface: 'main', fullWidth: true, children: d.drops.permissionRetry },
+};

@@ -8,6 +8,7 @@
  * (`--foreground-on-surface` 등)이어야 한다. 이 파일이 그 두 쪽을 한 곳에서 정한다:
  *   - `[data-page-base]`(서비스 열 래퍼): `--foreground`·`--muted`·`--link`·`--border`·`--separator`를 -on-page 값으로 덮는다.
  *   - 그 안의 연한 면(아래 `:is(...)` 목록): 같은 변수를 -on-surface 값으로 되돌린다. 새 면을 목록에 없는 방식으로 칠하면 `data-light-surface` 표식을 단다.
+ * 기본 행동 버튼(primary 알약)도 같은 방식으로 갈린다: 바탕 위는 흰 알약(`--action`=snow, 글자 검정), 면 위는 검정 알약이다(티켓 20261129_1513).
  * 값은 semantic.css의 역할 토큰이 가진다. 되돌릴 때는 이 파일의 import(globals.css·styles.css)와 semantic.css의 `--background` 한 줄을 함께 되돌린다.
  */
 @layer components {
@@ -17,6 +18,8 @@
     --link: var(--foreground-on-page);
     --border: var(--border-on-page);
     --separator: var(--border-on-page);
+    --action: var(--action-on-page);
+    --action-foreground: var(--action-foreground-on-page);
     color: var(--foreground);
   }
   [data-page-base] :is(
@@ -36,6 +39,8 @@
     --link: var(--foreground-on-surface);
     --border: var(--border-on-surface);
     --separator: var(--border-on-surface);
+    --action: var(--action-on-surface);
+    --action-foreground: var(--action-foreground-on-surface);
     color: var(--foreground);
   }
 }

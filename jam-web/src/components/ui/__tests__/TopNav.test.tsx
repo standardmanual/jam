@@ -117,8 +117,8 @@ describe('TopNav 헤더 면과 버튼', () => {
     expect(html).not.toContain('>문의<')
     expect(html).not.toContain('/voc')
     const sync = /<button[^>]*>동기화<\/button>/.exec(html)?.[0] ?? ''
-    expect(sync).toContain('bg-accent')
-    expect(sync).toContain('text-accent-foreground')
+    expect(sync).toContain('bg-action')
+    expect(sync).toContain('text-action-foreground')
     expect(sync).not.toContain('style="background-color')
   })
 

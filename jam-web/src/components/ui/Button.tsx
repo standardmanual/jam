@@ -8,7 +8,7 @@ import { ButtonHTMLAttributes, forwardRef, type CSSProperties } from 'react'
  * 토큰은 `__tests__/buttonVariantPairs.test.tsx`가 고정한다.
  *
  * variant (면 / 글자 / 1px 테두리)
- * - `primary`   : surface로 갈린다(아래)
+ * - `primary`   : surface로 갈린다(아래). main·sub는 `--action` 토큰 쌍이다: 면 위(흰·회색 카드)는 검정 알약, 서비스 바탕(#262626) 위는 흰 알약이다(티켓 20261129_1513)
  * - `secondary` : --btn-secondary / --foreground / 투명. 한 영역에 primary는 하나, 나머지는 secondary
  * - `danger`    : --danger / --snow / 투명. --danger가 검정이라 글자는 --snow다(primary와 같은 면, 문구·위치로 구분)
  * - `outline`   : --btn-secondary / --foreground / 투명. 외곽선이 없어 secondary와 같은 면이다(사용자 결정)
@@ -64,8 +64,9 @@ const colorClasses: Record<Exclude<ButtonVariant, 'primary'>, string> = {
 }
 
 const primaryColorClasses: Record<ButtonSurface, string> = {
-  main: 'text-snow bg-background-inverse border-transparent', // 검정 알약 유지(사용자 결정 2026-10-16)
-  sub: 'text-accent-foreground bg-accent border-transparent', // 밝은 배경 위 primary = accent 알약
+  // 면 위(흰·회색 카드)는 검정 알약, 서비스 바탕 위는 흰 알약이다(`--action` 토큰 쌍, 티켓 20261129_1513, 사용자 지시 2026-11-29. 이전에는 main이 검정 고정이었다 — 2026-10-16 결정을 바탕 위에서만 바꾼 것).
+  main: 'text-action-foreground bg-action border-transparent',
+  sub: 'text-action-foreground bg-action border-transparent',
   dark: 'text-foreground bg-snow border-transparent', // 반전 면 위 알약 윤곽
 }
 

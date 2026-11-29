@@ -17,7 +17,7 @@ code:
 정본 컴포넌트 목록은 [README](README.md)에 있다.
 
 <!-- BEGIN generated: gen-token-catalog -->
-토큰 448개 · 기본값 (primitive) 134개 · 의미 (semantic) 56개 · 컴포넌트 (component) 120개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 22개
+토큰 454개 · 기본값 (primitive) 134개 · 의미 (semantic) 62개 · 컴포넌트 (component) 120개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 22개
 
 **층 규칙**: 색·px·ms 같은 직접 값은 기본값 층에만 둔다. 의미 층과 컴포넌트 층은 기본값을 참조한다.
 화면 코드는 의미·컴포넌트 토큰과 서비스 눈금 클래스만 쓴다. 기본값을 직접 쓸 수 있는 곳은 토큰 파일·정본 폴더 등 일부뿐이다.
@@ -45,7 +45,7 @@ code:
 | `--base-neutral-600` | `#525252` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
 | `--base-neutral-700` | `#404040` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-800` | `#262626` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
-| `--base-neutral-900` | `#171717` | 〃 | — | 0 | 0 | 0 | 0 | 10 | 다른 토큰의 재료로 쓰임 |
+| `--base-neutral-900` | `#171717` | 〃 | — | 0 | 0 | 0 | 0 | 13 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-950` | `#0a0a0a` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-danger-red` | `#d61f1f` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-point-orange` | `#ff4400` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
@@ -177,7 +177,7 @@ code:
 | `--page-bg` | `var(--base-neutral-200)` | `#e5e5e5` | `*-page-bg` | 2 | 0 | 0 | 1 | 3 | — |
 | `--card-bg` | `var(--base-white)` | `#ffffff` | `*-card-bg` | 13 | 11 | 0 | 19 | 2 | — |
 | `--btn-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-btn-secondary` | 5 | 5 | 0 | 4 | 1 | — |
-| `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 16 | 0 | 22 | 3 | — |
+| `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 15 | 0 | 21 | 3 | — |
 | `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 20 | 15 | 0 | 21 | 2 | — |
 | `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 6 | 0 | 0 | 3 | 2 | — |
 | `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 76 | 596 | 2 | 220 | 6 | — |
@@ -188,12 +188,18 @@ code:
 | `--foreground-on-surface` | `var(--base-neutral-900)` | `#171717` | `*-foreground-on-surface` | 2 | 0 | 0 | 1 | 1 | — |
 | `--muted-on-surface` | `var(--base-neutral-500)` | `#737373` | `*-muted-on-surface` | 1 | 0 | 0 | 1 | 1 | — |
 | `--border-on-surface` | `var(--base-neutral-200)` | `#e5e5e5` | `*-border-on-surface` | 2 | 0 | 0 | 1 | 1 | — |
+| `--action` | `var(--base-neutral-900)` | `#171717` | `*-action` | 0 | 2 | 0 | 1 | 1 | — |
+| `--action-foreground` | `var(--snow)` | `#fcfcfc` | `*-action-foreground` | 0 | 2 | 0 | 1 | 1 | — |
+| `--action-on-page` | `var(--snow)` | `#fcfcfc` | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--action-foreground-on-page` | `var(--base-neutral-900)` | `#171717` | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--action-on-surface` | `var(--base-neutral-900)` | `#171717` | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--action-foreground-on-surface` | `var(--snow)` | `#fcfcfc` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--link` | `var(--base-neutral-900)` | `#171717` | `*-link` | 5 | 11 | 2 | 16 | 1 | — |
-| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 42 | 34 | 0 | 43 | 8 | — |
+| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 42 | 33 | 0 | 43 | 11 | — |
 | `--muted-on-inverse` | `color-mix(in srgb, var(--snow) 70%, transparent)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-inverse` | 5 | 9 | 0 | 7 | 3 | — |
 | `--overlay-foreground` | `var(--base-white)` | `#ffffff` | — | 1 | 0 | 0 | 1 | 0 | — |
-| `--accent` | `var(--base-neutral-900)` | `#171717` | `*-accent` | 14 | 16 | 0 | 21 | 1 | — |
-| `--accent-foreground` | `var(--snow)` | `#fcfcfc` | `*-accent-foreground` | 13 | 4 | 0 | 12 | 1 | — |
+| `--accent` | `var(--base-neutral-900)` | `#171717` | `*-accent` | 14 | 15 | 0 | 20 | 1 | — |
+| `--accent-foreground` | `var(--snow)` | `#fcfcfc` | `*-accent-foreground` | 13 | 3 | 0 | 11 | 1 | — |
 | `--accent-soft` | `var(--base-neutral-100)` | `#f5f5f5` | `*-accent-soft` | 5 | 1 | 0 | 2 | 1 | — |
 | `--border` | `var(--base-neutral-200)` | `#e5e5e5` | `*-border` | 11 | 346 | 1 | 138 | 1 | — |
 | `--field-border` | `var(--base-neutral-400)` | `#a3a3a3` | `*-field-border` | 2 | 0 | 0 | 2 | 1 | — |
@@ -476,8 +482,8 @@ code:
 | `--secondary-foreground` | `oklch(0.216 0.006 56.043)` | 〃 | `*-secondary-foreground` | 0 | 2 | 0 | 2 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--muted` | `oklch(0.97 0.001 106.424)` | 〃 | `*-muted` | 39 | 245 | 1 | 142 | 2 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--muted-foreground` | `oklch(0.553 0.013 58.071)` | 〃 | `*-muted-foreground` | 0 | 1013 | 0 | 251 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
-| `--accent` | `oklch(0.216 0.006 56.043)` | 〃 | `*-accent` | 14 | 16 | 0 | 21 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
-| `--accent-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-accent-foreground` | 13 | 4 | 0 | 12 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--accent` | `oklch(0.216 0.006 56.043)` | 〃 | `*-accent` | 14 | 15 | 0 | 20 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--accent-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-accent-foreground` | 13 | 3 | 0 | 11 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--destructive` | `oklch(0.577 0.245 27.325)` | 〃 | `*-destructive` | 0 | 116 | 0 | 35 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--border` | `oklch(0.923 0.003 48.717)` | 〃 | `*-border` | 11 | 346 | 1 | 138 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--input` | `oklch(0.923 0.003 48.717)` | 〃 | `*-input` | 0 | 8 | 0 | 6 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |

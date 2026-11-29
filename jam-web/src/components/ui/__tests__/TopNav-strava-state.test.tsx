@@ -54,8 +54,8 @@ describe('TopNav 가운데 슬롯 — Strava 동기화 상태', () => {
     const html = renderNav('disconnected_error')
     const button = buttonWithLabel(html, d.stravaConnection.topNavReconnect)
     expect(button).not.toBe('')
-    expect(button).toContain('bg-accent')
-    expect(button).toContain('text-accent-foreground')
+    expect(button).toContain('bg-action')
+    expect(button).toContain('text-action-foreground')
     expect(html).not.toContain('SYNC_BUTTON')
     // 라벨은 공백을 빼고 5자로 한정한다 — TopNav 가운데 슬롯이 로고·알림·아바타와 겹치지 않게
     expect(d.stravaConnection.topNavReconnect.replace(/\s/g, '')).toHaveLength(5)
@@ -64,7 +64,7 @@ describe('TopNav 가운데 슬롯 — Strava 동기화 상태', () => {
   it.each<StravaUiState>(['none', 'disconnected_user'])('%s는 지금의 「동기화」 버튼이다', (state) => {
     const html = renderNav(state)
     const button = buttonWithLabel(html, d.today.syncButton)
-    expect(button).toContain('bg-accent')
+    expect(button).toContain('bg-action')
     expect(html).not.toContain('SYNC_BUTTON')
     // 유저가 직접 끊은 경우에도 «다시 동기화» 같은 알람 어조를 쓰지 않는다
     expect(html).not.toContain(d.stravaConnection.topNavReconnect)
@@ -82,14 +82,14 @@ describe('TopNav 우측 동기화 서클 — Strava 동기화 상태 (티켓 202
     const html = renderNav(state, 'icon')
     expect(html).toContain(`aria-label="${d.today.syncButton}"`)
     expect(html).not.toContain('SYNC_BUTTON')
-    expect(html).not.toContain('bg-accent')
+    expect(html).not.toContain('bg-action')
     expect(html).not.toContain(`>${d.today.syncButton}<`)
   })
 
   it('disconnected_error는 «다시 동기화» 라벨 서클이다', () => {
     const html = renderNav('disconnected_error', 'icon')
     expect(html).toContain(`aria-label="${d.stravaConnection.topNavReconnect}"`)
-    expect(html).not.toContain('bg-accent')
+    expect(html).not.toContain('bg-action')
     expect(html).not.toContain('SYNC_BUTTON')
   })
 })

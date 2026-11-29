@@ -35,13 +35,13 @@ describe('StravaDisconnectedCard — 홈 끊김 카드', () => {
     expect(html).toContain(copy.card.cta)
   })
 
-  it('Card(--card-bg, 테두리 없음) 위에 LabelChip과 검정 알약 버튼(primary main, 전체 폭)이다', () => {
+  it('Card(--card-bg, 테두리 없음) 위에 LabelChip과 알약 버튼(primary main, 전체 폭, 카드 위라 검정)이다', () => {
     expect(html).toContain('background:var(--card-bg)')
     expect(html).not.toContain('border:1px solid')
     expect(html).toMatch(/<span class="font-bold self-start"[^>]*>Strava 동기화<\/span>/)
     const button = /<button[^>]*>(?:(?!<\/button>).)*<\/button>/.exec(html)?.[0] ?? ''
-    expect(button).toContain('bg-background-inverse')
-    expect(button).toContain('text-snow')
+    expect(button).toContain('bg-action')
+    expect(button).toContain('text-action-foreground')
     expect(button).toContain('w-full')
   })
 

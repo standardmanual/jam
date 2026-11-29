@@ -122,8 +122,8 @@ describe('SlotGrid — 칸 알약(교체)의 색은 tone으로 갈린다 (티켓
 
     for (const label of ['교체']) {
       const pill = pillOf(html, label)
-      expect(pill, label).toContain('bg-accent')
-      expect(pill, label).toContain('text-accent-foreground')
+      expect(pill, label).toContain('bg-action')
+      expect(pill, label).toContain('text-action-foreground')
       expect(pill, label).not.toContain('bg-default')
     }
   })

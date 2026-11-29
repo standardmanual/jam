@@ -4,13 +4,13 @@
  * 서비스 `Button.tsx`(Tailwind 클래스)가 유일한 구현이다(MODULAR 사본은 티켓 20261126_0720에서 지웠다).
  * 자동 검사(`scripts/check-token-refs.mjs`)는 색을 비교하지 못하므로, 이 파일이 변형별 토큰 한 표를 고정한다.
  *
- * 변형 대응(티켓 20261107_2202): primary `--accent`(글자 `--accent-foreground`), secondary·outline `--btn-secondary`(외곽선 없음,
+ * 변형 대응(티켓 20261107_2202, primary는 티켓 20261129_1513에서 `--action` 쌍으로): primary `--action`(글자 `--action-foreground`. 면 위 검정, 서비스 바탕 위 흰색), secondary·outline `--btn-secondary`(외곽선 없음,
  * 둘은 같은 면), danger `--danger`(글자 `--snow`), ghost 글자 `--link`.
  *
  * 확인하는 것
  * ① 변형별 면·글자·테두리 토큰 표
- * ② 서비스 `surface="main"` primary는 검정(`--background-inverse` + `--snow`)이다 — 사용자 결정(2026-10-16)으로 결정 2를
- *    이 면에 적용하지 않았고, 그래서 sub primary(`--accent`)와 갈라진 채 남는다(알려진 임시 결함, 고정)
+ * ② 서비스 primary(main·sub)는 `--action` 토큰 쌍이다 — 면 위(흰·회색 카드)는 검정, 서비스 바탕 위는 흰색(티켓 20261129_1513, 사용자 지시 2026-11-29).
+ *    main이 검정 고정이던 2026-10-16 결정은 바탕 위에서만 바뀌었다
  * ③ `outline`의 뜻이 「외곽선」이고 옛 「테두리 없는 보조 채움」은 `secondary`다(이름 재사용 함정)
  * ④ surface는 primary에서만 색을 바꾼다
  * ⑤ 모든 변형에 1px 테두리가 있고 세로 패딩이 그만큼 줄어 높이는 4px 눈금으로 옮겼다(md 50px, 7회차 사용자 결정)
@@ -35,7 +35,7 @@ const PAIRS: ReadonlyArray<{
   text: string
   border: string
 }> = [
-  { variant: 'primary', face: 'accent', text: 'accent-foreground', border: 'transparent' },
+  { variant: 'primary', face: 'action', text: 'action-foreground', border: 'transparent' },
   { variant: 'secondary', face: 'btn-secondary', text: 'foreground', border: 'transparent' },
   { variant: 'danger', face: 'danger', text: 'snow', border: 'transparent' },
   { variant: 'outline', face: 'btn-secondary', text: 'foreground', border: 'transparent' },
@@ -67,25 +67,36 @@ describe('변형별 면·글자·테두리 토큰', () => {
   })
 })
 
-describe('서비스 surface="main" primary는 검정이다(사용자 결정 2026-10-16, 알려진 임시 결함)', () => {
-  it('main primary = --background-inverse 면 + --snow 글자', () => {
+describe('서비스 primary는 --action 토큰 쌍이다(면 위 검정, 서비스 바탕 위 흰색, 티켓 20261129_1513)', () => {
+  it('main primary = --action 면 + --action-foreground 글자', () => {
     const main = classesOf(
       renderToStaticMarkup(<ServiceButton variant="primary" surface="main">확인</ServiceButton>)
     )
-    expect(main).toContain('bg-background-inverse')
-    expect(main).toContain('text-snow')
+    expect(main).toContain('bg-action')
+    expect(main).toContain('text-action-foreground')
+    expect(main).not.toContain('bg-background-inverse')
     expect(main).not.toContain('bg-accent')
   })
 
-  it('기본 surface는 main이라 surface를 안 적은 primary도 검정이다', () => {
+  it('기본 surface는 main이라 surface를 안 적은 primary도 같은 쌍이다', () => {
     const byDefault = classesOf(renderToStaticMarkup(<ServiceButton>확인</ServiceButton>))
-    expect(byDefault).toContain('bg-background-inverse')
+    expect(byDefault).toContain('bg-action')
   })
 
-  it('서비스 sub primary는 --accent 면 + --accent-foreground 글자다', () => {
+  it('서비스 sub primary도 --action 면 + --action-foreground 글자다', () => {
     const sub = classesOf(renderService('primary'))
-    expect(sub).toContain('bg-accent')
-    expect(sub).toContain('text-accent-foreground')
+    expect(sub).toContain('bg-action')
+    expect(sub).toContain('text-action-foreground')
+  })
+
+  it('--action 값은 면 위 검정(기본·-on-surface), 바탕 위 snow(-on-page)다', () => {
+    const semantic = readFileSync(path.join(__dirname, '..', '..', '..', '..', 'design-system/tokens/semantic.css'), 'utf8')
+    expect(semantic).toMatch(/--action: var\(--base-neutral-900\);/)
+    expect(semantic).toMatch(/--action-on-page: var\(--snow\);/)
+    expect(semantic).toMatch(/--action-foreground-on-page: var\(--base-neutral-900\);/)
+    const pageBase = readFileSync(path.join(__dirname, '..', '..', '..', '..', 'design-system/tokens/page-base.css'), 'utf8')
+    expect(pageBase).toContain('--action: var(--action-on-page);')
+    expect(pageBase).toContain('--action: var(--action-on-surface);')
   })
 })
 

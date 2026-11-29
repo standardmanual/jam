@@ -30,6 +30,14 @@
   --foreground-on-surface: var(--base-neutral-900);
   --muted-on-surface: var(--base-neutral-500);
   --border-on-surface: var(--base-neutral-200);
+  /* 기본 행동 버튼(primary 알약)의 면·글자 (티켓 20261129_1513). 흰·회색 면 위에서는 검정 알약, 서비스 바탕(#262626) 위에서는 흰 알약이다.
+     아래 두 값이 면 위 기본값이고, 바탕 위 값(-on-page)은 열 래퍼(data-page-base)가 page-base.css에서 --action에 건다. */
+  --action: var(--base-neutral-900);
+  --action-foreground: var(--snow);
+  --action-on-page: var(--snow);
+  --action-foreground-on-page: var(--base-neutral-900);
+  --action-on-surface: var(--base-neutral-900);
+  --action-foreground-on-surface: var(--snow);
   --link: var(--base-neutral-900);              /* 본문 글자와 같은 검정. 색만으로 링크를 구분하지 않는다 */
   --snow: var(--base-snow);                     /* 반전 면(--background-inverse) 위 글자 */
   --muted-on-inverse: color-mix(in srgb, var(--snow) 70%, transparent); /* 반전 면 위 보조 글자. --background-inverse 위 약 8.9:1(계산값, 티켓 20261106_2003) */
