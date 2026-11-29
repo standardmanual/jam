@@ -117,21 +117,29 @@ describe('SlotGrid — 칸 알약(교체)의 색은 tone으로 갈린다 (티켓
       />,
     )
 
-  it('«교체»는 accent 면이다', () => {
+  it('«교체»는 흰 알약 + 검정 글자다 (티켓 20261129_1645)', () => {
     const html = allPills()
 
     for (const label of ['교체']) {
       const pill = pillOf(html, label)
-      expect(pill, label).toContain('bg-action')
-      expect(pill, label).toContain('text-action-foreground')
+      expect(pill, label).toContain('bg-snow')
+      expect(pill, label).toContain('text-foreground')
+      // 티켓 안쪽 구간이 글자를 잉크색으로 덮으므로 검정 면(bg-action)을 쓰지 않는다 — 검정 면 위 검정 글자가 되어 안 보였다
+      expect(pill, label).not.toContain('bg-action')
       expect(pill, label).not.toContain('bg-default')
     }
+  })
+
+  it('«교체» 알약은 flex justify-center 줄 안에서 가운데에 선다', () => {
+    const html = allPills()
+
+    expect(html).toMatch(/<div class="flex justify-center"><button[^>]*>교체<\/button><\/div>/)
   })
 
   it('«교체» 알약은 같은 모양 클래스를 쓰고 SlotGrid에 손으로 쓴 알약 클래스가 남지 않는다', () => {
     const html = allPills()
 
-    const shape = 'block mx-auto'
+    const shape = 'rounded-full'
     for (const label of ['교체']) expect(pillOf(html, label), label).toContain(shape)
     expect(readFileSync(new URL('../SlotGrid.tsx', import.meta.url), 'utf-8')).not.toContain('rounded-full')
   })
