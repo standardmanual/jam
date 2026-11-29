@@ -170,19 +170,26 @@ export async function deductPointsByAdmin(
   return result
 }
 
+/** 활동 결산의 포인트 꼬리로 보내는 적립 reason. 운영진 지급(`admin_grant`)은 #44가 따로 있다. */
+const POINT_RECAP_REASONS: ReadonlySet<PointReason> = new Set<PointReason>([
+  'badge_point_reward',
+  'mission_point_reward',
+  'combine_fail_reward',
+  'combine_recipe_reward',
+  'item_book_completion_point_reward',
+])
+
 /**
  * 소식 #5(포인트 적립) / #44(운영진 지급·차감) — 티켓 20260824_019
  *
  * 포인트 지급 경로 6곳(배지·드랍·미션·조합·어드민)이 전부 awardPoints()를 지나므로
  * 여기 한 곳에 심으면 호출부를 손대지 않아도 된다.
  *
- * - #5는 `badge_point_reward` 적립 중 **미션 보상 경유가 아닌 것**만 대상이다(PRD §3 ①).
- *   `grantMissionRewards()`가 미션 보상 배지의 포인트도 **같은 reason**으로 지급하므로
- *   reason만 보면 미션 완료 1건이 #5와 #22 두 줄로 보인다. #22가 이미 "배지 1개와 500P"로
- *   보상을 전부 서술하므로 미션 경유분은 여기서 제외한다 — 판별은 `sourceMissionId`로 한다.
- *   (제외하지 않으면 #5의 하루 합계 금액 자체가 미션분만큼 부풀려진다)
- * - 미션·믹스 포인트(`mission_point_reward`·`combine_fail_reward`·`combine_recipe_reward`)도
- *   같은 이유로 #5를 만들지 않는다.
+ * - #5(활동 결산의 포인트 꼬리)는 `POINT_RECAP_REASONS`의 양수 적립이 모두 대상이다 —
+ *   배지(미션 경유 포함)·미션·믹스·컬렉션 완성 포인트. 미션 완료 소식(#22)은 R4에 따라
+ *   보상을 문구에 싣지 않으므로 미션 경유분을 빼면 그 포인트는 어느 알림에도 나오지 않는다.
+ *   미션 1건에서 `mission_point_reward`와 `badge_point_reward` 두 지급이 나도 각각 따로 받은
+ *   포인트라 하루 결산에 합산된다(이중 계산이 아니다). `admin_grant`는 #44가 따로 있어 제외한다.
  * - #5는 하루 단위 묶음이라 `amount`를 합산해야 한다 — `sumKeys`로 DB에서 더한다.
  *   (KST 기준. UTC로 두면 KST 09:00에 날짜가 바뀌어 아침·저녁 포인트가 갈라진다)
  * - #44는 되돌릴 수 없는 사건이라 압축하지 않는다(L1). `group_key`는 NULL.
@@ -193,9 +200,7 @@ async function notifyPointChange(
   reason: PointReason,
   options: AwardPointsOptions
 ): Promise<void> {
-  // options.sourceMissionId가 있으면 grantMissionRewards() 경유 = 미션 보상 배지의 포인트다.
-  // 이 지급은 #22(미션 완료 + 보상)가 이미 서술하므로 #5를 만들지 않는다.
-  if (reason === 'badge_point_reward' && amount > 0 && !options.sourceMissionId) {
+  if (amount > 0 && POINT_RECAP_REASONS.has(reason)) {
     // 20260827_014 — 독립 행(#5)을 없애고 ① 활동 결산의 **문장 꼬리**로 흡수한다.
     // "오늘 획득한 배지로 250 포인트를 획득했어요"가 배지 소식과 따로 뜨던 것을
     // "배지 5개와 250 포인트를 획득했어요" 한 줄로 합친다(A2·C3·D1).

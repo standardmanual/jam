@@ -3,13 +3,12 @@
  * 티켓 20260824_019 (3차 — 게이트 리뷰 FAIL 1) → 20260827_014(결산 재편)
  *
  * 검증 대상은 PRD §3 ①이 정한 트리거다:
- *   「`badge_point_reward` 중 **미션 보상 경유가 아닌 것**」
- *
- * `grantMissionRewards()`가 미션 보상 배지의 포인트도 같은 `badge_point_reward` reason으로
- * 지급하므로, reason만으로 판정하면 미션 완료 1건이 소식 두 줄이 된다. 게다가 결산 포인트는
- * 하루 단위 `sumKeys` 합산이라 금액 자체가 부풀려진다.
+ *   「`badge_point_reward`(미션 경유 포함)·`mission_point_reward`·`combine_fail_reward`·
+ *    `combine_recipe_reward`·`item_book_completion_point_reward`의 양수 적립」
  *
  * 20260827_014 — 독립 행 #5(points_earned)는 사라지고 **결산 문장 꼬리**로 흡수됐다.
+ * 20261129_1939 — 미션 완료 소식(#22)이 보상을 말하지 않게 되어(R4) 미션 경유분과
+ * 미션·믹스·컬렉션 완성 포인트도 결산에 합친다. 운영진 지급·차감은 #44 그대로다.
  */
 import { vi, beforeEach } from 'vitest'
 
@@ -45,16 +44,19 @@ beforeEach(() => {
   createNotificationMock.mockResolvedValue(null)
 })
 
-describe('포인트 적립 — 미션 보상 경유분은 제외한다', () => {
-  it('미션 보상 배지의 포인트(sourceMissionId 있음)는 결산에 넣지 않는다', async () => {
+const RECAP_KEY = () => `activity_recap:${kstDateString(new Date())}`
+
+describe('포인트 적립 — 결산 꼬리로 합쳐진다', () => {
+  it('미션 보상 배지의 포인트(sourceMissionId 있음)도 결산에 합쳐진다', async () => {
     await awardPoints(USER, 500, 'badge_point_reward', {
       sourceBadgeId: BADGE,
       sourceMissionId: MISSION,
     })
 
-    // #22(미션 완료)가 이미 그 사건을 말하고, 보상은 착지한 미션 상세에서 본다(R4)
-    expect(notifyCalls().filter((c) => c.type === 'activity_recap')).toHaveLength(0)
-    expect(createNotificationMock).not.toHaveBeenCalled()
+    const calls = notifyCalls()
+    expect(calls).toHaveLength(1)
+    expect(calls[0].type).toBe('activity_recap')
+    expect(calls[0].payload).toEqual({ points: 500 })
   })
 
   it('미션을 거치지 않은 배지 포인트(동기화·드랍)는 결산 꼬리로 들어간다', async () => {
@@ -64,7 +66,7 @@ describe('포인트 적립 — 미션 보상 경유분은 제외한다', () => {
     expect(calls).toHaveLength(1)
     expect(calls[0].type).toBe('activity_recap')
     // 하루 단위 묶음 + points·jam 합산 (KST 기준 키 — recap.ts는 실제 groupKey 빌더를 쓴다). 포인트 쪽 payload는 그대로 `{ points }`다
-    expect(calls[0].groupKey).toBe(`activity_recap:${kstDateString(new Date())}`)
+    expect(calls[0].groupKey).toBe(RECAP_KEY())
     expect(calls[0].sumKeys).toEqual(['points', 'jam'])
     expect(calls[0].payload).toEqual({ points: 250 })
   })
@@ -81,13 +83,36 @@ describe('포인트 적립 — 미션 보상 경유분은 제외한다', () => {
     expect(args.p_source_mission_id).toBe(MISSION)
   })
 
-  it('미션 자체 포인트(mission_point_reward)도 결산에 넣지 않는다', async () => {
-    await awardPoints(USER, 300, 'mission_point_reward', { sourceMissionId: MISSION })
-    expect(createNotificationMock).not.toHaveBeenCalled()
+  it.each([
+    ['mission_point_reward', 300, { sourceMissionId: MISSION }],
+    ['combine_fail_reward', 100, {}],
+    ['combine_recipe_reward', 200, {}],
+    ['item_book_completion_point_reward', 400, {}],
+  ] as const)('%s 적립은 결산 points로 합산된다', async (reason, amount, options) => {
+    await awardPoints(USER, amount, reason, options)
+
+    const calls = notifyCalls()
+    expect(calls).toHaveLength(1)
+    expect(calls[0].type).toBe('activity_recap')
+    expect(calls[0].groupKey).toBe(RECAP_KEY())
+    expect(calls[0].sumKeys).toContain('points')
+    expect(calls[0].payload).toEqual({ points: amount })
   })
 
-  it('조합 보상(combine_fail_reward)도 결산에 넣지 않는다', async () => {
-    await awardPoints(USER, 100, 'combine_fail_reward')
+  it('미션 1건의 두 지급(mission_point_reward + badge_point_reward)은 같은 하루 결산 키로 보낸다', async () => {
+    await awardPoints(USER, 300, 'mission_point_reward', { sourceMissionId: MISSION })
+    await awardPoints(USER, 500, 'badge_point_reward', { sourceBadgeId: BADGE, sourceMissionId: MISSION })
+
+    const calls = notifyCalls()
+    expect(calls).toHaveLength(2)
+    // 같은 groupKey + sumKeys에 points → DB에서 800으로 더해진다
+    expect(calls.map((c) => c.groupKey)).toEqual([RECAP_KEY(), RECAP_KEY()])
+    expect(calls.every((c) => c.sumKeys?.includes('points'))).toBe(true)
+    expect(calls.reduce((sum, c) => sum + (c.payload?.points as number), 0)).toBe(800)
+  })
+
+  it('0원 적립은 결산을 만들지 않는다', async () => {
+    await awardPoints(USER, 0, 'mission_point_reward', { sourceMissionId: MISSION })
     expect(createNotificationMock).not.toHaveBeenCalled()
   })
 })
