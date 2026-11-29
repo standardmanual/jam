@@ -30,6 +30,7 @@ const FOOTER_EXCLUDED_PATHS = ['/drops', '/philosophy']
 
 const FOOTER_LINKS = [
   { href: '/philosophy', label: () => d.common.footerPhilosophy },
+  { href: '/terms', label: () => d.common.footerTerms },
   { href: '/privacy', label: () => d.common.footerPrivacy },
   { href: '/location-terms', label: () => d.common.footerLocationTerms },
   { href: '/probability', label: () => d.common.footerProbability },

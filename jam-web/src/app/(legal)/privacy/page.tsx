@@ -26,11 +26,14 @@ import LegalTopNav from '../LegalTopNav'
 
 const PAGE_TITLE = '개인정보 처리방침'
 
-/** 현행 버전(v1.1) 적용일 — 원고 12항 ①·개정 이력과 같은 값이어야 한다. */
-const EFFECTIVE_DATE = '2026. 10. 1.'
+/** 현행 버전(v1.2) 적용일 — 원고 12항 ①·개정 이력과 같은 값이어야 한다. */
+const EFFECTIVE_DATE = '2026. 11. 30.'
 
-/** 직전 버전(v1.0) 적용일 — 개정 이력 표시용. */
-const PREVIOUS_EFFECTIVE_DATE = '2026. 9. 1.'
+/** v1.1 적용일 — 개정 이력 표시용. */
+const PREVIOUS_EFFECTIVE_DATE = '2026. 10. 1.'
+
+/** v1.0 적용일 — 개정 이력 표시용. */
+const FIRST_EFFECTIVE_DATE = '2026. 9. 1.'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -605,13 +608,22 @@ export default function PrivacyPage() {
             <DefCard
               fields={[
                 {
-                  label: `v1.1 · ${EFFECTIVE_DATE}`,
+                  label: `v1.2 · ${EFFECTIVE_DATE}`,
+                  value:
+                    '회원 탈퇴와 개인정보 삭제를 프로필 설정의 「탈퇴하기」에서 직접 할 수 있도록 안내를 바꾸고, "관심지점(POI)" 용어를 "장소"로 정리',
+                },
+              ]}
+            />
+            <DefCard
+              fields={[
+                {
+                  label: `v1.1 · ${PREVIOUS_EFFECTIVE_DATE}`,
                   value:
                     '개인정보처리자(사업자) 정보와 보호책임자 성명 추가, 위치정보 수집 항목·보관 항목·보유 기간을 실제 처리에 맞게 수정, 구글 애널리틱스 사용 사실과 거부 방법 추가, 더 이상 수집하지 않는 항목(활동 지역·선호 활동 유형) 삭제, 위탁 업무에 역지오코딩·위치 판정 요청 처리 추가',
                 },
               ]}
             />
-            <DefCard fields={[{ label: `v1.0 · ${PREVIOUS_EFFECTIVE_DATE}`, value: '최초 제정' }]} />
+            <DefCard fields={[{ label: `v1.0 · ${FIRST_EFFECTIVE_DATE}`, value: '최초 제정' }]} />
           </div>
         </Section>
       </article>

@@ -405,7 +405,7 @@ describe('읽기 실패 — 소개 문단 + 안내 한 개 + 끝 Note뿐이고 �
       combine_policy: failed,
       ambient_drop_config: { data: null, error: null },
     })
-    const text = textOf(html).replace('2026년 10월 21일', '')
+    const text = textOf(html).replace('2026년 11월 30일', '')
     expect(count(html, 'role="status"')).toBe(5)
     expect(text).not.toContain('%')
     expect(text).not.toContain('÷')

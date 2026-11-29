@@ -24,6 +24,7 @@ describe('Footer 링크', () => {
     const found = links(renderToStaticMarkup(<Footer />))
     expect(found.map((l) => [l.href, l.label])).toEqual([
       ['/philosophy', 'Philosophy'],
+      ['/terms', '이용약관'],
       ['/privacy', '개인정보처리방침'],
       ['/location-terms', '위치기반서비스 이용약관'],
       ['/probability', '확률 안내'],

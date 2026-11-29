@@ -34,6 +34,7 @@ export const ko = {
     authRequired: '로그인이 풀렸어요. 다시 로그인해 주세요.',
     footerSlogan: 'JAM!은 삐끗할 때도 있습니다.\n하지만 곧 바로 잡습니다.',
     footerPhilosophy: 'Philosophy',
+    footerTerms: '이용약관',
     footerPrivacy: '개인정보처리방침',
     footerLocationTerms: '위치기반서비스 이용약관',
     /** 확률 안내 페이지(`/probability`)로 가는 푸터 링크. 페이지 제목·캡슐 시트 링크와 같은 말이다 (티켓 20261021_1250) */
@@ -865,7 +866,11 @@ export const ko = {
     googleLogin: '구글로 시작하기',
     errorFailed: '로그인에 실패했어요. 다시 시도해 주세요.',
     errorGeneric: '오류가 발생했어요. 잠시 후 다시 시도해 주세요.',
-    terms: '계속하면 JAM!의 이용약관 및 개인정보처리방침에 동의하는 것으로 간주돼요.',
+    termsPrefix: '계속하면 JAM!의 ',
+    termsOfService: '이용약관',
+    termsAnd: ' 및 ',
+    termsPrivacy: '개인정보처리방침',
+    termsSuffix: '에 동의하는 것으로 간주돼요.',
     devLogin: '테스트 로그인 (개발 전용)',
     /** `/api/strava/sync` 수동 동기화 500 오류 (ADR 0001 — API route가 직접 참조).
      *  §4.1 [현상]→[원인]→[해결책] 3단계로 교정 (티켓 20260916_0917).

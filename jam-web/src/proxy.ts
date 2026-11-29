@@ -54,6 +54,7 @@ export async function proxy(request: NextRequest) {
   // 닿지 못하고 307로 리다이렉트된다 — cron이 조용히 실행되지 않는다(20260825_003).
   // 보안이 약해지는 게 아니라, 인증 주체가 미들웨어가 아니라 라우트라는 뜻이다.
   //
+  // '/terms'(서비스 이용약관, 티켓 20261130_0018)도 같은 `(legal)` 그룹이라 공개한다.
   // '/privacy'·'/location-terms'는 법정 공개 문서라 로그인 전에도 읽을 수 있어야 한다
   // (개인정보 보호법 제30조제2항, 티켓 20260929_1400). 두 페이지는 인증 호출이 없는 `(legal)` 그룹이다.
   // '/probability'(확률 안내)도 같은 `(legal)` 그룹이고 로그인하지 않은 사람도 읽을 수 있어야 해서 공개한다
@@ -65,6 +66,7 @@ export async function proxy(request: NextRequest) {
     '/api/dev-login',
     '/spike',
     '/api/cron',
+    '/terms',
     '/privacy',
     '/location-terms',
     '/probability',

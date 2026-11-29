@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Suspense } from 'react'
+import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import InlineNotice from '@/components/ui/InlineNotice'
 import { WITHDRAWN_QUERY_KEY } from '@/lib/account/withdraw-contract'
@@ -86,7 +87,15 @@ function LoginContent() {
       </div>
 
       <p className="mt-6 text-snow text-xs text-center">
-        {d.auth.terms}
+        {d.auth.termsPrefix}
+        <Link href="/terms" className="underline underline-offset-2 active:opacity-60 py-1">
+          {d.auth.termsOfService}
+        </Link>
+        {d.auth.termsAnd}
+        <Link href="/privacy" className="underline underline-offset-2 active:opacity-60 py-1">
+          {d.auth.termsPrivacy}
+        </Link>
+        {d.auth.termsSuffix}
       </p>
     </main>
   )

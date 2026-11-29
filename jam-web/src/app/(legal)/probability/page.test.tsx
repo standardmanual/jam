@@ -197,13 +197,13 @@ describe('정상 — 구성과 값', () => {
     expect(text).not.toContain('처음 뽑는 등급')
   })
 
-  it('이력이 없으면 바뀐 날짜 표에 «처음 열었어요» 한 줄만 있고 안내 문구는 없다(임시값: 출시 전에 사용자가 확정)', async () => {
+  it('이력이 없으면 바뀐 날짜 표에 «처음 열었어요» 한 줄만 있고 안내 문구는 없다(2026-11-30 사용자 확정값)', async () => {
     const section = sectionOf(await render(), '바뀐 날짜')
     const text = textOf(section)
     expect(text).toContain('확률 안내에 적힌 값을 바꾸면 바뀐 날짜와 내용을 여기에 적어요.')
-    expect(text).toContain('2026년 10월 21일확률 안내를 처음 열었어요')
-    // 날짜가 띄어쓰기에서 «10월 / 21일»로 갈라지지 않게 라벨 칸의 줄바꿈을 막는다
-    expect(section).toMatch(/<th[^>]*whitespace-nowrap[^>]*>2026년 10월 21일/)
+    expect(text).toContain('2026년 11월 30일확률 안내를 처음 열었어요')
+    // 날짜가 띄어쓰기에서 «11월 / 30일»로 갈라지지 않게 라벨 칸의 줄바꿈을 막는다
+    expect(section).toMatch(/<th[^>]*whitespace-nowrap[^>]*>2026년 11월 30일/)
     expect(count(section, '<tr')).toBe(1)
     expect(section).not.toContain('role="status"')
   })
@@ -239,7 +239,7 @@ describe('바뀐 날짜 — 변경 이력에서 읽는다', () => {
     expect(text).toContain(
       '2026년 10월 23일동기화 Common 확률을 84%에서 83%로, 동기화 Rare 확률을 12%에서 13%로 바꿨어요' +
         '2026년 10월 22일이전 JAM 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요' +
-        '2026년 10월 21일확률 안내를 처음 열었어요'
+        '2026년 11월 30일확률 안내를 처음 열었어요'
     )
     expect(count(section, '<tr')).toBe(3)
     // 읽기에 성공했으므로 실패 안내가 없다
@@ -249,7 +249,7 @@ describe('바뀐 날짜 — 변경 이력에서 읽는다', () => {
   it('날짜 칸은 줄바꿈이 없고, 문장 칸은 줄바꿈을 허용한다(표 모양은 그대로)', async () => {
     const section = sectionOf(await render({ ...ALL_OK, [CHANGES_TABLE]: ok(HISTORY) }), '바뀐 날짜')
     const heads = [...section.matchAll(/<th[^>]*>([^<]*)<\/th>/g)]
-    expect(heads.map((m) => m[1])).toEqual(['2026년 10월 23일', '2026년 10월 22일', '2026년 10월 21일'])
+    expect(heads.map((m) => m[1])).toEqual(['2026년 10월 23일', '2026년 10월 22일', '2026년 11월 30일'])
     for (const head of section.match(/<th[^>]*>/g) ?? []) expect(head).toContain('whitespace-nowrap')
     for (const cell of section.match(/<td[^>]*>/g) ?? []) {
       expect(cell).not.toContain('whitespace-nowrap')
@@ -473,7 +473,7 @@ describe('읽기 실패 — 해당 섹션만 안내로 바뀌고 숫자가 없�
       const section = sectionOf(html, '바뀐 날짜')
       expect(count(html, 'role="status"')).toBe(1)
       expect(count(section, '<tr')).toBe(1)
-      expect(textOf(section)).toContain('2026년 10월 21일확률 안내를 처음 열었어요')
+      expect(textOf(section)).toContain('2026년 11월 30일확률 안내를 처음 열었어요')
       // 안내는 표 아래에 있고, 머리 문장은 그대로다
       expect(section.indexOf('<div role="status"')).toBeGreaterThan(section.indexOf('</table>'))
       expect(textOf(section.slice(section.indexOf('<div role="status"')))).toBe(UNAVAILABLE)
@@ -490,7 +490,7 @@ describe('읽기 실패 — 해당 섹션만 안내로 바뀌고 숫자가 없�
     // 정책 쪽 3곳(동기화·챕터 오름 보상·보정 장치)에 변경 이력 1곳을 더한 4곳이다
     expect(count(html, 'role="status"')).toBe(4)
     expect(count(sectionOf(html, '바뀐 날짜'), 'role="status"')).toBe(1)
-    expect(textOf(sectionOf(html, '바뀐 날짜'))).toContain('2026년 10월 21일확률 안내를 처음 열었어요')
+    expect(textOf(sectionOf(html, '바뀐 날짜'))).toContain('2026년 11월 30일확률 안내를 처음 열었어요')
   })
 
   it('설정 표를 모두 못 읽으면 값 칸이 하나도 없다(퍼센트·나눗셈 기호 없음, 날짜 외 숫자 없음)', async () => {
@@ -501,7 +501,7 @@ describe('읽기 실패 — 해당 섹션만 안내로 바뀌고 숫자가 없�
       combine_policy: failed,
       ambient_drop_config: { data: null, error: null },
     })
-    const text = textOf(html).replace('2026년 10월 21일', '')
+    const text = textOf(html).replace('2026년 11월 30일', '')
     expect(count(html, 'role="status"')).toBe(5)
     expect(text).not.toContain('%')
     expect(text).not.toContain('÷')

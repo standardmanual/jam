@@ -20,8 +20,11 @@ import LegalTopNav from '../LegalTopNav'
 
 const PAGE_TITLE = '위치기반서비스 이용약관'
 
-/** 부칙 시행일 — 원고 표기 형식(`2026년 10월 1일`)을 그대로 쓴다. */
+/** 부칙 시행일 — 원고 표기 형식(`2026년 10월 1일`)을 그대로 쓴다. 최초 시행일이다. */
 const EFFECTIVE_DATE = '2026년 10월 1일'
+
+/** 두 번째 부칙 시행일(티켓 20261130_0018, 서비스 이용약관 게시와 같은 날) — 같은 표기 형식. */
+const SECOND_EFFECTIVE_DATE = '2026년 11월 30일'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -483,8 +486,12 @@ export default function LocationTermsPage() {
           </P>
         </Section>
 
-        <Section title="부칙">
+        <Section title={`부칙 (${EFFECTIVE_DATE})`}>
           <P>제1조 (시행일) 이 약관은 {EFFECTIVE_DATE}부터 시행합니다.</P>
+        </Section>
+
+        <Section title={`부칙 (${SECOND_EFFECTIVE_DATE})`}>
+          <P>제1조 (시행일) 이 약관은 {SECOND_EFFECTIVE_DATE}부터 시행합니다.</P>
         </Section>
       </article>
     </div>
