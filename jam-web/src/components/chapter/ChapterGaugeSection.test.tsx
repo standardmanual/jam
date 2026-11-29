@@ -36,7 +36,7 @@ function chapterOf(over: Partial<Extract<MyChapterResult, { ok: true }>> = {}): 
 describe('ChapterGaugeSection — 카드', () => {
   const html = renderToStaticMarkup(<ChapterGaugeSection chapter={chapterOf()} blocked={null} />)
 
-  it('서버 렌더 결과에 트라이브 이름·CHAPTER·번호·모은 잼·필요 잼이 들어 있다', () => {
+  it('서버 렌더 결과에 트라이브 이름·CHAPTER·번호·모은 JAM·필요 JAM이 들어 있다', () => {
     const text = textOf(html)
     expect(text).toContain('새벽 러너')
     expect(text).toContain('CHAPTER')
@@ -45,9 +45,9 @@ describe('ChapterGaugeSection — 카드', () => {
     expect(text).toContain('1,260')
   })
 
-  it('접근성 라벨은 챕터 번호·트라이브와 트랙의 잼 수치를 읽어 준다', () => {
+  it('접근성 라벨은 챕터 번호·트라이브와 트랙의 JAM 수치를 읽어 준다', () => {
     expect(html).toContain('aria-label="챕터 3, 새벽 러너"')
-    expect(html).toContain('aria-label="다음 챕터까지 잼 1,234 / 1,260"')
+    expect(html).toContain('aria-label="다음 챕터까지 JAM 1,234 / 1,260"')
   })
 
   it('카드 루트에 relative만 있고 z-index가 없으며 막힘 카드는 없다', () => {
@@ -68,10 +68,10 @@ describe('ChapterGaugeSection — 카드', () => {
 
   it('값이 0이어도 카드를 그리고 «0»이 있다', () => {
     const zero = renderToStaticMarkup(<ChapterGaugeSection chapter={chapterOf({ chapterJam: 0 })} blocked={null} />)
-    expect(zero).toContain('다음 챕터까지 잼 0 / 1,260')
+    expect(zero).toContain('다음 챕터까지 JAM 0 / 1,260')
   })
 
-  it('마지막 챕터는 필요 잼 숫자가 없고 트랙 라벨에 필요량이 없다', () => {
+  it('마지막 챕터는 필요 JAM 숫자가 없고 트랙 라벨에 필요량이 없다', () => {
     const last = renderToStaticMarkup(
       <ChapterGaugeSection
         chapter={chapterOf({ chapterNo: 10, chapterJam: 5000, requiredJam: null, nextChapterNo: null, isLastChapter: true, progress: null })}
@@ -79,7 +79,7 @@ describe('ChapterGaugeSection — 카드', () => {
       />,
     )
     expect(last).not.toContain('data-chapter-required')
-    expect(last).toContain('aria-label="잼 5,000"')
+    expect(last).toContain('aria-label="JAM 5,000"')
     expect(last).not.toContain(' / ')
   })
 })

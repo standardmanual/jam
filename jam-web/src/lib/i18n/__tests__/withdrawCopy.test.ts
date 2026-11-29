@@ -97,12 +97,12 @@ describe('탈퇴 문구 — 확정안과 같다', () => {
     expect(d.profileEdit.withdrawButton).toBe('탈퇴하기')
   })
 
-  it('행 라벨 다섯 개는 순서대로 액티비티 배지·체크인 배지·아이템 배지·잼·포인트다', () => {
+  it('행 라벨 다섯 개는 순서대로 액티비티 배지·체크인 배지·아이템 배지·JAM·포인트다', () => {
     expect([sheet.rowActivityBadges, sheet.rowCheckinBadges, sheet.rowItemBadges, sheet.rowJam, sheet.rowPoints]).toEqual([
       '액티비티 배지',
       '체크인 배지',
       '아이템 배지',
-      '잼',
+      'JAM',
       '포인트',
     ])
   })
@@ -113,7 +113,7 @@ describe('탈퇴 문구 — 확정안과 같다', () => {
   })
 
   it('요약을 읽지 못했을 때 문장은 다섯 항목과 Strava 동기화를 모두 말한다', () => {
-    for (const word of ['액티비티 배지', '체크인 배지', '아이템 배지', '잼', '포인트', 'Strava 동기화']) {
+    for (const word of ['액티비티 배지', '체크인 배지', '아이템 배지', 'JAM', '포인트', 'Strava 동기화']) {
       expect(sheet.removedFallback, word).toContain(word)
     }
   })

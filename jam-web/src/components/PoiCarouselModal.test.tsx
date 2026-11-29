@@ -206,7 +206,7 @@ describe('잠긴 개체 드랍 확인 단계 (티켓 20261028_1741 2회)', () =>
     const html = renderConfirm(true)
     expect(dropButtonDisabled(html)).toBe(false)
     expect(html).not.toContain('role="status"')
-    expect(html).not.toContain('채운 잼')
+    expect(html).not.toContain('채운 JAM')
     expect(html).not.toContain('사라져요')
     expect(html).not.toContain('다시 확인')
     expect(html).not.toContain('잼')

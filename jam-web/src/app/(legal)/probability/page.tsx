@@ -303,7 +303,7 @@ function ChangeLogSection({ changeLog }: { changeLog: DisclosureResult<Disclosur
   const rows = changeLog.ok ? [...changeLog.data, FIRST_OPENED_ROW] : [FIRST_OPENED_ROW]
   return (
     <Section title="바뀐 날짜">
-      <P>확률 안내에 적힌 값을 바꾸면 바뀐 날짜와 내용을 여기에 적어요. «이전 잼 보상»은 잼을 모아 받던 지난 보상이에요.</P>
+      <P>확률 안내에 적힌 값을 바꾸면 바뀐 날짜와 내용을 여기에 적어요. «이전 JAM 보상»은 JAM을 모아 받던 지난 보상이에요.</P>
       <ProbabilityTable caption="확률 안내가 바뀐 날짜와 내용" rows={rows} nowrapLabel />
       {!changeLog.ok && <Unavailable />}
     </Section>
@@ -323,7 +323,7 @@ export default async function ProbabilityPage() {
           <P>
             JAM!에서 확률로 정해지는 것과 그 확률을 모두 적었어요. 표의 값은 지금 서비스가 쓰는 값이고, 보정 장치는 표 아래에 따로 적었어요.
           </P>
-          <P>JAM!에는 유료 결제가 없어요. 잼과 포인트는 돈으로 팔지 않아요.</P>
+          <P>JAM!에는 유료 결제가 없어요. JAM과 포인트는 돈으로 팔지 않아요.</P>
         </div>
 
         <SyncSection policy={policy} />

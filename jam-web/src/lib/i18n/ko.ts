@@ -96,12 +96,12 @@ export const ko = {
     rowActivityBadges: '액티비티 배지',
     rowCheckinBadges: '체크인 배지',
     rowItemBadges: '아이템 배지',
-    rowJam: '잼',
+    rowJam: 'JAM',
     rowPoints: '포인트',
     /** Strava 동기화가 연결돼 있을 때만 */
     stravaSync: 'Strava 동기화도 함께 끊겨요.',
     /** 요약을 읽지 못했을 때 행 다섯 줄과 위 문장 대신 보이는 한 문장. 오류 문구가 아니라 사실만 말한다 */
-    removedFallback: '액티비티 배지, 체크인 배지, 아이템 배지, 잼, 포인트가 지워지고 Strava 동기화도 끊겨요.',
+    removedFallback: '액티비티 배지, 체크인 배지, 아이템 배지, JAM, 포인트가 지워지고 Strava 동기화도 끊겨요.',
     keptLabel: '남는 것',
     keptRecords:
       '체크인, 드랍, 픽업 같은 장소 기록은 법에 따라 {confirmMonths}개월, 부정 이용 탐지 기록은 {abuseMonths}개월 동안 따로 보관하고 기간이 지나면 지워요.',
@@ -263,7 +263,7 @@ export const ko = {
     syncButton: '동기화',
     syncDone: '동기화 완료',
     /** 이번 동기화로 받은 잼의 합계 한 줄(티켓 20261025_2050). `{n}`은 toLocaleString('ko-KR') 문자열. 합계가 0이면 이 줄을 그리지 않는다 */
-    syncJamEarned: '이번에 잼 {n}만큼 받았어요',
+    syncJamEarned: '이번에 JAM {n}만큼 받았어요',
     syncFailed: 'Strava 동기화에 실패했어요. 잠시 후 다시 시도해 주세요.',
 
     // 유저 검색
@@ -344,7 +344,7 @@ export const ko = {
   /**
    * 홈 챕터 게이지 카드 문구 — 티켓 20261127_1735 (C5b, 채원 사전 판정 2026-11-28).
    * 정본 `ui/ChapterGaugeCard`는 문장을 만들지 않아서 라벨과 접근성 문구를 호출부(`ChapterGaugeSection`)가 여기서 넘긴다.
-   * 카드에는 모은 잼과 필요한 잼 숫자가 보이므로 접근성 라벨도 같은 수치를 읽어 준다. 용어는 «챕터»·«잼»이다(UX Writing 가이드 1.3절).
+   * 카드에는 모은 잼과 필요한 잼 숫자가 보이므로 접근성 라벨도 같은 수치를 읽어 준다. 용어는 «챕터»·«JAM»이다(UX Writing 가이드 1.3절).
    */
   chapterGauge: {
     /** 챕터 번호 위의 영문 라벨. 영문 유지는 Q-k 확정이며 스크린리더에는 장식이라 카드 접근성 이름에 넣지 않는다 */
@@ -353,8 +353,8 @@ export const ko = {
     ariaLabel: '챕터 {chapterNo}, {tribeName}',
     ariaLabelNoTribe: '챕터 {chapterNo}',
     /** 트랙(img)의 접근성 이름. 마지막 챕터는 필요한 잼이 없어 `trackAriaLabelLast`를 쓴다 */
-    trackAriaLabel: '다음 챕터까지 잼 {filled} / {required}',
-    trackAriaLabelLast: '잼 {filled}',
+    trackAriaLabel: '다음 챕터까지 JAM {filled} / {required}',
+    trackAriaLabelLast: 'JAM {filled}',
     /** 불러오기에 실패했을 때 카드 자리에 놓이는 블록의 문구와 버튼 */
     loadFailed: '챕터를 불러오지 못했어요',
     retry: '다시 시도',
@@ -522,7 +522,7 @@ export const ko = {
     expiringSoonBody: '7일 이내에 이 아이템이 만료돼요',
 
     /** 획득 경로 문구(2026-11-09) — 잠긴 아이템 배지 상세의 «획득 경로» 줄이 쓴다. «무엇을 하다가 어떻게 받았는가»가 읽히게 맥락과 행위를 함께 적는다 */
-    obtainByCapsule: '이전 잼 보상',
+    obtainByCapsule: '이전 JAM 보상',
     obtainByChapterReward: '챕터 오름 보상',
     obtainByDrop: '활동 동기화 드랍',
     obtainByDropEvent: '이벤트 드랍',
@@ -955,7 +955,7 @@ export const ko = {
     seenFailed: '캡슐 결과를 확인한 것으로 남기지 못했어요. 다음에 다시 보일 수 있어요.',
     /**
      * 캡슐 화면 문구 — 티켓 20261018_0054 1회 (채원 판정 2026-10-18). 투데이와 내 프로필의 알약, 알약을 누르면 뜨는 시트다.
-     * 고정 용어는 «채우기»·«열기»·«잼»이고, 받침이 갈리는 조사는 «잼 {n}만큼»처럼 «만큼»으로 피한다.
+     * 고정 용어는 «채우기»·«열기»·«JAM»이고, 받침이 갈리는 조사는 «JAM {n}만큼»처럼 «만큼»으로 피한다.
      * 게이지에는 숫자와 퍼센트를 쓰지 않는다(운영 로직 4.3절). 다시 열기를 부추기는 말과 낮은 등급을 낮추어 보는 말은 쓰지 않는다.
      */
     title: '캡슐',
@@ -972,7 +972,7 @@ export const ko = {
     widget: {
       /** 게이지(`role="img"`)의 스크린리더 이름 — 숫자 없이 상태만 알린다. 채우는 중은 `aria.filling`을 쓴다 */
       gaugeAria: {
-        blocked: '캡슐, 얻은 아이템 배지를 넣지 못해 잼을 얻을 수 없어요',
+        blocked: '캡슐, 얻은 아이템 배지를 넣지 못해 JAM을 얻을 수 없어요',
       },
       /** 안내 영역 문구. 서버가 정한 `notice` 값으로 고른다. 안내 종류는 «막힘» 한 가지다(티켓 20261105_0104). 홈은 배너가 자세히 알려서 이 한 줄만 둔다 */
       notice: {
@@ -1000,7 +1000,7 @@ export const ko = {
    * 현상, 원인, 해결책 순(§4.1). 홈 막힘 카드(`d.chapterGauge.blocked`)와 같은 톤으로 고쳤다(티켓 20261105_0104, 윈터 확인).
    */
   capsuleReceiveBlock: {
-    syncBlocked: '잼 모으기가 잠시 멈췄어요. 인벤토리를 정리하면 다시 동기화할 수 있어요.',
+    syncBlocked: 'JAM 모으기가 잠시 멈췄어요. 인벤토리를 정리하면 다시 동기화할 수 있어요.',
   },
 
   /**
@@ -1176,7 +1176,7 @@ export const ko = {
       label: 'Strava 동기화',
       connected: '동기화하고 있어요',
       disconnectedError: '동기화가 끊겼어요. 비밀번호를 바꿨거나 동기화 권한이 해제됐을 수 있어요.',
-      disconnectedByUser: '동기화를 끊었어요. 지금까지의 기록, 배지, 잼, 포인트는 그대로 남아 있어요.',
+      disconnectedByUser: '동기화를 끊었어요. 지금까지의 기록, 배지, JAM, 포인트는 그대로 남아 있어요.',
       disconnectButton: '동기화 끊기',
       reconnectButton: 'Strava 다시 동기화하기',
     },
@@ -1696,9 +1696,9 @@ export const ko = {
      * 어드민이 트라이브를 바꿨을 때(티켓 20261021_1247, 운영 로직 2.4절). 사유는 싣지 않는다. 받침이 갈리는 조사를 피해 «{이름} 소속» 꼴로 쓴다.
      * 이미 번 것은 그대로라는 안심 문장을 함께 둔다(바뀐 뒤 참가가 취소된 미션은 따로 오는 `msgMissionParticipationCancelled`가 알린다). 착지는 내 프로필이다
      */
-    msgTribeChanged: '트라이브가 바뀌었어요. 이제 {tribeName} 소속이에요. 이미 가진 배지와 잼, 챕터는 그대로예요',
+    msgTribeChanged: '트라이브가 바뀌었어요. 이제 {tribeName} 소속이에요. 이미 가진 배지와 JAM, 챕터는 그대로예요',
     /** payload의 트라이브 이름이 비었거나 손상됐을 때 — 「이제  소속이에요」 같은 문장을 만들지 않는다 */
-    msgTribeChangedNoName: '트라이브가 바뀌었어요. 이미 가진 배지와 잼, 챕터는 그대로예요',
+    msgTribeChangedNoName: '트라이브가 바뀌었어요. 이미 가진 배지와 JAM, 챕터는 그대로예요',
     /**
      * 이용 정지가 걸렸을 때(티켓 20261021_1249 6-3 5회, 운영 로직 15.4절 «차분 · 공감»). 사유·어드민·상담 메모는 소식에 싣지 않는다.
      * 사유와 정지일과 문의 버튼은 홈 정지 안내 배너(`d.suspension.banner*`)에 있어서 착지가 홈이다. «해제»는 `d.suspension` 12곳과 맞춘다
@@ -1718,7 +1718,7 @@ export const ko = {
      * 행과 enum 값은 그대로 두고 문구만 «캡슐»·«받기 버튼»·퍼센트 없이 그때 있었던 일을 사실로만 적는다(차분 · 사실, 서두르게 하는 말 금지). 착지는 홈이다.
      */
     msgPastRewardHeld: '인벤토리 빈칸이 모자라 받지 못한 보상이 1개 있었어요',
-    msgPastJamBlocked: '인벤토리 빈칸이 모자라 받지 못한 보상이 2개 있었어요. 그때 들어온 잼은 모이지 않았어요',
+    msgPastJamBlocked: '인벤토리 빈칸이 모자라 받지 못한 보상이 2개 있었어요. 그때 들어온 JAM은 모이지 않았어요',
 
     // ── ⑤ 소셜 — 나에게 ──
     /** R14 — 내 알림함이라 대상은 나로 확정돼 있다. 「시현님을」을 부르지 않는다 */

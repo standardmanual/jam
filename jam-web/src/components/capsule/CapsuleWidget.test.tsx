@@ -56,11 +56,11 @@ describe('서버 초기값이 있을 때', () => {
     expect(html).not.toContain('<button')
   })
 
-  it('채운 양 숫자만 있고 퍼센트·CAPSULE 글자·가진 잼 줄이 없다', () => {
+  it('채운 양 숫자만 있고 퍼센트·CAPSULE 글자·가진 JAM 줄이 없다', () => {
     const html = render()
     expect(textOf(html)).toBe('120')
     expect(html).not.toContain('777')
-    expect(html).not.toContain('가진 잼')
+    expect(html).not.toContain('가진 JAM')
   })
 
   it('시트가 없고 위젯은 z-index를 가진 래퍼를 만들지 않는다', () => {
@@ -91,7 +91,7 @@ describe('안내 영역 — 서버가 준 notice로 간결 문구를 고른다(�
     expect(html).toMatch(/data-capsule-number="inside"[\s\S]*캡슐이 가득 찼어요/)
     expect(html).not.toContain('data-capsule-number="outside"')
     expect(html).toContain(`aria-label="${d.capsule.widget.gaugeAria.blocked}"`)
-    expect(d.capsule.widget.gaugeAria.blocked).toBe('캡슐, 얻은 아이템 배지를 넣지 못해 잼을 얻을 수 없어요')
+    expect(d.capsule.widget.gaugeAria.blocked).toBe('캡슐, 얻은 아이템 배지를 넣지 못해 JAM을 얻을 수 없어요')
   })
 
   it('막힘 + blockedCard(홈·프로필): 게이지 아래에 카드 하나가 놓이고 두 줄 안내와 «인벤토리 가기» 버튼 하나만 있다', () => {

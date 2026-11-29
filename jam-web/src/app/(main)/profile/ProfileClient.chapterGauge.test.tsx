@@ -192,7 +192,7 @@ describe('프로필 기본 화면', () => {
 
 /** 가진 잼 줄 삭제 (티켓 20261028_1739 3회) — 새 게이지가 마지막 잼 양을 대신 보이므로 프로필은 잔액 숫자를 그리지 않는다. */
 describe('프로필에는 가진 잼 줄이 없다', () => {
-  const label = '가진 잼'
+  const label = '가진 JAM'
 
   it('내 프로필에서 카드가 있어도 «가진 잼» 줄이 없다', () => {
     expect(render({ chapter: CHAPTER })).not.toContain(label)
