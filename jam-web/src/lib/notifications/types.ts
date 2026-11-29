@@ -106,6 +106,8 @@ export interface NotificationPayloadMap {
     first_badge_id?: string
     /** 포인트는 종류로 세지 않는다. 문장 꼬리에 붙는 부속이다 */
     points?: number
+    /** JAM(챕터 진행값)도 포인트처럼 종류가 아니라 꼬리다. `sumKeys`로 합산한다. 포인트와 별개 재화다(티켓 20261129_1901) */
+    jam?: number
   }
 
   /**

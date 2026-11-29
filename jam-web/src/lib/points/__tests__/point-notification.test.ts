@@ -63,9 +63,9 @@ describe('포인트 적립 — 미션 보상 경유분은 제외한다', () => {
     const calls = notifyCalls()
     expect(calls).toHaveLength(1)
     expect(calls[0].type).toBe('activity_recap')
-    // 하루 단위 묶음 + points 합산 (KST 기준 키 — recap.ts는 실제 groupKey 빌더를 쓴다)
+    // 하루 단위 묶음 + points·jam 합산 (KST 기준 키 — recap.ts는 실제 groupKey 빌더를 쓴다). 포인트 쪽 payload는 그대로 `{ points }`다
     expect(calls[0].groupKey).toBe(`activity_recap:${kstDateString(new Date())}`)
-    expect(calls[0].sumKeys).toEqual(['points'])
+    expect(calls[0].sumKeys).toEqual(['points', 'jam'])
     expect(calls[0].payload).toEqual({ points: 250 })
   })
 

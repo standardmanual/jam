@@ -104,10 +104,12 @@ function lastMeaningfulChar(text: string): string | null {
  *
  * 한글 음절과 숫자만 실제로 판정하고, 그 외(영문·기호)는 **받침 없음**으로 본다.
  * PRD §3의 `'한강 100km'가`가 이 규칙과 일치한다.
+ * 예외로 `JAM`으로 끝나는 글자는 «잼»으로 읽혀 받침이 있다(`120 JAM을`, 티켓 20261129_1901).
  */
 export function hasBatchim(text: string): boolean {
   const ch = lastMeaningfulChar(text)
   if (!ch) return false
+  if (/JAM[\s'"”’)\]}»〉》」』]*$/.test(text)) return true
   if (ch >= '0' && ch <= '9') return DIGIT_HAS_BATCHIM[ch]
   const code = ch.charCodeAt(0)
   if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0
@@ -206,6 +208,19 @@ function points(amount: number): string {
   return t(d.notifications.slotPoints, { amount: Math.abs(amount).toLocaleString('ko-KR') })
 }
 
+/** JAM은 포인트와 별개 재화라 합치지 않고 각자 이름과 숫자로 말한다 */
+function jam(amount: number): string {
+  return t(d.notifications.slotJam, { amount: Math.abs(amount).toLocaleString('ko-KR') })
+}
+
+/** 결산 꼬리의 보상 슬롯 — «50 포인트», «120 JAM», «50 포인트, 120 JAM»(포인트가 앞). 없으면 빈 문자열 */
+function rewardsSlotOf(pointsAmount: number, jamAmount: number): string {
+  const parts: string[] = []
+  if (pointsAmount > 0) parts.push(points(pointsAmount))
+  if (jamAmount > 0) parts.push(jam(jamAmount))
+  return parts.join(', ')
+}
+
 /** 1~3일은 하루·이틀·사흘 (가이드 §3 "사용자가 바로 체감하는 단위") */
 function dayWord(days: number): string {
   if (days === 1) return d.notifications.slotDay1
@@ -282,6 +297,8 @@ export interface RecapContent {
   rare: RankedActivityBadge | null
   firstBadgeId: string
   points: number
+  /** 쌓인 JAM. 포인트와 별개 재화라 따로 센다 */
+  jam: number
   /** 배지 총량 — 체크인·아이템도 모두 배지라 총량이 성립한다(R5) */
   totalBadges: number
   /** 배지 종류 수(활동·체크인·아이템). 2 이상이면 총량으로 말한다 */
@@ -365,6 +382,7 @@ export function recapContent(payload: Record<string, unknown>): RecapContent {
     rare,
     firstBadgeId: str(payload, 'first_badge_id'),
     points: num(payload, 'points'),
+    jam: num(payload, 'jam'),
     totalBadges,
     kinds,
   }
@@ -409,13 +427,13 @@ function withFollowingMore(
  *   3. 희귀 배지 — 강한 신호가 헤드라인 (A3·E1)
  *   4. 1종 — 개체를 이름으로(A) / 대표 + 외 N(B)
  *   5. 2종 이상 — 총량 (C·D)
- * 포인트는 종류로 세지 않고 문장 꼬리로만 붙는다.
+ * 포인트와 JAM은 종류로 세지 않고 문장 꼬리로만 붙는다(쉼표로 나열하며 하나로 합치지 않는다).
  */
 function buildRecapMessage(payload: Record<string, unknown>): NotificationMessage {
   const n = d.notifications
   const c = recapContent(payload)
   const vars: Record<string, string> = {}
-  const pointsSlot = c.points > 0 ? points(c.points) : ''
+  const rewardsSlot = rewardsSlotOf(c.points, c.jam)
 
   // ── 1. 첫 배지 (A8·E3) ──────────────────────────────────────────────────
   if (c.firstBadgeId) {
@@ -426,14 +444,14 @@ function buildRecapMessage(payload: Record<string, unknown>): NotificationMessag
   }
 
   // 보상이 하나도 없으면 문장을 만들 수 없다(F1은 애초에 소식을 만들지 않는다).
-  // 활동 밖 적립만 있는 결산은 포인트만 말한다.
+  // 배지 없이 적립만 있는 결산(활동 밖 포인트, JAM만 쌓인 동기화)은 포인트·JAM만 말한다.
   if (c.totalBadges === 0) {
-    if (c.points <= 0) return { template: n.unknown, vars: {} }
-    return { template: n.recapHeadPointsOnly + n.recapTail, vars: { points: pointsSlot } }
+    if (!rewardsSlot) return { template: n.unknown, vars: {} }
+    return { template: n.recapHeadRewardsOnly + n.recapTail, vars: { rewards: rewardsSlot } }
   }
 
-  const tail = pointsSlot ? n.recapTailPoints : n.recapTail
-  if (pointsSlot) vars.points = pointsSlot
+  const tail = rewardsSlot ? n.recapTailRewards : n.recapTail
+  if (rewardsSlot) vars.rewards = rewardsSlot
 
   // ── 2. 활동 2건 이상 (F2) ───────────────────────────────────────────────
   if (c.activityCount >= 2) {
@@ -452,8 +470,8 @@ function buildRecapMessage(payload: Record<string, unknown>): NotificationMessag
   }
 
   // ── 3.5 잠긴 채 받은 아이템 배지만 (티켓 20261018_0051, 7.3절 가림 원칙) ──────
-  // 이름·그림·등급을 싣지 않는 문장이다. 포인트가 섞이면 이 문형에 꼬리를 붙일 수 없어 아래 총량 문형(5)으로 간다.
-  if (c.kinds === 1 && c.lockedCount > 0 && !pointsSlot) {
+  // 이름·그림·등급을 싣지 않는 문장이다. 포인트나 JAM이 섞이면 이 문형에 꼬리를 붙일 수 없어 아래 총량 문형(5)으로 간다.
+  if (c.kinds === 1 && c.lockedCount > 0 && !rewardsSlot) {
     if (c.lockedCount === 1) return { template: d.lockedItem.notice.one, vars: {} }
     return {
       template: d.lockedItem.notice.many,
@@ -482,9 +500,9 @@ function buildRecapMessage(payload: Record<string, unknown>): NotificationMessag
     const rep = topCheckin(c.checkins)
     const single = rep?.poi_name ?? ''
     // A5 — 반복 획득 1건뿐이면 서술어가 다르다("~에 3번째 체크인 했어요").
-    // 포인트가 섞이면 그 문형에 꼬리를 붙일 수 없어 획득 문형으로 되돌린다
+    // 포인트나 JAM이 섞이면 그 문형에 꼬리를 붙일 수 없어 획득 문형으로 되돌린다
     // (반복 체크인은 새 배지를 발급하지 않아 실제로는 포인트가 붙지 않는다).
-    if (c.checkins.length === 1 && rep && !rep.first && rep.visit > 1 && !pointsSlot) {
+    if (c.checkins.length === 1 && rep && !rep.first && rep.visit > 1 && !rewardsSlot) {
       return {
         template: n.msgRecapCheckinRepeated,
         vars: { poiName: single, visitCount: String(rep.visit) },
@@ -499,8 +517,8 @@ function buildRecapMessage(payload: Record<string, unknown>): NotificationMessag
   // ── 5. 두 종류 이상 — 총량 (C·D) ────────────────────────────────────────
   vars.badgeCount = t(n.slotBadgeCount, { count: c.totalBadges })
   // 배지만 있고 개수가 많으면(3개+) 숫자만으로는 뭘 받았는지 몰라 보러 가게 한다(C1).
-  // 포인트가 섞이면 정보가 둘이라 서술로 충분하다(C3·D1).
-  if (!pointsSlot && c.totalBadges >= 3) {
+  // 포인트나 JAM이 섞이면 정보가 둘이라 서술로 충분하다(C3·D1).
+  if (!rewardsSlot && c.totalBadges >= 3) {
     return { template: n.recapHeadTotalConfirm + n.recapTailConfirm, vars }
   }
   return { template: n.recapHeadTotal + tail, vars }

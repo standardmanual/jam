@@ -18,8 +18,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 const logMock = vi.hoisted(() => vi.fn())
+const recapMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/engine-log', () => ({ logEngineDecision: (...args: unknown[]) => logMock(...args) }))
+vi.mock('@/lib/notifications/recap', () => ({ recordActivityRecap: (...args: unknown[]) => recapMock(...args) }))
 
 import { applyChapterJam, applyDeferredChapterJam } from '../applyJam'
 
@@ -38,7 +40,65 @@ const APPLIED = { ok: true, duplicate: false, applied: 90, promote: false, chapt
 beforeEach(() => {
   logMock.mockReset()
   logMock.mockResolvedValue(undefined)
+  recapMock.mockReset()
+  recapMock.mockResolvedValue(undefined)
   vi.spyOn(console, 'error').mockImplementation(() => {})
+  // 앞선 시험의 호출 기록이 다음 시험의 `not.toHaveBeenCalled`에 섞이지 않게 비운다
+  vi.mocked(console.error).mockClear()
+})
+
+describe('applyChapterJam — 활동 결산 소식 (티켓 20261129_1901)', () => {
+  it('새로 쌓인 양(applied > 0)이면 그 양을 결산 조각 {jam}으로 합친다', async () => {
+    const { client } = fakeClient({ data: APPLIED, error: null })
+
+    await applyChapterJam(client, { userId: USER, amount: 90, eventKey: KEY, promote: true })
+
+    expect(recapMock).toHaveBeenCalledTimes(1)
+    expect(recapMock).toHaveBeenCalledWith(USER, { jam: 90 })
+  })
+
+  it('보낸 양과 달리 쌓인 양(applied)이 다르면 쌓인 양을 합친다', async () => {
+    const { client } = fakeClient({ data: { ...APPLIED, applied: 60 }, error: null })
+
+    await applyChapterJam(client, { userId: USER, amount: 90, eventKey: KEY, promote: true })
+
+    expect(recapMock).toHaveBeenCalledWith(USER, { jam: 60 })
+  })
+
+  it('중복 재전송은 결산을 부르지 않는다 — 같은 이벤트 키는 한 번만 센다', async () => {
+    const { client } = fakeClient({ data: { ok: true, duplicate: true, applied: 0, chapterNo: 2, chapterJam: 190, reachedChapters: [] }, error: null })
+
+    await applyChapterJam(client, { userId: USER, amount: 90, eventKey: KEY, promote: true })
+
+    expect(recapMock).not.toHaveBeenCalled()
+  })
+
+  it.each(['no_chapter', 'user_suspended'] as const)('%s는 결산을 부르지 않는다', async (error) => {
+    const { client } = fakeClient({ data: { ok: false, error }, error: null })
+
+    await applyChapterJam(client, { userId: USER, amount: 90, eventKey: KEY, promote: true })
+
+    expect(recapMock).not.toHaveBeenCalled()
+  })
+
+  it('실패({ok:false})와 쌓인 양 0은 결산을 부르지 않는다', async () => {
+    const failed = fakeClient({ data: null, error: { message: '적립 장애' } })
+    await applyChapterJam(failed.client, { userId: USER, amount: 90, eventKey: KEY, promote: true })
+
+    const zero = fakeClient({ data: { ...APPLIED, applied: 0 }, error: null })
+    await applyChapterJam(zero.client, { userId: USER, amount: 90, eventKey: KEY, promote: true })
+
+    expect(recapMock).not.toHaveBeenCalled()
+  })
+
+  it('결산 기록이 던져도 적립 결과는 그대로다', async () => {
+    recapMock.mockRejectedValue(new Error('소식 장애'))
+    const { client } = fakeClient({ data: APPLIED, error: null })
+
+    const result = await applyChapterJam(client, { userId: USER, amount: 90, eventKey: KEY, promote: true })
+
+    expect(result).toEqual({ ok: true, duplicate: false, skipped: null, applied: 90, chapterNo: 2, chapterJam: 190, reachedChapters: [] })
+  })
 })
 
 describe('applyChapterJam — 적립', () => {

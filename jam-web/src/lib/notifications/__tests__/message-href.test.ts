@@ -87,6 +87,14 @@ describe('조사 — 따옴표를 건너뛰고 실제 글자의 받침을 읽는
   it('영문은 받침 없음으로 본다 — PRD의 `\'한강 100km\'가`와 일치', () => {
     expect(hasBatchim("'한강 100km'")).toBe(false)
   })
+
+  it('JAM으로 끝나는 글자는 «잼»으로 읽혀 받침 있음 — 다른 영문은 그대로 받침 없음', () => {
+    expect(hasBatchim('120 JAM')).toBe(true)
+    expect(hasBatchim('50 포인트, 120 JAM')).toBe(true)
+    expect(hasBatchim('JAM')).toBe(true)
+    expect(hasBatchim('50 포인트')).toBe(false)
+    expect(hasBatchim('100km')).toBe(false)
+  })
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -305,6 +313,86 @@ describe('① 활동 결산 — 사다리 A·B / C·D / E / F2', () => {
 
   it('활동 밖 적립(믹스 위로 포인트 등)만 남으면 포인트만 말한다', () => {
     expect(text(recap({ points: 30 }))).toBe('30 포인트를 획득했어요')
+  })
+
+  describe('JAM 꼬리 (티켓 20261129_1901) — 포인트와 별개 재화라 각자 이름과 숫자로 나열한다', () => {
+    const hanRiver = { activity_ids: [1], activity_badges: [badge('b1', '한강 러너')] }
+
+    it('배지 + JAM — 배지가 앞, JAM 뒤 조사는 «을»', () => {
+      expect(text(recap({ ...hanRiver, jam: 120 }))).toBe('한강 러너 배지와 120 JAM을 획득했어요')
+    })
+
+    it('배지 + 포인트 + JAM — 쉼표로 나열하고 마지막 재화에만 조사를 붙인다', () => {
+      expect(text(recap({ ...hanRiver, points: 50, jam: 120 }))).toBe(
+        '한강 러너 배지와 50 포인트, 120 JAM을 획득했어요'
+      )
+    })
+
+    it('배지 없이 JAM만 — 사용자 예시 그대로', () => {
+      expect(text(recap({ jam: 120 }))).toBe('120 JAM을 획득했어요')
+    })
+
+    it('배지 없이 포인트 + JAM — 포인트가 앞', () => {
+      expect(text(recap({ points: 50, jam: 120 }))).toBe('50 포인트, 120 JAM을 획득했어요')
+    })
+
+    it('JAM 숫자는 쉼표 형식이다', () => {
+      expect(text(recap({ jam: 1240 }))).toBe('1,240 JAM을 획득했어요')
+    })
+
+    it('합계가 0이면 줄을 만들지 않는다 — 문구는 알 수 없음 문구로 떨어진다', () => {
+      expect(text(recap({ jam: 0, points: 0 }))).toBe(text(recap({})))
+      expect(text(recap({ jam: 0, points: 0 }))).not.toContain('JAM')
+    })
+
+    it('JAM이 섞이면 반복 체크인·잠긴 아이템 배지·C1 확인 문형을 쓰지 않는다', () => {
+      const repeated = recap({
+        activity_ids: [1],
+        checkin_badges: [checkin('c1', '남산', false, 3)],
+        jam: 40,
+      })
+      expect(text(repeated)).toBe('남산에서 체크인 배지와 40 JAM을 획득했어요')
+
+      const locked = recap({
+        activity_ids: [1],
+        item_badges: [{ inventory_item_id: 'i1', badge_id: '', name: '', rarity: null, locked: true }],
+        jam: 40,
+      })
+      expect(text(locked)).toContain('40 JAM을 획득했어요')
+
+      const many = recap({
+        activity_ids: [1],
+        activity_badges: [badge('b1', 'A'), badge('b2', 'B')],
+        checkin_badges: [checkin('c1', '남산')],
+        jam: 40,
+      })
+      expect(text(many)).toBe('배지 3개와 40 JAM을 획득했어요')
+    })
+
+    it('JAM 슬롯은 볼드 한 덩어리이고 «을»은 볼드가 아니다', () => {
+      const tokens = notificationTokens(recap({ jam: 120 }))
+      expect(tokens).toEqual([
+        { text: '120 JAM', bold: true },
+        { text: '을', bold: false },
+        { text: ' 획득했어요', bold: false },
+      ])
+    })
+
+    it('착지 — JAM만이면 프로필, 포인트만(배지 없음)이면 /points, 포인트 + JAM이면 프로필', () => {
+      expect(notificationTarget(recap({ jam: 120 })).href).toBe('/시현')
+      expect(notificationTarget(recap({ points: 30 })).href).toBe('/points')
+      expect(notificationTarget(recap({ points: 30, jam: 120 })).href).toBe('/시현')
+    })
+
+    it('착지 — 단건 배지 + JAM은 개체 상세를 유지하고, 한 종류 다수 + JAM은 프로필로 올라간다', () => {
+      expect(notificationTarget(recap({ ...hanRiver, jam: 120 })).href).toBe('/badges/b1')
+      const many = recap({
+        activity_ids: [1],
+        activity_badges: [badge('b1', 'A'), badge('b2', 'B')],
+        jam: 120,
+      })
+      expect(notificationTarget(many).href).toBe('/시현')
+    })
   })
 })
 
