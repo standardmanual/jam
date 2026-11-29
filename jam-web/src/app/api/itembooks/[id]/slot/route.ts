@@ -11,6 +11,7 @@ import { INVENTORY_FULL_CODE } from '@/lib/inventory/locked-item-block'
 import { assertNotSuspended, UserSuspendedError } from '@/lib/suspension/suspension'
 import { USER_SUSPENDED_CODE, type UserSuspendedResponse } from '@/lib/suspension/suspension-contract'
 import { awardSlotCollectionScore, hasLegacyCollectionCompletion } from '@/lib/chapter/collection'
+import { recordSlotCompletionPointRecap, snapshotCompletionPointTxIds } from '@/lib/itembook/slotCompletionPointRecap'
 
 // 티켓 20260830_0057: 장착/해제는 각각 원자적 RPC(slot_item_into_book/
 // unslot_item_from_book, SELECT ... FOR UPDATE 기반) 한 번 호출로 처리한다.
@@ -148,6 +149,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // 등급형은 RPC의 `completed_tier`가 새로 완성한 등급이라 읽을 필요가 없다. 이 읽기가 장착 응답을 막지 않는다(실패해도 null이고 장착은 그대로 진행한다).
   const completedBefore = book.tier_mode ? null : await hasLegacyCollectionCompletion(supabase, user.id, itemBookId)
 
+  // 컬렉션 완성 포인트 결산(티켓 20261129_1939 2차): 장착 DB 함수가 SQL로 직접 지급하는 완성 포인트는 `awardPoints()`를 지나지 않아 알림이 없다.
+  // 이번 장착에서 «새로 생긴» 원장 행만 합치려고 장착 전에 이미 있던 행 id를 읽어 둔다(읽지 못하면 null — 결산에 넣지 않고 장착은 그대로 진행한다).
+  const completionPointTxIdsBefore = await snapshotCompletionPointTxIds(supabase, user.id, itemBookId)
+
   const rpcArgs = {
     p_user_id: user.id,
     p_item_book_id: itemBookId,
@@ -187,11 +192,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // 3) 챕터 점수 «컬렉션 완성»(티켓 20261019_1315 3회, 운영 로직 12.2절)도 같은 자리에서 센다. 등급형은 `completed_tier`, 옛 컬렉션은 장착 전후 완성 기록으로
   //    «이번에 새로 완성했는가»를 가려(`awardSlotCollectionScore`) 새로 완성했을 때만 센다. 원천 id가 (유저, 컬렉션, 등급)이라 같은 완성을 다시 보내거나
   //    등급형으로 바뀐 뒤에도 한 번만 센다. 점수 함수는 던지지 않고, 보상 배지 발급·판정과 서로 영향을 주지 않게 `allSettled`로 함께 돌린다. 점수 실패는 응답을 바꾸지 않는다.
+  // 4) 컬렉션 완성 포인트 결산(티켓 20261129_1939 2차): 이번 장착으로 새로 생긴 `item_book_completion_point_reward` 원장 행의 합을 알림 활동 결산 «포인트» 꼬리로 보낸다.
+  //    등급형은 새로 완성한 등급이 있을 때, 옛 컬렉션은 장착 전에 이미 완성하지 않았을 때만 읽는다. 던지지 않아 응답·지급·다른 후속 작업을 바꾸지 않는다.
   const tierMode = Boolean(book.tier_mode)
   const completedTier = result.completed_tier ?? null
   after(async () => {
     await Promise.allSettled([
       awardSlotCollectionScore(supabase, { userId: user.id, itemBookId, tierMode, completedTier, completedBefore }),
+      recordSlotCompletionPointRecap(supabase, {
+        userId: user.id,
+        itemBookId,
+        before: completionPointTxIdsBefore,
+        couldHavePaid: tierMode ? completedTier !== null : completedBefore !== true,
+      }),
       (async () => {
         if (!tierMode) await runSlotRewardIssue(user.id, itemBookId)
         else if (completedTier) await runSlotRewardIssue(user.id, itemBookId, completedTier)

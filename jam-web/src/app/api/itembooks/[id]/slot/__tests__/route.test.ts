@@ -22,6 +22,8 @@
  *  - 챕터 점수 «컬렉션 완성»(티켓 20261019_1315 3회, 사용자 결정 4): 응답 뒤 `after()`에서 센다. 옛 컬렉션은 장착 전후 완성 기록으로 «이번에 새로 완성했는가»를 가려
  *    common으로 세고(이미 완성한 유저의 재장착은 세지 않음), 등급형은 `completed_tier`로 센다. 등급형으로 바뀐 뒤에도 같은 (kind, 원천 id)라 이중 가산이 없다.
  *    점수 실패는 응답·보상 배지 발급·JAM! 판정을 바꾸지 않는다
+ *  - 컬렉션 완성 포인트 결산(티켓 20261129_1939 2차): 장착 DB 함수가 SQL로 직접 지급한 `item_book_completion_point_reward`는 `awardPoints()`를 지나지 않으므로, 응답 뒤
+ *    `after()`에서 장착 전에 없던 원장 행의 합을 `recordActivityRecap`의 `points`로 보낸다. 지급 없음·미완성·재장착·재시도에서는 부르지 않고, 결산 실패·원장 조회 실패는 응답을 바꾸지 않는다
  *
  * `after()`는 요청 범위 밖에서 부를 수 없다. 콜백을 모아 두었다가 테스트가 「응답이 끝난 뒤」를 직접 흉내 낸다
  * (선례: `src/app/api/drops/__tests__/route.test.ts`).
@@ -64,6 +66,14 @@ const state = vi.hoisted(() => ({
   completionReadError: null as { message: string } | null,
   /** 완성 기록 조회 횟수(등급형은 읽지 않는다) */
   completionReads: 0,
+  /** `point_transactions`에서 (유저, 컬렉션, 완성 포인트 사유)로 읽히는 원장 행 — 티켓 20261129_1939 2차 */
+  pointTxRows: [] as { id: string; amount: number }[],
+  pointTxError: null as { message: string } | null,
+  /** 장착 RPC가 성공하면 이 행들을 원장에 새로 만든다(DB 함수가 완성 포인트를 지급한 경우를 흉내낸다) */
+  payOnSlot: [] as { id: string; amount: number }[],
+  /** 원장 조회에 걸린 필터 `[컬럼, 값]` */
+  pointTxFilters: [] as [string, unknown][],
+  pointTxReads: 0,
 }))
 
 const runJamActionMock = vi.hoisted(() => vi.fn<(userId: string, triggers: readonly string[]) => Promise<void>>())
@@ -76,6 +86,8 @@ const awardScoreMock = vi.hoisted(() =>
 )
 /** 점수를 세지 못한 기록 — `engine_decision_log` 쓰기를 가로챈다 */
 const logMock = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<void>>())
+/** 알림 활동 결산 기록 — 실제 알림 행은 만들지 않고 호출 인자만 본다 */
+const recapMock = vi.hoisted(() => vi.fn<(userId: string, fragment: { points?: number }, options?: unknown) => Promise<void>>())
 const settleMock = vi.hoisted(() => vi.fn<(supabase: unknown, userId: string) => Promise<void>>())
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -89,6 +101,9 @@ vi.mock('@/lib/supabase/server', () => ({
     rpc: async (name: string, args: unknown) => {
       state.rpcCalls.push({ name, args })
       if (name === 'slot_item_into_book' && state.completeOnSlot && state.rpc[name]?.data) state.completionExists = true
+      if ((name === 'slot_item_into_book' || name === 'slot_item_into_book_tiered') && (state.rpc[name]?.data as { ok?: boolean } | null)?.ok) {
+        state.pointTxRows = [...state.pointTxRows, ...state.payOnSlot]
+      }
       return state.rpc[name] ?? { data: null, error: { message: `예상하지 못한 RPC: ${name}` } }
     },
     from: (table: string) => {
@@ -100,6 +115,21 @@ vi.mock('@/lib/supabase/server', () => ({
           maybeSingle: async () => ({ data: state.suspensionError ? null : state.suspension, error: state.suspensionError }),
         }
         return suspensionBuilder
+      }
+      if (table === 'point_transactions') {
+        const pointTxBuilder: Record<string, unknown> = {}
+        pointTxBuilder.select = () => pointTxBuilder
+        pointTxBuilder.eq = (column: string, value: unknown) => {
+          state.pointTxFilters.push([column, value])
+          return pointTxBuilder
+        }
+        pointTxBuilder.then = (onFulfilled: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) => {
+          state.pointTxReads += 1
+          return Promise.resolve(
+            state.pointTxError ? { data: null, error: state.pointTxError } : { data: state.pointTxRows, error: null },
+          ).then(onFulfilled, onRejected)
+        }
+        return pointTxBuilder
       }
       if (table === 'user_item_book_completions') {
         const completionBuilder = {
@@ -148,6 +178,9 @@ vi.mock('@/lib/jam/serviceActivity', () => ({
   awardServiceJam: (supabase: unknown, input: { userId: string; kind: string; sourceId: string }) => awardScoreMock(supabase, input),
 }))
 vi.mock('@/lib/engine-log', () => ({ logEngineDecision: (...args: unknown[]) => logMock(...args) }))
+vi.mock('@/lib/notifications/recap', () => ({
+  recordActivityRecap: (userId: string, fragment: { points?: number }, options?: unknown) => recapMock(userId, fragment, options),
+}))
 vi.mock('@/lib/capsule/settle-pending', () => ({
   settleAfterSlotsFreed: (supabase: unknown, userId: string) => settleMock(supabase, userId),
 }))
@@ -205,6 +238,13 @@ beforeEach(() => {
   state.completeOnSlot = false
   state.completionReadError = null
   state.completionReads = 0
+  state.pointTxRows = []
+  state.pointTxError = null
+  state.payOnSlot = []
+  state.pointTxFilters = []
+  state.pointTxReads = 0
+  recapMock.mockReset()
+  recapMock.mockResolvedValue(undefined)
   callOrder.length = 0
   awardScoreMock.mockReset()
   awardScoreMock.mockResolvedValue({ ok: true, granted: 30, duplicate: false, capped: false })
@@ -1075,5 +1115,163 @@ describe('챕터 점수 «컬렉션 완성» — 등급형(tier_mode 켜짐) (�
     await flushAfter()
     expect(runSlotRewardMock.mock.calls).toEqual([[USER_ID, ITEM_BOOK_ID, 'epic']])
     expect(callOrder).toEqual(['runSlotRewardIssue', 'runJamActionEvaluation'])
+  })
+})
+
+describe('컬렉션 완성 포인트 — 알림 활동 결산 «포인트» 꼬리에 합친다 (티켓 20261129_1939 2차)', () => {
+  const TIER_BOOK = { is_active: true, valid_from: null, valid_until: null, tier_mode: true }
+  const OLD_ROW = { id: 'tx-old', amount: 100 }
+  const NEW_ROW = { id: 'tx-new', amount: 300 }
+
+  function tierResult(completedTier: string | null) {
+    return { data: { ok: true, slot: SLOT, tier: 'rare', completed_tier: completedTier }, error: null }
+  }
+
+  it('옛 컬렉션을 이번 장착으로 완성해 포인트가 지급되면, 응답 뒤에 새로 생긴 원장 행의 합을 결산 points로 보낸다', async () => {
+    state.completeOnSlot = true
+    state.payOnSlot = [NEW_ROW]
+
+    const res = await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+
+    expect(res.status).toBe(201)
+    expect(recapMock).not.toHaveBeenCalled() // 응답을 보내기 전에는 부르지 않는다
+    await flushAfter()
+    expect(recapMock).toHaveBeenCalledTimes(1)
+    expect(recapMock.mock.calls[0][0]).toBe(USER_ID)
+    expect(recapMock.mock.calls[0][1]).toEqual({ points: 300 })
+    // 원장은 (유저, 완성 포인트 사유, 컬렉션)으로만 읽는다
+    expect(state.pointTxFilters).toEqual(
+      expect.arrayContaining([
+        ['user_id', USER_ID],
+        ['reason', 'item_book_completion_point_reward'],
+        ['source_item_book_id', ITEM_BOOK_ID],
+      ]),
+    )
+  })
+
+  it('장착 전에 이미 있던 원장 행(다른 등급·이전 완성)은 합치지 않고 이번에 새로 생긴 행만 합친다', async () => {
+    state.book = TIER_BOOK
+    state.pointTxRows = [OLD_ROW]
+    state.payOnSlot = [NEW_ROW]
+    state.rpc.slot_item_into_book_tiered = tierResult('rare')
+
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    expect(recapMock).toHaveBeenCalledTimes(1)
+    expect(recapMock.mock.calls[0][1]).toEqual({ points: 300 })
+  })
+
+  it('이번 장착으로 완성했어도 지급이 없으면(reward_points 0) 결산을 부르지 않는다', async () => {
+    state.completeOnSlot = true
+    state.pointTxRows = [OLD_ROW]
+
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    expect(recapMock).not.toHaveBeenCalled()
+  })
+
+  it('완성하지 못한 장착(아직 덜 채움)은 결산을 부르지 않는다', async () => {
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    expect(recapMock).not.toHaveBeenCalled()
+  })
+
+  it('이미 완성한 옛 컬렉션을 다시 채우면 장착 뒤 원장을 읽지도 결산을 부르지도 않는다', async () => {
+    state.completionExists = true
+    state.pointTxRows = [OLD_ROW]
+
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    expect(recapMock).not.toHaveBeenCalled()
+    expect(state.pointTxReads).toBe(1) // 장착 전 사전 조회 한 번뿐이다
+  })
+
+  it('등급형은 새로 완성한 등급이 없으면(completed_tier null) 원장을 다시 읽지 않고 결산도 부르지 않는다', async () => {
+    state.book = TIER_BOOK
+    state.pointTxRows = [OLD_ROW]
+    state.rpc.slot_item_into_book_tiered = tierResult(null)
+
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    expect(recapMock).not.toHaveBeenCalled()
+    expect(state.pointTxReads).toBe(1)
+  })
+
+  it('같은 요청을 다시 보내도 같은 행을 두 번 합치지 않는다(이미 원장에 있는 행은 사전 조회에 들어 있다)', async () => {
+    state.book = TIER_BOOK
+    state.payOnSlot = [NEW_ROW]
+    state.rpc.slot_item_into_book_tiered = tierResult('rare')
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    // 재시도 — DB 함수는 새 행을 만들지 않는다(그 등급은 이미 기록됨)
+    state.payOnSlot = []
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    expect(recapMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('장착 RPC가 실패하면 결산을 부르지 않는다', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    state.payOnSlot = [NEW_ROW]
+    state.rpc.slot_item_into_book = { data: { ok: false, error: 'already_slotted' }, error: null }
+    await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    await flushAfter()
+
+    expect(recapMock).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+
+  it('결산 기록이 실패해도 응답·보상 배지 발급·JAM! 판정·챕터 점수는 그대로다', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    recapMock.mockRejectedValue(new Error('알림 장애'))
+    state.completeOnSlot = true
+    state.payOnSlot = [NEW_ROW]
+
+    const res = await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    expect(res.status).toBe(201)
+    await flushAfter()
+
+    expect(recapMock).toHaveBeenCalledTimes(1)
+    expect(awardScoreMock).toHaveBeenCalledTimes(1)
+    expect(callOrder).toEqual(['runSlotRewardIssue', 'runJamActionEvaluation'])
+    consoleError.mockRestore()
+  })
+
+  it('장착 전 원장 사전 조회가 실패하면 장착은 그대로 진행하고 결산에는 넣지 않는다(과다 합산보다 누락이 안전하다)', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    state.pointTxError = { message: '조회 장애' }
+    state.completeOnSlot = true
+    state.payOnSlot = [NEW_ROW]
+
+    const res = await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    expect(res.status).toBe(201)
+    expect(state.rpcCalls.map((c) => c.name)).toEqual(['slot_item_into_book'])
+    await flushAfter()
+
+    expect(recapMock).not.toHaveBeenCalled()
+    expect(awardScoreMock).toHaveBeenCalledTimes(1)
+    consoleError.mockRestore()
+  })
+
+  it('장착 뒤 원장 조회가 실패해도 응답은 그대로이고 다른 후속 작업은 이어진다', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    state.completeOnSlot = true
+    state.payOnSlot = [NEW_ROW]
+
+    const res = await POST(request('POST', { inventory_item_id: 'item-1' }), PARAMS)
+    expect(res.status).toBe(201)
+    state.pointTxError = { message: '조회 장애' } // 응답 뒤(after) 조회부터 실패한다
+    await flushAfter()
+
+    expect(recapMock).not.toHaveBeenCalled()
+    expect(callOrder).toEqual(['runSlotRewardIssue', 'runJamActionEvaluation'])
+    consoleError.mockRestore()
   })
 })
