@@ -36,10 +36,10 @@ import FeedStamp from '../FeedStamp'
  * - 도장은 앵커(이미지 박스·박스·배지 영역)의 `relative` 자식으로 놓는다. 칩 층(`FeedChipPlanLayer`)은 카드 셸의 직계 자식이다. 둘 다 박스를 자르는 마스크 밖의 형제 층이다.
  */
 
-/** 제목 글자 클래스(30/36). 큰 글자 변형은 텍스트 박스가 쓰는 48/1.1이다. */
+/** 제목 글자 클래스(30/36). 큰 글자 변형은 텍스트 박스가 쓰는 48/1.2다(행간은 2026-11-29 사용자 지시로 1.0에서 1.2로 넓혔다, 티켓 20261129_2052). */
 const TITLE_CLASS = 'text-3xl font-black tracking-tight whitespace-pre-line'
 /** 큰 글자 변형(텍스트형). 글자 크기는 제목 길이에 따라 `feedTextBoxTitleSizeClass`가 2~3단계로 고른다(기본 48). */
-const BIG_TITLE_CLASS = 'leading-none font-black tracking-tight whitespace-pre-line text-center'
+const BIG_TITLE_CLASS = 'leading-[1.2] font-black tracking-tight whitespace-pre-line text-center' // ui-allow: 행간 1.2는 사용자 지정값이고 행간 눈금(1.25·1.375)에 없다(티켓 20261129_2052)
 
 /** 카드 면. 최소 높이는 유형별 샘플 높이(`FEED_CARD_MIN_HEIGHT`)이고 내용이 길면 늘어난다. `minHeight`를 생략하면 높이를 `className`이 정한다(텍스트형은 `aspect-square`). `markRoot`가 참이면 카드 루트 표식을 단다(생략하면 마크업이 그대로다). */
 export function FeedCardShell({
