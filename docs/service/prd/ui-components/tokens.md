@@ -35,16 +35,16 @@ code:
 |---|---|---|---|---|---|---|---|---|---|
 | `--base-white` | `#ffffff` | 〃 | — | 0 | 0 | 0 | 0 | 6 | 다른 토큰의 재료로 쓰임 |
 | `--base-snow` | `#fcfcfc` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
-| `--base-black` | `#000000` | 〃 | — | 0 | 0 | 0 | 0 | 8 | 다른 토큰의 재료로 쓰임 |
+| `--base-black` | `#000000` | 〃 | — | 0 | 0 | 0 | 0 | 9 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-50` | `#fafafa` | 〃 | — | 0 | 0 | 0 | 0 | 0 | — |
 | `--base-neutral-100` | `#f5f5f5` | 〃 | — | 0 | 0 | 0 | 0 | 2 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-200` | `#e5e5e5` | 〃 | — | 0 | 0 | 0 | 0 | 7 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-300` | `#d4d4d4` | 〃 | — | 0 | 0 | 0 | 0 | 0 | — |
 | `--base-neutral-400` | `#a3a3a3` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-500` | `#737373` | 〃 | — | 0 | 0 | 0 | 0 | 2 | 다른 토큰의 재료로 쓰임 |
-| `--base-neutral-600` | `#525252` | 〃 | — | 1 | 0 | 0 | 1 | 2 | — |
+| `--base-neutral-600` | `#525252` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
 | `--base-neutral-700` | `#404040` | 〃 | — | 0 | 0 | 0 | 0 | 0 | — |
-| `--base-neutral-800` | `#262626` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
+| `--base-neutral-800` | `#262626` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--base-neutral-900` | `#171717` | 〃 | — | 0 | 0 | 0 | 0 | 9 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-950` | `#0a0a0a` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-danger-red` | `#d61f1f` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
@@ -238,7 +238,7 @@ code:
 | `--capsule-fill` | `var(--base-capsule-orange)` | `#f94c31` | — | 9 | 0 | 0 | 6 | 0 | — |
 | `--capsule-track` | `var(--base-neutral-900)` | `#171717` | — | 8 | 0 | 0 | 3 | 0 | — |
 | `--capsule-ring` | `var(--base-neutral-950)` | `#0a0a0a` | — | 1 | 0 | 0 | 1 | 0 | — |
-| `--chapter-card-bg` | `linear-gradient(180deg, var(--base-neutral-600) 0%, var(--base-neutral-800) 100%)` | `linear-gradient(180deg, #525252 0%, #262626 100%)` | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--chapter-card-bg` | `var(--base-black)` | `#000000` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--map-drop-marker-active` | `var(--jam-green)` | `#59C02B` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--map-label-bg` | `color-mix(in srgb, var(--base-black) 65%, transparent)` | `color-mix(in srgb, #000000 65%, transparent)` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--tabbar-icon` | `var(--base-neutral-900)` | `#171717` | — | 1 | 0 | 0 | 1 | 0 | 덮어쓰기 있음 (@media (prefers-contrast: more) > :root, [data-service-theme]) |

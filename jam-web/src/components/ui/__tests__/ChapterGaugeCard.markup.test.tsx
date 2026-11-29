@@ -146,9 +146,11 @@ describe('DS 값', () => {
       expect(read(`src/components/ui/${f}`), f).not.toMatch(LITERAL)
     }
   })
-  it('카드 면 토큰은 기존 눈금 두 색의 세로 그라디언트다', () => {
+  it('카드 면 토큰은 단색 블랙이고 트랙은 블랙보다 조금 밝은 회색 눈금이다', () => {
     const css = read('design-system/tokens/component.css')
-    expect(css).toContain('--chapter-card-bg: linear-gradient(180deg, var(--base-neutral-600) 0%, var(--base-neutral-800) 100%);')
+    expect(css).toContain('--chapter-card-bg: var(--base-black);')
+    expect(css).not.toMatch(/--chapter-card-bg:[^;]*gradient/)
+    expect(css).toContain('--capsule-track: var(--base-neutral-900);')
     expect(read('src/components/ui/ChapterGaugeCard.tsx')).toContain("background: 'var(--chapter-card-bg)'")
   })
   it('옛 캡슐 코드를 가져오지 않는다', () => {
