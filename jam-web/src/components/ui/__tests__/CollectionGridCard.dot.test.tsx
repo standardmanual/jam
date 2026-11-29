@@ -4,6 +4,8 @@
  *
  * 실행: cd jam-web && npx vitest run src/components/ui/__tests__/CollectionGridCard.dot.test.tsx
  */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import CollectionGridCard from '../CollectionGridCard'
@@ -27,5 +29,22 @@ describe('CollectionGridCard showDot', () => {
 
   it('점의 기준이 되도록 카드 면이 relative다', () => {
     expect(renderToStaticMarkup(<CollectionGridCard {...base} showDot />)).toMatch(/class="relative flex flex-col/)
+  })
+})
+
+describe('레드 닷과 «+» 원 버튼은 같은 판정을 쓴다', () => {
+  const strip = (src: string) => src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  const root = join(__dirname, '..', '..', '..')
+  const grid = strip(readFileSync(join(root, 'app/(main)/collections/[id]/SlotGrid.tsx'), 'utf8'))
+  const list = strip(readFileSync(join(root, 'app/(main)/badges/page.tsx'), 'utf8'))
+
+  it('«+» 버튼은 isSlottableCell(칸)이고 읽기 전용이 아닐 때만 그려진다', () => {
+    expect(grid).toContain('const isSlottable = isSlottableCell(badgeSlot)')
+    expect(grid).toMatch(/\{isSlottable && !readOnly && \(\s*<SlotCircleButton\s+icon="plus"/)
+  })
+
+  it('목록 카드의 점도 같은 isSlottableCell로 정한다(본인 화면이라 읽기 전용이 아니다)', () => {
+    expect(list).toMatch(/\.some\(isSlottableCell\)/)
+    expect(list).toContain('hasSlottable: slottableBookIds.has(book.id)')
   })
 })
