@@ -48,9 +48,9 @@ describe('프로필 편집 — 탈퇴하기 진입', () => {
     expect(entryButton).toContain('whitespace-nowrap')
   })
 
-  it('취소 아래로 16px를 더 띄운다 — 부모 gap-2 위에 mt-4', () => {
+  it('저장 아래로 16px를 더 띄운다 — 부모 gap-2 위에 mt-4 (취소·저장 구획은 mt-auto로 밀지 않는다, 티켓 20261129_1853)', () => {
     expect(entryButton).toContain('mt-4')
-    expect(source).toMatch(/<div className="flex flex-col gap-2 mt-auto">/)
+    expect(source).toMatch(/<div className="flex flex-col gap-2">\s*\{saveError/)
   })
 
   it('누르면 시트가 열리고 시트를 이 화면이 렌더한다', () => {
@@ -59,13 +59,13 @@ describe('프로필 편집 — 탈퇴하기 진입', () => {
     expect(source).toContain('<WithdrawSheet open={withdrawSheetOpen} onClose={() => setWithdrawSheetOpen(false)} />')
   })
 
-  it('순서는 저장 → 취소 → 탈퇴하기다', () => {
+  it('순서는 취소 → 저장 → 탈퇴하기다 (티켓 20261129_1853, 이전에는 저장 → 취소)', () => {
     const save = source.indexOf('{saving ? d.profileEdit.saving : d.profileEdit.saveButton}')
     const cancel = source.indexOf('{d.profileEdit.cancelButton}')
     const withdraw = source.indexOf('{d.profileEdit.withdrawButton}')
-    expect(save).toBeGreaterThan(0)
-    expect(save).toBeLessThan(cancel)
-    expect(cancel).toBeLessThan(withdraw)
+    expect(cancel).toBeGreaterThan(0)
+    expect(cancel).toBeLessThan(save)
+    expect(save).toBeLessThan(withdraw)
   })
 
   it('저장·취소는 한 줄에 반씩 — 저장은 primary, 취소는 secondary Button이다 (티켓 20261112_1626)', () => {

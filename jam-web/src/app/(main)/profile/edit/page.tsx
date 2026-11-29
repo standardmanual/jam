@@ -255,9 +255,12 @@ export default function ProfileEditPage() {
     <div className="min-h-full text-foreground flex flex-col">
       <TopNav title={d.profile.title} />
 
-      <div className="flex-1 flex flex-col px-4 pt-4 pb-6 gap-5">
-        {/* 프로필 사진 */}
-        <div className="flex flex-col items-center gap-4">
+      {/* 간격은 세 층이 눈금(Tailwind 간격 토큰)으로 나뉜다(티켓 20261129_1853, 사용자 지시 2026-11-29):
+          구획 사이 32(gap-8) > 같은 구획 안 입력 묶음 사이 16(gap-4) > 라벨·사진 아래 설명과 그 대상 사이 8(gap-2·mb-2).
+          구획은 ① 프로필 사진 ② 아이디·이름 ③ Strava 동기화 ④ 취소·저장 순이고, 마지막 구획은 화면 아래로 밀지 않고 앞 구획 바로 뒤에 같은 32로 이어진다. */}
+      <div className="flex-1 flex flex-col px-4 pt-4 pb-6 gap-8">
+        {/* ① 프로필 사진 */}
+        <div className="flex flex-col items-center gap-2">
           <AvatarPickButton
             src={avatarUrl}
             alt={d.onboarding.avatarAlt}
@@ -278,11 +281,11 @@ export default function ProfileEditPage() {
           />
         </div>
 
-        {/* 입력 두 칸 묶음 — 입력칸 → 다음 라벨 16 */}
+        {/* ② 입력 두 칸 묶음 — 입력칸 → 다음 라벨 16(gap-4) */}
         <div className="flex flex-col gap-4">
           {/* 아이디 편집 */}
           <div className={`t-input-wrap flex flex-col${hasError ? ' is-error' : ''}`}>
-            <label className="text-base text-muted mb-1">{d.profileEdit.usernameLabel}</label>
+            <label className="text-base text-muted mb-2">{d.profileEdit.usernameLabel}</label>
             <Input
               type="text"
               value={usernameInput}
@@ -304,7 +307,7 @@ export default function ProfileEditPage() {
               }
             />
             {/* 메시지는 항상 마운트한 채 텍스트만 교체한다(빈 문자열 = 숨김, aria-live 영역 유지).
-                상시 자리는 두지 않는다 — 래퍼에 gap을 두면 빈 p도 gap을 차지하므로 라벨 아래 4는 label의 mb-1로 주고,
+                상시 자리는 두지 않는다 — 래퍼에 gap을 두면 빈 p도 gap을 차지하므로 라벨 아래 8은 label의 mb-2로 주고,
                 메시지가 있을 때만 입력칸 아래 4(mt-1)가 생긴다. */}
             <p
               ref={messageRef}
@@ -317,7 +320,7 @@ export default function ProfileEditPage() {
 
           {/* 이름 편집 — DS Input으로 통일(티켓 20261125_1444). */}
           <div className="t-input-wrap flex flex-col">
-            <label className="text-base text-muted mb-1">{d.profileEdit.nameLabel}</label>
+            <label className="text-base text-muted mb-2">{d.profileEdit.nameLabel}</label>
             <Input
               type="text"
               value={nameInput}
@@ -329,7 +332,7 @@ export default function ProfileEditPage() {
           </div>
         </div>
 
-        {/* Strava 동기화 구획 (티켓 20261017_1422) — none이면 그리지 않는다(홈과 상단 메뉴가 이미 CTA를 갖고 있다) */}
+        {/* ③ Strava 동기화 구획 (티켓 20261017_1422) — none이면 그리지 않는다(홈과 상단 메뉴가 이미 CTA를 갖고 있다) */}
         {stravaSection && (
           <StravaSettingsSection
             state={stravaSection.state}
@@ -338,13 +341,21 @@ export default function ProfileEditPage() {
           />
         )}
 
-        {/* 저장 버튼 */}
-        <div className="flex flex-col gap-2 mt-auto">
+        {/* ④ 취소·저장 구획 — 앞 구획 바로 뒤에 놓는다(이전에는 mt-auto로 화면 맨 아래에 붙었다). 왼쪽 취소, 오른쪽 저장 */}
+        <div className="flex flex-col gap-2">
           {saveError && (
             <p className="text-base text-center">{saveError}</p>
           )}
-          {/* 저장·취소는 한 줄에 반씩(361px 폭에서 각 176.5px, 높이 52px). 한 영역에 primary는 저장 하나, 취소는 secondary */}
+          {/* 취소·저장은 한 줄에 반씩(361px 폭에서 각 176.5px, 높이 52px). 한 영역에 primary는 저장 하나, 취소는 secondary */}
           <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => router.back()}
+              className="break-keep wrap-break-word"
+            >
+              {d.profileEdit.cancelButton}
+            </Button>
             <Button
               variant="primary"
               fullWidth
@@ -353,14 +364,6 @@ export default function ProfileEditPage() {
               className="break-keep wrap-break-word"
             >
               {saving ? d.profileEdit.saving : d.profileEdit.saveButton}
-            </Button>
-            <Button
-              variant="secondary"
-              fullWidth
-              onClick={() => router.back()}
-              className="break-keep wrap-break-word"
-            >
-              {d.profileEdit.cancelButton}
             </Button>
           </div>
           {/* 티켓 20261021_1249 3회(채원 사전 판정): 탈퇴 진입. 바로 위 «취소»와 짝처럼 읽히지 않도록 일부러 작게, 밑줄로, 16px를 더 띄운다
