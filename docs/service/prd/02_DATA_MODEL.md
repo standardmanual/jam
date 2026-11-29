@@ -1092,7 +1092,7 @@ SECURITY DEFINER(`search_path = public`), service_role만 실행한다(`anon`·`
 - 만드는 곳: `changeUserTribe`(`src/lib/admin/user-tribe.ts`)가 변경이 성공한 뒤 `createNotification`을 부른다. 티켓 `20261021_1249`(6-3) 4번의 «트라이브 변경 소식»은 이 종류로 대신한다.
 - payload: `{ new_tribe_name }` — 바뀐 트라이브 이름. **유저 알림에는 사유(코드·메모)를 싣지 않는다.**
 - 키: `tribe_changed:{user_tribe_changes.id}` + `once`. 변경 한 번에 한 건이다.
-- 알림함: 문구 «트라이브가 바뀌었어요. 이제 ○○ 소속이에요. 이미 가진 배지와 잼, 챕터는 그대로예요»(이름이 비면 가운데 문장을 뺀다), 이동 위치는 `/profile`, 아이콘은 사람들(`UsersIcon`)이다. 자세한 문구는 `notification/PRD.md` §3(#49)다.
+- 알림함: 문구 «트라이브가 바뀌었어요. 이제 ○○ 소속이에요. 이미 가진 배지와 JAM, 챕터는 그대로예요»(이름이 비면 가운데 문장을 뺀다), 이동 위치는 `/profile`, 아이콘은 사람들(`UsersIcon`)이다. 자세한 문구는 `notification/PRD.md` §3(#49)다.
 
 #### notification_type 3종과 feed_event_type 2종 — 마이그레이션 270, 티켓 20261021_1249 5회
 알림 종류 enum `notification_type`에 `suspension_started`·`suspension_lifted`·`reward_pending`(33개 → 36개)을, 피드 종류 enum `feed_event_type`에 `chapter_up`·`collection_tier_completed`(6개 → 8개)를 `ADD VALUE IF NOT EXISTS`로 덧붙였다. 옛 값과 옛 코드는 그대로다. 새 enum 값은 같은 트랜잭션에서 쓸 수 없어(55P04) 값을 쓰는 코드와 나눈 별도 파일이고, **적용 순서는 DDL 먼저, 코드 배포 나중**이다(뒤집히면 `create_notification`과 피드 INSERT가 22P02로 실패하고 앱이 오류를 삼켜 새 소식·새 피드가 한 건도 안 생긴다). 되돌림은 enum 값을 지울 수 없어 앱이 값을 만들지 않게 하고 값은 쓰지 않은 채로 두는 방식이다(파일 끝에 해당 종류 행을 지우는 SQL을 적음). 공용 DB에 적용했는지는 티켓 `20261021_1249`의 진행 기록이 단일 원천이다.
