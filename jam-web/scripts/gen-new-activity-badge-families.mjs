@@ -60,9 +60,16 @@ export const LATE_MIGRATION_FILE_NAME = '291_seed_activity_badge_family_5_6.sql'
 /**
  * 244가 재활용 후보 밖 활동 배지를 끈 뒤 남는 활성 활동 배지 수(244의 «유지 270행», 온보딩 배지 1개 포함).
  * 5-6 시드의 선행 조건 가드(활성 수 = 이 값 + 245의 행 + 248의 행)와 사후 확인(+ 5-6의 행)이 쓴다.
- * 마이그레이션 290의 가드(390)도 같은 값에서 나온다(시험이 290 파일과 대조한다).
+ * 마이그레이션 290의 가드(385)도 같은 값에서 나온다(시험이 290 파일과 대조한다).
  */
 export const ACTIVE_ACTIVITY_AFTER_244 = 270
+
+/**
+ * 248 뒤에 370이 소프트 삭제한 활성 액티비티 배지 수(J8-1 «봉투 속 한 장» 5행, 티켓 20261127_1744).
+ * 5-6 시드(late)와 290의 가드 기대값 = 270(244 뒤) + 61(245) + 59(248) − 5(370) = 385.
+ * 245·248 변형은 370보다 앞이라 이 값을 쓰지 않는다.
+ */
+export const ACTIVE_ACTIVITY_RETIRED_AFTER_248 = 5
 
 /**
  * @typedef {object} FamilyDef
@@ -661,12 +668,12 @@ function withJosa(label, withBatchim, withoutBatchim) {
  * 5-6 한 계열 시드(291)의 머리 주석. 규칙·영향·적용 순서·290과의 관계를 싣는다.
  * @param {{label: string, families: string[], rowCount: number}[]} priorSets 먼저 적용하는 시드(245·248)
  */
-function pushLateHeader({ push, rows, fams, imageTable, fileName, priorSets, activeBefore, activeAfter, totalPoints }) {
+function pushLateHeader({ push, rows, fams, imageTable, fileName, priorSets, retiredText, activeBefore, activeAfter, totalPoints }) {
   const r0 = rows[0]
   const key = FAMILY_DEFS[r0.number].key
   const steps = rows.map((r) => r.condition_json[key])
   const pointText = rows.map((r) => `${r.rarity === 'common' ? 'Common' : r.rarity === 'rare' ? 'Rare' : 'Epic'} ${r.point_reward}`).join('·')
-  const priorText = priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ')
+  const priorText = priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ') + retiredText
   push(`-- ${fileName}`)
   push('-- JAM 2.0 액티비티 배지: 5-6 계열 «같은 장소에 여러 날 체크인함»(혼자들 «채워 둔 세제 칸») 입력 (티켓 20261026_1018, 상위 20261022_1131. 이름·설명은 2026-10-25 사용자 확정, 원고 11.5절)')
   push('--')
@@ -716,7 +723,9 @@ function pushLateHeader({ push, rows, fams, imageTable, fileName, priorSets, act
 /** 시드 SQL 전체 본문 */
 export function renderSql(rows, { allowedKeys, variant = 'main', priorFamilies = [], priorRowCount = 0, priorSets = [] }) {
   const fileName = variant === 'held' ? HELD_MIGRATION_FILE_NAME : variant === 'late' ? LATE_MIGRATION_FILE_NAME : MIGRATION_FILE_NAME
-  const activeBefore = ACTIVE_ACTIVITY_AFTER_244 + priorSets.reduce((s, p) => s + p.rowCount, 0)
+  const retired = variant === 'late' ? ACTIVE_ACTIVITY_RETIRED_AFTER_248 : 0
+  const activeBefore = ACTIVE_ACTIVITY_AFTER_244 + priorSets.reduce((s, p) => s + p.rowCount, 0) - retired
+  const retiredText = retired > 0 ? ` − 370이 끈 J8-1의 ${retired}` : ''
   const activeAfter = activeBefore + rows.length
   const fams = familySummary(rows)
   const famKeys = fams.map((f) => f.family_key)
@@ -753,7 +762,7 @@ export function renderSql(rows, { allowedKeys, variant = 'main', priorFamilies =
   if (variant === 'held') {
     pushHeldHeader({ push, rows, fams, numbersUsed, imageTable, fileName })
   } else if (variant === 'late') {
-    pushLateHeader({ push, rows, fams, imageTable, fileName, priorSets, activeBefore, activeAfter, totalPoints })
+    pushLateHeader({ push, rows, fams, imageTable, fileName, priorSets, retiredText, activeBefore, activeAfter, totalPoints })
   } else {
     push(`-- ${fileName}`)
     push('-- JAM 2.0 액티비티 배지: 새 계열 입력 (티켓 20261018_1816 3회, 상위 20261018_1811. 사용자 결정 3·4·5 = 2026-10-19 질문창 답)')
@@ -841,7 +850,7 @@ export function renderSql(rows, { allowedKeys, variant = 'main', priorFamilies =
     push(`--   (기대값 ${ACTIVE_ACTIVITY_AFTER_244}. 244의 기대값과 같은 2026-10-10 조사 기준이라 그 뒤에 옛 형식 배지를 더했다면 달라질 수 있다).`)
     push("--   SELECT count(*) FROM public.badges WHERE type = 'activity' AND deleted_at IS NULL AND (family_key IS NULL OR family_key !~ ':J[0-9]+-[0-9]+$');")
     push('--')
-    push(`-- ⑨ 가드 ③과 같은 식: 위 ⑤의 활성 활동 배지 수가 ${activeBefore}이어야 이 파일이 통과한다(= ${ACTIVE_ACTIVITY_AFTER_244} + ${priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ')}. 적용 뒤에는 ${activeAfter}).`)
+    push(`-- ⑨ 가드 ③과 같은 식: 위 ⑤의 활성 활동 배지 수가 ${activeBefore}이어야 이 파일이 통과한다(= ${ACTIVE_ACTIVITY_AFTER_244} + ${priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ')}${retiredText}. 적용 뒤에는 ${activeAfter}).`)
     push('--   290(기존 액티비티 배지 포인트 일괄 적용)을 이미 적용했는지는 개수에 나타나지 않는다: SELECT to_regclass(\'public.badge_point_backup_290\'); 가 NULL이 아니면 적용했다.')
     push('--')
   }
@@ -869,14 +878,14 @@ export function renderSql(rows, { allowedKeys, variant = 'main', priorFamilies =
     push('END')
     push('$guard_name$;')
     push('')
-    push(`-- 가드 ③: 활성 액티비티 배지 수가 ${activeBefore}개(${ACTIVE_ACTIVITY_AFTER_244} + ${priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ')})일 때만 진행한다. 244·245·248이 모두 적용된 뒤라는 뜻이다(244가 새 행을 끄는 순서 사고를 막는다)`)
+    push(`-- 가드 ③: 활성 액티비티 배지 수가 ${activeBefore}개(${ACTIVE_ACTIVITY_AFTER_244} + ${priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ')}${retiredText})일 때만 진행한다. 244·245·248이 모두 적용된 뒤라는 뜻이다(244가 새 행을 끄는 순서 사고를 막는다)`)
     push('DO $guard_count$')
     push('DECLARE')
     push('  v_active int;')
     push('BEGIN')
     push("  SELECT count(*) INTO v_active FROM public.badges WHERE type = 'activity' AND deleted_at IS NULL;")
     push(`  IF v_active <> ${activeBefore} THEN`)
-    push(`    RAISE EXCEPTION '${fileName}: 244, 245, 248 적용 전이거나 건수가 계획과 다르다: 활성 액티비티 배지 %개(계획 ${activeBefore}개 = ${ACTIVE_ACTIVITY_AFTER_244} + ${priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ')}). 아무것도 넣지 않고 멈춘다', v_active;`)
+    push(`    RAISE EXCEPTION '${fileName}: 244, 245, 248 적용 전이거나 건수가 계획과 다르다: 활성 액티비티 배지 %개(계획 ${activeBefore}개 = ${ACTIVE_ACTIVITY_AFTER_244} + ${priorSets.map((s) => `${s.label}의 ${s.rowCount}`).join(' + ')}${retiredText}). 아무것도 넣지 않고 멈춘다', v_active;`)
     push('  END IF;')
     push('END')
     push('$guard_count$;')

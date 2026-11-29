@@ -8,7 +8,7 @@
 --    - 244는 재활용 후보 밖 활동 배지를 끄고(deleted_at 채움) 유지 270개(온보딩 배지 1개 포함)만 남긴다. 이 파일은 deleted_at IS NULL인 행만 다루므로 244 전에 돌리면 꺼질 배지까지 바꾼다.
 --    - 245는 새 행 61개(14계열, 포인트 합 1410), 248은 새 행 59개(17계열, 포인트 합 1650)를 규칙 값으로 넣는다. 이 파일은 그 행도 범위에 넣어 정책 표 값으로 다시 쓴다.
 --    - 245·248의 포인트 합 확인(두 파일 끝의 «사후 검증 ①», 합 1410과 1650)은 이 파일을 적용하기 «전에» 돌린다. 이 파일을 적용한 뒤에는 정책 표 값에 따라 그 행의 포인트가 다시 쓰일 수 있어, 합이 어긋났을 때 245·248 탓인지 이 파일 탓인지 가를 수 없다.
---    - 선행 조건 가드가 활성(삭제되지 않은) 액티비티 배지 수를 계획 값 390개(244 뒤 270 + 245의 61 + 248의 59)와 대조한다. 다르면 아무것도 바꾸지 않고 멈춘다.
+--    - 선행 조건 가드가 활성(삭제되지 않은) 액티비티 배지 수를 계획 값 385개(244 뒤 270 + 245의 61 + 248의 59 − 370이 끈 J8-1의 5)와 대조한다. 다르면 아무것도 바꾸지 않고 멈춘다.
 --
 -- ⚠️ 공용 DB 영향: Supabase는 staging과 프로덕션이 한 DB를 쓰므로, 적용하는 순간 프로덕션 유저가 받는 포인트가 바로 달라진다.
 --    - 이미 받은 배지에는 소급하지 않는다. 액티비티 배지는 받을 때 badges.point_reward를 읽어 한 번 지급한다(받은 기록 user_activity_badges는 건드리지 않는다).
@@ -33,7 +33,7 @@
 --   정책 표의 기본값은 Common 10, Rare 20, Epic 50, Mystic 100, 레벨형 10이다.
 --
 -- 기대 건수: 바뀔 건수는 파일에 박지 않는다. 244, 245, 248을 적용한 뒤 오픈 직전의 드라이런으로 정하고 사용자가 확인한다.
---   안전은 두 가지로 확보한다. ① 선행 조건 가드(활성 액티비티 배지 수 = 390) ② 동등 가드(바뀔 행 수 = 갱신 행 수 = 백업 행 수).
+--   안전은 두 가지로 확보한다. ① 선행 조건 가드(활성 액티비티 배지 수 = 385) ② 동등 가드(바뀔 행 수 = 갱신 행 수 = 백업 행 수).
 --   정책 표 값이 기본값과 다르면 그대로 적용되므로 드라이런 ⓪에서 정책 표 값을 눈으로 확인한다.
 --
 -- 멈추는 조건 (RAISE EXCEPTION으로 한 트랜잭션 전체가 되돌아간다)
@@ -54,10 +54,10 @@
 -- ⓪ 선행 조건과 정책 표 값
 --   SELECT id, common_points, rare_points, epic_points, mystic_points, leveled_points, updated_at FROM public.badge_point_policy;   -- 1행: 1, 10, 20, 50, 100, 10 (다르면 사용자에게 먼저 알린다)
 --   SELECT to_regclass('public.badge_point_backup_290');                                                                             -- NULL (아직 없다)
---   SELECT count(*) AS 활성_액티비티_배지 FROM public.badges WHERE type = 'activity' AND deleted_at IS NULL;                         -- 390 (244 뒤 270 + 245의 61 + 248의 59)
+--   SELECT count(*) AS 활성_액티비티_배지 FROM public.badges WHERE type = 'activity' AND deleted_at IS NULL;                         -- 385 (244 뒤 270 + 245의 61 + 248의 59 − 370이 끈 J8-1의 5)
 --   -- 245·248의 포인트 합: 두 파일 끝의 «사후 검증 ①»을 먼저 돌려 1410과 1650을 확인한다. 한 번에 보려면 두 파일의 family_key가 모두 ':J<숫자>' 꼴이라 아래로 묶어 볼 수 있다.
 --   SELECT count(*) AS 행수, COALESCE(sum(point_reward), 0) AS 포인트합, count(*) FILTER (WHERE is_hidden) AS 숨김
---     FROM public.badges WHERE family_key ~ ':J[0-9]';                                                                               -- 120, 3060 (= 1410 + 1650), 0
+--     FROM public.badges WHERE family_key ~ ':J[0-9]';                                                                               -- 120, 3060 (= 1410 + 1650), 0 (삭제되지 않은 행은 115, 3010: 370이 J8-1 5행을 끔)
 --   SELECT id, name, rarity::text AS 등급, point_reward, is_hidden, deleted_at FROM public.badges WHERE id = 'cd20f271-9445-42cc-ac51-d8a96b25e1c3';   -- 1행: 온보딩 완료 배지(Common, 100). 이 파일은 건드리지 않는다
 --
 -- ① 계획 행 수와 바뀔 건수
@@ -78,7 +78,7 @@
 --        AND b.is_hidden = false
 --        AND b.id <> 'cd20f271-9445-42cc-ac51-d8a96b25e1c3'
 --   )
---   SELECT '계획 행 수' AS 지표, count(*)::text AS 값 FROM plan                                                                      -- 활성 390 - 숨김 - 온보딩 1
+--   SELECT '계획 행 수' AS 지표, count(*)::text AS 값 FROM plan                                                                      -- 활성 385 - 숨김 - 온보딩 1
 --   UNION ALL SELECT '바뀔 행 수 (before <> after)', count(*)::text FROM plan WHERE before_pt <> after_pt                            -- 이 값이 갱신 행 수 = 백업 행 수가 된다
 --   UNION ALL SELECT '바뀌지 않는 행 수', count(*)::text FROM plan WHERE before_pt = after_pt
 --   UNION ALL SELECT 'after가 NULL인 행 수', count(*)::text FROM plan WHERE after_pt IS NULL                                        -- 0
@@ -109,7 +109,7 @@
 
 DROP TABLE IF EXISTS pg_temp._badge_point_plan_290;
 
--- 1. 정책 표 확인과 선행 조건 가드: 244, 245, 248이 모두 적용된 뒤(활성 액티비티 배지 390개)라야 진행한다
+-- 1. 정책 표 확인과 선행 조건 가드: 244, 245, 248이 모두 적용된 뒤(활성 액티비티 배지 385개)라야 진행한다
 DO $guard$
 DECLARE
   v_policy INTEGER;
@@ -125,8 +125,8 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_active FROM public.badges WHERE type = 'activity' AND deleted_at IS NULL;
-  IF v_active <> 390 THEN
-    RAISE EXCEPTION '244, 245, 248 적용 전이거나 건수가 계획과 다릅니다: 활성 액티비티 배지 %개(계획 390개 = 244 뒤 270 + 245의 61 + 248의 59). 아무것도 바꾸지 않고 멈춥니다.', v_active;
+  IF v_active <> 385 THEN
+    RAISE EXCEPTION '244, 245, 248 적용 전이거나 건수가 계획과 다릅니다: 활성 액티비티 배지 %개(계획 385개 = 244 뒤 270 + 245의 61 + 248의 59 − 370이 끈 J8-1의 5). 아무것도 바꾸지 않고 멈춥니다.', v_active;
   END IF;
 END
 $guard$;

@@ -42,6 +42,7 @@ vi.mock('../jamActionDayMetrics', async (importOriginal) => ({
 
 import {
   ACTIVE_ACTIVITY_AFTER_244,
+  ACTIVE_ACTIVITY_RETIRED_AFTER_248,
   CHECK_MIGRATION_PATH,
   DEFAULT_OUT_PATH,
   FAMILY_DEFS,
@@ -242,7 +243,7 @@ describe('생성기 — 5-6 번호 대조와 행 규칙', () => {
 describe('생성기 — 291 SQL 파일', () => {
   const { sql, allowedKeys, priorSets } = generateLate()
   const body = sql.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n')
-  const activeBefore = ACTIVE_ACTIVITY_AFTER_244 + priorSets.reduce((s: number, p: { rowCount: number }) => s + p.rowCount, 0)
+  const activeBefore = ACTIVE_ACTIVITY_AFTER_244 + priorSets.reduce((s: number, p: { rowCount: number }) => s + p.rowCount, 0) - ACTIVE_ACTIVITY_RETIRED_AFTER_248
   const activeAfter = activeBefore + rows.length
 
   it('디스크의 291 파일은 생성기 출력과 같다 (손으로 고친 흔적·낡은 파일 방지)', () => {
@@ -277,10 +278,10 @@ describe('생성기 — 291 SQL 파일', () => {
     expect(body.match(/RAISE EXCEPTION/g)!.length).toBeGreaterThanOrEqual(5)
   })
 
-  it(`활성 액티비티 배지 수 가드는 244 뒤 ${ACTIVE_ACTIVITY_AFTER_244} + 245의 61 + 248의 59 = 390이고, 적용 뒤 확인은 5-6의 3개를 더한 393이다`, () => {
+  it(`활성 액티비티 배지 수 가드는 244 뒤 ${ACTIVE_ACTIVITY_AFTER_244} + 245의 61 + 248의 59 − 370이 끈 J8-1의 5 = 385이고, 적용 뒤 확인은 5-6의 3개를 더한 388이다`, () => {
     expect(priorSets.map((p: { label: string; rowCount: number }) => [p.label, p.rowCount])).toEqual([['245', 61], ['248', 59]])
-    expect(activeBefore).toBe(390)
-    expect(activeAfter).toBe(393)
+    expect(activeBefore).toBe(385)
+    expect(activeAfter).toBe(388)
     expect(body).toContain(`IF v_active <> ${activeBefore} THEN`)
     expect(body).toContain(`IF v_active <> ${activeAfter} THEN`)
     // 가드(사전)는 INSERT 앞, 사후 확인은 INSERT 뒤
@@ -288,17 +289,17 @@ describe('생성기 — 291 SQL 파일', () => {
     expect(body.indexOf(`IF v_active <> ${activeAfter} THEN`)).toBeGreaterThan(body.indexOf('INSERT INTO public.badges'))
   })
 
-  it('활성 수 390은 245·248 생성기 출력의 실제 행 수에서 나온다 (하드코딩이 아니다)', () => {
+  it('활성 수 385는 245·248 생성기 출력의 실제 행 수에서 나온다 (하드코딩이 아니다)', () => {
     expect(generate().rows).toHaveLength(61)
     expect(generateHeld().rows).toHaveLength(59)
   })
 
-  it('마이그레이션 290의 가드가 기대하는 활성 수는 이 파일 앞(390) 또는 뒤(393) 어느 한쪽과 같다', () => {
+  it('마이그레이션 290의 가드가 기대하는 활성 수는 이 파일 앞(385) 또는 뒤(388) 어느 한쪽과 같다', () => {
     const sql290 = fs.readFileSync(path.join(MIGRATIONS_DIR, '290_apply_badge_point_defaults_activity.sql'), 'utf8')
     const m = sql290.match(/IF\s+v_active\s*<>\s*(\d+)\s+THEN/)
     expect(m, '290 파일에서 활성 수 가드를 찾지 못했다').not.toBeNull()
     const expected290 = Number(m![1])
-    // 290을 이 파일 뒤에 적용하려면 393으로 고쳐야 한다. 그 전에는 390이라 «290 먼저, 291 나중»이 맞다. 둘 다 아니면 계획이 어긋났다
+    // 290을 이 파일 뒤에 적용하려면 388로 고쳐야 한다. 그 전에는 385라 «290 먼저, 291 나중»이 맞다. 둘 다 아니면 계획이 어긋났다
     expect([activeBefore, activeAfter], `290 가드 ${expected290}`).toContain(expected290)
     // 머리 주석이 이 관계를 설명한다
     expect(sql).toContain('마이그레이션 290(기존 액티비티 배지 포인트 일괄 적용)과의 관계')

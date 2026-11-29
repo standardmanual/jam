@@ -337,10 +337,10 @@ describe('289 기대 건수 가드', () => {
 })
 
 describe('290 선행 조건과 동등 가드', () => {
-  it('활성 액티비티 배지 수가 390(244 뒤 270 + 245의 61 + 248의 59)이 아니면 정해진 문구로 멈춘다', () => {
-    expect(270 + 61 + 59).toBe(390)
+  it('활성 액티비티 배지 수가 385(244 뒤 270 + 245의 61 + 248의 59 − 370이 끈 J8-1의 5)이 아니면 정해진 문구로 멈춘다', () => {
+    expect(270 + 61 + 59 - 5).toBe(385)
     expect(F290.code).toMatch(/FROM\s+public\.badges\s+WHERE\s+type\s*=\s*'activity'\s+AND\s+deleted_at\s+IS\s+NULL;/i)
-    expect(F290.code).toMatch(/IF\s+v_active\s*<>\s*390\s+THEN/i)
+    expect(F290.code).toMatch(/IF\s+v_active\s*<>\s*385\s+THEN/i)
     expect(F290.code).toContain('244, 245, 248 적용 전이거나 건수가 계획과 다릅니다')
   })
 
