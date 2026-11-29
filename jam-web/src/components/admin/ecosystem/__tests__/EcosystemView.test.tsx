@@ -252,6 +252,16 @@ describe('EcosystemPolicyCard', () => {
     expect(textOf(view)).not.toContain('개발 요청')
   })
 
+  it('단위가 JAM이면 현재 값을 숫자와 한 칸 띄워 쓴다', () => {
+    const jamPolicy: PolicyItem = {
+      ...CHANGEABLE,
+      adminLink: { href: '/admin/balance#jam', liveField: 'weekly_cap', unit: 'JAM' },
+    }
+    const view = html(<EcosystemPolicyCard policy={jamPolicy} liveValues={{ weekly_cap: 1200 }} openRequest={null} />)
+    expect(textOf(view)).toContain('현재 값: 1200 JAM')
+    expect(textOf(view)).not.toContain('1200JAM')
+  })
+
   it('설정값을 읽지 못했으면 값을 지어내지 않고 안내만 쓴다', () => {
     const view = html(<EcosystemPolicyCard policy={CHANGEABLE} liveValues={{}} openRequest={null} />)
     expect(textOf(view)).toContain(LIVE_VALUE_MISSING_TEXT)

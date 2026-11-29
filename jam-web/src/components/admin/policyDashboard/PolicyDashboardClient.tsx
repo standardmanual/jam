@@ -21,6 +21,7 @@ import { Button } from '@/components/admin/ui/button'
 import { Input } from '@/components/admin/ui/input'
 import { Card, CardContent } from '@/components/admin/ui/card'
 import type { PolicyItem, PolicyType } from '@/lib/admin/policyDashboard/types'
+import { joinUnit } from '@/lib/format/joinUnit'
 
 interface Props {
   initialPolicies: readonly PolicyItem[]
@@ -554,12 +555,11 @@ export function PolicyDashboardClient({
                                           현재 DB 실측값:
                                         </span>
                                         <span className="font-bold text-emerald-800 dark:text-emerald-300 break-keep wrap-break-word">
-                                          {liveVal !== null ? `${liveVal}${adminLink.unit ?? ''}` : '조회 중'}
+                                          {liveVal !== null ? joinUnit(String(liveVal), adminLink.unit) : '조회 중'}
                                         </span>
                                         {policy.defaultValue !== undefined && (
                                           <span className="text-[11px] text-muted-foreground ml-1 break-keep wrap-break-word">
-                                            (기본값: {policy.defaultValue}
-                                            {adminLink.unit ?? ''})
+                                            (기본값: {joinUnit(policy.defaultValue, adminLink.unit)})
                                           </span>
                                         )}
                                       </div>

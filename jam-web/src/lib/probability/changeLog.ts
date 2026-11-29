@@ -23,6 +23,7 @@ import { parseChanges } from '@/lib/admin/balance/history'
 import { SYNC_SECTION_ID } from '@/lib/admin/balance/sync'
 import type { BalanceChange } from '@/lib/admin/balance/types'
 import { KST_OFFSET_MS } from '@/lib/notifications/kst'
+import { joinUnit } from '@/lib/format/joinUnit'
 import type { Json } from '@/types/database.generated'
 import {
   AMBIENT_COLUMNS,
@@ -200,7 +201,7 @@ export function directionParticle(valueText: string): '로' | '으로' {
 function formatValue(label: ColumnLabel, n: number): string | null {
   switch (label.value.kind) {
     case 'count':
-      return label.value.unit === 'JAM' ? `${n} JAM` : `${n}${label.value.unit}`
+      return joinUnit(n, label.value.unit)
     case 'fraction':
       return formatFraction(n)
     case 'percent':

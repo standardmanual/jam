@@ -14,6 +14,7 @@
  */
 import { CONDITION_FIELDS } from '@/lib/badge-engine/conditionRegistry'
 import type { MetricLabel } from '@/lib/badge-engine/metricLabels'
+import { joinUnit } from '@/lib/format/joinUnit'
 import { MISSION_ONLY_CONDITION_KEY_LIST } from '@/lib/missions/condition-keys'
 
 /** 카드가 따로 그리는 키 — 불릿에도 넣지 않고, 불릿을 막지도 않는다 */
@@ -71,7 +72,7 @@ export function needsCategoryNames(missionType: string, conditionJson: unknown):
 function line(meta: MetricLabel | undefined, value: number, prefix = ''): string | null {
   if (!meta || !meta.label.trim()) return null
   // 정수는 소수점 없이, 소수는 그대로(0.5km) — String(number)가 둘 다 그렇게 쓴다
-  return `${prefix}${meta.label} ${value}${meta.unit ?? ''}`
+  return `${prefix}${meta.label} ${joinUnit(value, meta.unit)}`
 }
 
 /**

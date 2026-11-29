@@ -323,7 +323,7 @@ const process = (raws: StravaSummaryActivity[]) =>
 const filterReasonOf = (stravaId: number) => world.upsertedRows.find((r) => r.strava_id === stravaId)?.filter_reason
 
 describe('syncStravaActivities — 정지 중이면 막힌다', () => {
-  it('UserSuspendedError(까닭 포함)를 던지고 Strava 조회·저장·정산·잠금을 하지 않으며 가진 잼과 원장은 그대로다', async () => {
+  it('UserSuspendedError(까닭 포함)를 던지고 Strava 조회·저장·정산·잠금을 하지 않으며 가진 JAM과 원장은 그대로다', async () => {
     world.suspensions = [{ id: 'sus-1', reason: '반복적인 부정 기록', suspended_at: SUSPENDED_AT, lifted_at: null }]
     world.ledger.set('act-old', { amount: 90 })
     createServiceClientMock.mockReturnValue(makeFakeSupabase(world))

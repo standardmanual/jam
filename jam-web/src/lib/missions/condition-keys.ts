@@ -36,6 +36,7 @@ import {
 import type { ConditionKey } from '@/lib/badge-engine/conditionRegistry'
 import { isMinuteInTimeRange } from '@/lib/badge-engine/timeBands'
 import { missionTypeLabel } from '@/lib/admin/badge-labels'
+import { unitSuffix } from '@/lib/format/joinUnit'
 import type { BadgeCondition, MissionCondition, MissionStatusDisplayType, MissionType } from '@/types/database'
 
 /**
@@ -726,7 +727,7 @@ const SYNC_COUNT_LABEL = { label: '동기화 횟수', unit: '회' } as const
 
 /** 단위 글자: 재화 단위 «JAM»은 숫자와 한 칸 띄우고, «회»·«일» 같은 단위는 붙여 쓴다 */
 function unitText(unit: string): string {
-  return unit === 'JAM' ? ` ${unit}` : unit
+  return unitSuffix(unit)
 }
 
 function rangeText(min: number | undefined, max: number | undefined, unit: string): string {

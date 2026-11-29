@@ -24,6 +24,7 @@
  *   (이전 구현의 「자전거 타기**으로** 누적 30km」 조사 오류도 여기서 사라진다)
  */
 import type { BadgeCondition } from '@/types/database'
+import { unitSuffix } from '@/lib/format/joinUnit'
 import { formatPaceSecPerKm } from '@/types/strava'
 import { timeBandOfHour } from '@/lib/badge-engine/timeBands'
 import { SIGNUP_COMPLETION_BADGE_ID } from '@/lib/chapter/signup-badge-id'
@@ -306,7 +307,7 @@ function phraseOf(meta: AnyConditionFieldMeta, condition: BadgeCondition): strin
 
   const value = condition[meta.key]
   if (value === undefined || value === null) return null
-  const unit = meta.unit === 'JAM' ? ' JAM' : (meta.unit ?? '')
+  const unit = unitSuffix(meta.unit)
 
   if (typeof value === 'boolean') return value ? meta.label : null
   if (typeof value === 'number') {
