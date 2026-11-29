@@ -127,6 +127,7 @@ code:
 [배지] badges
   ├── 액티비티 / 체크인 / 컬렉션 3개 탭 — 쿼리: ?tab=checkin|collection (기본 activity는 쿼리 없음, replace, 구 주소 ?tab=poi·#collection·#checkin·#poi 호환, 티켓 20261125_1136)
   │     필터 쿼리: ?activity=&rarity=(액티비티 탭), ?category=&sort=(체크인 탭, 기본값은 생략)
+  │     컬렉션 탭 카드: 이 컬렉션에 넣을 수 있는 배지가 있으면(미장착 칸에 넣을 수 있는 내 개체가 있다, 컬렉션 상세의 «넣을 수 있는 칸»과 같은 판정) 카드 우상단에 알림 종과 같은 레드 닷이 뜬다(티켓 20261129_1058)
   └── badges/[id] — 상세 (조건, 선행배지, POI 위치, 아이템은 시리얼+획득이력)
         쿼리: ?u={username} 타인 기준 열람 · ?item={inventory_item_id} 아이템배지 개체 지목
         (?item이 무효하면 notFound가 아니라 조용히 폴백 — 링크 공유 시 깨지지 않게)

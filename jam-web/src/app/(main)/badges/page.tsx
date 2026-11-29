@@ -4,6 +4,7 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { BadgeRow, UserActivityBadgeRow, ItemBookRow, BadgeRarity } from '@/types/database'
 import BadgesClient, { ItemBookProgress, CheckinBadgeItem } from './BadgesClient'
+import { buildBadgeSlots, isSlottableCell, type BadgeSlotCandidate, type BadgeSlotRecord } from '@/lib/itembook/tier-badge-slots'
 import { buildActivityBadgeList, queryEarnedActivityBadges } from '@/lib/badges/activityBadgeList'
 import { IN_CHUNK_SIZE } from '@/lib/notifications/batch/shared'
 import { singleQueryParam, type SearchParamValue } from '@/lib/searchParams'
@@ -48,7 +49,7 @@ export default async function BadgesPage({ searchParams }: Props) {
     queryEarnedActivityBadges(supabase, user.id),
     supabase
       .from('inventory')
-      .select('id, inventory_items(id, badge_id, serial_number, expires_at, dropped_at, locked, badge:badges(id, name, image_url, rarity, deleted_at))')
+      .select('id, inventory_items(id, badge_id, serial_number, serial_prefix, expires_at, dropped_at, locked, slotted_in, destroyed_at, badge:badges(id, name, image_url, rarity, deleted_at))')
       .eq('user_id', user.id)
       .maybeSingle(),
     // 체크인 배지 — 반복 획득이 가능해 이력이 여러 행일 수 있음. 화면에는
@@ -84,8 +85,13 @@ export default async function BadgesPage({ searchParams }: Props) {
     id: string
     badge_id: string
     serial_number: number
+    serial_prefix: string | null
     /** 잠긴 개체인가(마이그레이션 231) — 컬렉션 발견 판정에서 뺀다 */
     locked?: boolean
+    /** 컬렉션 칸에 꽂힌 개체면 그 칸의 값이 있다 — «넣을 수 있는 배지» 판정에서 뺀다 */
+    slotted_in: string | null
+    /** 파괴된 개체(조합 소모·미픽업 만료)는 넣을 수 없다 */
+    destroyed_at: string | null
     expires_at: string | null
     dropped_at: string | null
     badge: { id: string; name: string; image_url: string | null; rarity: BadgeRarity; deleted_at: string | null }
@@ -135,7 +141,7 @@ export default async function BadgesPage({ searchParams }: Props) {
         { data: completionsRaw, error: completionsError },
       ] = await Promise.all([
         supabase.from('badges').select('id, item_book_id, type, drop_excluded, name, rarity, deleted_at, created_at').in('item_book_id', launchedBookIds).in('type', [...COMPLETION_BADGE_TYPES]).is('deleted_at', null).order('created_at', { ascending: true }),
-        supabase.from('user_item_book_slots').select('item_book_id, badge_id').eq('user_id', user.id).in('item_book_id', launchedBookIds),
+        supabase.from('user_item_book_slots').select('id, item_book_id, badge_id, slotted_at, inventory_item_id').eq('user_id', user.id).in('item_book_id', launchedBookIds),
         supabase.from('user_item_book_completions').select('item_book_id').eq('user_id', user.id).in('item_book_id', launchedBookIds),
       ])
       if (bookBadgesError) console.error('[badges/page] 아이템북 소속 배지 조회 실패', bookBadgesError)
@@ -172,12 +178,43 @@ export default async function BadgesPage({ searchParams }: Props) {
       })
       const completedSet = new Set(((completionsRaw ?? []) as { item_book_id: string }[]).map((c) => c.item_book_id))
 
+      // 컬렉션에 넣을 수 있는 배지가 있는가 — 컬렉션 상세의 «넣을 수 있는 칸»과 같은 판정이다(`isSlottableCell`, 티켓 20261129_1058).
+      // 후보: 잠기지 않고 버리지 않았고 파괴되지 않았으며 어느 칸에도 꽂히지 않은 내 개체(`rawItems`가 앞의 셋을 이미 걸렀다).
+      const candidatesByBadge = new Map<string, BadgeSlotCandidate[]>()
+      for (const item of rawItems) {
+        if (item.slotted_in || item.destroyed_at) continue
+        const candidate: BadgeSlotCandidate = { id: item.id, serial_number: item.serial_number, serial_prefix: item.serial_prefix, expires_at: item.expires_at }
+        const list = candidatesByBadge.get(item.badge_id)
+        if (list) list.push(candidate)
+        else candidatesByBadge.set(item.badge_id, [candidate])
+      }
+      const slotByBadgeOfBook = new Map<string, Map<string, BadgeSlotRecord>>()
+      for (const s of (slotsRaw ?? []) as { id: string; item_book_id: string; badge_id: string; slotted_at: string; inventory_item_id: string }[]) {
+        const map = slotByBadgeOfBook.get(s.item_book_id) ?? new Map<string, BadgeSlotRecord>()
+        map.set(s.badge_id, { id: s.id, slotted_at: s.slotted_at, inventory_item_id: s.inventory_item_id })
+        slotByBadgeOfBook.set(s.item_book_id, map)
+      }
+      const slottableBookIds = new Set(
+        books
+          .filter((book) =>
+            buildBadgeSlots({
+              // 상세와 같이 아이템 배지만 칸이 된다(체크인 배지는 직접 넣지 않는다). 이미지는 판정에 쓰지 않아 비운다.
+              badges: bookBadges.filter((b) => b.item_book_id === book.id && b.type === 'item').map((b) => ({ id: b.id, name: b.name, image_url: null, rarity: b.rarity })),
+              candidatesByBadge,
+              slotByBadge: slotByBadgeOfBook.get(book.id) ?? new Map(),
+              tierMode: Boolean((book as { tier_mode?: boolean | null }).tier_mode),
+              completion: completionByBook.get(book.id),
+            }).some(isSlottableCell)
+          )
+          .map((book) => book.id)
+      )
+
       itemBookProgress = books.map((book) => {
         const completion = completionByBook.get(book.id)
         const total = completion?.total ?? 0
         const owned = completion?.filled ?? 0
         const completed = isBookCompleted(completedSet, book.id, completion)
-        return { bookId: book.id, owned, total, completed, rarities: RARITY_ASC.filter((r) => equippedRaritiesByBook.get(book.id)?.has(r)) }
+        return { bookId: book.id, owned, total, completed, rarities: RARITY_ASC.filter((r) => equippedRaritiesByBook.get(book.id)?.has(r)), hasSlottable: slottableBookIds.has(book.id) }
       })
     }
   }

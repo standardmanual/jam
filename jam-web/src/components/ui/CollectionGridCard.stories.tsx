@@ -46,3 +46,9 @@ export const ImageFallback: Story = {
   name: '이미지 없음',
   args: { name: '한강 러너 컬렉션', imageUrl: null, collected: 3, total: 8, href: '/collections/sample' },
 };
+
+/** 이 컬렉션에 넣을 수 있는 배지가 있을 때 — 카드 우상단에 알림 종과 같은 레드 닷(티켓 20261129_1058) */
+export const WithSlottableDot: Story = {
+  name: '넣을 수 있는 배지 있음 (레드 닷)',
+  args: { name: '한강 러너 컬렉션', imageUrl: COVER, collected: 3, total: 8, showDot: true, href: '/collections/sample' },
+};

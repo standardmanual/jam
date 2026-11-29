@@ -45,7 +45,7 @@ code:
 | `CategorySticker.tsx` | CategorySticker | 홈 피드 카드 모서리에 붙는 분류 스티커다. 정원 바탕에 분류 문구와 JAM 로고 글자를 얹는다. | UI/Cards/CategorySticker (3개) |
 | `ChapterGaugeCard.tsx` | ChapterGaugeCard, ChapterGaugeCardSkeleton, ChapterGaugeCardError | 트라이브 이름·챕터 번호와 모은 잼 게이지를 한 장에 담은 어두운 카드다. 챕터 진행을 보여 주는 프로필·홈에서 쓴다. | UI/Cards/ChapterGaugeCard (20개) |
 | `Checkbox.tsx` | Checkbox | 라벨이 붙은 체크박스다. 온보딩의 만 14세 이상 확인에서 쓴다. | UI/Forms/Checkbox (2개) |
-| `CollectionGridCard.tsx` | CollectionGridCard | 컬렉션 한 개를 수집 진행도와 함께 보여 주는 격자 카드다. 배지 목록의 컬렉션 탭에서 쓴다. | UI/Cards/CollectionGridCard (4개) |
+| `CollectionGridCard.tsx` | CollectionGridCard | 컬렉션 한 개를 수집 진행도와 함께 보여 주는 격자 카드다. 배지 목록의 컬렉션 탭에서 쓴다. | UI/Cards/CollectionGridCard (5개) |
 | `CountLabelButton.tsx` | CountLabelButton | 숫자 위·이름 아래로 쌓은 누르는 칸이다. 프로필의 팔로워·팔로잉·포인트 칸에서 쓴다. | UI/Buttons/CountLabelButton (3개) |
 | `EmptyState.tsx` | EmptyState | 내용이 없을 때 제목·설명·버튼을 보여 주는 안내 블록이다. 배지·친구·컬렉션 등 목록 화면에서 쓴다. | UI/Feedback/EmptyState (3개) |
 | `Footer.tsx` | Footer | 전역 하단 푸터다. 메인·온보딩 레이아웃에서 쓴다. | UI/Navigation/Footer (1개) |

@@ -140,3 +140,11 @@ export function buildBadgeSlots({
 export function shouldOpenCandidateSheet(candidateCount: number): boolean {
   return candidateCount !== 1
 }
+
+/**
+ * «넣을 수 있는 칸»인가 — 아직 장착하지 않았고 넣을 수 있는 개체(후보)가 있다.
+ * 컬렉션 상세의 칸 윤곽 점선·«추가» 버튼과 배지 목록 컬렉션 카드의 레드 닷이 같은 이 판정을 쓴다(티켓 20261129_1058).
+ */
+export function isSlottableCell(badgeSlot: Pick<BadgeSlot, 'slot' | 'candidates'>): boolean {
+  return badgeSlot.slot == null && badgeSlot.candidates.length > 0
+}

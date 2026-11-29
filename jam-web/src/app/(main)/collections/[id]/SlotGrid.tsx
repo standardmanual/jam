@@ -11,7 +11,7 @@ import SlotActionPill from './SlotActionPill'
 import SlotCircleButton from '@/components/ui/SlotCircleButton'
 import ItemCandidateSheet from '@/components/inventory/ItemCandidateSheet'
 import { d } from '@/lib/i18n'
-import { shouldOpenCandidateSheet } from '@/lib/itembook/tier-badge-slots'
+import { isSlottableCell, shouldOpenCandidateSheet } from '@/lib/itembook/tier-badge-slots'
 import type { BadgeRarity } from '@/types/database'
 import UnslotAllSheet, { toUnslotAllOutcome, type UnslotAllOutcome } from './UnslotAllSheet'
 
@@ -470,7 +470,7 @@ export default function SlotGrid({
           const { badge, candidates, slot } = badgeSlot
           const cellKey = cellKeyOf(badgeSlot)
           const isSlotted = slot != null
-          const isSlottable = !isSlotted && candidates.length > 0
+          const isSlottable = isSlottableCell(badgeSlot)
           const isUndiscovered = !isSlotted && candidates.length === 0
           const pending = pendingCellKey === cellKey
           // 장착된 칸은 "실제로 꽂힌 개체"를 배지 상세에 넘긴다 — 그러지 않으면 상세가

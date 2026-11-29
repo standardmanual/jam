@@ -430,6 +430,8 @@ export const ko = {
     emptyCheckinTitle: '아직 획득한 체크인 배지가 없어요',
     emptyCheckinBody: '산, 지하철역 같은 장소를 지나는 활동이 기록되면 자동으로 획득돼요',
     emptyItembookTitle: '아직 컬렉션이 없어요',
+    /** 컬렉션 카드의 레드 닷 — 화면에는 점만 보이므로 스크린리더용 설명이다(티켓 20261129_1058) */
+    collectionSlottableDotLabel: '컬렉션에 추가할 수 있는 배지가 있어요',
     emptyItembookBody: '아이템배지를 획득하면 컬렉션이 나타납니다',
 
     // 상세 페이지

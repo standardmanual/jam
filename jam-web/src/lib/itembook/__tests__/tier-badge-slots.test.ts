@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { computeBookCompletion, type CompletionBadgeInput } from '../completion-basis'
 import {
   buildBadgeSlots,
+  isSlottableCell,
   shouldOpenCandidateSheet,
   type BadgeSlotCandidate,
   type BadgeSlotRecord,
@@ -304,5 +305,22 @@ describe('shouldOpenCandidateSheet — «추가» 버튼', () => {
   it('후보가 2개 이상이면 시트를 연다', () => {
     expect(shouldOpenCandidateSheet(2)).toBe(true)
     expect(shouldOpenCandidateSheet(3)).toBe(true)
+  })
+})
+
+describe('isSlottableCell — 컬렉션 상세의 «넣을 수 있는 칸»과 목록 카드의 레드 닷이 같이 쓴다 (티켓 20261129_1058)', () => {
+  const candidate = { id: 'i1', serial_number: 1, serial_prefix: null, expires_at: null }
+  const record = { id: 's1', slotted_at: '2026-11-29T00:00:00Z', inventory_item_id: 'i2' }
+
+  it('장착하지 않았고 후보가 있으면 넣을 수 있다', () => {
+    expect(isSlottableCell({ slot: null, candidates: [candidate] })).toBe(true)
+  })
+
+  it('이미 장착했으면 후보가 있어도 아니다(교체는 «넣기»가 아니다)', () => {
+    expect(isSlottableCell({ slot: record, candidates: [candidate] })).toBe(false)
+  })
+
+  it('후보가 없으면(미보유 칸) 아니다', () => {
+    expect(isSlottableCell({ slot: null, candidates: [] })).toBe(false)
   })
 })

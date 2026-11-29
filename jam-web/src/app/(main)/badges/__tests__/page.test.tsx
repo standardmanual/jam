@@ -177,7 +177,7 @@ describe('배지 목록 페이지 — 꺼진 컬렉션 (티켓 20261106_1230, T4
     const props = await renderProps()
 
     expect((props.itemBooks as { id: string }[]).map((b) => b.id)).toEqual(['book-off'])
-    expect(props.itemBookProgress).toEqual([{ bookId: 'book-off', owned: 1, total: 1, completed: true, rarities: ['epic'] }])
+    expect(props.itemBookProgress).toEqual([{ bookId: 'book-off', owned: 1, total: 1, completed: true, rarities: ['epic'], hasSlottable: false }])
   })
 
   it('컬렉션 카드 등급은 내가 장착한 배지의 등급이다: 중복 없이 낮은 등급부터, 장착하지 않은 등급은 없다(티켓 20261117_1856)', async () => {
@@ -194,6 +194,36 @@ describe('배지 목록 페이지 — 꺼진 컬렉션 (티켓 20261106_1230, T4
     const props = await renderProps()
 
     expect((props.itemBookProgress as { rarities: string[] }[])[0].rarities).toEqual(['common', 'rare', 'mystic'])
+  })
+
+  describe('넣을 수 있는 배지가 있으면 카드에 레드 닷을 단다 — hasSlottable (티켓 20261129_1058)', () => {
+    const hasSlottable = async () => ((await renderProps()).itemBookProgress as { hasSlottable: boolean }[])[0].hasSlottable
+    const setItem = (extra: Record<string, unknown>) => {
+      ownedOffBookState()
+      const inv = state.tables.inventory[0] as { inventory_items: Record<string, unknown>[] }
+      Object.assign(inv.inventory_items[0], extra)
+    }
+
+    it('가진 개체가 아직 어느 칸에도 없으면 true다', async () => {
+      ownedOffBookState()
+      expect(await hasSlottable()).toBe(true)
+    })
+
+    it('칸에 이미 넣었으면 false다', async () => {
+      ownedOffBookState()
+      state.tables.user_item_book_slots = [{ id: 's1', item_book_id: 'book-off', badge_id: 'badge-off', slotted_at: '2026-11-29T00:00:00Z', inventory_item_id: 'item-off' }]
+      expect(await hasSlottable()).toBe(false)
+    })
+
+    it('개체가 다른 칸에 꽂혀 있으면(slotted_in) 후보가 아니라 false다', async () => {
+      setItem({ slotted_in: 'book-other' })
+      expect(await hasSlottable()).toBe(false)
+    })
+
+    it('파괴된 개체는 후보가 아니라 false다', async () => {
+      setItem({ destroyed_at: '2026-11-28T00:00:00Z' })
+      expect(await hasSlottable()).toBe(false)
+    })
   })
 
   it('컬렉션 조회는 내가 가진 개체의 컬렉션 id로만 한다(가진 것이 없는 꺼진 컬렉션은 조회 대상이 아니다)', async () => {

@@ -5,6 +5,7 @@ import SafeImage from '@/components/SafeImage'
 import { MagicBookIcon } from '@/components/ui/icons'
 import { RarityBadge } from '@/components/ui/RarityBadge'
 import { ProgressBar } from '@/components/ui/ProgressBar'
+import { d } from '@/lib/i18n'
 import type { BadgeRarity } from '@/types/database'
 import type { ReactNode } from 'react'
 
@@ -23,6 +24,11 @@ export interface CollectionGridCardProps {
    * 완성하지 않은 카드는 이 값을 그리지 않는다.
    */
   rarities?: BadgeRarity[]
+  /**
+   * 레드 닷 — 이 컬렉션에 넣을 수 있는 배지가 있다는 표시다(티켓 20261129_1058). 알림 종(`NotificationBell`)의 점과 같은 모양(8px 원, `--jam-red`)이고,
+   * 카드 우상단 안쪽 여백(썸네일 바깥)에 놓아 썸네일과 겹치지 않는다. 숫자 없이 점만 보인다. 기본은 끔.
+   */
+  showDot?: boolean
   /** 진행 바와 「수집/전체」 숫자를 숨긴다. 전체 슬롯 수를 아직 모르는 운영툴 미리보기용이다. 기본은 끔. */
   hideProgress?: boolean
   href?: string
@@ -35,7 +41,7 @@ export interface CollectionGridCardProps {
 // 미완성 카드의 면은 흰색(--card-bg)에서 회색(--background-secondary)으로 바꿨다: 배지 목록의 다른 탭 카드와 같은 면이다(2026-11-27 사용자 지시).
 // 완성한 카드는 면만 검정(--accent)이고 글자는 --accent-foreground다(2026-11-25 사용자 지시, 티켓 20261125_1113. 이전 면은 강조색 그린, 티켓 20261114_1502).
 // 그림자·외곽선은 더하지 않는다.
-const BASE = 'flex flex-col gap-2 rounded-2xl p-3'
+const BASE = 'relative flex flex-col gap-2 rounded-2xl p-3'
 const FACE_DEFAULT = 'bg-background-secondary'
 const FACE_COMPLETED = 'bg-accent'
 
@@ -50,6 +56,7 @@ export default function CollectionGridCard({
   completed = false,
   rarities = [],
   hideProgress = false,
+  showDot = false,
   href,
   onClick,
   className = '',
@@ -98,6 +105,14 @@ export default function CollectionGridCard({
             </>
           )}
         </div>
+      )}
+
+      {showDot && (
+        <>
+          {/* 모양은 NotificationBell의 점과 같다. 위치만 카드 우상단 모서리 안쪽(top 4px·right 4px)이라 12px 안쪽 여백 안에 들어간다. */}
+          <span aria-hidden="true" className="absolute top-1 right-1 w-2 h-2 rounded-full pointer-events-none" style={{ background: 'var(--jam-red)' }} />
+          <span className="sr-only">{d.badges.collectionSlottableDotLabel}</span>
+        </>
       )}
 
       {children}

@@ -59,6 +59,8 @@ export interface ItemBookProgress {
   completed: boolean
   /** 내가 장착한 배지의 등급(낮은 등급부터, 중복 없음). 카드가 Common은 그리지 않는다(티켓 20261117_1856) */
   rarities: BadgeRarity[]
+  /** 컬렉션에 넣을 수 있는 배지가 있다 — 카드에 레드 닷을 단다(티켓 20261129_1058) */
+  hasSlottable: boolean
 }
 
 interface BadgesClientProps {
@@ -366,7 +368,7 @@ export default function BadgesClient({
           itemBooks.length > 0 ? (
             <div className="grid grid-cols-2 gap-2">
               {itemBooks.map((book) => {
-                const progress = progressMap.get(book.id) ?? { owned: 0, total: 1, completed: false, rarities: [] as BadgeRarity[] }
+                const progress = progressMap.get(book.id) ?? { owned: 0, total: 1, completed: false, rarities: [] as BadgeRarity[], hasSlottable: false }
                 return (
                   <CollectionGridCard
                     key={book.id}
@@ -377,6 +379,7 @@ export default function BadgesClient({
                     total={progress.total}
                     completed={progress.completed}
                     rarities={progress.rarities}
+                    showDot={progress.hasSlottable}
                   />
                 )
               })}
