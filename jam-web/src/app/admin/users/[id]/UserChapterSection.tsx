@@ -8,7 +8,7 @@ interface Props {
 
 const READ_FAILED_TEXT = '읽지 못했어요. 화면을 새로 고쳐도 같으면 개발자에게 전달해 주세요.'
 
-function formatScore(value: number): string {
+function formatJam(value: number): string {
   return value.toLocaleString('ko-KR')
 }
 
@@ -19,8 +19,8 @@ function ReadFailed({ subject }: { subject: string }) {
 
 /**
  * 유저 상세의 «챕터» 구역 (티켓 20261019_1318 2회, 운영 로직 12.5절). 읽기 전용이다.
- * 지금 챕터와 누적 점수, 오른 기록(오른 시각과 챕터)(`lib/admin/user-chapter-view.ts`)을 보인다. 점수 기록 표는 걷었다(티켓 20261028_1742 2회).
- * 점수 숫자는 어드민에게만 보인다(유저 화면에는 숫자를 보이지 않는다, 12.3절).
+ * 지금 챕터와 이번 챕터에서 모은 잼 / 필요 잼, 오른 기록(오른 시각과 챕터)(`lib/admin/user-chapter-view.ts`)을 보인다. 점수 기록 표는 걷었다(티켓 20261028_1742 2회).
+ * 진행 숫자는 어드민에게만 보인다(타인 프로필에는 숫자를 보이지 않는다, 12.3절). 옛 점수 열은 읽지 않는다(티켓 20261129_0930).
  * 읽지 못한 구역은 «기록 없음»과 다른 문구로 보인다.
  */
 export function UserChapterSection({ view }: Props) {
@@ -31,7 +31,7 @@ export function UserChapterSection({ view }: Props) {
       <div className="mb-4">
         <h2 className="text-lg font-bold">챕터</h2>
         <p className="text-muted-foreground text-sm mt-1 break-keep wrap-break-word text-balance">
-          점수 숫자는 어드민에게만 보여요.
+          진행 숫자는 어드민에게만 보여요.
         </p>
       </div>
 
@@ -52,8 +52,19 @@ export function UserChapterSection({ view }: Props) {
               )}
             </div>
             <div>
-              <p className="text-muted-foreground text-xs">누적 점수</p>
-              <p className="text-2xl font-bold text-foreground">{formatScore(current.value.totalScore)}점</p>
+              <p className="text-muted-foreground text-xs">이번 챕터 진행</p>
+              {current.value.chapterJam === null ? (
+                <p className="text-2xl font-bold text-foreground">-</p>
+              ) : current.value.isLastChapter || current.value.requiredJam === null ? (
+                <p className="text-2xl font-bold text-foreground break-keep wrap-break-word">
+                  {formatJam(current.value.chapterJam)}
+                  <span className="ml-2 text-sm font-normal text-muted-foreground">마지막 챕터예요</span>
+                </p>
+              ) : (
+                <p className="text-2xl font-bold text-foreground">
+                  {formatJam(current.value.chapterJam)} / {formatJam(current.value.requiredJam)}
+                </p>
+              )}
             </div>
           </div>
         )}

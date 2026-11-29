@@ -1,7 +1,7 @@
 /**
  * 유저 상세 «챕터» 구역 — 서버 렌더 확인 (티켓 20261019_1318 2회)
  * 읽기 값 자체는 `lib/admin/__tests__/user-chapter-view.test.ts`가 고정한다. 여기서는 그 값이 화면에 어떻게 그려지는지만 본다:
- * 챕터와 점수 숫자(어드민에게만), 오른 기록(KST 시각), 그리고 «기록 없음»과 «읽지 못함»의 구분.
+ * 챕터와 모은 잼 / 필요 잼 숫자(어드민에게만), 오른 기록(KST 시각), 그리고 «기록 없음»과 «읽지 못함»의 구분.
  * 챕터는 숫자로만 표기한다(2026-10-21 결정): 이름 열과 이름 안내 문구가 없다.
  * jsdom이 없어(`environment: 'node'`) `renderToStaticMarkup`을 쓰고, 이어 붙은 글자 사이에 끼는 `<!-- -->`는 지운 글로 비교한다.
  *
@@ -14,7 +14,7 @@ import type { UserChapterView } from '@/lib/admin/user-chapter-view'
 
 function render(view: Partial<UserChapterView> = {}): string {
   const full: UserChapterView = {
-    current: { ok: true, value: { chapterNo: 3, totalScore: 2450 } },
+    current: { ok: true, value: { chapterNo: 3, chapterJam: 1200, requiredJam: 2205, isLastChapter: false } },
     ups: {
       ok: true,
       value: [
@@ -30,12 +30,23 @@ function render(view: Partial<UserChapterView> = {}): string {
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 describe('UserChapterSection — 정상', () => {
-  it('지금 챕터와 누적 점수 숫자를 보인다(어드민에게는 점수 숫자가 허용된다)', () => {
+  it('지금 챕터와 모은 잼 / 필요 잼을 보인다(어드민에게는 진행 숫자가 허용된다)', () => {
     const t = text(render())
     expect(t).toContain('챕터 3')
     expect(t).not.toContain('챕터 3 ·')
-    expect(t).toContain('누적 점수')
-    expect(t).toContain('2,450점')
+    expect(t).toContain('이번 챕터 진행')
+    expect(t).toContain('1,200 / 2,205')
+    expect(t).toContain('진행 숫자는 어드민에게만 보여요.')
+    expect(t).not.toContain('누적 점수')
+    expect(t).not.toContain('마지막 챕터예요')
+  })
+
+  it('마지막 챕터는 필요 잼 대신 «마지막 챕터예요»와 모은 잼만 보인다', () => {
+    const t = text(render({ current: { ok: true, value: { chapterNo: 10, chapterJam: 3400, requiredJam: null, isLastChapter: true } } }))
+    expect(t).toContain('챕터 10')
+    expect(t).toContain('3,400')
+    expect(t).toContain('마지막 챕터예요')
+    expect(t).not.toContain('3,400 /')
   })
 
   it('오른 기록의 오른 시각은 한국 표준시로 보인다(UTC 20:30은 다음 날 05:30)', () => {
@@ -53,10 +64,12 @@ describe('UserChapterSection — 정상', () => {
 })
 
 describe('UserChapterSection — 기록 없음', () => {
-  it('챕터가 없는 유저는 «챕터 없음»이고 쌓인 점수를 보인다', () => {
-    const t = text(render({ current: { ok: true, value: { chapterNo: null, totalScore: 120 } } }))
+  it('챕터가 없는 유저는 «챕터 없음»이고 진행 칸은 «-»다', () => {
+    const html = render({ current: { ok: true, value: { chapterNo: null, chapterJam: null, requiredJam: null, isLastChapter: false } } })
+    const t = text(html)
     expect(t).toContain('챕터 없음')
-    expect(t).toContain('120점')
+    expect(t).toContain('이번 챕터 진행 -')
+    expect(t).not.toContain('마지막 챕터예요')
   })
 
   it('오른 기록이 비어 있으면 «없어요» 문구이고 읽기 실패 문구가 아니다', () => {
