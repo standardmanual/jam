@@ -136,7 +136,7 @@ INSERT INTO public.badges (
   name, description, type, rarity, level, family_key, sort_order, condition_json, activity_types,
   patch_available, point_reward, is_hidden, branch_key, admin_category, image_url
 )
-SELECT r.name, r.description, r.type::badge_type, r.rarity::badge_rarity, r.level, r.family_key, r.sort_order, r.condition_json, r.activity_types,
+SELECT r.name, r.description, r.type::badge_type, r.rarity::badge_rarity, r.level::int, r.family_key, r.sort_order, r.condition_json, r.activity_types,
        false, r.point_reward, false, r.branch_key, r.admin_category, s.image_url
   FROM new_rows r
   LEFT JOIN src s ON s.src_family_key = r.src_family_key AND s.rn = ceil(r.pos::numeric * s.n / r.total)::int;

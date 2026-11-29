@@ -907,7 +907,9 @@ export function renderSql(rows, { allowedKeys, variant = 'main', priorFamilies =
   push('  name, description, type, rarity, level, family_key, sort_order, condition_json, activity_types,')
   push('  patch_available, point_reward, is_hidden, branch_key, admin_category, image_url')
   push(')')
-  push('SELECT r.name, r.description, r.type::badge_type, r.rarity::badge_rarity, r.level, r.family_key, r.sort_order, r.condition_json, r.activity_types,')
+  // 모든 행의 level이 NULL이면 VALUES가 그 열을 text로 추정해 정수 칸 INSERT가 실패한다(291 롤백 실측 2026-11-30). 그때만 형을 밝힌다
+  const levelExpr = rows.every((r) => r.level === null) ? 'r.level::int' : 'r.level'
+  push(`SELECT r.name, r.description, r.type::badge_type, r.rarity::badge_rarity, ${levelExpr}, r.family_key, r.sort_order, r.condition_json, r.activity_types,`)
   push('       false, r.point_reward, false, r.branch_key, r.admin_category, s.image_url')
   push('  FROM new_rows r')
   push('  LEFT JOIN src s ON s.src_family_key = r.src_family_key AND s.rn = ceil(r.pos::numeric * s.n / r.total)::int;')
