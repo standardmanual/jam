@@ -29,7 +29,7 @@ const customScene: Logo3DSceneState = {
   source: 'svg',
   fontFamily: 'Pretendard',
   fontWeight: 500,
-  text: '잼',
+  text: 'JAM',
   svgText: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
   svgName: 'my-logo.svg',
   params: { ...DEFAULT_LOGO3D_SCENE.params, depth: 0.41, gap: 0.004 },

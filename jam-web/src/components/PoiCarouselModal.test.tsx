@@ -206,10 +206,10 @@ describe('잠긴 개체 드랍 확인 단계 (티켓 20261028_1741 2회)', () =>
     const html = renderConfirm(true)
     expect(dropButtonDisabled(html)).toBe(false)
     expect(html).not.toContain('role="status"')
-    expect(html).not.toContain('채운 잼')
+    expect(html).not.toContain('채운 JAM')
     expect(html).not.toContain('사라져요')
     expect(html).not.toContain('다시 확인')
-    expect(html).not.toContain('잼')
+    expect(html).not.toContain('JAM')
   })
 
   it('보이는 것은 잠금 타일, 확인 문구, [취소]와 [드랍]뿐이고 확인 문구와 버튼 사이에 다른 블록이 끼지 않는다', () => {

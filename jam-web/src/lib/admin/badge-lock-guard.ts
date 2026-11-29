@@ -62,7 +62,7 @@ export function findUnlockRequiredError(
   if (!rarity) return null
   const min = minimums[rarity]
   if (parsed < min) {
-    return `저장할 수 없습니다. 여는 데 필요한 양은 ${RARITY_LABEL[rarity]} 등급 최소값인 ${min}잼 이상이어야 해요. 비워 두면 최소값을 써요.`
+    return `저장할 수 없습니다. 여는 데 필요한 양은 ${RARITY_LABEL[rarity]} 등급 최소값인 ${min} JAM 이상이어야 해요. 비워 두면 최소값을 써요.`
   }
   return null
 }

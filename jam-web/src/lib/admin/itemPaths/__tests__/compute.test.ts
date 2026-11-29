@@ -682,7 +682,7 @@ describe('잠긴 배지 — 길이 아니라 받는 모습', () => {
     })
   })
 
-  it('결과에 옛 «필요한 양(잼)» 칸이 없다', () => {
+  it('결과에 옛 «필요한 양(JAM)» 칸이 없다', () => {
     const r = run({ item: { always_locked: true } })
     expect(r.lock).not.toHaveProperty('unlockRequired')
   })

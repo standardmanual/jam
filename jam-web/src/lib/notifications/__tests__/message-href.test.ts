@@ -88,7 +88,7 @@ describe('조사 — 따옴표를 건너뛰고 실제 글자의 받침을 읽는
     expect(hasBatchim("'한강 100km'")).toBe(false)
   })
 
-  it('JAM으로 끝나는 글자는 «잼»으로 읽혀 받침 있음 — 다른 영문은 그대로 받침 없음', () => {
+  it('JAM으로 끝나는 글자는 «JAM»으로 읽혀 받침 있음 — 다른 영문은 그대로 받침 없음', () => {
     expect(hasBatchim('120 JAM')).toBe(true)
     expect(hasBatchim('50 포인트, 120 JAM')).toBe(true)
     expect(hasBatchim('JAM')).toBe(true)
@@ -659,7 +659,7 @@ describe('④ 미션', () => {
 
     it('바뀐 사실, 새 소속, 이미 번 것은 그대로라는 안내를 한 소식에 말한다 — 사유는 싣지 않는다', () => {
       expect(text(view('tribe_changed', changed))).toBe(
-        '트라이브가 바뀌었어요. 이제 아스팔트 레인저 소속이에요. 이미 가진 배지와 잼, 챕터는 그대로예요'
+        '트라이브가 바뀌었어요. 이제 아스팔트 레인저 소속이에요. 이미 가진 배지와 JAM, 챕터는 그대로예요'
       )
       expect(text(view('tribe_changed', { ...changed, reason_code: 'wrong_pick', memo: '메모' }))).not.toContain('메모')
     })
@@ -677,7 +677,7 @@ describe('④ 미션', () => {
 
     it('이름이 비었거나 손상돼도 「이제  소속이에요」 같은 문장을 만들지 않는다', () => {
       for (const payload of [{}, { new_tribe_name: '' }, { new_tribe_name: '   ' }, { new_tribe_name: 3 }, { new_tribe_name: null }]) {
-        expect(text(view('tribe_changed', payload))).toBe('트라이브가 바뀌었어요. 이미 가진 배지와 잼, 챕터는 그대로예요')
+        expect(text(view('tribe_changed', payload))).toBe('트라이브가 바뀌었어요. 이미 가진 배지와 JAM, 챕터는 그대로예요')
       }
     })
 
@@ -793,7 +793,7 @@ describe('④ 미션', () => {
 
 describe('과거 캡슐 소식 (티켓 20261028_1734 3회, 문구 개정 20261127_1737 Q-f)', () => {
   const HELD = '인벤토리 빈칸이 모자라 받지 못한 보상이 1개 있었어요'
-  const BLOCKED = '인벤토리 빈칸이 모자라 받지 못한 보상이 2개 있었어요. 그때 들어온 잼은 모이지 않았어요'
+  const BLOCKED = '인벤토리 빈칸이 모자라 받지 못한 보상이 2개 있었어요. 그때 들어온 JAM은 모이지 않았어요'
 
   it('capsule_nearly_full: 단계와 상관없이 «캡슐»·퍼센트 없는 고정 문장이다', () => {
     for (const payload of [{ stage: 70 }, { stage: 80 }, { stage: 90 }, {}, { stage: 50 }, { stage: 'x' }, { stage: null }]) {

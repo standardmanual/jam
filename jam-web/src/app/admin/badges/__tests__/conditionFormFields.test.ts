@@ -599,7 +599,7 @@ describe('미션·컬렉션·가입 경과일·활동일·체크인 일수 지�
     })
   })
 
-  it('체크인·드랍·잼 새 지표 6종(티켓 20261019_0542 2회)이 폼 입력에서 condition_json으로 조립되고 되돌아온다', () => {
+  it('체크인·드랍·JAM 새 지표 6종(티켓 20261019_0542 2회)이 폼 입력에서 condition_json으로 조립되고 되돌아온다', () => {
     const fields = emptyFields({
       newCheckinBadgeCount: '25',
       checkinSeasonYearCount: '3',
@@ -646,7 +646,7 @@ describe('미션·컬렉션·가입 경과일·활동일·체크인 일수 지�
   })
 })
 
-describe('새 JAM 조건 5종과 잼·챕터 3종 — 폼 입력·저장·복원 (티켓 20261018_1815)', () => {
+describe('새 JAM 조건 5종과 JAM·챕터 3종 — 폼 입력·저장·복원 (티켓 20261018_1815)', () => {
   it('폼 입력이 condition_json으로 조립된다', () => {
     const fields = emptyFields({
       capsuleOpenCount: '5',

@@ -119,7 +119,7 @@ describe('chapterNearlyRiseTag — 챕터 게이지 진행', () => {
     expect(chapterNearlyRiseTag(Number.NaN)).toBeNull()
   })
 
-  it('챕터 진행 계산과 이어 보면: 80% 경계, 마지막 챕터, 필요 잼 0 이하는 태그 없음', () => {
+  it('챕터 진행 계산과 이어 보면: 80% 경계, 마지막 챕터, 필요 0 JAM 이하는 태그 없음', () => {
     const progressOf = (jam: number, no: number, defs: { chapterNo: number; requiredJam: number | null }[]) =>
       computeChapterProgress(jam, no, defs)?.progress
     const defs = [
@@ -182,7 +182,7 @@ describe('computeUserExposureTags 통합 — JAM 2.0 태그', () => {
     expect(a.slice(0, 2)).toEqual(['all', 'time_afternoon'])
   })
 
-  it('옛 캡슐·잼 태그 4개는 어떤 유저에게도 붙지 않는다', async () => {
+  it('옛 캡슐·JAM 태그 4개는 어떤 유저에게도 붙지 않는다', async () => {
     seed('u-old', { chapter: 3, jam: 1200, inv: [10, 20] })
     const tags = await computeUserExposureTags('u-old', now)
     for (const old of REMOVED_TAGS) expect(tags).not.toContain(old)

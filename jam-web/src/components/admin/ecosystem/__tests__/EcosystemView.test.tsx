@@ -170,8 +170,8 @@ describe('EcosystemLoopMap', () => {
     const text = textOf(markup(null))
     expect(text).toContain('1,234건') // 활동 동기화
     expect(text).toContain('동기화 실패 건수 2건')
-    expect(text).toContain('0잼') // 잼
-    expect(text).toContain('쓴 잼 합계 40잼')
+    expect(text).toContain('0 JAM') // JAM
+    expect(text).toContain('쓴 JAM 합계 40 JAM')
     expect(text).toContain('2,063건') // 지점
     expect(text).toContain('최근 7일')
     expect(text).toContain('30명 기준') // 밸런스 마디의 표본
@@ -250,6 +250,16 @@ describe('EcosystemPolicyCard', () => {
     expect(view).toContain('href="/admin/balance#inventory"')
     expect(textOf(view)).toContain('값 바꾸기')
     expect(textOf(view)).not.toContain('개발 요청')
+  })
+
+  it('단위가 JAM이면 현재 값을 숫자와 한 칸 띄워 쓴다', () => {
+    const jamPolicy: PolicyItem = {
+      ...CHANGEABLE,
+      adminLink: { href: '/admin/balance#jam', liveField: 'weekly_cap', unit: 'JAM' },
+    }
+    const view = html(<EcosystemPolicyCard policy={jamPolicy} liveValues={{ weekly_cap: 1200 }} openRequest={null} />)
+    expect(textOf(view)).toContain('현재 값: 1200 JAM')
+    expect(textOf(view)).not.toContain('1200JAM')
   })
 
   it('설정값을 읽지 못했으면 값을 지어내지 않고 안내만 쓴다', () => {

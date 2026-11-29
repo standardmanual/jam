@@ -178,7 +178,7 @@ const cases: Array<[string, () => void]> = [
     assert.ok(error)
     assert.ok(error!.includes('combine_success_count') && error!.includes('jam_period_earned') && error!.includes('checkin_category_count'), error!)
     assert.ok(!error!.includes('capsule_open_count'), `문제 없는 키까지 적었다: ${error}`)
-    assert.ok(error!.includes('기간 동안 모은 잼(jam_period_earned): 0.5'), `미션 전용 키 라벨·값이 없다: ${error}`)
+    assert.ok(error!.includes('기간 동안 모은 JAM(jam_period_earned): 0.5'), `미션 전용 키 라벨·값이 없다: ${error}`)
   }],
   ['engine_condition 기준 값 오류 문구는 [현상] → [원인] → [해결책] 순서이다', () => {
     const { error } = checkMissionConditionValue('engine_condition', { mission_complete_count: 0 })

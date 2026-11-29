@@ -23,6 +23,7 @@ import { parseChanges } from '@/lib/admin/balance/history'
 import { SYNC_SECTION_ID } from '@/lib/admin/balance/sync'
 import type { BalanceChange } from '@/lib/admin/balance/types'
 import { KST_OFFSET_MS } from '@/lib/notifications/kst'
+import { joinUnit } from '@/lib/format/joinUnit'
 import type { Json } from '@/types/database.generated'
 import {
   AMBIENT_COLUMNS,
@@ -37,7 +38,7 @@ import {
 
 /** 값이 어떤 모양으로 저장돼 있고 어떻게 적는가 — 개수·횟수는 단위 글자를 붙이고, 확률은 표 위쪽과 같은 %로 쓴다 */
 type ColumnValue =
-  | { kind: 'count'; unit: '개' | '번' | '잼' }
+  | { kind: 'count'; unit: '개' | '번' | 'JAM' }
   /** 0~1로 저장된 확률 칸 */
   | { kind: 'fraction' }
   /** 이력 값이 퍼센트인 등급 확률 칸(70). 시스템 드랍은 DB에 0~1로 저장하지만 이력에는 화면 값인 퍼센트를 남긴다 */
@@ -51,7 +52,7 @@ interface ColumnLabel {
   value: ColumnValue
 }
 
-const count = (name: string, unit: '개' | '번' | '잼'): ColumnLabel => ({ name, value: { kind: 'count', unit } })
+const count = (name: string, unit: '개' | '번' | 'JAM'): ColumnLabel => ({ name, value: { kind: 'count', unit } })
 const fraction = (name: string): ColumnLabel => ({ name, value: { kind: 'fraction' } })
 const percent = (name: string): ColumnLabel => ({ name, value: { kind: 'percent' } })
 const text = (name: string, names: readonly string[]): ColumnLabel => ({ name, value: { kind: 'text', names } })
@@ -64,7 +65,7 @@ export const JAM_COLUMN_LABELS: Record<(typeof JAM_COLUMNS)[number], ColumnLabel
   sync_item_guaranteed: count('동기화 확정 개수', '개'),
   sync_item_guaranteed_hiking: count('동기화 등산 확정 개수', '개'),
   sync_item_bonus_rolls: count('동기화 보너스 기회', '번'),
-  sync_item_bonus_jam_divisor: count('동기화 보너스 확률을 나누는 값', '잼'),
+  sync_item_bonus_jam_divisor: count('동기화 보너스 확률을 나누는 값', 'JAM'),
   sync_item_bonus_max_probability: fraction('동기화 보너스 확률 상한'),
   sync_rarity_common: percent('동기화 Common 확률'),
   sync_rarity_rare: percent('동기화 Rare 확률'),
@@ -79,15 +80,15 @@ export const JAM_COLUMN_LABELS: Record<(typeof JAM_COLUMNS)[number], ColumnLabel
  * 값은 이력에 남은 그대로이고 이름만 바꿔 보인다. 새 이력 행은 더 생기지 않는다(어드민 캡슐 구역은 D단계에서 지운다).
  */
 export const CAPSULE_COLUMN_LABELS: Record<(typeof CAPSULE_COLUMNS)[number], ColumnLabel> = {
-  guaranteed_count: count('이전 잼 보상 확정 개수', '개'),
-  bonus_count: count('이전 잼 보상 보너스 개수', '개'),
-  bonus_probability: fraction('이전 잼 보상 보너스 확률'),
-  other_tribe_probability: fraction('이전 잼 보상 다른 트라이브 확률'),
-  rarity_common: percent('이전 잼 보상 Common 확률'),
-  rarity_rare: percent('이전 잼 보상 Rare 확률'),
-  rarity_epic: percent('이전 잼 보상 Epic 확률'),
-  rarity_mystic: percent('이전 잼 보상 Mystic 확률'),
-  pity_epic_threshold: count('이전 잼 보상 Epic 보정 횟수', '번'),
+  guaranteed_count: count('이전 JAM 보상 확정 개수', '개'),
+  bonus_count: count('이전 JAM 보상 보너스 개수', '개'),
+  bonus_probability: fraction('이전 JAM 보상 보너스 확률'),
+  other_tribe_probability: fraction('이전 JAM 보상 다른 트라이브 확률'),
+  rarity_common: percent('이전 JAM 보상 Common 확률'),
+  rarity_rare: percent('이전 JAM 보상 Rare 확률'),
+  rarity_epic: percent('이전 JAM 보상 Epic 확률'),
+  rarity_mystic: percent('이전 JAM 보상 Mystic 확률'),
+  pity_epic_threshold: count('이전 JAM 보상 Epic 보정 횟수', '번'),
 }
 
 /** 챕터 오름 보상 구역(`chapter_reward_policy` 칸)의 칸 이름. 챕터별 개수 칸은 `CHAPTER_REWARD_COUNT_LABELS`에 따로 있다 */
@@ -119,7 +120,7 @@ export const CHAPTER_REWARD_COUNT_LABELS: Record<string, ColumnLabel> = Object.f
  */
 export const REWARD_SWITCH_FIELD = 'reward_system'
 export const REWARD_SWITCH_COLUMN_LABELS: Record<typeof REWARD_SWITCH_FIELD, ColumnLabel> = {
-  [REWARD_SWITCH_FIELD]: text('아이템 배지를 받는 보상', ['이전 잼 보상', '챕터 오름 보상']),
+  [REWARD_SWITCH_FIELD]: text('아이템 배지를 받는 보상', ['이전 JAM 보상', '챕터 오름 보상']),
 }
 
 /**
@@ -172,8 +173,12 @@ const HANGUL_LAST = 0xd7a3
 /** 종성 번호에서 ㄹ(받침 «ㄹ»은 «으로»가 아니라 «로»를 받는다) */
 const FINAL_RIEUL = 8
 
-/** 마지막 글자의 종성 번호(0은 받침 없음). 한글 음절이 아니면 null */
+/** 종성 번호에서 ㅁ — 재화 이름 «JAM»은 «잼»처럼 읽혀 ㅁ 받침으로 본다 */
+const FINAL_MIEUM = 16
+
+/** 마지막 글자의 종성 번호(0은 받침 없음). «JAM»으로 끝나면 ㅁ, 한글 음절이 아니면 null */
 function finalConsonantOf(text: string): number | null {
+  if (text.endsWith('JAM')) return FINAL_MIEUM
   const code = text.charCodeAt(text.length - 1)
   if (code < HANGUL_FIRST || code > HANGUL_LAST) return null
   return (code - HANGUL_FIRST) % 28
@@ -196,7 +201,7 @@ export function directionParticle(valueText: string): '로' | '으로' {
 function formatValue(label: ColumnLabel, n: number): string | null {
   switch (label.value.kind) {
     case 'count':
-      return `${n}${label.value.unit}`
+      return joinUnit(n, label.value.unit)
     case 'fraction':
       return formatFraction(n)
     case 'percent':

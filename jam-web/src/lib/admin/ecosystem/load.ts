@@ -248,12 +248,12 @@ export async function loadEcosystemSnapshot(
           { label: '동기화 실패 건수', value: countSyncFailures(failures.value, window), unit: 'count' }
         )
       case 'jam': {
-        if (!jam.ok) return errorNode(base, '지급된 잼 합계', 'jam')
+        if (!jam.ok) return errorNode(base, '지급된 JAM 합계', 'jam')
         const sums = sumJam(jam.value, window)
         return valueNode(
           base,
-          { label: '지급된 잼 합계', value: sums.granted, unit: 'jam' },
-          { label: '쓴 잼 합계', value: sums.spent, unit: 'jam' }
+          { label: '지급된 JAM 합계', value: sums.granted, unit: 'jam' },
+          { label: '쓴 JAM 합계', value: sums.spent, unit: 'jam' }
         )
       }
       case 'system_drop':

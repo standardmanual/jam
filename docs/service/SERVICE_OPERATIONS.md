@@ -208,7 +208,7 @@ strava_connections 저장 (같은 계정 재연결은 토큰 갱신, 다른 계�
    → 체크인이 아닌 배지가 연결돼 있어도 발급하지 않는다(옛 'poi_match' 경로 삭제)
 
 7. 아이템 배지 발급 (JAM 2.0)
-   → 잼 정산을 마친 뒤 issueSyncItemBadges(lib/drop-engine/syncIssueRun.ts)가 정산한 활동마다 발급한다
+   → JAM 정산을 마친 뒤 issueSyncItemBadges(lib/drop-engine/syncIssueRun.ts)가 정산한 활동마다 발급한다
    → 빈칸이 충분하면 inventory_items에 지급하고, 모자라면 전부 sync_pending_items에 보류한다 (5장)
 
 8. 뱃지 엔진 실행
@@ -418,8 +418,8 @@ matchPoisForActivity(latlngPath, pois):
 
 ### 5-1. 발급 시점
 
-- Strava 동기화가 **잼 정산을 마친 뒤** 정산한 모든 활동에 대해 `issueSyncItemBadges`를 부른다. 최근 3건 상한은 없고, 첫 동기화는 정산이 최근 1건이라 발급도 1건이다
-- 소속 트라이브(`users.tribe_id`)가 없으면 아이템 배지만 건너뛴다(잼 정산 등 다른 보상은 그대로)
+- Strava 동기화가 **JAM 정산을 마친 뒤** 정산한 모든 활동에 대해 `issueSyncItemBadges`를 부른다. 최근 3건 상한은 없고, 첫 동기화는 정산이 최근 1건이라 발급도 1건이다
+- 소속 트라이브(`users.tribe_id`)가 없으면 아이템 배지만 건너뛴다(JAM 정산 등 다른 보상은 그대로)
 
 ### 5-2. 발급 흐름
 

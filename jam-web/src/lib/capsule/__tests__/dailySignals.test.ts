@@ -104,7 +104,7 @@ describe('readChapterDailySignals', () => {
     expect(lt).toEqual([['created_at', '2026-10-30T15:00:00.000Z'], ['created_at', '2026-10-30T15:00:00.000Z']])
   })
 
-  it('옛 캡슐 표와 잼 소멸 표는 읽지 않고 결과에도 소멸 값이 없다', async () => {
+  it('옛 캡슐 표와 JAM 소멸 표는 읽지 않고 결과에도 소멸 값이 없다', async () => {
     const { service, calls } = fakeService({ chapter_reward_grants: { rows: [], count: 0 }, user_chapters: { count: 1 } })
     const signals = await readChapterDailySignals(service, NOW)
     const tables = new Set(calls.map((c) => c.table))

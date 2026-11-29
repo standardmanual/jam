@@ -4,6 +4,7 @@ import {
   type AnyConditionFieldMeta,
 } from '@/lib/badge-engine/conditionRegistry'
 import type { BadgeCondition } from '@/types/database'
+import { joinUnit } from '@/lib/format/joinUnit'
 
 /**
  * 조건값 한 줄 표기 — 「이 배지를 받으려면 무엇이 얼마나 필요한가」.
@@ -49,7 +50,7 @@ function conditionFieldValueText(meta: AnyConditionFieldMeta, condition: BadgeCo
   if (typeof value !== 'number') return null
   // `unit`이 null인 축(페이스)은 원값이 「초」라 그대로 적으면 의미가 없다.
   if (meta.key === 'max_pace_sec_per_km') return formatPaceSecPerKm(value)
-  return `${value}${meta.unit ?? ''}`
+  return joinUnit(value, meta.unit)
 }
 
 /**

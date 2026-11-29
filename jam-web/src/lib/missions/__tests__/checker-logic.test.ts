@@ -300,7 +300,7 @@ const cases: Array<[string, () => void]> = [
 // 기간 동안 모은 잼(jam_period_earned)이 든 미션만 진행값이 모은 잼, 목표가 조건의 임계값이다. 새 키가 없는 미션은 0/1·target 1 그대로.
 // getTarget과 MISSION_PROGRESS_UNIT.engine_condition은 바꾸지 않는다 — 마감 임박·마일스톤 소식과 활동 피드로 모은 양이 새지 않게 막는 장치다.
 cases.push(
-  ['engine_condition + jam_period_earned: 진행값은 모은 잼, 목표는 조건의 임계값이다', () => {
+  ['engine_condition + jam_period_earned: 진행값은 모은 JAM, 목표는 조건의 임계값이다', () => {
     const m = mission('engine_condition', { jam_period_earned: 100 })
     const partial = evaluateMission(m, [], emptyOwnership, true, { jam_period_earned: 60 })
     assert.deepStrictEqual(partial, { isParticipating: true, progressValue: 60, target: 100, achieved: false })
@@ -316,7 +316,7 @@ cases.push(
     assert.deepStrictEqual(evaluateMission(m, [], emptyOwnership, true, {}), { isParticipating: true, progressValue: 0, target: 100, achieved: false })
     assert.strictEqual(evaluateMission(m, [], emptyOwnership, true, { jam_period_earned: Number.NaN }).progressValue, 0)
   }],
-  ['engine_condition + jam_period_earned: 완료는 조건 전체의 AND다 — 잼을 채워도 다른 조건이 모자라면 완료하지 않고 진행값은 모은 잼이다', () => {
+  ['engine_condition + jam_period_earned: 완료는 조건 전체의 AND다 — JAM을 채워도 다른 조건이 모자라면 완료하지 않고 진행값은 모은 JAM이다', () => {
     const m = mission('engine_condition', { jam_period_earned: 100, distance_km: 50 })
     const result = evaluateMission(m, [makeActivity({ distanceKm: 10 })], emptyOwnership, true, { jam_period_earned: 150 })
     assert.deepStrictEqual(result, { isParticipating: true, progressValue: 150, target: 100, achieved: false })
@@ -339,7 +339,7 @@ cases.push(
     const m = mission('engine_condition', { jam_period_earned: 100 })
     assert.deepStrictEqual(evaluateMission(m, [], emptyOwnership, false, { jam_period_earned: 500 }), { isParticipating: false, progressValue: 0, target: 0, achieved: false })
   }],
-  ['getTarget·MISSION_PROGRESS_UNIT은 engine_condition에서 양을 내보내지 않는다 (소식·피드로 모은 잼이 새지 않게 고정)', () => {
+  ['getTarget·MISSION_PROGRESS_UNIT은 engine_condition에서 양을 내보내지 않는다 (소식·피드로 모은 JAM이 새지 않게 고정)', () => {
     assert.strictEqual(getTarget('engine_condition', { jam_period_earned: 100 }), 0)
     assert.strictEqual(getTarget('engine_condition', { distance_km: 5 }), 0)
     assert.strictEqual(MISSION_PROGRESS_UNIT.engine_condition, '')

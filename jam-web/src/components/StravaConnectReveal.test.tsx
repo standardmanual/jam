@@ -81,7 +81,7 @@ type OverlayProps = {
   emptyMessage?: string
 }
 
-const JAM_LINE = '이번에 잼 1,240만큼 받았어요'
+const JAM_LINE = '이번에 1,240 JAM을 받았어요'
 const BADGE = { id: 'b1', name: '들꽃', description: '길가에서 만났어요', imageUrl: null, rarity: 'common' as const }
 
 /** 컴포넌트를 한 번 그려 `BadgeRevealOverlay` 요소의 props를 읽는다. 바깥은 Suspense 껍데기라 안쪽 컴포넌트를 꺼내 부른다 */
@@ -128,8 +128,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('StravaConnectReveal — 잼 합계 한 줄', () => {
-  it('배지가 있고 잼이 있으면 summaryMessage에 «이번에 잼 {n}만큼 받았어요»가 천 단위 쉼표로 간다', async () => {
+describe('StravaConnectReveal — JAM 합계 한 줄', () => {
+  it('배지가 있고 JAM이 있으면 summaryMessage에 «이번에 {n} JAM을 받았어요»가 천 단위 쉼표로 간다', async () => {
     respond({ earnedBadges: [BADGE], earnedBadgesMore: 0, isFirstBadgeEver: false, jamEarned: 1240 })
 
     const props = await openAndSettle()
@@ -144,7 +144,7 @@ describe('StravaConnectReveal — 잼 합계 한 줄', () => {
 
     const props = await openAndSettle()
 
-    expect(props.summaryMessage).toBe('이번에 잼 12,340만큼 받았어요')
+    expect(props.summaryMessage).toBe('이번에 12,340 JAM을 받았어요')
   })
 
   it('오버레이에는 summaryMessage만 넘기고 resultMessage·emptyMessage는 넘기지 않는다', async () => {
@@ -156,7 +156,7 @@ describe('StravaConnectReveal — 잼 합계 한 줄', () => {
     expect(props.emptyMessage).toBeUndefined()
   })
 
-  it('잼 합계가 0이면 줄이 없다', async () => {
+  it('JAM 합계가 0이면 줄이 없다', async () => {
     respond({ earnedBadges: [BADGE], earnedBadgesMore: 0, jamEarned: 0 })
 
     const props = await openAndSettle()
@@ -196,8 +196,8 @@ describe('StravaConnectReveal — 잼 합계 한 줄', () => {
   })
 })
 
-describe('StravaConnectReveal — 잼 줄을 쓰지 않는 갈래', () => {
-  it('배지 0개이면 잼이 있어도 줄 없이 연동 성공 토스트만 낸다', async () => {
+describe('StravaConnectReveal — JAM 줄을 쓰지 않는 갈래', () => {
+  it('배지 0개이면 JAM이 있어도 줄 없이 연동 성공 토스트만 낸다', async () => {
     respond({ earnedBadges: [], earnedBadgesMore: 0, jamEarned: 1240 })
 
     const props = await openAndSettle()

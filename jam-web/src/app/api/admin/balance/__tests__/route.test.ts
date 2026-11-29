@@ -256,7 +256,7 @@ describe('동기화 구역 (2회)', () => {
     h.user = ADMIN
   })
 
-  it('GET은 동기화 열한 칸의 값을 돌려준다(잼 칸은 없다)', async () => {
+  it('GET은 동기화 열한 칸의 값을 돌려준다(JAM 칸은 없다)', async () => {
     const res = await GET(getRequest(), params('sync'))
     expect(res.status).toBe(200)
     const body = await res.json()

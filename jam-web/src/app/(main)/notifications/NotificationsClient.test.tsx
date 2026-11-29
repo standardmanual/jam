@@ -224,7 +224,7 @@ describe('어드민 트라이브 변경 소식 (tribe_changed, 티켓 20261021_1
   it('바뀐 사실과 새 소속을 말하고 트라이브 이름만 굵게 보인다', () => {
     const html = render([TRIBE_CHANGED])
 
-    expect(visibleText(html)).toContain('트라이브가 바뀌었어요. 이제 아스팔트 레인저 소속이에요. 이미 가진 배지와 잼, 챕터는 그대로예요')
+    expect(visibleText(html)).toContain('트라이브가 바뀌었어요. 이제 아스팔트 레인저 소속이에요. 이미 가진 배지와 JAM, 챕터는 그대로예요')
     expect(html).toContain(bold('아스팔트 레인저'))
     expect((html.match(/<strong/g) ?? []).length).toBe(1)
   })
@@ -387,10 +387,10 @@ describe('캡슐 소식 — 과거 행 표시 (capsule_nearly_full·capsule_jam_
     expect(html).not.toContain('<strong')
   })
 
-  it('잼이 쌓이지 않았던 소식도 «캡슐» 없는 고정 문장이고 굵은 글자가 없다', () => {
+  it('JAM이 쌓이지 않았던 소식도 «캡슐» 없는 고정 문장이고 굵은 글자가 없다', () => {
     const html = render([BLOCKED])
 
-    expect(visibleText(html)).toContain('인벤토리 빈칸이 모자라 받지 못한 보상이 2개 있었어요. 그때 들어온 잼은 모이지 않았어요')
+    expect(visibleText(html)).toContain('인벤토리 빈칸이 모자라 받지 못한 보상이 2개 있었어요. 그때 들어온 JAM은 모이지 않았어요')
     expect(visibleText(html)).not.toContain('캡슐')
     expect(html).not.toContain('<strong')
   })

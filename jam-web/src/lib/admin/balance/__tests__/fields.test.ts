@@ -170,7 +170,7 @@ describe('validateSumTo100 — 등급 확률 합', () => {
   })
 })
 
-describe('잼 구역의 칸 정의', () => {
+describe('JAM 구역의 칸 정의', () => {
   it('편집 칸은 강도 배율 3칸과 대량 수령 경보 기준 3칸이고 읽기 칸 목록과 같다', () => {
     expect(JAM_FIELDS.map((def) => def.key)).toEqual([...JAM_BALANCE_KEYS])
     expect(JAM_FIELDS.map((def) => def.group)).toEqual([

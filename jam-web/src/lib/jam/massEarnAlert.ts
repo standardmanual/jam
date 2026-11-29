@@ -16,7 +16,7 @@ import type { JamPolicy } from './policy'
 const DAY_MS = 24 * 60 * 60 * 1000
 const LOG = '[jam-mass-earn-alert]'
 /** 중단 신호 글에 적는 신호 이름 */
-export const MASS_EARN_ALERT_LABEL = '대량 잼 수령'
+export const MASS_EARN_ALERT_LABEL = '대량 JAM 수령'
 
 /** 정산 전에 읽은 유저의 지난 기록. `pastTotal`이 0이면 지난 기록이 없는 유저다 */
 export interface MassEarnBaseline {
@@ -85,7 +85,7 @@ export function describeMassEarn(
   baseline: MassEarnBaseline,
   policy: JamPolicy
 ): string {
-  const head = `유저(${userId})가 한 번의 동기화로 잼 ${formatCount(earned)}을 받았어요`
+  const head = `유저(${userId})가 한 번의 동기화로 ${formatCount(earned)} JAM을 받았어요`
   if (baseline.pastTotal <= 0) {
     return `${head} (지난 ${baseline.weeks}주 기록 없음, 기준 ${formatCount(policy.mass_earn_alert_no_history_amount)} 초과)`
   }

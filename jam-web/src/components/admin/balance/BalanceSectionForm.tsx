@@ -15,6 +15,7 @@ import {
   draftErrors,
   draftFromValues,
   formatBalanceNumber,
+  joinBalanceUnit,
   fullFieldLabel,
   groupSums,
   parseDraftNumber,
@@ -56,7 +57,7 @@ export interface BalanceNotice {
 }
 
 function withUnit(value: number, unit?: string): string {
-  return `${formatBalanceNumber(value)}${unit ?? ''}`
+  return joinBalanceUnit(formatBalanceNumber(value), unit)
 }
 
 /** 칸을 `group`이 이어지는 만큼 묶는다. `group`이 없는 칸은 제목 없는 한 묶음이다. */
@@ -338,8 +339,8 @@ export function BalanceSectionForm({ sectionId, fields, values, updatedAt, zeroW
         const unit = def?.unit ?? ''
         return {
           label: def ? fullFieldLabel(def) : change.field,
-          before: `${formatBalanceNumber(change.from)}${unit}`,
-          after: `${formatBalanceNumber(change.to)}${unit}`,
+          before: joinBalanceUnit(formatBalanceNumber(change.from), unit),
+          after: joinBalanceUnit(formatBalanceNumber(change.to), unit),
         }
       }),
     [fields, split]

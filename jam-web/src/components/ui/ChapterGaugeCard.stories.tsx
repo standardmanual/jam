@@ -8,7 +8,7 @@ import { d } from '@/lib/i18n';
 const COMMON = {
   chapterLabel: 'CHAPTER',
   ariaLabel: '챕터, 트라이브 이름',
-  trackAriaLabel: '다음 챕터까지 잼 모은양 / 필요양',
+  trackAriaLabel: '다음 챕터까지 JAM 모은양 / 필요양',
 };
 
 const meta: Meta<typeof ChapterGaugeCard> = {
@@ -82,7 +82,7 @@ export const LongTribeName: Story = {
 
 /** 챕터 10(마지막) — 필요 잼 숫자와 그 자리가 없다. 게이지는 가득이고 모은 잼 숫자는 채움 안에 둔다 */
 export const LastChapter: Story = {
-  name: '챕터 10 (필요 잼 없음)',
+  name: '챕터 10 (필요 JAM 없음)',
   args: { ...COMMON, tribeName: '야간 러너', chapterNo: 10, filled: 1200, required: null },
 };
 
@@ -118,13 +118,13 @@ export const InsideClamped: Story = {
 
 /** 필요 잼 숫자 부분 걸침 — 채움 끝이 «870» 중간이라 앞쪽은 어둡고 뒤쪽은 오렌지다(하드 컷). 오렌지 위 오렌지가 없어야 한다 */
 export const RequiredPartlyCovered: Story = {
-  name: '필요 잼 숫자 부분 걸침 (774 / 870)',
+  name: '필요 JAM 숫자 부분 걸침 (774 / 870)',
   args: { ...COMMON, tribeName: '야간 러너', chapterNo: 3, filled: 774, required: 870 },
 };
 
 /** 필요 잼 숫자 전부 걸침 — 숫자 전체가 어두운 글자다 */
 export const RequiredFullyCovered: Story = {
-  name: '필요 잼 숫자 전부 걸침 (860 / 870)',
+  name: '필요 JAM 숫자 전부 걸침 (860 / 870)',
   args: { ...COMMON, tribeName: '야간 러너', chapterNo: 3, filled: 860, required: 870 },
 };
 

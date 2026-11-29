@@ -192,7 +192,7 @@ describe('인벤토리 개체 페이지 — 잠긴 개체', () => {
     errorSpy.mockRestore()
   })
 
-  it('잼 값(필요한 잼·채운 양·가진 잼)은 상세 props에 싣지 않는다', async () => {
+  it('JAM 값(필요한 JAM·채운 양·가진 JAM)은 상세 props에 싣지 않는다', async () => {
     state.item = lockedRow()
 
     const element = (await render()) as { props: Record<string, unknown> }
@@ -253,7 +253,7 @@ describe('인벤토리 개체 페이지 — 잠긴 개체', () => {
     await expect(render()).rejects.toThrow('조회 실패')
   })
 
-  it('필요한 잼이 없는 잠긴 개체(옛 unlock_required 없음)도 404로 닫지 않고 그린다 - 판정은 잠겼는가만 본다', async () => {
+  it('필요한 JAM이 없는 잠긴 개체(옛 unlock_required 없음)도 404로 닫지 않고 그린다 - 판정은 잠겼는가만 본다', async () => {
     state.item = lockedRow()
     state.status = { ...LOCKED_STATUS, required: null, pointsRequired: null }
 

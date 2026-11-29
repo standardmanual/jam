@@ -17,8 +17,8 @@ const NODE_FIXTURE: Record<EcosystemNodeId, Partial<NodeIndicator> & { statusKin
   },
   jam: {
     statusKind: 'no_target',
-    headline: { label: '지급된 잼 합계', value: 0, unit: 'jam' },
-    sub: { label: '쓴 잼 합계', value: 40, unit: 'jam' },
+    headline: { label: '지급된 JAM 합계', value: 0, unit: 'jam' },
+    sub: { label: '쓴 JAM 합계', value: 40, unit: 'jam' },
   },
   chapter: {
     statusKind: 'stop',

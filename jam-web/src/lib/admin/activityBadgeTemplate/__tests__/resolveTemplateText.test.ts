@@ -43,8 +43,8 @@ describe('resolveBadgeTemplateText 규칙표', () => {
     [{ other_tribe_item_kinds_count: 20 }, 'count', '20종'],
     [{ follower_count: 20 }, 'count', '20명'],
     [{ chapter_reached: 10 }, 'count', '챕터 10'],
-    [{ jam_total_earned: 1250 }, 'count', '잼 1,250'],
-    [{ jam_weekly_earned: 110000 }, 'count', '잼 110,000'],
+    [{ jam_total_earned: 1250 }, 'count', '1,250 JAM'],
+    [{ jam_weekly_earned: 110000 }, 'count', '110,000 JAM'],
   ])('%j -> %s %s', (cond, classKey, value) => {
     expect(r({ condition_json: c(cond) })).toEqual({ classKey, value })
   })

@@ -277,7 +277,7 @@ describe('MissionForm — 기록으로 세는 조건 입력 칸 (티켓 20261021
 
     expect(out).toContain('기록으로 세는 조건')
     expect(out).toContain('참가한 뒤 미션 기간 안의 기록만 세요.')
-    const titles = ['믹스', '드랍·픽업', '완료 수', '잠긴 아이템 배지', '날짜·체크인', '잼']
+    const titles = ['믹스', '드랍·픽업', '완료 수', '잠긴 아이템 배지', '날짜·체크인', 'JAM']
     const area = out.slice(out.indexOf('기록으로 세는 조건'))
     // 소제목은 각자 묶음의 라벨(aria-labelledby)이다. 같은 글자가 다른 곳에 있어도 묶음 id로 순서를 확인한다
     const positions = titles.map((_, i) => area.indexOf(`id="mc-db-group-${i}"`))
@@ -324,7 +324,7 @@ describe('MissionForm — 기록으로 세는 조건 입력 칸 (티켓 20261021
     expect(out).toContain('id="mc-eng-checkinCategoryCountCategory"')
   })
 
-  it('수치 칸에는 라벨·단위·범위를 건다 (주간 활동일 1~7일, 모은 잼 1~1,000,000잼, 체크인 개수 1~1,000,000개)', () => {
+  it('수치 칸에는 라벨·단위·범위를 건다 (주간 활동일 1~7일, 모은 1 JAM~1,000,000 JAM, 체크인 개수 1~1,000,000개)', () => {
     const out = render({ mission: engine({ distance_km: 10 }) })
 
     expect(out).toMatch(/id="mc-eng-weeklyActiveDays"[^>]*min="1"[^>]*max="7"/)
@@ -339,12 +339,12 @@ describe('MissionForm — 기록으로 세는 조건 입력 칸 (티켓 20261021
     expect(out).toContain('믹스 시도 횟수')
   })
 
-  it('기간 동안 모은 잼은 사용자가 정한 라벨·단위·도움말로 그린다', () => {
+  it('기간 동안 모은 JAM은 사용자가 정한 라벨·단위·도움말로 그린다', () => {
     const out = render({ mission: engine({ distance_km: 10 }) })
 
-    expect(out).toContain('기간 동안 모은 잼')
-    expect(out).toMatch(/id="mc-eng-jamPeriodEarned-suffix"[^>]*>잼</)
-    expect(out).toContain('참가한 뒤 미션 기간 안에 받은 잼(움직여서 받은 잼 + 서비스에서 한 일로 받은 잼)을 합해요. 참가 전에 받은 잼과 사라진 잼은 포함되지 않아요.')
+    expect(out).toContain('기간 동안 모은 JAM')
+    expect(out).toMatch(/id="mc-eng-jamPeriodEarned-suffix"[^>]*>JAM</)
+    expect(out).toContain('참가한 뒤 미션 기간 안에 받은 JAM(움직여서 받은 JAM + 서비스에서 한 일로 받은 JAM)을 합해요. 참가 전에 받은 JAM과 사라진 JAM은 포함되지 않아요.')
   })
 
   it('동기화 횟수 칸은 라벨·단위(회)·범위(1~1,000)·도움말과 함께 그린다 (티켓 20261104_2234)', () => {

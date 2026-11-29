@@ -51,7 +51,7 @@ OpenStreetMap → 네이버 지역검색 오픈API로 전환** (인프라 전면
 미완성이 아니라 쓰지 않기로 한 제품 결정이었다 — → **2026-08-26 재설계 재도입**, 티켓
 [20260826_009](../../tickets/p1-high/20260826_009_BadgeEngine_앰비언트-POI-드랍-재도입.md).
 현재 상태는 [BADGE_ENGINE_UNIFIED.md](../badge-engine/BADGE_ENGINE_UNIFIED.md) §3.12 참고)
-**잼 포인트 시스템 1a단계**(유저별 잔액/
+**JAM 포인트 시스템 1a단계**(유저별 잔액/
 `point_wallets`) 신규 구축. Vercel Hobby 플랜의 Cron 빈도 제한으로 배포 실패했던
 근본 원인 해결.
 

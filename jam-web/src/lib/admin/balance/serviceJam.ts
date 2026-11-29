@@ -81,11 +81,11 @@ const SERVICE_JAM_LABELS: Readonly<Record<ServiceJamRuleKind, { label: string; p
   pickup: { label: '픽업', phrase: '1번 픽업할 때마다' },
 }
 
-const SERVICE_JAM_RULE_GROUP = '활동 종류별 잼'
+const SERVICE_JAM_RULE_GROUP = '활동 종류별 JAM'
 const SERVICE_JAM_CAP_GROUP = '받을 수 있는 양의 상한'
 
 /** 상한 0의 뜻. 챕터 구역의 «주간 상한 0 = 상한 없음»과 반대라서 칸 안내와 구역 설명이 같은 문장을 쓴다. */
-export const SERVICE_JAM_CAP_ZERO_MEANING = '0이면 «상한 없음»이 아니라 서비스 활동으로 받는 잼이 없어요.'
+export const SERVICE_JAM_CAP_ZERO_MEANING = '0이면 «상한 없음»이 아니라 서비스 활동으로 받는 JAM이 없어요.'
 
 /** 종류별 잼 칸의 이름(`rule:badge_earned:amount`). 저장 본문·이력의 `field`와 같다. */
 export function serviceJamRuleKey(kind: ServiceJamRuleKind): string {
@@ -106,8 +106,8 @@ function ruleField(kind: ServiceJamRuleKind): BalanceFieldDef {
   return {
     key: serviceJamRuleKey(kind),
     label,
-    unit: '잼',
-    hint: `${phrase} 받는 잼이에요. 0이면 잼을 주지 않아요. 하루·주간 상한을 넘겨서는 받지 않아요.`,
+    unit: 'JAM',
+    hint: `${phrase} 받는 JAM이에요. 0이면 JAM을 주지 않아요. 하루·주간 상한을 넘겨서는 받지 않아요.`,
     group: SERVICE_JAM_RULE_GROUP,
     decimals: 0,
     min: 0,
@@ -125,8 +125,8 @@ export const SERVICE_JAM_FIELDS: readonly BalanceFieldDef[] = [
   {
     key: SERVICE_JAM_DAILY_CAP_KEY,
     label: '하루 상한',
-    unit: '잼',
-    hint: `한 유저가 하루(KST)에 서비스 활동으로 받을 수 있는 잼의 합이에요. ${SERVICE_JAM_CAP_ZERO_MEANING}`,
+    unit: 'JAM',
+    hint: `한 유저가 하루(KST)에 서비스 활동으로 받을 수 있는 JAM의 합이에요. ${SERVICE_JAM_CAP_ZERO_MEANING}`,
     group: SERVICE_JAM_CAP_GROUP,
     decimals: 0,
     min: 0,
@@ -137,8 +137,8 @@ export const SERVICE_JAM_FIELDS: readonly BalanceFieldDef[] = [
   {
     key: SERVICE_JAM_WEEKLY_CAP_KEY,
     label: '주간 상한',
-    unit: '잼',
-    hint: `한 유저가 한 주(월~일, KST)에 서비스 활동으로 받을 수 있는 잼의 합이에요. 하루 상한과 함께 적용돼 남은 양이 더 적은 쪽까지만 받아요. ${SERVICE_JAM_CAP_ZERO_MEANING}`,
+    unit: 'JAM',
+    hint: `한 유저가 한 주(월~일, KST)에 서비스 활동으로 받을 수 있는 JAM의 합이에요. 하루 상한과 함께 적용돼 남은 양이 더 적은 쪽까지만 받아요. ${SERVICE_JAM_CAP_ZERO_MEANING}`,
     group: SERVICE_JAM_CAP_GROUP,
     decimals: 0,
     min: 0,
@@ -154,11 +154,11 @@ export const SERVICE_JAM_POLICY_SELECT = 'service_jam_daily_cap, service_jam_wee
 
 /** 경고(막지는 않는다). 칸 하나가 0이면 서비스 활동으로 받는 잼이 모두 멈춘다. */
 const SERVICE_JAM_DAILY_ZERO_WARNING =
-  '하루 상한이 0이라 서비스 활동으로 받는 잼이 모두 멈춰요. 의도한 설정이면 그대로 저장할 수 있어요.'
+  '하루 상한이 0이라 서비스 활동으로 받는 JAM이 모두 멈춰요. 의도한 설정이면 그대로 저장할 수 있어요.'
 const SERVICE_JAM_WEEKLY_ZERO_WARNING =
-  '주간 상한이 0이라 서비스 활동으로 받는 잼이 모두 멈춰요. 의도한 설정이면 그대로 저장할 수 있어요.'
+  '주간 상한이 0이라 서비스 활동으로 받는 JAM이 모두 멈춰요. 의도한 설정이면 그대로 저장할 수 있어요.'
 export const SERVICE_JAM_ALL_RULES_ZERO_WARNING =
-  '종류별 잼이 모두 0이라 서비스 활동으로 받는 잼이 없어요. 나오게 하려면 하나를 1 이상으로 바꿔 주세요. 의도한 설정이면 그대로 저장할 수 있어요.'
+  '종류별 JAM이 모두 0이라 서비스 활동으로 받는 JAM이 없어요. 나오게 하려면 하나를 1 이상으로 바꿔 주세요. 의도한 설정이면 그대로 저장할 수 있어요.'
 
 type JamPolicyUpdate = Database['public']['Tables']['jam_policy']['Update']
 

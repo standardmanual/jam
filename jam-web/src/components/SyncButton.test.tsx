@@ -49,7 +49,7 @@ vi.mock('@/lib/analytics/gtag', () => ({
 import SyncButton from '@/components/SyncButton'
 import { d } from '@/lib/i18n'
 
-const JAM_LINE = '이번에 잼 1,240만큼 받았어요'
+const JAM_LINE = '이번에 1,240 JAM을 받았어요'
 const BADGE = { id: 'b1', name: '들꽃', description: '길가에서 만났어요', imageUrl: null, rarity: 'common' as const }
 
 /** 동기화 응답을 흉내 낸다. `fetch`가 매번 새 `Response`를 만든다 */
@@ -80,15 +80,15 @@ beforeEach(() => {
 })
 
 describe('SyncButton — 처음 렌더', () => {
-  it('오버레이가 닫혀 있어 잼 줄이 보이지 않는다', async () => {
+  it('오버레이가 닫혀 있어 JAM 줄이 보이지 않는다', async () => {
     respond({ ...base })
     const html = renderToStaticMarkup(<SyncButton username="runner" />)
-    expect(html).not.toContain('이번에 잼')
+    expect(html).not.toContain('이번에 JAM')
   })
 })
 
 describe('SyncButton — (b) 배지 0개', () => {
-  it('잼이 있으면 «동기화 완료» 대신 같은 문구의 success 토스트 한 줄을 내고 화면을 새로 읽는다', async () => {
+  it('JAM이 있으면 «동기화 완료» 대신 같은 문구의 success 토스트 한 줄을 내고 화면을 새로 읽는다', async () => {
     respond({ ...base, jamEarned: 1240 })
     await sync()
     expect(mocks.toast).toHaveBeenCalledTimes(1)
@@ -96,7 +96,7 @@ describe('SyncButton — (b) 배지 0개', () => {
     expect(mocks.refresh).toHaveBeenCalledTimes(1)
   })
 
-  it('토스트에 «동기화 완료»를 이어 붙이지 않고 활동별 잼 숫자도 싣지 않는다', async () => {
+  it('토스트에 «동기화 완료»를 이어 붙이지 않고 활동별 JAM 숫자도 싣지 않는다', async () => {
     respond({ ...base, jamEarned: 1240, activities: [{ id: 1, jam: 400 }, { id: 2, jam: 840 }] })
     await sync()
     const [message] = mocks.toast.mock.calls[0] as [string, string]
@@ -111,7 +111,7 @@ describe('SyncButton — (b) 배지 0개', () => {
     ['null', { jamEarned: null }],
     ['음수', { jamEarned: -30 }],
     ['숫자 문자열', { jamEarned: '120' }],
-  ])('잼이 %s이면 지금 그대로 «동기화 완료» 토스트다', async (_label, extra) => {
+  ])('JAM이 %s이면 지금 그대로 «동기화 완료» 토스트다', async (_label, extra) => {
     respond({ ...base, ...extra })
     await sync()
     expect(mocks.toast).toHaveBeenCalledTimes(1)
@@ -122,12 +122,12 @@ describe('SyncButton — (b) 배지 0개', () => {
   it('소수 합계는 내리고 큰 수는 쉼표로 끊는다', async () => {
     respond({ ...base, jamEarned: 12345.9 })
     await sync()
-    expect(mocks.toast).toHaveBeenCalledWith('이번에 잼 12,345만큼 받았어요', 'success')
+    expect(mocks.toast).toHaveBeenCalledWith('이번에 12,345 JAM을 받았어요', 'success')
   })
 })
 
 describe('SyncButton — (c) 보류 고르기를 먼저 보여 준 뒤 배지 0개', () => {
-  it('잼이 있으면 같은 잼 토스트를 낸다', async () => {
+  it('JAM이 있으면 같은 JAM 토스트를 낸다', async () => {
     respond({ ...base, pendingItems: 2, jamEarned: 1240 })
     await sync()
     expect(mocks.openPicker).toHaveBeenCalledTimes(1)
@@ -140,7 +140,7 @@ describe('SyncButton — (c) 보류 고르기를 먼저 보여 준 뒤 배지 0�
     ['jamEarned 없음', {}],
     ['0', { jamEarned: 0 }],
     ['음수', { jamEarned: -1 }],
-  ])('잼이 %s이면 지금 그대로 토스트 없이 화면만 새로 읽는다', async (_label, extra) => {
+  ])('JAM이 %s이면 지금 그대로 토스트 없이 화면만 새로 읽는다', async (_label, extra) => {
     respond({ ...base, pendingItems: 2, ...extra })
     await sync()
     expect(mocks.openPicker).toHaveBeenCalledTimes(1)
@@ -150,7 +150,7 @@ describe('SyncButton — (c) 보류 고르기를 먼저 보여 준 뒤 배지 0�
 })
 
 describe('SyncButton — (a) 배지가 있을 때', () => {
-  it('토스트를 내지 않고 새로 읽기를 오버레이를 닫을 때로 미룬다(잼이 있어도 없어도)', async () => {
+  it('토스트를 내지 않고 새로 읽기를 오버레이를 닫을 때로 미룬다(JAM이 있어도 없어도)', async () => {
     for (const extra of [{ jamEarned: 1240 }, {}]) {
       mocks.toast.mockReset()
       mocks.refresh.mockReset()
@@ -169,7 +169,7 @@ describe('SyncButton — (a) 배지가 있을 때', () => {
 })
 
 describe('SyncButton — 실패 응답', () => {
-  it('실패 응답에는 잼 줄을 붙이지 않는다', async () => {
+  it('실패 응답에는 JAM 줄을 붙이지 않는다', async () => {
     respond({ error: 'boom', jamEarned: 99 }, 500)
     await sync()
     expect(mocks.toast).toHaveBeenCalledTimes(1)

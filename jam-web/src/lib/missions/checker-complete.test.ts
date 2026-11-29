@@ -267,7 +267,7 @@ describe('checkMissions — mission_complete 연결', () => {
   })
 })
 
-describe('checkMissions — 서비스 활동 잼 «미션 완료» (티켓 20261028_1735 3회)', () => {
+describe('checkMissions — 서비스 활동 JAM «미션 완료» (티켓 20261028_1735 3회)', () => {
   it('완료되면 완료 기록 id를 원천 id로 서비스 kind mission_complete를 1회 부른다 — 날짜·양은 넘기지 않는다', async () => {
     setMissions(['m1'])
     rpcReturns('m1', { ok: true, status: 'completed', completion_id: 'c1' })
@@ -281,7 +281,7 @@ describe('checkMissions — 서비스 활동 잼 «미션 완료» (티켓 20261
     expect(input).not.toHaveProperty('amount')
   })
 
-  it('잼 지급은 보상 지급 앞에서 부른다 — 보상 지급이 던져 건너뛰어도 잼 지급은 이미 불렸다', async () => {
+  it('JAM 지급은 보상 지급 앞에서 부른다 — 보상 지급이 던져 건너뛰어도 JAM 지급은 이미 불렸다', async () => {
     setMissions(['m1'])
     rpcReturns('m1', { ok: true, status: 'completed', completion_id: 'c1' })
 
@@ -317,7 +317,7 @@ describe('checkMissions — 서비스 활동 잼 «미션 완료» (티켓 20261
     expect(awardScoreMock).toHaveBeenCalledTimes(1)
   })
 
-  it('잼 지급이 실패해도 완료 기록·보상 지급·피드·소식은 그대로다', async () => {
+  it('JAM 지급이 실패해도 완료 기록·보상 지급·피드·소식은 그대로다', async () => {
     setMissions(['m1'])
     rpcReturns('m1', { ok: true, status: 'completed', completion_id: 'c1' })
     awardScoreMock.mockImplementation(async () => {

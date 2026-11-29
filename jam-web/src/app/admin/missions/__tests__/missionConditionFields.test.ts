@@ -405,10 +405,10 @@ const cases: Array<[string, () => void]> = [
       assert.ok(!(MISSION_DB_FORM_KEYS as readonly string[]).includes(key), `기온 키가 DB 기록 폼 목록에 있다: ${key}`)
     }
   }],
-  ['기록으로 세는 조건은 소제목 7개로 나뉜다 — 믹스 4, 드랍·픽업 4, 완료 수 2, 잠긴 아이템 배지 3, 날짜·체크인 5, 잼 1, 동기화 1', () => {
+  ['기록으로 세는 조건은 소제목 7개로 나뉜다 — 믹스 4, 드랍·픽업 4, 완료 수 2, 잠긴 아이템 배지 3, 날짜·체크인 5, 1, JAM 동기화 1', () => {
     assert.deepStrictEqual(
       MISSION_DB_FORM_GROUPS.map((g) => [g.title, g.keys.length]),
-      [['믹스', 4], ['드랍·픽업', 4], ['완료 수', 2], ['잠긴 아이템 배지', 3], ['날짜·체크인', 5], ['잼', 1], ['동기화', 1]]
+      [['믹스', 4], ['드랍·픽업', 4], ['완료 수', 2], ['잠긴 아이템 배지', 3], ['날짜·체크인', 5], ['JAM', 1], ['동기화', 1]]
     )
     assert.deepStrictEqual(MISSION_DB_FORM_GROUPS[0]!.keys, [
       'combine_attempt_count', 'combine_success_count', 'combine_fail_count', 'cross_tribe_combine_success_count',
@@ -458,13 +458,13 @@ const cases: Array<[string, () => void]> = [
       for (const field of meta.form.fields) assert.ok(fieldNames.has(field), `${key}의 칸 ${field}이 미션 폼 state에 없다`)
     }
   }],
-  ['jam_period_earned 입력 칸 정의: 기간 동안 모은 잼, 단위 잼, 1~1,000,000 정수, 도움말은 사용자가 정한 문구', () => {
-    assert.strictEqual(JAM_PERIOD_EARNED_INPUT.label, '기간 동안 모은 잼')
-    assert.strictEqual(JAM_PERIOD_EARNED_INPUT.unit, '잼')
+  ['jam_period_earned 입력 칸 정의: 기간 동안 모은 JAM, 단위 JAM, 1~1,000,000 정수, 도움말은 사용자가 정한 문구', () => {
+    assert.strictEqual(JAM_PERIOD_EARNED_INPUT.label, '기간 동안 모은 JAM')
+    assert.strictEqual(JAM_PERIOD_EARNED_INPUT.unit, 'JAM')
     assert.strictEqual(JAM_PERIOD_EARNED_INPUT.min, 1)
     assert.strictEqual(JAM_PERIOD_EARNED_INPUT.max, 1000000)
     assert.strictEqual(JAM_PERIOD_EARNED_INPUT.step, 1)
-    assert.strictEqual(JAM_PERIOD_EARNED_INPUT.help, '참가한 뒤 미션 기간 안에 받은 잼(움직여서 받은 잼 + 서비스에서 한 일로 받은 잼)을 합해요. 참가 전에 받은 잼과 사라진 잼은 포함되지 않아요.')
+    assert.strictEqual(JAM_PERIOD_EARNED_INPUT.help, '참가한 뒤 미션 기간 안에 받은 JAM(움직여서 받은 JAM + 서비스에서 한 일로 받은 JAM)을 합해요. 참가 전에 받은 JAM과 사라진 JAM은 포함되지 않아요.')
   }],
   ['sync_count 입력 칸 정의: 동기화 횟수, 단위 회, 1~1,000 정수, 도움말은 새 활동을 불러온 동기화만 센다는 문구', () => {
     assert.strictEqual(SYNC_COUNT_INPUT.label, '동기화 횟수')
@@ -603,7 +603,7 @@ const cases: Array<[string, () => void]> = [
     const f = { ...missionConditionFieldsFrom(init), distanceKm: '15' }
     assert.deepStrictEqual(buildMissionConditionJson('engine_condition', f, init), { distance_km: 15, ...init })
   }],
-  ['engine_condition: jam_period_earned만 든 미션을 열어 다른 칸을 고쳐도 모은 잼 조건은 남고, 순위형으로도 저장 검증을 통과한다', () => {
+  ['engine_condition: jam_period_earned만 든 미션을 열어 다른 칸을 고쳐도 모은 JAM 조건은 남고, 순위형으로도 저장 검증을 통과한다', () => {
     const init: MissionCondition = { jam_period_earned: 300 }
     const f = { ...missionConditionFieldsFrom(init), distanceKm: '15' }
     const rebuilt = buildMissionConditionJson('engine_condition', f, init)
@@ -704,7 +704,7 @@ const cases: Array<[string, () => void]> = [
       assert.ok(checkMissionConditionValue('engine_condition', cond).error, `${key} 2.5가 서버 값 검사를 통과했다`)
     }
   }],
-  ['DB 기록 키 범위 오류: 주간 활동일 8일, 모은 잼 0잼, 체크인 카테고리 개수를 한 번에 모두 알리고 단위를 붙인다', () => {
+  ['DB 기록 키 범위 오류: 주간 활동일 8일, 모은 JAM 0 JAM, 체크인 카테고리 개수를 한 번에 모두 알리고 단위를 붙인다', () => {
     const error = missionConditionRangeError({
       weekly_active_days: 8,
       jam_period_earned: 0,
@@ -713,7 +713,7 @@ const cases: Array<[string, () => void]> = [
     })
     assert.ok(error)
     assert.ok(error.includes('주간 활동일 8일(허용 범위 1~7일의 정수)'), error)
-    assert.ok(error.includes('기간 동안 모은 잼 0잼(허용 범위 1~1000000잼의 정수)'), error)
+    assert.ok(error.includes('기간 동안 모은 JAM 0 JAM(허용 범위 1~1000000 JAM의 정수)'), error)
     assert.ok(error.includes('체크인 카테고리 보유 개수 1000001개(허용 범위 1~1000000개의 정수)'), error)
     assert.ok(!error.includes('캡슐'), '범위 안의 키가 섞였다')
     assert.ok(error.startsWith('저장하지 못했어요.'))
@@ -776,7 +776,7 @@ const cases: Array<[string, () => void]> = [
     assert.strictEqual(findMissionNonIntegerInputs('activity_count', stale).length, 1) // 그 타입의 칸 하나만 본다
     assert.strictEqual(findMissionNonIntegerInputs('streak_days', stale).length, 1)
   }],
-  ['정수 검사(engine_condition): 위임 키·미션 전용 칸·기록으로 세는 키·잼 칸을 모두 짚는다', () => {
+  ['정수 검사(engine_condition): 위임 키·미션 전용 칸·기록으로 세는 키·JAM 칸을 모두 짚는다', () => {
     const cases: Array<[Partial<MissionConditionFormFields>, string, string]> = [
       [{ distinctTimeBands: '2.5' }, 'distinctTimeBands', '서로 다른 시간대'],
       [{ repeatCount: '1e3' }, 'repeatCount', '충족 횟수'],

@@ -85,7 +85,7 @@ describe('칸 이름 표 — 30칸과 맞물린다', () => {
     }
     // «Common 확률»이 동기화·이전 잼 보상·챕터 오름 보상·시스템 드랍에 모두 있으므로 구역을 앞에 붙인다
     expect(JAM_COLUMN_LABELS.sync_rarity_common.name).toBe('동기화 Common 확률')
-    expect(CAPSULE_COLUMN_LABELS.rarity_common.name).toBe('이전 잼 보상 Common 확률')
+    expect(CAPSULE_COLUMN_LABELS.rarity_common.name).toBe('이전 JAM 보상 Common 확률')
     expect(CHAPTER_REWARD_COLUMN_LABELS.rarity_common.name).toBe('챕터 오름 보상 Common 확률')
     expect(AMBIENT_COLUMN_LABELS.rarity_common.name).toBe('시스템 드랍 Common 확률')
   })
@@ -106,7 +106,7 @@ describe('문장 — 30칸을 칸마다 고정한다(이름, 단위, 조사)', (
     [SYNC_SECTION_ID, 'sync_item_guaranteed', 1, 2, '동기화 확정 개수를 1개에서 2개로 바꿨어요'],
     [SYNC_SECTION_ID, 'sync_item_guaranteed_hiking', 2, 3, '동기화 등산 확정 개수를 2개에서 3개로 바꿨어요'],
     [SYNC_SECTION_ID, 'sync_item_bonus_rolls', 2, 3, '동기화 보너스 기회를 2번에서 3번으로 바꿨어요'],
-    [SYNC_SECTION_ID, 'sync_item_bonus_jam_divisor', 600, 500, '동기화 보너스 확률을 나누는 값을 600잼에서 500잼으로 바꿨어요'],
+    [SYNC_SECTION_ID, 'sync_item_bonus_jam_divisor', 600, 500, '동기화 보너스 확률을 나누는 값을 600 JAM에서 500 JAM으로 바꿨어요'],
     [SYNC_SECTION_ID, 'sync_item_bonus_max_probability', 0.25, 0.3, '동기화 보너스 확률 상한을 25%에서 30%로 바꿨어요'],
     [SYNC_SECTION_ID, 'sync_rarity_common', 84, 83, '동기화 Common 확률을 84%에서 83%로 바꿨어요'],
     [SYNC_SECTION_ID, 'sync_rarity_rare', 13, 14, '동기화 Rare 확률을 13%에서 14%로 바꿨어요'],
@@ -114,15 +114,15 @@ describe('문장 — 30칸을 칸마다 고정한다(이름, 단위, 조사)', (
     [SYNC_SECTION_ID, 'sync_rarity_mystic', 0.5, 0, '동기화 Mystic 확률을 0.5%에서 0%로 바꿨어요'],
     [SYNC_SECTION_ID, 'common_streak_threshold', 10, 8, '동기화와 보상 공통 Common 연속 보정 횟수를 10번에서 8번으로 바꿨어요'],
     [SYNC_SECTION_ID, 'locked_roll_probability', 0.25, 0.3, '동기화와 보상 공통 잠긴 채 나올 확률을 25%에서 30%로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'guaranteed_count', 1, 2, '이전 잼 보상 확정 개수를 1개에서 2개로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'bonus_count', 1, 2, '이전 잼 보상 보너스 개수를 1개에서 2개로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'bonus_probability', 0.2, 0.35, '이전 잼 보상 보너스 확률을 20%에서 35%로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'other_tribe_probability', 0.2, 0.1, '이전 잼 보상 다른 트라이브 확률을 20%에서 10%로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'rarity_common', 70, 69, '이전 잼 보상 Common 확률을 70%에서 69%로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'rarity_rare', 22, 23, '이전 잼 보상 Rare 확률을 22%에서 23%로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'rarity_epic', 6, 5, '이전 잼 보상 Epic 확률을 6%에서 5%로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'rarity_mystic', 2, 3, '이전 잼 보상 Mystic 확률을 2%에서 3%로 바꿨어요'],
-    [CAPSULE_SECTION_ID, 'pity_epic_threshold', 15, 12, '이전 잼 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'guaranteed_count', 1, 2, '이전 JAM 보상 확정 개수를 1개에서 2개로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'bonus_count', 1, 2, '이전 JAM 보상 보너스 개수를 1개에서 2개로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'bonus_probability', 0.2, 0.35, '이전 JAM 보상 보너스 확률을 20%에서 35%로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'other_tribe_probability', 0.2, 0.1, '이전 JAM 보상 다른 트라이브 확률을 20%에서 10%로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'rarity_common', 70, 69, '이전 JAM 보상 Common 확률을 70%에서 69%로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'rarity_rare', 22, 23, '이전 JAM 보상 Rare 확률을 22%에서 23%로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'rarity_epic', 6, 5, '이전 JAM 보상 Epic 확률을 6%에서 5%로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'rarity_mystic', 2, 3, '이전 JAM 보상 Mystic 확률을 2%에서 3%로 바꿨어요'],
+    [CAPSULE_SECTION_ID, 'pity_epic_threshold', 15, 12, '이전 JAM 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요'],
     [CHAPTER_REWARD_SECTION_KEY, 'other_tribe_probability', 0.2, 0.3, '챕터 오름 보상 다른 트라이브 확률을 20%에서 30%로 바꿨어요'],
     [CHAPTER_REWARD_SECTION_KEY, 'rarity_common', 30, 25, '챕터 오름 보상 Common 확률을 30%에서 25%로 바꿨어요'],
     [CHAPTER_REWARD_SECTION_KEY, 'rarity_rare', 40, 45, '챕터 오름 보상 Rare 확률을 40%에서 45%로 바꿨어요'],
@@ -148,20 +148,20 @@ describe('문장 — 30칸을 칸마다 고정한다(이름, 단위, 조사)', (
     expect(describeChanges(section, [change(field, from, to)])).toBe(expected)
   })
 
-  it('옛 캡슐 구역 행은 «캡슐» 없이 «이전 잼 보상»으로 읽히고 값은 그대로다(DB 행은 그대로)', () => {
+  it('옛 캡슐 구역 행은 «캡슐» 없이 «이전 JAM 보상»으로 읽히고 값은 그대로다(DB 행은 그대로)', () => {
     const sentence = describeChanges(CAPSULE_SECTION_ID, CAPSULE_COLUMNS.map((field) => change(field, 5, 7)))
     expect(sentence).not.toContain('캡슐')
-    expect(sentence).toContain('이전 잼 보상 확정 개수를 5개에서 7개로')
-    expect(sentence).toContain('이전 잼 보상 Epic 보정 횟수를 5번에서 7번으로')
+    expect(sentence).toContain('이전 JAM 보상 확정 개수를 5개에서 7개로')
+    expect(sentence).toContain('이전 JAM 보상 Epic 보정 횟수를 5번에서 7번으로')
   })
 
   it('0%인 값을 지우지 않는다(전 값이든 후 값이든)', () => {
-    expect(describeChanges(CAPSULE_SECTION_ID, [change('bonus_probability', 0.2, 0)])).toBe('이전 잼 보상 보너스 확률을 20%에서 0%로 바꿨어요')
-    expect(describeChanges(CAPSULE_SECTION_ID, [change('bonus_count', 0, 1)])).toBe('이전 잼 보상 보너스 개수를 0개에서 1개로 바꿨어요')
+    expect(describeChanges(CAPSULE_SECTION_ID, [change('bonus_probability', 0.2, 0)])).toBe('이전 JAM 보상 보너스 확률을 20%에서 0%로 바꿨어요')
+    expect(describeChanges(CAPSULE_SECTION_ID, [change('bonus_count', 0, 1)])).toBe('이전 JAM 보상 보너스 개수를 0개에서 1개로 바꿨어요')
   })
 
   it('부동소수 오차를 정리한다(표 위쪽 숫자와 같은 모양)', () => {
-    expect(describeChanges(CAPSULE_SECTION_ID, [change('bonus_probability', 0.07, 0.29)])).toBe('이전 잼 보상 보너스 확률을 7%에서 29%로 바꿨어요')
+    expect(describeChanges(CAPSULE_SECTION_ID, [change('bonus_probability', 0.07, 0.29)])).toBe('이전 JAM 보상 보너스 확률을 7%에서 29%로 바꿨어요')
   })
 
   it('조사는 이름 끝 글자와 값 끝 글자의 받침으로 가른다', () => {
@@ -173,7 +173,7 @@ describe('문장 — 30칸을 칸마다 고정한다(이름, 단위, 조사)', (
     expect(directionParticle('84%')).toBe('로') // 퍼센트
     expect(directionParticle('3개')).toBe('로')
     expect(directionParticle('3번')).toBe('으로') // 번(ㄴ)
-    expect(directionParticle('500잼')).toBe('으로') // 잼(ㅁ)
+    expect(directionParticle('500JAM')).toBe('으로') // JAM(ㅁ)
     expect(directionParticle('3달')).toBe('로') // ㄹ 받침은 «로»
   })
 })
@@ -193,7 +193,7 @@ describe('한 번의 저장 — 칸이 여럿이어도 한 문장', () => {
       change('guaranteed_count', 1, 2),
     ])
     expect(sentence).toBe(
-      '이전 잼 보상 확정 개수를 1개에서 2개로, 이전 잼 보상 Common 확률을 70%에서 69%로, 이전 잼 보상 Mystic 확률을 2%에서 3%로, 이전 잼 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요'
+      '이전 JAM 보상 확정 개수를 1개에서 2개로, 이전 JAM 보상 Common 확률을 70%에서 69%로, 이전 JAM 보상 Mystic 확률을 2%에서 3%로, 이전 JAM 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요'
     )
   })
 
@@ -250,7 +250,7 @@ describe('표에 없는 칸 — 내부 이름을 보이지 않는다', () => {
 
   it('일부만 모르면 아는 칸 뒤에 «그 밖의 값도»를 붙인다', () => {
     expect(describeChanges(CAPSULE_SECTION_ID, [change('rarity_common', 70, 69), change('chapter:3', 100, 120)])).toBe(
-      '이전 잼 보상 Common 확률을 70%에서 69%로, 그 밖의 값도 바꿨어요'
+      '이전 JAM 보상 Common 확률을 70%에서 69%로, 그 밖의 값도 바꿨어요'
     )
     // 모르는 칸이 여럿이어도 «그 밖의 값도»는 한 번이다
     const twoUnknown = describeChanges(CAPSULE_SECTION_ID, [
@@ -294,9 +294,9 @@ describe('표에 없는 칸 — 내부 이름을 보이지 않는다', () => {
 })
 
 describe('보상이 바뀐 사실 한 줄 — 글자 값 칸', () => {
-  it('번호 0 → 1이 «이전 잼 보상에서 챕터 오름 보상으로»로 읽히고 «캡슐»이 없다', () => {
+  it('번호 0 → 1이 «이전 JAM 보상에서 챕터 오름 보상으로»로 읽히고 «캡슐»이 없다', () => {
     const sentence = describeChanges(REWARD_SWITCH_SECTION_KEY, [change(REWARD_SWITCH_FIELD, 0, 1)])
-    expect(sentence).toBe('아이템 배지를 받는 보상을 이전 잼 보상에서 챕터 오름 보상으로 바꿨어요')
+    expect(sentence).toBe('아이템 배지를 받는 보상을 이전 JAM 보상에서 챕터 오름 보상으로 바꿨어요')
     expect(sentence).not.toContain('캡슐')
   })
 
@@ -309,7 +309,7 @@ describe('보상이 바뀐 사실 한 줄 — 글자 값 칸', () => {
     const rows = buildChangeLogRows([
       { section_key: REWARD_SWITCH_SECTION_KEY, changes: [{ field: 'reward_system', from: 0, to: 1 }], created_at: '2026-12-01T01:00:00Z' },
     ])
-    expect(rows).toEqual([{ label: '2026년 12월 1일', value: '아이템 배지를 받는 보상을 이전 잼 보상에서 챕터 오름 보상으로 바꿨어요' }])
+    expect(rows).toEqual([{ label: '2026년 12월 1일', value: '아이템 배지를 받는 보상을 이전 JAM 보상에서 챕터 오름 보상으로 바꿨어요' }])
   })
 })
 
@@ -363,7 +363,7 @@ describe('buildChangeLogRows — 이력 행 → 표 한 줄', () => {
     expect(rows).toEqual([
       { label: '2026년 10월 23일', value: '동기화 Common 확률을 84%에서 83%로 바꿨어요' },
       { label: '2026년 10월 23일', value: '동기화 Common 확률을 85%에서 84%로 바꿨어요' },
-      { label: '2026년 10월 22일', value: '이전 잼 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요' },
+      { label: '2026년 10월 22일', value: '이전 JAM 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요' },
     ])
   })
 
@@ -408,7 +408,7 @@ describe('loadProbabilityChangeLog — 읽기', () => {
       ok: true,
       data: [
         { label: '2026년 10월 23일', value: '동기화 Common 확률을 84%에서 83%로, 동기화 Rare 확률을 12%에서 13%로 바꿨어요' },
-        { label: '2026년 10월 22일', value: '이전 잼 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요' },
+        { label: '2026년 10월 22일', value: '이전 JAM 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요' },
       ],
     })
     // 확률 안내에 반영되지 않는 칸의 변경(false 행)은 어디에도 나오지 않는다

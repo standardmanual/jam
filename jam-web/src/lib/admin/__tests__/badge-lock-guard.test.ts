@@ -44,8 +44,8 @@ describe('findUnlockRequiredError', () => {
   it('등급 최소값보다 적으면 거부하고 등급 이름과 최소값을 문구에 담는다', () => {
     const message = findUnlockRequiredError('item', 'rare', 59, MINS)
     expect(message).toContain('Rare')
-    expect(message).toContain('60잼')
-    expect(findUnlockRequiredError('item', 'mystic', 239, MINS)).toContain('240잼')
+    expect(message).toContain('60 JAM')
+    expect(findUnlockRequiredError('item', 'mystic', 239, MINS)).toContain('240 JAM')
   })
 
   it('최소값과 같거나 크면 허용한다', () => {

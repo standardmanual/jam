@@ -22,7 +22,7 @@ function totalAnimationMs(): number {
  *
  * 사용처: 팔로워 수, 포인트 잔액 등.
  *
- * @summary 숫자가 바뀔 때 각 자리가 블러와 함께 아래에서 들어오는 숫자 전환이다. 프로필의 팔로워 수와 챕터 게이지 카드의 모은 잼에서 쓴다.
+ * @summary 숫자가 바뀔 때 각 자리가 블러와 함께 아래에서 들어오는 숫자 전환이다. 프로필의 팔로워 수와 챕터 게이지 카드의 모은 JAM에서 쓴다.
  */
 export default function PopInNumber({
   value,

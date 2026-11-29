@@ -504,7 +504,7 @@ const cases: Array<[string, () => void]> = [
     const { error } = checkMissionCondition('engine_condition', { time_range: { start: '22:00', end: '05:00' } })
     assert.strictEqual(error, null)
   }],
-  ['순위형이어도 밤이 아닌 시간대·잼 조건·시간대 수 조건은 저장된다', () => {
+  ['순위형이어도 밤이 아닌 시간대·JAM 조건·시간대 수 조건은 저장된다', () => {
     const ok: MissionCondition[] = [
       { time_range: { start: '05:00', end: '08:00' }, distance_km: 10 },
       { distinct_time_bands: 3 },
@@ -577,7 +577,7 @@ const cases: Array<[string, () => void]> = [
       { error: null, warning: null }
     )
   }],
-  ['순위형 금지는 그대로다 — 모은 잼이 든 순위형에서도 밤 조건·캡슐 연 횟수는 계속 거부한다', () => {
+  ['순위형 금지는 그대로다 — 모은 JAM이 든 순위형에서도 밤 조건·캡슐 연 횟수는 계속 거부한다', () => {
     const night = checkMissionCondition('engine_condition', { jam_period_earned: 500, time_range: { start: '22:00', end: '05:00' } }, 'ranking')
     assert.ok(night.error?.includes('밤'), String(night.error))
     const capsule = checkMissionCondition('engine_condition', { jam_period_earned: 500, capsule_open_count: 3 }, 'ranking')
@@ -622,7 +622,7 @@ const cases: Array<[string, () => void]> = [
     const fix = error!.indexOf('다시 저장해주세요')
     assert.ok(symptom >= 0 && cause > symptom && fix > cause, `3단계 순서가 아니다: ${error}`)
     assert.ok(error!.includes('기간 안에 쌓이는 조건'), `대안 안내가 없다: ${error}`)
-    assert.ok(error!.includes('기간 동안 모은 잼'), `기간 동안 모은 잼이 대안으로 안내되지 않는다: ${error}`)
+    assert.ok(error!.includes('기간 동안 모은 JAM'), `기간 동안 모은 JAM이 대안으로 안내되지 않는다: ${error}`)
     assert.ok(!error!.includes('날씨와 기온'), `기온 키 문구가 섞였다: ${error}`)
     // 키마다 자기 이유를 말한다
     const chapter = checkMissionCondition('engine_condition', { chapter_reached: 2 } as unknown as MissionCondition, 'achievement').error
@@ -662,7 +662,7 @@ const cases: Array<[string, () => void]> = [
     for (const frame of ['ranking', 'achievement']) {
       const { error, warning } = checkMissionCondition('distance', { distance_km: 10, jam_period_earned: 500 }, frame)
       assert.strictEqual(error, null, `${frame}: ${error}`)
-      assert.ok(warning?.includes('기간 동안 모은 잼(jam_period_earned)'), String(warning))
+      assert.ok(warning?.includes('기간 동안 모은 JAM(jam_period_earned)'), String(warning))
       assert.ok(warning?.includes('「거리」'), String(warning))
     }
   }],

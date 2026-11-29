@@ -248,13 +248,13 @@ describe('CHAPTER_REWARD_BINDING.read', () => {
     await expect(CHAPTER_REWARD_BINDING.read(db.client)).rejects.toThrow('boom')
   })
 
-  it('필요 잼 열은 읽지 않는다(챕터 구역 소관)', () => {
+  it('필요 JAM 열은 읽지 않는다(챕터 구역 소관)', () => {
     expect(CHAPTER_REWARD_DEFINITION_SELECT).not.toContain('required_jam')
   })
 })
 
 describe('CHAPTER_REWARD_BINDING.write — 행 단위 갱신', () => {
-  it('정책 칸과 개수 칸을 함께 바꾸면 정책 행 한 번과 챕터 행마다 한 번씩 쓰고, 필요 잼·옛 점수 열은 건드리지 않는다', async () => {
+  it('정책 칸과 개수 칸을 함께 바꾸면 정책 행 한 번과 챕터 행마다 한 번씩 쓰고, 필요 JAM·옛 점수 열은 건드리지 않는다', async () => {
     const res = await CHAPTER_REWARD_BINDING.write(db.client, writeInput({ rarity_common: 25, rarity_rare: 45, 'reward_count:3': 4, 'reward_count:1': 2 }))
     expect(res).toEqual({ ok: true, updatedAt: NEXT })
     expect(db.calls.filter((call) => call.endsWith('.update'))).toEqual([
@@ -296,7 +296,7 @@ describe('CHAPTER_REWARD_BINDING.write — 행 단위 갱신', () => {
     expect(definitionRow(3)!.reward_count).toBe(3)
   })
 
-  it('챕터 구역이 같은 행의 필요 잼을 저장해도 개수 열은 그대로이고, 그 뒤 이 구역의 저장은 읽은 시각이 낡아 conflict다', async () => {
+  it('챕터 구역이 같은 행의 필요 JAM을 저장해도 개수 열은 그대로이고, 그 뒤 이 구역의 저장은 읽은 시각이 낡아 conflict다', async () => {
     definitionRow(3)!.required_jam = 1300
     definitionRow(3)!.updated_at = '2026-12-05T00:00:00+00:00'
     expect(definitionRow(3)!.reward_count).toBe(3)
@@ -334,7 +334,7 @@ describe('CHAPTER_REWARD_BINDING.write — 행 단위 갱신', () => {
     expect(await CHAPTER_REWARD_BINDING.write(db.client, writeInput({ pity_epic_threshold: 12 }))).toMatchObject({ ok: false, reason: 'error' })
   })
 
-  it('이 구역의 칸이 아닌 값은 본문에 있어도 쓰지 않는다(챕터 10·필요 잼·동기화 공유 두 칸·다른 구역 칸)', async () => {
+  it('이 구역의 칸이 아닌 값은 본문에 있어도 쓰지 않는다(챕터 10·필요 JAM·동기화 공유 두 칸·다른 구역 칸)', async () => {
     const res = await CHAPTER_REWARD_BINDING.write(
       db.client,
       writeInput({
@@ -397,7 +397,7 @@ describe('챕터 보상 구역 저장 (공용 저장을 지난다)', () => {
     expect(historyRows()).toEqual([])
   })
 
-  it('챕터 10·필요 잼·동기화 공유 칸과 다른 구역의 칸은 «알 수 없는 칸»으로 거절한다', async () => {
+  it('챕터 10·필요 JAM·동기화 공유 칸과 다른 구역의 칸은 «알 수 없는 칸»으로 거절한다', async () => {
     for (const key of ['reward_count:10', 'required_jam:3', 'common_streak_threshold', 'locked_roll_probability', 'guaranteed_count']) {
       expect(await save({ [key]: 5 }), key).toMatchObject({ ok: false, status: 400 })
     }

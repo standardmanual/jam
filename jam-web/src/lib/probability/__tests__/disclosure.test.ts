@@ -85,7 +85,7 @@ describe('정상 값 — 운영 로직 5.4·6.7절 표와 같은 표 행', () =>
     expect(sync.counts).toEqual([
       { label: '확정으로 받는 개수', value: '1개, 등산은 2개' },
       { label: '보너스 기회', value: '2번' },
-      { label: '보너스 한 번의 확률', value: '활동의 잼 ÷ 600, 최대 25%' },
+      { label: '보너스 한 번의 확률', value: '활동의 JAM ÷ 600, 최대 25%' },
       { label: '잠긴 채 받을 확률', value: '25%' },
     ])
     // 서열 순, 영문
@@ -209,7 +209,7 @@ describe('값은 읽은 행에서 만든다 — 설정을 바꾸면 표가 따�
     expect(asMap(sync.counts)).toEqual({
       '확정으로 받는 개수': '3개', // 등산도 같으면 «등산은»을 쓰지 않는다
       '보너스 기회': '1번',
-      '보너스 한 번의 확률': '활동의 잼 ÷ 400, 최대 40%',
+      '보너스 한 번의 확률': '활동의 JAM ÷ 400, 최대 40%',
       '잠긴 채 받을 확률': '10%',
     })
     expect(asMap(sync.rarity)).toEqual({ Common: '60%', Rare: '25%', Epic: '10%', Mystic: '5%' })

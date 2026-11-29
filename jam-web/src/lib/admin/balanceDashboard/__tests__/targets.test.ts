@@ -117,7 +117,7 @@ describe('이동 칸', () => {
     }
   })
 
-  it('이동 구역: 월 아이템 배지는 동기화와 챕터 보상, 챕터 도달 속도는 챕터와 서비스 활동 잼 두 구역이다', () => {
+  it('이동 구역: 월 아이템 배지는 동기화와 챕터 보상, 챕터 도달 속도는 챕터와 서비스 활동 JAM 두 구역이다', () => {
     const sections = Object.fromEntries(
       BALANCE_METRIC_KEYS.map((key) => [key, METRIC_SPECS[key].adjust.map((target) => target.sectionId)])
     )
@@ -136,7 +136,7 @@ describe('이동 칸', () => {
     expect(METRIC_SPECS.inventory_full.adjust[0].fieldKeys).toEqual(['max_slots'])
   })
 
-  it('챕터 도달 속도는 챕터 구역의 필요 잼 required_jam:N(1~9)과 서비스 활동 잼 구역의 칸을 가리킨다', () => {
+  it('챕터 도달 속도는 챕터 구역의 필요 JAM required_jam:N(1~9)과 서비스 활동 JAM 구역의 칸을 가리킨다', () => {
     expect(METRIC_SPECS.chapter_reach.adjust[0]).toEqual({
       sectionId: 'chapter',
       fieldKeys: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `required_jam:${n}`),

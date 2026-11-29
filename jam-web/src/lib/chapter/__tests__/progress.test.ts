@@ -47,27 +47,27 @@ describe('computeChapterProgress — 비율 계산', () => {
     expect(computeChapterProgress(58, 1, definitions)?.progress).toBe(0.58)
   })
 
-  it('챕터 1도 필요 잼으로 계산한다', () => {
+  it('챕터 1도 필요 JAM으로 계산한다', () => {
     expect(computeChapterProgress(435, 1, DEFINITIONS)).toEqual({ nextChapterNo: 2, requiredJam: 870, progress: 0.5, isLastChapter: false })
   })
 })
 
 describe('computeChapterProgress — 잘림', () => {
-  it('모은 잼이 필요 잼보다 커도 1로 잘린다 (다음 챕터 번호는 그대로)', () => {
+  it('모은 JAM이 필요 JAM보다 커도 1로 잘린다 (다음 챕터 번호는 그대로)', () => {
     expect(computeChapterProgress(5000, 2, DEFINITIONS)).toEqual({ nextChapterNo: 3, requiredJam: 1120, progress: 1, isLastChapter: false })
   })
 
-  it('모은 잼이 음수여도 0으로 잘린다', () => {
+  it('모은 JAM이 음수여도 0으로 잘린다', () => {
     expect(computeChapterProgress(-10, 2, DEFINITIONS)?.progress).toBe(0)
   })
 
-  it('필요 잼에 딱 맞는 값은 1이다', () => {
+  it('필요 JAM에 딱 맞는 값은 1이다', () => {
     expect(computeChapterProgress(1120, 2, DEFINITIONS)?.progress).toBe(1)
   })
 })
 
 describe('computeChapterProgress — 더 오를 수 없는 챕터', () => {
-  it('마지막 챕터이면 필요 잼·다음 챕터·진행이 null이고 isLastChapter가 true다', () => {
+  it('마지막 챕터이면 필요 JAM·다음 챕터·진행이 null이고 isLastChapter가 true다', () => {
     expect(computeChapterProgress(99999, 10, DEFINITIONS)).toEqual({ nextChapterNo: null, requiredJam: null, progress: null, isLastChapter: true })
   })
 
@@ -109,7 +109,7 @@ describe('computeChapterProgress — 정의 목록의 모양', () => {
     expect(computeChapterProgress(100, 1, [])).toBeNull()
   })
 
-  it('필요 잼이 0 이하인 비정상 정의는 0으로 나누지 않고 찬 것으로 본다', () => {
+  it('필요 JAM이 0 이하인 비정상 정의는 0으로 나누지 않고 찬 것으로 본다', () => {
     const definitions: ChapterDefinitionRow[] = [
       { chapterNo: 1, requiredJam: 0 },
       { chapterNo: 2, requiredJam: null },

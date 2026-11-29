@@ -126,7 +126,7 @@ describe('awardBadgeReceiveScore — 센다', () => {
   })
 
   it.each([
-    ['잼 조건(jam_total_earned)', { jam_total_earned: 1000 }],
+    ['JAM 조건(jam_total_earned)', { jam_total_earned: 1000 }],
     ['동기화 횟수 조건(daily_sync_count)', { daily_sync_count: 3 }],
     ['체크인 배지 보유 조건(checkin_badge_count)', { checkin_badge_count: 5 }],
   ])('제외 키가 아닌 %s 배지는 센다', async (_label, condition) => {
@@ -266,7 +266,7 @@ describe('제외 상수', () => {
 })
 
 describe('awardBadgeReceiveScore — 실패는 던지지 않는다', () => {
-  it('점수 RPC가 오류여도 던지지 않고 failed다(기록은 서비스 활동 잼 지급 함수가 남긴다)', async () => {
+  it('점수 RPC가 오류여도 던지지 않고 failed다(기록은 서비스 활동 JAM 지급 함수가 남긴다)', async () => {
     const { client } = fakeClient({ rpcResult: { data: null, error: { message: 'boom' } } })
 
     const outcome = await awardBadgeReceiveScore(client, { userId: USER, badge: activityBadge(), origin: NATURAL })

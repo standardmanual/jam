@@ -20,7 +20,7 @@ import {
 import { JAM_ACTION_CONDITION_KEYS, JAM_ACTION_MODIFIER_KEYS } from '../jamActionBadges'
 
 describe('JAM_SYNC_TRIGGERS — 새 활동이 있는 동기화가 끝날 때', () => {
-  it('주 키 17개를 한 번에 판정한다 — 잼 2종·챕터는 챕터 호출부가 생기기 전까지 동기화 끝에서 읽고(티켓 20261018_1815 결정 10), 활동 기반 5종과 체크인·잼 4종은 동기화 끝에서 읽는다(티켓 20261019_0542)', () => {
+  it('주 키 17개를 한 번에 판정한다 — JAM 2종·챕터는 챕터 호출부가 생기기 전까지 동기화 끝에서 읽고(티켓 20261018_1815 결정 10), 활동 기반 5종과 체크인·JAM 4종은 동기화 끝에서 읽는다(티켓 20261019_0542)', () => {
     expect([...JAM_SYNC_TRIGGERS].sort()).toEqual(
       [
         'chapter_reached',
@@ -89,8 +89,8 @@ describe('jamTriggersForLockedItemOpen — 잠긴 아이템 배지를 열었을 
   })
 })
 
-describe('jamTriggersForServiceJam — 서비스 활동 잼이 지급됐을 때 (티켓 20261028_1736)', () => {
-  it('잼 조건 주 키 4개를 판정한다 — 보조 키(jam_week_min_earned)와 챕터·캡슐 지표는 넣지 않는다', () => {
+describe('jamTriggersForServiceJam — 서비스 활동 JAM이 지급됐을 때 (티켓 20261028_1736)', () => {
+  it('JAM 조건 주 키 4개를 판정한다 — 보조 키(jam_week_min_earned)와 챕터·캡슐 지표는 넣지 않는다', () => {
     expect(jamTriggersForServiceJam()).toEqual(['jam_total_earned', 'jam_weekly_earned', 'jam_week_count', 'jam_week_streak'])
   })
 

@@ -496,7 +496,7 @@ const cases: Array<[string, () => void]> = [
   }],
 
   // ── 기간 동안 모은 잼 (티켓 20261019_1445 3-A회) — 미션 전용 DB 키, 배지 레지스트리에는 없다 ──
-  ['jam_period_earned: 모은 잼이 조건 이상이면 통과하고 미만이면 통과하지 않는다 (경계 포함)', () => {
+  ['jam_period_earned: 모은 JAM이 조건 이상이면 통과하고 미만이면 통과하지 않는다 (경계 포함)', () => {
     const cond: MissionCondition = { jam_period_earned: 100 }
     assert.strictEqual(evaluateEngineMissionCondition(cond, [], { jam_period_earned: 99 }), false)
     assert.strictEqual(evaluateEngineMissionCondition(cond, [], { jam_period_earned: 100 }), true)
@@ -516,7 +516,7 @@ const cases: Array<[string, () => void]> = [
   ['jam_period_earned: 활동 기록 조건·다른 DB 키와 AND로 묶인다', () => {
     const cond: MissionCondition = { distance_km: 5, combine_success_count: 2, jam_period_earned: 100 }
     const acts = [act('2026-07-02T08:00:00')] // 10km
-    assert.strictEqual(evaluateEngineMissionCondition(cond, acts, { combine_success_count: 2, jam_period_earned: 99 }), false, '잼이 모자란데 통과했다')
+    assert.strictEqual(evaluateEngineMissionCondition(cond, acts, { combine_success_count: 2, jam_period_earned: 99 }), false, 'JAM이 모자란데 통과했다')
     assert.strictEqual(evaluateEngineMissionCondition(cond, acts, { combine_success_count: 1, jam_period_earned: 100 }), false, '믹스가 모자란데 통과했다')
     assert.strictEqual(evaluateEngineMissionCondition(cond, [], { combine_success_count: 2, jam_period_earned: 100 }), false, '활동 조건이 모자란데 통과했다')
     assert.strictEqual(evaluateEngineMissionCondition(cond, acts, { combine_success_count: 2, jam_period_earned: 100 }), true)

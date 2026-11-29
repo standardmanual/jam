@@ -117,7 +117,7 @@ describe('runCapsuleAutoFill — 반복', () => {
     expect(riseMock).toHaveBeenLastCalledWith({ userId: USER_ID, reachedChapters: [2] })
   })
 
-  it('지난번에 열지 못해 가득 찬 채 남은 캡슐은 잼을 쓰지 않고(applied 0) 맨 앞에서 먼저 열린다', async () => {
+  it('지난번에 열지 못해 가득 찬 채 남은 캡슐은 JAM을 쓰지 않고(applied 0) 맨 앞에서 먼저 열린다', async () => {
     const { client } = fakeClient([
       { ok: true, applied: 0, full: true },
       { ok: true, applied: 0, full: false },
@@ -141,7 +141,7 @@ describe('runCapsuleAutoFill — 반복', () => {
     expect(openMock).not.toHaveBeenCalled()
   })
 
-  it('50라운드에서 멈춘다(max_rounds) — 남은 잼은 지갑에 남는다', async () => {
+  it('50라운드에서 멈춘다(max_rounds) — 남은 JAM은 지갑에 남는다', async () => {
     const { client, rpc } = fakeClient([{ ok: true, applied: 5, full: true }])
     openMock.mockImplementation(async () => opened(1))
 
@@ -241,7 +241,7 @@ describe('runCapsuleAutoFill — 빈칸이 모자라면 먼저 추첨해 저장�
     expect(result.error).toBeUndefined()
   })
 
-  it('저장 뒤 지갑 잼은 그대로다 — 저장한 라운드 뒤에 채움 RPC를 더 부르지 않는다 (opens에 held는 들어가지 않는다)', async () => {
+  it('저장 뒤 지갑 JAM은 그대로다 — 저장한 라운드 뒤에 채움 RPC를 더 부르지 않는다 (opens에 held는 들어가지 않는다)', async () => {
     const { client, rpc } = fakeClient([{ ok: true, applied: 145, full: true, balance: 2640 }])
     openMock.mockResolvedValueOnce(held())
 

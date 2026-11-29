@@ -113,7 +113,7 @@ describe('getMyChapter — 챕터가 없는 유저', () => {
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
-  it('chapter_no가 NULL이다 (퀘스트 전, 잼만 쌓임) → 값이 모두 null이다 (트라이브가 있어도 null)', async () => {
+  it('chapter_no가 NULL이다 (퀘스트 전, JAM만 쌓임) → 값이 모두 null이다 (트라이브가 있어도 null)', async () => {
     const { client } = mineClient(userChapter(null, 640))
     expect(await getMyChapter(client, USER)).toEqual(NO_CHAPTER)
   })
@@ -160,7 +160,7 @@ describe('getMyChapter — 진행', () => {
     expect(result).toMatchObject({ ok: true, chapterNo: 2, nextChapterNo: 3, progress: 0.99, isLastChapter: false })
   })
 
-  it('모은 잼이 필요 잼보다 커서 진행이 1로 잘린다 (chapterJam은 읽은 값 그대로)', async () => {
+  it('모은 JAM이 필요 JAM보다 커서 진행이 1로 잘린다 (chapterJam은 읽은 값 그대로)', async () => {
     const { result } = await read(2, 9000)
     expect(result).toMatchObject({ ok: true, chapterNo: 2, chapterJam: 9000, requiredJam: 1120, nextChapterNo: 3, progress: 1 })
   })
@@ -255,7 +255,7 @@ describe('getPublicChapter — 다른 유저에게 보이는 것', () => {
     expect(result).toEqual({ ok: true, tribe: { id: TRIBE_A, name: '트라이브 A' }, chapterNo: 3 })
   })
 
-  it('응답의 키 목록이 고정이다 — 진행(잼·비율·다음 챕터)·점수·이름 키가 없다', async () => {
+  it('응답의 키 목록이 고정이다 — 진행(JAM·비율·다음 챕터)·점수·이름 키가 없다', async () => {
     const { result } = await readPublic(userChapter(3, 2500), userTribe(TRIBE_A))
     expect(Object.keys(result).sort()).toEqual(['chapterNo', 'ok', 'tribe'])
     expect(Object.keys((result as { tribe: object }).tribe).sort()).toEqual(['id', 'name'])
@@ -263,7 +263,7 @@ describe('getPublicChapter — 다른 유저에게 보이는 것', () => {
     expect(keys.filter((k) => /score|jam|progress|next/i.test(k))).toEqual([])
   })
 
-  it('응답에 잼·필요 잼·진행 키가 없다', async () => {
+  it('응답에 JAM·필요 JAM·진행 키가 없다', async () => {
     const { result } = await readPublic(userChapter(3, 2777), userTribe(TRIBE_A))
     expect(JSON.stringify(result)).not.toContain('2777')
     expect(allKeys(result).filter((k) => /jam|progress|isLastChapter/i.test(k))).toEqual([])

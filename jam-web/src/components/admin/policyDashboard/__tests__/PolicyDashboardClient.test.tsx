@@ -19,7 +19,7 @@ import { PolicyDashboardClient } from '../PolicyDashboardClient'
 
 const PICKED_IDS = [
   'ch1-core-loop', // 엔진 고정 규칙
-  'ch4-intensity-light', // 잼 구역 링크 + 실측값
+  'ch4-intensity-light', // JAM 구역 링크 + 실측값
   'ch16-vehicle-speed-filter', // 어뷰징 구역 링크 + 실측값
   'ch7-locked-min-requirements', // 잠긴 구역 링크, 읽는 칸 없음
 ]
@@ -42,7 +42,7 @@ describe('PolicyDashboardClient — 값 읽기와 설정 화면 링크', () => {
     for (const p of policies) expect(out).toContain(p.title)
   })
 
-  it('잼 구역 카드는 실측값을 단위와 함께 보이고 «밸런스 설정에서 바꾸기»로 /admin/balance#jam에 이어진다', () => {
+  it('JAM 구역 카드는 실측값을 단위와 함께 보이고 «밸런스 설정에서 바꾸기»로 /admin/balance#jam에 이어진다', () => {
     const out = html()
     expect(out).toContain('현재 DB 실측값:')
     expect(out).toContain('>7배<')

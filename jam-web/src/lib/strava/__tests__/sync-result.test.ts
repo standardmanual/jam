@@ -38,10 +38,10 @@ describe('foldJamEarned — 응답 값을 화면에 쓸 값으로 접는다', ()
   })
 })
 
-describe('jamEarnedMessage — 잼 한 줄', () => {
+describe('jamEarnedMessage — JAM 한 줄', () => {
   it('합계를 쉼표 형식으로 넣은 한 줄을 돌려준다', () => {
-    expect(jamEarnedMessage(1240)).toBe('이번에 잼 1,240만큼 받았어요')
-    expect(jamEarnedMessage(90)).toBe('이번에 잼 90만큼 받았어요')
+    expect(jamEarnedMessage(1240)).toBe('이번에 1,240 JAM을 받았어요')
+    expect(jamEarnedMessage(90)).toBe('이번에 90 JAM을 받았어요')
   })
 
   it('합계가 0이거나 없거나 이상한 값이면 줄 자체가 없다', () => {
@@ -50,9 +50,9 @@ describe('jamEarnedMessage — 잼 한 줄', () => {
     }
   })
 
-  it('«받은 잼이 없어요»·«잼 0» 같은 빈 상태 문구를 만들지 않는다', () => {
+  it('«받은 JAM이 없어요»·«0 JAM» 같은 빈 상태 문구를 만들지 않는다', () => {
     expect(jamEarnedMessage(0)).toBeUndefined()
-    expect(JSON.stringify(d.today)).not.toContain('받은 잼이 없어요')
+    expect(JSON.stringify(d.today)).not.toContain('받은 JAM이 없어요')
   })
 
   it('이모지·느낌표·마침표 없이 해요체 한 문장이다', () => {
@@ -64,9 +64,9 @@ describe('jamEarnedMessage — 잼 한 줄', () => {
 })
 
 describe('resolveSyncResult — 결과 갈래', () => {
-  const JAM = '이번에 잼 1,240만큼 받았어요'
+  const JAM = '이번에 1,240 JAM을 받았어요'
 
-  it('(a) 배지가 있고 잼이 있으면 연출에 헤더 한 줄을 얹는다', () => {
+  it('(a) 배지가 있고 JAM이 있으면 연출에 헤더 한 줄을 얹는다', () => {
     expect(resolveSyncResult({ badgeCount: 3, pickedFirst: false, jamEarned: 1240 })).toEqual({ kind: 'reveal', summaryMessage: JAM })
   })
 
@@ -74,35 +74,35 @@ describe('resolveSyncResult — 결과 갈래', () => {
     expect(resolveSyncResult({ badgeCount: 1, pickedFirst: true, jamEarned: 1240 })).toEqual({ kind: 'reveal', summaryMessage: JAM })
   })
 
-  it("(a') 배지가 있고 잼이 없으면 헤더 없는 연출이다(지금 그대로)", () => {
+  it("(a') 배지가 있고 JAM이 없으면 헤더 없는 연출이다(지금 그대로)", () => {
     for (const jamEarned of [undefined, 0, Number.NaN, -1, '9']) {
       expect(resolveSyncResult({ badgeCount: 2, pickedFirst: false, jamEarned })).toEqual({ kind: 'reveal', summaryMessage: undefined })
     }
   })
 
-  it('(b) 배지 0개이고 잼이 있으면 «동기화 완료» 대신 잼 문구 토스트다', () => {
+  it('(b) 배지 0개이고 JAM이 있으면 «동기화 완료» 대신 JAM 문구 토스트다', () => {
     const result = resolveSyncResult({ badgeCount: 0, pickedFirst: false, jamEarned: 1240 })
     expect(result).toEqual({ kind: 'toast', message: JAM })
     expect(JSON.stringify(result)).not.toContain(d.today.syncDone)
   })
 
-  it("(b') 배지 0개이고 잼이 없으면 «동기화 완료» 토스트 그대로다", () => {
+  it("(b') 배지 0개이고 JAM이 없으면 «동기화 완료» 토스트 그대로다", () => {
     for (const jamEarned of [undefined, 0, Number.NaN, -1, '9']) {
       expect(resolveSyncResult({ badgeCount: 0, pickedFirst: false, jamEarned })).toEqual({ kind: 'toast', message: d.today.syncDone })
     }
   })
 
-  it('(c) 고르기 뒤 배지 0개이고 잼이 있으면 (b)와 같은 잼 문구 토스트다', () => {
+  it('(c) 고르기 뒤 배지 0개이고 JAM이 있으면 (b)와 같은 JAM 문구 토스트다', () => {
     expect(resolveSyncResult({ badgeCount: 0, pickedFirst: true, jamEarned: 1240 })).toEqual({ kind: 'toast', message: JAM })
   })
 
-  it("(c') 고르기 뒤 배지 0개이고 잼이 없으면 토스트 없이 새로 읽기만 한다(지금 그대로)", () => {
+  it("(c') 고르기 뒤 배지 0개이고 JAM이 없으면 토스트 없이 새로 읽기만 한다(지금 그대로)", () => {
     for (const jamEarned of [undefined, 0, Number.NaN, -1, '9']) {
       expect(resolveSyncResult({ badgeCount: 0, pickedFirst: true, jamEarned })).toEqual({ kind: 'refresh' })
     }
   })
 
-  it('«동기화 완료»와 잼 문구를 이어 붙이지 않는다', () => {
+  it('«동기화 완료»와 JAM 문구를 이어 붙이지 않는다', () => {
     const result = resolveSyncResult({ badgeCount: 0, pickedFirst: false, jamEarned: 50 })
     expect(result.kind).toBe('toast')
     if (result.kind === 'toast') expect(result.message).not.toContain(d.today.syncDone)

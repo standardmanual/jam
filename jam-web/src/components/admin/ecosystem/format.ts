@@ -23,7 +23,7 @@ export function formatHeadlineValue(unit: HeadlineUnit, value: number | null): s
     case 'count':
       return `${grouped(value)}건`
     case 'jam':
-      return `${grouped(value)}잼`
+      return `${grouped(value)} JAM`
     default:
       return formatMeasuredValue(unit, value)
   }

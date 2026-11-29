@@ -122,7 +122,7 @@ describe('PendingResultsSheet', () => {
     it('열린 결과는 이름이 보이고 잠긴 결과는 «잠긴 아이템 배지»만 보인다(카드가 잠금 타일과 고정 이름을 그린다)', () => {
       expect(html).toContain('열린 배지 이름')
       expect(html).toContain(d.lockedItem.card.name)
-      expect(html).not.toContain('잼')
+      expect(html).not.toContain('JAM')
       expect(html).not.toContain('{n}')
     })
 

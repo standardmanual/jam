@@ -398,7 +398,7 @@ describe('checkMissions — 날짜·체크인 키도 참가한 뒤, 기간 안�
 // 기간 동안 모은 잼 (티켓 20261019_1445 3-A회)
 // ═══════════════════════════════════════════════════════════════════════
 
-describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => {
+describe('checkMissions — 기간 동안 모은 JAM(jam_period_earned)', () => {
   const SYNCED_AT = '2026-10-13T00:00:00.000Z' // 정산(동기화) 시각 — 모든 줄이 참가 뒤다. 활동 시각과 상관없다
   const jamActivity = (id: string, startDate: string): FakeRow => ({ id, user_id: USER, start_date: startDate })
   const settlement = (activityId: string, amount: number): FakeRow => ({
@@ -436,7 +436,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     vi.mocked(createNotification).mockClear()
   })
 
-  it('참가 전 활동의 잼은 늦게 정산돼도 세지 않는다 — 참가 뒤 활동의 잼이 모자라면 완료되지 않는다', async () => {
+  it('참가 전 활동의 JAM은 늦게 정산돼도 세지 않는다 — 참가 뒤 활동의 JAM이 모자라면 완료되지 않는다', async () => {
     const { rpcCalls } = setup([jamMission({ jam_period_earned: 100 })], {
       strava_activities: [jamActivity('a-before', BEFORE_JOIN), jamActivity('a-after', AFTER_JOIN)],
       jam_transactions: [settlement('a-before', 100), settlement('a-after', 30)],
@@ -445,7 +445,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     expect(rpcCalls).toEqual([])
   })
 
-  it('참가 뒤 활동의 잼이 조건만큼 쌓이면 완료한다', async () => {
+  it('참가 뒤 활동의 JAM이 조건만큼 쌓이면 완료한다', async () => {
     const { rpcCalls } = setup([jamMission({ jam_period_earned: 100 })], {
       strava_activities: [jamActivity('a-before', BEFORE_JOIN), jamActivity('a-after1', AFTER_JOIN), jamActivity('a-after2', AFTER_JOIN)],
       jam_transactions: [settlement('a-before', 1000), settlement('a-after1', 30), settlement('a-after2', 70)],
@@ -454,7 +454,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     expect(rpcCalls).toHaveLength(1)
   })
 
-  it('종료 뒤 활동의 잼은 세지 않는다', async () => {
+  it('종료 뒤 활동의 JAM은 세지 않는다', async () => {
     setup([jamMission({ jam_period_earned: 100 }, { ends_at: ENDS })], {
       strava_activities: [jamActivity('a-in', AFTER_JOIN), jamActivity('a-late', AFTER_END)],
       jam_transactions: [settlement('a-in', 60), settlement('a-late', 500)],
@@ -462,7 +462,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     expect((await checkMissions(USER, [])).completedMissionIds).toEqual([])
   })
 
-  it('못 채운 동안의 진행값은 모은 잼이다 (순위형이 모은 양 순으로 세울 수 있다)', async () => {
+  it('못 채운 동안의 진행값은 모은 JAM이다 (순위형이 모은 양 순으로 세울 수 있다)', async () => {
     setup([jamMission({ jam_period_earned: 100 })], {
       strava_activities: [jamActivity('a1', AFTER_JOIN)],
       jam_transactions: [settlement('a1', 60)],
@@ -472,7 +472,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     expect(writes).toEqual([{ progress_value: 60 }])
   })
 
-  it('활동 조건이 함께 있으면 잼을 채워도 활동 조건을 못 채우면 완료하지 않는다 (진행값은 모은 잼 그대로)', async () => {
+  it('활동 조건이 함께 있으면 JAM을 채워도 활동 조건을 못 채우면 완료하지 않는다 (진행값은 모은 JAM 그대로)', async () => {
     setup([jamMission({ jam_period_earned: 100, distance_km: 50 })], {
       strava_activities: [jamActivity('a1', AFTER_JOIN)],
       jam_transactions: [settlement('a1', 150)],
@@ -482,7 +482,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     expect(writes).toEqual([{ progress_value: 150 }])
   })
 
-  it('완료한 활동 피드에는 모은 잼이 실리지 않는다 — final_progress_value는 1, target_value는 0', async () => {
+  it('완료한 활동 피드에는 모은 JAM이 실리지 않는다 — final_progress_value는 1, target_value는 0', async () => {
     setup([jamMission({ jam_period_earned: 100 })], {
       strava_activities: [jamActivity('a1', AFTER_JOIN)],
       jam_transactions: [settlement('a1', 137)],
@@ -519,7 +519,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     expect(vi.mocked(createNotification)).not.toHaveBeenCalled()
   })
 
-  it('잼 원장을 읽지 못하면 그 미션만 건너뛴다 (완료도 0 폴백도 아니다)', async () => {
+  it('JAM 원장을 읽지 못하면 그 미션만 건너뛴다 (완료도 0 폴백도 아니다)', async () => {
     const { rpcCalls } = setup(
       [
         jamMission({ jam_period_earned: 0 }), // 0 이상이면 항상 충족 — 폴백(0)으로 읽었다면 완료됐을 조건
@@ -534,7 +534,7 @@ describe('checkMissions — 기간 동안 모은 잼(jam_period_earned)', () => 
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('이 미션만 건너뛰었어요'), expect.any(Error))
   })
 
-  it('새 키가 없는 미션은 잼 원장을 읽지 않는다', async () => {
+  it('새 키가 없는 미션은 JAM 원장을 읽지 않는다', async () => {
     setup([engineMission('m-plain', { distance_km: 5 })])
     await checkMissions(USER, [activity(AFTER_JOIN)])
     expect(holder.db.queried).not.toContain('jam_transactions')

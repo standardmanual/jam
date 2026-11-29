@@ -54,7 +54,7 @@ describe('동기화 칸 정의', () => {
     for (const def of SYNC_FIELDS) expect(def.defaultValue, def.key).toBe(DEFAULT_JAM_POLICY[def.key as keyof typeof DEFAULT_JAM_POLICY])
   })
 
-  it('읽기에 넘기는 칸 목록이 SYNC_BALANCE_KEYS와 updated_at뿐이다(잼 칸·잠긴 아이템 배지 칸이 없다)', () => {
+  it('읽기에 넘기는 칸 목록이 SYNC_BALANCE_KEYS와 updated_at뿐이다(JAM 칸·잠긴 아이템 배지 칸이 없다)', () => {
     expect(SYNC_SELECT.split(',').map((column) => column.trim())).toEqual([...SYNC_BALANCE_KEYS, 'updated_at'])
     expect(SYNC_SELECT).not.toContain('intensity_')
     expect(SYNC_SELECT).not.toContain('locked_min_')
@@ -191,7 +191,7 @@ describe('SYNC_BINDING.write', () => {
     expect(syncRow().sync_item_guaranteed).toBe(1)
   })
 
-  it('이 구역의 칸이 아닌 값(잼 칸·잠긴 아이템 배지 최소값)은 본문에 있어도 쓰지 않는다', async () => {
+  it('이 구역의 칸이 아닌 값(JAM 칸·잠긴 아이템 배지 최소값)은 본문에 있어도 쓰지 않는다', async () => {
     await SYNC_BINDING.write(db.client, {
       values: { sync_item_guaranteed: 0, intensity_light: 9, locked_min_common: 1 },
       expectedUpdatedAt: JAM_ROW_STAMP,
@@ -276,7 +276,7 @@ describe('동기화 구역 저장 (공용 저장을 지난다)', () => {
     expect(db.updates).toEqual([])
   })
 
-  it('잼 구역의 칸과 잠긴 아이템 배지 최소값은 이 구역에서 «알 수 없는 칸»으로 거절한다', async () => {
+  it('JAM 구역의 칸과 잠긴 아이템 배지 최소값은 이 구역에서 «알 수 없는 칸»으로 거절한다', async () => {
     const out = await save({ intensity_light: 5, locked_min_common: 1 })
     expect(out).toMatchObject({ ok: false, status: 400 })
     if (out.ok) return

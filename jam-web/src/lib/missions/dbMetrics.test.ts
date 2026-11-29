@@ -410,7 +410,7 @@ describe('loadMissionDbMetrics — sync_count (동기화 횟수)', () => {
 // 기간 동안 모은 잼 — 미션 전용 DB 키 (3-A회)
 // ═══════════════════════════════════════════════════════════════════════
 
-describe('loadMissionDbMetrics — jam_period_earned (기간 동안 모은 잼)', () => {
+describe('loadMissionDbMetrics — jam_period_earned (기간 동안 모은 JAM)', () => {
   const SYNCED_AT = '2026-10-16T05:00:00.000Z' // 모든 정산이 기간 안의 같은 시각에 이뤄졌다 — 정산 시각으로는 구분되지 않는다
   const activity = (id: string, startDate: string, userId = U) => ({ id, user_id: userId, start_date: startDate })
   const settlement = (activityId: string, amount: number, userId = U) => ({
@@ -441,7 +441,7 @@ describe('loadMissionDbMetrics — jam_period_earned (기간 동안 모은 잼)'
     ],
   })
 
-  it('늦게 참가했으면 하한은 참가 시각이다 — 참가 전 활동의 잼은 늦게 정산돼도 세지 않고, 종료 뒤 활동과 채움·운영자 지급도 뺀다', async () => {
+  it('늦게 참가했으면 하한은 참가 시각이다 — 참가 전 활동의 JAM은 늦게 정산돼도 세지 않고, 종료 뒤 활동과 채움·운영자 지급도 뺀다', async () => {
     const db = makeFakeDb(tables())
     const result = await loadMissionDbMetrics(db.client, U, { jam_period_earned: 10 }, { joinedAt: JOINED_LATE, startsAt: STARTS, endsAt: ENDS })
     expect(result).toEqual({ jam_period_earned: 10 })
@@ -459,7 +459,7 @@ describe('loadMissionDbMetrics — jam_period_earned (기간 동안 모은 잼)'
     expect(result.jam_period_earned).toBe(10010) // a-inside + a-after-end
   })
 
-  it('이 키만 든 조건은 활동 표와 잼 원장만 읽는다', async () => {
+  it('이 키만 든 조건은 활동 표와 JAM 원장만 읽는다', async () => {
     const db = makeFakeDb(tables())
     await loadMissionDbMetrics(db.client, U, { jam_period_earned: 10 }, { joinedAt: JOINED_LATE, startsAt: STARTS, endsAt: ENDS })
     expect(new Set(db.queried)).toEqual(new Set(['strava_activities', 'jam_transactions']))
@@ -482,7 +482,7 @@ describe('loadMissionDbMetrics — jam_period_earned (기간 동안 모은 잼)'
     expect(result).toEqual({ jam_period_earned: 0 })
   })
 
-  it('읽지 못하면 0으로 바꾸지 않고 던진다 (잼 원장·활동 표 각각, 하한을 정할 수 없을 때도)', async () => {
+  it('읽지 못하면 0으로 바꾸지 않고 던진다 (JAM 원장·활동 표 각각, 하한을 정할 수 없을 때도)', async () => {
     const window = { joinedAt: JOINED_LATE, startsAt: STARTS, endsAt: ENDS }
     const ledgerFail = makeFakeDb({ strava_activities: [activity('a1', T_INSIDE)] }, { errors: { jam_transactions: '원장 장애' } })
     await expect(loadMissionDbMetrics(ledgerFail.client, U, { jam_period_earned: 1 }, window)).rejects.toThrow('원장 장애')

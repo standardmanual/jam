@@ -38,7 +38,7 @@ import { findAll, mount, rerender, unmount } from '../../capsule/__tests__/hookR
 import { ENTRY_DELAY_MS, ENTRY_MS, ENTRY_TABBAR_CLEARANCE_PX, ENTRY_VISIBLE_RATIO, MOVE_MAX_MS, MOVE_MIN_MS, chapterFillRatio, fillWidthPx, moveDurationMs } from '../chapterGaugeCardMath'
 
 const REQUIRED = 2344
-const common = { tribeName: '야간 러너', chapterNo: 12, chapterLabel: 'CHAPTER', ariaLabel: '챕터 12, 야간 러너', trackAriaLabel: '다음 챕터까지 잼 모은양 / 필요양' }
+const common = { tribeName: '야간 러너', chapterNo: 12, chapterLabel: 'CHAPTER', ariaLabel: '챕터 12, 야간 러너', trackAriaLabel: '다음 챕터까지 JAM 모은양 / 필요양' }
 const props = (filled: number, required: number | null = REQUIRED) => ({ ...common, filled, required })
 const widthAt = (ratio: number) => `calc(44px + (100% - 44px) * ${ratio})`
 const IDLE_WIDTH = '42px'
@@ -127,7 +127,7 @@ describe('보임 관찰', () => {
   })
 })
 
-describe('모은 잼 숫자', () => {
+describe('모은 JAM 숫자', () => {
   it('65%는 채움 안(어두운 글자), 20%는 채움 오른쪽 바깥(오렌지 글자, 채움 끝 + 8)이다', () => {
     noObserver()
     mount(ChapterGaugeCard, props(1500))
@@ -144,7 +144,7 @@ describe('모은 잼 숫자', () => {
     expect((numberAt('outside')!.props.style as Style).left).toBe(`calc(${end}px + var(--spacing-8))`)
   })
 
-  it('채움이 필요 잼 영역에 닿는 값(8xx/870)은 안쪽이고 오른쪽 여백이 커져 필요 잼 영역 앞에서 멈춘다', () => {
+  it('채움이 필요 JAM 영역에 닿는 값(8xx/870)은 안쪽이고 오른쪽 여백이 커져 필요 JAM 영역 앞에서 멈춘다', () => {
     noObserver()
     mount(ChapterGaugeCard, props(850, 870))
     const style = numberAt('inside')!.props.style as Style
@@ -223,7 +223,7 @@ describe('값이 바뀜', () => {
   })
 })
 
-describe('필요 잼 숫자', () => {
+describe('필요 JAM 숫자', () => {
   const requiredOriginal = () => findAll((e) => e.props['data-chapter-required'] === 'value')
   const clip = () => findAll((e) => 'data-chapter-required-clip' in e.props)
 

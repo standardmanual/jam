@@ -261,7 +261,7 @@ describe('settleActivities', () => {
     expect(second.total).toBe(90)
   })
 
-  it('잼이 0인 활동(1분 미만, 배율 0)은 원장을 부르지 않는다', async () => {
+  it('JAM이 0인 활동(1분 미만, 배율 0)은 원장을 부르지 않는다', async () => {
     const { supabase, ledger } = makeLedgerClient({ activityIds: { 1: 'act-1', 2: 'act-2' } })
     const result = await settleActivities(
       supabase,
@@ -328,7 +328,7 @@ describe('settleActivities', () => {
   })
 })
 
-describe('settleActivities — 챕터 점수 «모은 잼»을 세지 않는다 (티켓 20261028_1733 3회)', () => {
+describe('settleActivities — 챕터 점수 «모은 JAM»을 세지 않는다 (티켓 20261028_1733 3회)', () => {
   it('정산된 활동이 있어도 chapter_add_score를 부르지 않고 실패 기록도 남기지 않는다', async () => {
     const { supabase, ledger } = makeLedgerClient({ activityIds: { 1: 'act-1', 2: 'act-2' } })
 
@@ -467,7 +467,7 @@ describe('settleActivities — 새 진행값 적립과 승급 (C2a, 티켓 20261
     await expect(settleActivities(supabase, 'user-1', [], DEFAULT_JAM_POLICY, NOW)).resolves.toEqual({ total: 0, items: [], reachedChapters: [], chapterDeferred: [] })
   })
 
-  it('잼이 0인 활동과 jam_apply가 실패한 활동은 적립을 부르지 않는다', async () => {
+  it('JAM이 0인 활동과 jam_apply가 실패한 활동은 적립을 부르지 않는다', async () => {
     const { supabase, ledger } = makeLedgerClient({ activityIds: { 1: 'act-1', 2: 'act-2', 3: 'act-3' }, failFor: new Set(['act-2']) })
 
     await settleActivities(supabase, 'user-1', [target(1, { movingTimeSec: 59 }), target(2), target(3, { startDate: '2026-09-13T00:00:00Z' })], DEFAULT_JAM_POLICY, NOW)

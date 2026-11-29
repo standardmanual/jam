@@ -84,7 +84,7 @@ describe('FAQ — 갑자기 배지나 아이템을 못 받는 것 같아요', ()
 
   it('걸러진 활동이 모든 보상에서 같게 빠지고 보상만 따로 줄이지 않는다고 쓴다', () => {
     expect(text).toContain('자동으로 걸러져요.')
-    expect(text).toContain('잼, 배지, 아이템 배지, 미션 어디에서도 똑같이 빠지고, 보상만 따로 줄이지는 않아요.')
+    expect(text).toContain('JAM, 배지, 아이템 배지, 미션 어디에서도 똑같이 빠지고, 보상만 따로 줄이지는 않아요.')
     expect(text).toContain('아래 문의하기로 알려 주세요.')
   })
 

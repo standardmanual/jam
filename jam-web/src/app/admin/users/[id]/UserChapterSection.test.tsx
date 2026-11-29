@@ -30,7 +30,7 @@ function render(view: Partial<UserChapterView> = {}): string {
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
 describe('UserChapterSection — 정상', () => {
-  it('지금 챕터와 모은 잼 / 필요 잼을 보인다(어드민에게는 진행 숫자가 허용된다)', () => {
+  it('지금 챕터와 모은 JAM / 필요 JAM을 보인다(어드민에게는 진행 숫자가 허용된다)', () => {
     const t = text(render())
     expect(t).toContain('챕터 3')
     expect(t).not.toContain('챕터 3 ·')
@@ -41,7 +41,7 @@ describe('UserChapterSection — 정상', () => {
     expect(t).not.toContain('마지막 챕터예요')
   })
 
-  it('마지막 챕터는 필요 잼 대신 «마지막 챕터예요»와 모은 잼만 보인다', () => {
+  it('마지막 챕터는 필요 JAM 대신 «마지막 챕터예요»와 모은 JAM만 보인다', () => {
     const t = text(render({ current: { ok: true, value: { chapterNo: 10, chapterJam: 3400, requiredJam: null, isLastChapter: true } } }))
     expect(t).toContain('챕터 10')
     expect(t).toContain('3,400')

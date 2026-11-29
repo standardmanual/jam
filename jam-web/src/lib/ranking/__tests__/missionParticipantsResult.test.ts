@@ -87,7 +87,7 @@ function baseTables(missionOverrides: Row = {}): Record<string, Row[]> {
   }
 }
 
-describe('computeRankingModeResult — 기간 동안 모은 잼 미션은 순위를 가린다 (티켓 20261019_1445 3-B)', () => {
+describe('computeRankingModeResult — 기간 동안 모은 JAM 미션은 순위를 가린다 (티켓 20261019_1445 3-B)', () => {
   it('기준선: 키가 없는 미션은 완료자 → 진행도 순으로 순위를 돌려준다', async () => {
     const result = await computeRankingModeResult(missionMode(), fakeClient(baseTables()))
 

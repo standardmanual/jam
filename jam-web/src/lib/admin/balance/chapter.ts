@@ -57,13 +57,13 @@ export function parseRequiredJamKey(key: string): number | null {
 
 export const CHAPTER_REQUIRED_JAM_KEYS: readonly string[] = CHAPTER_EDITABLE_NUMBERS.map(requiredJamKey)
 
-export const CHAPTER_REQUIRED_JAM_GROUP = '챕터별 필요 잼'
+export const CHAPTER_REQUIRED_JAM_GROUP = '챕터별 필요 JAM'
 
 function requiredJamField(chapterNo: number): BalanceFieldDef {
   return {
     key: requiredJamKey(chapterNo),
     label: `챕터 ${chapterNo}`,
-    unit: '잼',
+    unit: 'JAM',
     group: CHAPTER_REQUIRED_JAM_GROUP,
     decimals: 0,
     // DB CHECK(`required_jam IS NULL OR required_jam >= 1`)와 같다. 앞 챕터와의 순서는 검사하지 않는다.

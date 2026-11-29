@@ -134,7 +134,7 @@ export const MISSION_DB_FORM_GROUPS: readonly MissionDbFormGroup[] = [
       'checkin_badge_count',
     ],
   },
-  { title: '잼', keys: ['jam_period_earned'] },
+  { title: 'JAM', keys: ['jam_period_earned'] },
   // 티켓 20261104_2234 — 참가한 뒤 기간 안의 동기화 횟수
   { title: '동기화', keys: ['sync_count'] },
 ]
@@ -168,11 +168,11 @@ export const MISSION_DB_OBJECT_COUNT_FIELDS: readonly string[] = ['checkinCatego
  */
 export const JAM_PERIOD_EARNED_INPUT = {
   field: 'jamPeriodEarned',
-  label: '기간 동안 모은 잼',
-  unit: '잼',
+  label: '기간 동안 모은 JAM',
+  unit: 'JAM',
   ...JAM_PERIOD_EARNED_RANGE,
   placeholder: '300',
-  help: '참가한 뒤 미션 기간 안에 받은 잼(움직여서 받은 잼 + 서비스에서 한 일로 받은 잼)을 합해요. 참가 전에 받은 잼과 사라진 잼은 포함되지 않아요.',
+  help: '참가한 뒤 미션 기간 안에 받은 JAM(움직여서 받은 JAM + 서비스에서 한 일로 받은 JAM)을 합해요. 참가 전에 받은 JAM과 사라진 JAM은 포함되지 않아요.',
 } as const
 
 /**

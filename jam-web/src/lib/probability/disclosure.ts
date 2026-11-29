@@ -219,7 +219,7 @@ function buildSync(jam: JamDisclosureInput): DisclosureTables {
   if (jam.sync_item_bonus_rolls > 0) {
     counts.push({
       label: '보너스 한 번의 확률',
-      value: `활동의 잼 ÷ ${jam.sync_item_bonus_jam_divisor}, 최대 ${formatFraction(jam.sync_item_bonus_max_probability)}`,
+      value: `활동의 JAM ÷ ${jam.sync_item_bonus_jam_divisor}, 최대 ${formatFraction(jam.sync_item_bonus_max_probability)}`,
     })
   }
   counts.push({ label: '잠긴 채 받을 확률', value: formatFraction(jam.locked_roll_probability) })

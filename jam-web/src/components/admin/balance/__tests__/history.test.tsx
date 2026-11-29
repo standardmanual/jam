@@ -12,7 +12,7 @@ import type { BalanceHistoryEntry } from '@/lib/admin/balance/history'
 import { BalanceHistory, DISCLOSURE_CHIP_LABEL, HISTORY_EMPTY_MESSAGE, HISTORY_FAILED_MESSAGE } from '../BalanceHistory'
 
 const LABELS = { intensity_normal: '강도 배율 · 보통', mass_earn_alert_no_history_amount: '대량 수령 경보 기준 · 지난 기록이 없을 때 기준' }
-const UNITS = { intensity_normal: '배', mass_earn_alert_no_history_amount: '잼' }
+const UNITS = { intensity_normal: '배', mass_earn_alert_no_history_amount: 'JAM' }
 
 function entry(overrides: Partial<BalanceHistoryEntry> = {}): BalanceHistoryEntry {
   return {
@@ -49,7 +49,7 @@ describe('BalanceHistory', () => {
       }),
     ])
     expect(out).toContain('강도 배율 · 보통: 2배 → 3배')
-    expect(out).toContain('지난 기록이 없을 때 기준: 1,200잼 → 2,400잼')
+    expect(out).toContain('지난 기록이 없을 때 기준: 1,200 JAM → 2,400 JAM')
     expect(out).toContain('메모: 주말 이벤트')
     expect([...out.matchAll(/<li class="space-y-1/g)]).toHaveLength(1)
   })

@@ -183,7 +183,7 @@ const cases: Array<[string, () => void]> = [
       const error = saveError({ scope: 'common', allowedTribeIds: [], statusDisplayType: frame, condition })
       assert.ok(error, frame)
       assert.ok(error.includes('주간 활동일 8일(허용 범위 1~7일의 정수)'), `${frame}: ${error}`)
-      assert.ok(error.includes('기간 동안 모은 잼 0잼(허용 범위 1~1000000잼의 정수)'), `${frame}: ${error}`)
+      assert.ok(error.includes('기간 동안 모은 JAM 0 JAM(허용 범위 1~1000000 JAM의 정수)'), `${frame}: ${error}`)
       assert.ok(error.includes('지정 체크인 배지 보유 개수 0개'), `${frame}: ${error}`)
       assert.ok(error.includes('범위 안의 값으로 고쳐서 다시 저장해 주세요'))
     }

@@ -58,7 +58,7 @@ describe('checkRankingModeIntegrity — 미션 조회 오류 로그(티켓 20260
   })
 })
 
-describe('checkRankingModeIntegrity — 기간 동안 모은 잼 미션 (티켓 20261019_1445 3-B)', () => {
+describe('checkRankingModeIntegrity — 기간 동안 모은 JAM 미션 (티켓 20261019_1445 3-B)', () => {
   it('연결된 미션 조건에 jam_period_earned가 있으면 홈 순위가 비는 이유를 알린다', async () => {
     const hidden = clientReturning({
       data: { status_display_type: 'ranking', condition_json: { jam_period_earned: 500 } },

@@ -164,7 +164,7 @@ describe('캡슐 칸 정의', () => {
   it('자동 채움 채울 양 칸은 «동기화 자동 채움» 묶음이고, 100% 횟수 칸은 «100% 횟수» 묶음이며 모두 1 이상 정수다', () => {
     for (const key of CAPSULE_FILL_V2_KEYS) {
       expect(byKey[key].group, key).toBe(CAPSULE_FILL_V2_GROUP)
-      expect(byKey[key].unit, key).toBe('잼')
+      expect(byKey[key].unit, key).toBe('JAM')
     }
     for (const key of CAPSULE_ADVANCE_KEYS) {
       expect(byKey[key].group, key).toBe(CAPSULE_ADVANCE_GROUP)
@@ -186,10 +186,10 @@ describe('캡슐 칸 정의', () => {
     expect(byKey['advance:1'].label).toBe('챕터 1')
   })
 
-  it('챕터 칸은 «옛 수동 채우기» 묶음이고 1 이상 정수(잼)다', () => {
+  it('챕터 칸은 «옛 수동 채우기» 묶음이고 1 이상 정수(JAM)다', () => {
     for (const key of CAPSULE_CHAPTER_KEYS) {
       expect(byKey[key].group, key).toBe(CAPSULE_CHAPTER_GROUP)
-      expect(byKey[key].unit, key).toBe('잼')
+      expect(byKey[key].unit, key).toBe('JAM')
       expect(checkFieldValue(byKey[key], 0), key).not.toBeNull()
       expect(checkFieldValue(byKey[key], 1), key).toBeNull()
       expect(checkFieldValue(byKey[key], 220), key).toBeNull()
@@ -504,7 +504,7 @@ describe('CAPSULE_BINDING.write — 행 단위 갱신', () => {
     expect(await CAPSULE_BINDING.write(db.client, writeInput({ guaranteed_count: 3 }))).toMatchObject({ ok: false, reason: 'error' })
   })
 
-  it('이 구역의 칸이 아닌 값(잼·동기화 칸, 11번째 챕터)은 본문에 있어도 쓰지 않는다', async () => {
+  it('이 구역의 칸이 아닌 값(JAM·동기화 칸, 11번째 챕터)은 본문에 있어도 쓰지 않는다', async () => {
     await CAPSULE_BINDING.write(
       db.client,
       writeInput({ guaranteed_count: 2, common_streak_threshold: 1, locked_roll_probability: 0.5, 'chapter:11': 1, 'fill_v2:11': 1, 'advance:10': 1 })
@@ -644,7 +644,7 @@ describe('캡슐 구역 저장 (공용 저장을 지난다)', () => {
     expect(db.updates).toEqual([])
   })
 
-  it('잼·동기화 구역의 칸(보정·잠길 확률)은 이 구역에서 «알 수 없는 칸»으로 거절한다', async () => {
+  it('JAM·동기화 구역의 칸(보정·잠길 확률)은 이 구역에서 «알 수 없는 칸»으로 거절한다', async () => {
     const out = await save({ common_streak_threshold: 5, locked_roll_probability: 0.5 })
     expect(out).toMatchObject({ ok: false, status: 400 })
     if (out.ok) return

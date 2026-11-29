@@ -142,7 +142,7 @@ function chapterField(chapterNo: number): BalanceFieldDef {
   return {
     key: chapterKey(chapterNo),
     label: `챕터 ${chapterNo}`,
-    unit: '잼',
+    unit: 'JAM',
     group: CAPSULE_CHAPTER_GROUP,
     decimals: 0,
     min: 1,
@@ -156,7 +156,7 @@ function fillV2Field(chapterNo: number): BalanceFieldDef {
   return {
     key: fillV2Key(chapterNo),
     label: `챕터 ${chapterNo}`,
-    unit: '잼',
+    unit: 'JAM',
     group: CAPSULE_FILL_V2_GROUP,
     decimals: 0,
     min: 1,
@@ -244,7 +244,7 @@ export const CAPSULE_FIELDS: readonly BalanceFieldDef[] = [
   policyField({
     key: 'pre_quest_fill_amount',
     label: '채울 양',
-    unit: '잼',
+    unit: 'JAM',
     hint: '챕터가 없는 유저(퀘스트 전)가 처음 만드는 캡슐의 채울 양이에요.',
     group: PRE_QUEST_GROUP,
     decimals: 0,

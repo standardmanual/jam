@@ -45,8 +45,8 @@ describe('parseItemBadgeListParams', () => {
 
   it('알려진 값은 그대로 좁혀진다', () => {
     expect(
-      parseItemBadgeListParams({ q: ' 잼 ', tribe_id: 't1', item_book_id: 'b1', rarity: 'epic', sort: 'name_desc' })
-    ).toEqual({ q: '잼', tribeId: 't1', itemBookId: 'b1', rarity: 'epic', sort: 'name_desc' })
+      parseItemBadgeListParams({ q: ' JAM ', tribe_id: 't1', item_book_id: 'b1', rarity: 'epic', sort: 'name_desc' })
+    ).toEqual({ q: 'JAM', tribeId: 't1', itemBookId: 'b1', rarity: 'epic', sort: 'name_desc' })
   })
 
   it('알 수 없는 등급·정렬은 전체/기본 정렬로 떨어진다', () => {
@@ -56,7 +56,7 @@ describe('parseItemBadgeListParams', () => {
   })
 
   it('검색어는 sanitizeSearchTerm을 거친다(쉼표·괄호 제거)', () => {
-    expect(parseItemBadgeListParams({ q: '잼,(배지)' }).q).toBe('잼  배지')
+    expect(parseItemBadgeListParams({ q: 'JAM,(배지)' }).q).toBe('JAM  배지')
   })
 })
 
@@ -76,10 +76,10 @@ describe('applyItemBadgeListQuery', () => {
     const { query, calls } = createStubQuery<unknown>()
     applyItemBadgeListQuery(
       query,
-      parseItemBadgeListParams({ q: '잼', tribe_id: 't1', item_book_id: 'b1', rarity: 'rare', sort: 'name_desc' })
+      parseItemBadgeListParams({ q: 'JAM', tribe_id: 't1', item_book_id: 'b1', rarity: 'rare', sort: 'name_desc' })
     )
 
-    expect(calls).toContainEqual({ method: 'ilike', args: ['name', '%잼%'] })
+    expect(calls).toContainEqual({ method: 'ilike', args: ['name', '%JAM%'] })
     expect(calls).toContainEqual({ method: 'eq', args: ['tribe_id', 't1'] })
     expect(calls).toContainEqual({ method: 'eq', args: ['item_book_id', 'b1'] })
     expect(calls).toContainEqual({ method: 'eq', args: ['rarity', 'rare'] })

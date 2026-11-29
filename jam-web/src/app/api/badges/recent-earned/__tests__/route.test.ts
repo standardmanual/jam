@@ -108,7 +108,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('GET /api/badges/recent-earned — 잼 합계', () => {
+describe('GET /api/badges/recent-earned — JAM 합계', () => {
   it('창 안 활동 정산 줄의 합계를 jamEarned로 싣고 기존 칸은 그대로 둔다', async () => {
     state.tables.jam_transactions = [ledgerRow(800), ledgerRow(300, { created_at: minutesAgo(5) }), ledgerRow(140)]
 
@@ -146,7 +146,7 @@ describe('GET /api/badges/recent-earned — 잼 합계', () => {
     expect((await res.json()).jamEarned).toBe(500)
   })
 
-  it('받은 잼이 없으면 jamEarned는 0이다', async () => {
+  it('받은 JAM이 없으면 jamEarned는 0이다', async () => {
     const res = await GET()
 
     await expect(res.json()).resolves.toEqual({ ...PAYLOAD, jamEarned: 0 })

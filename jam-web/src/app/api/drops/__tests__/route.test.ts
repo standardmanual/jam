@@ -357,7 +357,7 @@ describe('이용 정지 (티켓 20261018_1812, 운영 로직 9.3절)', () => {
   })
 })
 
-describe('서비스 활동 잼 «드랍» (티켓 20261028_1735 3회)', () => {
+describe('서비스 활동 JAM «드랍» (티켓 20261028_1735 3회)', () => {
   const SCORE_ARGS = { p_user_id: USER_ID, p_kind: 'drop', p_event_key: 'drop:drop-1' }
 
   it('응답을 보낸 뒤 같은 after 콜백이 드랍 id를 원천으로 한 번 부른다(양·날짜는 보내지 않는다 — 값은 DB 설정이 갖는다)', async () => {
@@ -402,7 +402,7 @@ describe('서비스 활동 잼 «드랍» (티켓 20261028_1735 3회)', () => {
     expect(state.scoreCalls).toEqual([])
   })
 
-  it('잼 RPC가 오류를 돌려줘도 응답은 같고 판정은 돌며 실패를 기록한다', async () => {
+  it('JAM RPC가 오류를 돌려줘도 응답은 같고 판정은 돌며 실패를 기록한다', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     state.scoreResult = { data: null, error: { message: 'jam rpc failed' } }
 
@@ -416,7 +416,7 @@ describe('서비스 활동 잼 «드랍» (티켓 20261028_1735 3회)', () => {
     consoleError.mockRestore()
   })
 
-  it('잼 RPC가 예외를 던져도 응답은 같고 판정은 돈다', async () => {
+  it('JAM RPC가 예외를 던져도 응답은 같고 판정은 돈다', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     state.scoreResult = 'throw'
 
@@ -429,7 +429,7 @@ describe('서비스 활동 잼 «드랍» (티켓 20261028_1735 3회)', () => {
     consoleError.mockRestore()
   })
 
-  it('판정이 거부돼도 잼 지급은 부른다', async () => {
+  it('판정이 거부돼도 JAM 지급은 부른다', async () => {
     runJamActionMock.mockRejectedValue(new Error('판정 장애'))
 
     await POST(request(VALID_BODY))

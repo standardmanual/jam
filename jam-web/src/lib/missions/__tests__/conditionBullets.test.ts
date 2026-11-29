@@ -37,6 +37,12 @@ const cases: [string, () => void][] = [
     assert.deepStrictEqual(buildConditionBullets('engine_condition', { distance_km: 5 }, labels), ['누적 거리 5km'])
   }],
 
+  ['영문 단위 JAM은 숫자와 한 칸 띄우고, 다른 단위는 붙인다', () => {
+    const jamLabels = new Map(labels).set('distance_km', { label: '기간 동안 모은', unit: 'JAM' })
+    assert.deepStrictEqual(buildConditionBullets('engine_condition', { distance_km: 1200 }, jamLabels), ['기간 동안 모은 1200 JAM'])
+    assert.deepStrictEqual(buildConditionBullets('engine_condition', { distance_km: 5 }, labels), ['누적 거리 5km'])
+  }],
+
   ['단위가 없으면 값만 붙인다', () => {
     assert.deepStrictEqual(buildConditionBullets('engine_condition', { month: 3 }, labels), ['해당 월 3'])
   }],

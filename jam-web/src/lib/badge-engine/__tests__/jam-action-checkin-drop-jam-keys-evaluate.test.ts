@@ -136,7 +136,7 @@ describe.each([
     { earned_on: '2026-09-29', amount: 50 },
   ]
 
-  it('후보마다 «채운 주» 기준이 다르다 — 200 이상인 주와 1잼 이상인 주를 따로 센다', async () => {
+  it('후보마다 «채운 주» 기준이 다르다 — 200 이상인 주와 1 JAM 이상인 주를 따로 센다', async () => {
     mocks.fetchDailyEarnedRows.mockResolvedValue(rows)
     const strict = { id: 'strict', type: 'activity', condition_json: { [key]: 2, jam_week_min_earned: 200 } } as unknown as BadgeRow
     const loose = { id: 'loose', type: 'activity', condition_json: { [key]: 3 } } as unknown as BadgeRow
@@ -144,7 +144,7 @@ describe.each([
 
     await evaluateJamActionBadges('user-1', [key], supabase)
 
-    expect(mocks.fetchDailyEarnedRows).toHaveBeenCalledTimes(1) // 날짜별 잼은 한 번만 읽는다
+    expect(mocks.fetchDailyEarnedRows).toHaveBeenCalledTimes(1) // 날짜별 JAM은 한 번만 읽는다
     expect(mocks.issue).toHaveBeenCalledTimes(1)
     const [, userId, candidates, thresholdOf, currentValueOf, triggeredByOf] = mocks.issue.mock.calls[0]
     expect(userId).toBe('user-1')
@@ -152,11 +152,11 @@ describe.each([
     expect(thresholdOf(strict)).toBe(2)
     expect(currentValueOf(strict)).toBe(strictly)
     expect(thresholdOf(loose)).toBe(3)
-    expect(currentValueOf(loose)).toBe(loosely) // 보조 키가 없으면 1잼
+    expect(currentValueOf(loose)).toBe(loosely) // 보조 키가 없으면 1 JAM
     expect(triggeredByOf(strict)).toBe(`jam_action:${key}`)
   })
 
-  it('그 키를 조건으로 가진 배지가 없으면 날짜별 잼을 읽지 않는다', async () => {
+  it('그 키를 조건으로 가진 배지가 없으면 날짜별 JAM을 읽지 않는다', async () => {
     mocks.badges = [{ id: 'b1', type: 'activity', condition_json: { jam_week_min_earned: 200 } }]
 
     await evaluateJamActionBadges('user-1', [key], supabase)
@@ -165,7 +165,7 @@ describe.each([
     expect(mocks.issue).not.toHaveBeenCalled()
   })
 
-  it('날짜별 잼 조회가 던지면 이 지표만 건너뛴다(fail-closed)', async () => {
+  it('날짜별 JAM 조회가 던지면 이 지표만 건너뛴다(fail-closed)', async () => {
     mocks.badges = [
       { id: 'b1', type: 'activity', condition_json: { [key]: 2 } },
       { id: 'b2', type: 'activity', condition_json: { new_checkin_badge_count: 1 } },

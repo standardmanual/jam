@@ -45,7 +45,7 @@ const settlement = (activityId: string, amount: number, userId = U): FakeRow => 
   created_at: SYNCED_AT,
 })
 
-describe('readJamEarnedWithin — 활동의 시작 시각이 기간 안인 정산 잼만 센다', () => {
+describe('readJamEarnedWithin — 활동의 시작 시각이 기간 안인 정산 JAM만 센다', () => {
   const tables = () => ({
     strava_activities: [
       activity('a-before', BEFORE),
@@ -63,7 +63,7 @@ describe('readJamEarnedWithin — 활동의 시작 시각이 기간 안인 정�
     ],
   })
 
-  it('기간 안 3건(하한 경계·중간·상한 경계)만 더한다 — 기간 전·후 활동의 잼은 뺀다', async () => {
+  it('기간 안 3건(하한 경계·중간·상한 경계)만 더한다 — 기간 전·후 활동의 JAM은 뺀다', async () => {
     const { client } = makeFakeDb(tables())
     expect(await readJamEarnedWithin(client, U, WINDOW)).toBe(60)
   })
@@ -189,8 +189,8 @@ const service = (id: string, amount: number, createdAt: string, overrides: FakeR
   ...overrides,
 })
 
-describe('readJamEarnedWithin — 서비스 활동 잼은 지급 시각이 기간 안인 양수 줄을 더한다 (티켓 20261028_1736)', () => {
-  it('활동 정산 합에 서비스 활동 잼을 더한다', async () => {
+describe('readJamEarnedWithin — 서비스 활동 JAM은 지급 시각이 기간 안인 양수 줄을 더한다 (티켓 20261028_1736)', () => {
+  it('활동 정산 합에 서비스 활동 JAM을 더한다', async () => {
     const { client } = makeFakeDb({
       strava_activities: [activity('a1', INSIDE)],
       jam_transactions: [settlement('a1', 40), service('s1', 5, SERVICE_AT), service('s2', 20, SERVICE_AT)],
@@ -198,7 +198,7 @@ describe('readJamEarnedWithin — 서비스 활동 잼은 지급 시각이 기�
     expect(await readJamEarnedWithin(client, U, WINDOW)).toBe(65)
   })
 
-  it('활동이 하나도 없어도 서비스 활동 잼만으로 센다', async () => {
+  it('활동이 하나도 없어도 서비스 활동 JAM만으로 센다', async () => {
     const { client } = makeFakeDb({ jam_transactions: [service('s1', 30, SERVICE_AT)] })
     expect(await readJamEarnedWithin(client, U, WINDOW)).toBe(30)
   })
@@ -216,7 +216,7 @@ describe('readJamEarnedWithin — 서비스 활동 잼은 지급 시각이 기�
     expect(await readJamEarnedWithin(client, U, WINDOW)).toBe(7)
   })
 
-  it('상한이 없으면 하한 이후의 서비스 활동 잼을 전부 센다', async () => {
+  it('상한이 없으면 하한 이후의 서비스 활동 JAM을 전부 센다', async () => {
     const { client } = makeFakeDb({
       jam_transactions: [service('before', 1000, BEFORE), service('inside', 2, SERVICE_AT), service('after', 4, AFTER)],
     })
@@ -253,7 +253,7 @@ describe('readJamEarnedWithin — 서비스 활동 잼은 지급 시각이 기�
     expect(db.queried.filter((table) => table === 'jam_transactions')).toHaveLength(2)
   })
 
-  it('활동이 없어도 잼 원장 조회 오류는 0으로 바꾸지 않고 던진다', async () => {
+  it('활동이 없어도 JAM 원장 조회 오류는 0으로 바꾸지 않고 던진다', async () => {
     const { client } = makeFakeDb({}, { errors: { jam_transactions: '원장 장애' } })
     await expect(readJamEarnedWithin(client, U, WINDOW)).rejects.toThrow('원장 장애')
   })
@@ -265,7 +265,7 @@ describe('readJamEarnedWithin — 읽지 못하면 0으로 바꾸지 않고 던�
     await expect(readJamEarnedWithin(client, U, WINDOW)).rejects.toThrow('활동 장애')
   })
 
-  it('잼 원장 조회 오류는 던진다', async () => {
+  it('JAM 원장 조회 오류는 던진다', async () => {
     const { client } = makeFakeDb({ strava_activities: [activity('a1', INSIDE)] }, { errors: { jam_transactions: '원장 장애' } })
     await expect(readJamEarnedWithin(client, U, WINDOW)).rejects.toThrow('원장 장애')
   })

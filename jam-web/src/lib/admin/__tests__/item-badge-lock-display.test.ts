@@ -29,10 +29,10 @@ describe('describeItemLock', () => {
     )
   })
 
-  it('천 단위는 쉼표로 적고 옛 «잼» 표기가 없다', () => {
+  it('천 단위는 쉼표로 적고 옛 «JAM» 표기가 없다', () => {
     const { label } = describeItemLock({ locked: true, unlockPointsRequired: 1200, unlockedAt: null }, POLICY_POINTS)
     expect(label).toBe('잠김 · 필요 포인트 1,200')
-    expect(label).not.toContain('잼')
+    expect(label).not.toContain('JAM')
     expect(label).not.toContain('/')
   })
 

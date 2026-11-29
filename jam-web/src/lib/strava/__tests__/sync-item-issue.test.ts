@@ -574,7 +574,7 @@ describe('실패 격리와 곁다리', () => {
     expect(ids).toHaveLength(1)
   })
 
-  it('잼 연계 포인트(point_reward)·피드·결산은 옛 지급과 같은 규칙으로 남긴다', async () => {
+  it('JAM 연계 포인트(point_reward)·피드·결산은 옛 지급과 같은 규칙으로 남긴다', async () => {
     const world = makeWorld({ badges: [badge('b-common-1', 'common', { point_reward: 5 })] })
 
     await run(world, [target(1)])

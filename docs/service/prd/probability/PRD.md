@@ -125,12 +125,12 @@ code:
 | 읽는 행 | `affects_disclosure = true`인 행만, `created_at` 내림차순(최신이 위). 읽는 칸은 `section_key, changes, created_at`뿐이라 변경 메모(`note`)와 바꾼 사람(`changed_by`)은 화면과 HTML에 실리지 않는다. 서버에서 service_role 클라이언트로만 읽는다(이력 표는 RLS 정책이 없다) |
 | 한 줄 | 저장 한 번이 한 줄이다. 칸이 여럿이어도 같다. 같은 날 저장이 여러 번이면 날짜가 반복된다 |
 | 날짜 | `created_at`을 한국 표준시로 바꿔 「2026년 10월 23일」로 쓴다. 연도를 포함하고 날짜 칸은 줄바꿈이 없다 |
-| 문장 | 「{이름}{을/를} {전}에서 {후}{로/으로} 바꿨어요」. 칸이 여럿이면 쉼표로 잇고 「바꿨어요」는 끝에 한 번만 쓴다. 마침표가 없다. 조사는 이름 끝 글자와 단위 글자의 받침으로 가르고(「%」「개」는 「로」, 「번」「잼」은 「으로」) 값에는 항상 단위를 붙인다. 값은 표 위쪽 숫자와 같은 서식이다(84%, 2.5%, 0%) |
+| 문장 | 「{이름}{을/를} {전}에서 {후}{로/으로} 바꿨어요」. 칸이 여럿이면 쉼표로 잇고 「바꿨어요」는 끝에 한 번만 쓴다. 마침표가 없다. 조사는 이름 끝 글자와 단위 글자의 받침으로 가르고(「%」「개」는 「로」, 「번」「JAM」은 「으로」) 값에는 항상 단위를 붙인다(JAM은 «600 JAM»처럼 한 칸 띄운다). 값은 표 위쪽 숫자와 같은 서식이다(84%, 2.5%, 0%) |
 | 쓰지 않는 말 | 「올렸어요」「낮췄어요」 같은 방향어, 화살표, 엠대시, 「NEW」, 강조 색. 동사는 「바꿨어요」뿐이다(UX Writing 3.3, 다시 열기를 부추기지 않는다). 칸이 여럿이어도 「외 N개」로 줄이지 않는다 |
 | 칸 이름 | 확률 안내가 읽는 30칸(`JAM_COLUMNS` 11칸, 옛 캡슐 `CAPSULE_COLUMNS` 9칸, `CHAPTER_REWARD_COLUMNS` 6칸, `AMBIENT_COLUMNS` 4칸. `combine_policy`의 `tier_up_probability`는 이름표가 아직 없다)마다 유저용 이름이 있다(`JAM_COLUMN_LABELS`·`CAPSULE_COLUMN_LABELS`·`CHAPTER_REWARD_COLUMN_LABELS`·`AMBIENT_COLUMN_LABELS`). 같은 「Common 확률」이 여러 구역에 있어 「동기화 Common 확률」「챕터 오름 보상 Common 확률」「시스템 드랍 Common 확률」처럼 구역을 앞에 붙인다. 동기화와 챕터 오름 보상이 한 값으로 쓰는 두 칸은 「동기화와 챕터 오름 보상의 …」로 쓴다. 운영 이름(「보정 1」)과 내부 칸 이름을 쓰지 않는다 |
 | 구역과 함께 읽기 | 이력 행의 구역 키(`sync`, `capsule`, `chapter_reward`, `chapter_reward_switch`, `ambient`)가 어느 칸 목록을 쓸지 정한다. 칸 이름만 같은 다른 구역(시스템 드랍과 챕터 오름 보상의 `rarity_common`)의 칸을 서로 바꿔 읽지 않는다. `chapter_reward`는 어드민 챕터 보상 구역(C9b)이 쓸 구역 키다 |
-| 옛 «캡슐» 이력 행 | 어드민이 저장하던 옛 설정의 이력(`section_key = 'capsule'`)은 DB 행을 그대로 두고 **«캡슐» 없이 «이전 잼 보상» 이름으로 바꿔 보인다**(「이전 잼 보상 Common 확률을 70%에서 69%로 바꿨어요」). 값은 바꾸지 않는다(사용자 결정 2026-11-28, 최종 문구는 윈터 검수). 새 행은 더 생기지 않는다 |
-| 보상이 바뀐 날 | 아이템 배지를 받는 보상이 캡슐에서 챕터 오름 보상으로 바뀐 사실은 구역 키 `chapter_reward_switch`의 이력 행 한 줄(`changes = [{field: 'reward_system', from: 0, to: 1}]`, 번호 0은 이전 잼 보상, 1은 챕터 오름 보상)이고 「아이템 배지를 받는 보상을 이전 잼 보상에서 챕터 오름 보상으로 바꿨어요」로 읽힌다. 이력의 `changes`가 숫자만 담으므로 글자는 앱이 붙인다(`changeLog.ts`의 글자 값 칸). 날짜는 이 행의 `created_at`이라 **전환 배포 때 SQL로 넣는다**(`jam-web/supabase/migrations/369_probability_chapter_reward_switch_log.sql`, 실행은 메인 세션). 넣기 전에는 이 줄이 없다 |
+| 옛 «캡슐» 이력 행 | 어드민이 저장하던 옛 설정의 이력(`section_key = 'capsule'`)은 DB 행을 그대로 두고 **«캡슐» 없이 «이전 JAM 보상» 이름으로 바꿔 보인다**(「이전 JAM 보상 Common 확률을 70%에서 69%로 바꿨어요」). 값은 바꾸지 않는다(사용자 결정 2026-11-28, 최종 문구는 윈터 검수). 새 행은 더 생기지 않는다 |
+| 보상이 바뀐 날 | 아이템 배지를 받는 보상이 캡슐에서 챕터 오름 보상으로 바뀐 사실은 구역 키 `chapter_reward_switch`의 이력 행 한 줄(`changes = [{field: 'reward_system', from: 0, to: 1}]`, 번호 0은 이전 JAM 보상, 1은 챕터 오름 보상)이고 「아이템 배지를 받는 보상을 이전 JAM 보상에서 챕터 오름 보상으로 바꿨어요」로 읽힌다. 이력의 `changes`가 숫자만 담으므로 글자는 앱이 붙인다(`changeLog.ts`의 글자 값 칸). 날짜는 이 행의 `created_at`이라 **전환 배포 때 SQL로 넣는다**(`jam-web/supabase/migrations/369_probability_chapter_reward_switch_log.sql`, 실행은 메인 세션). 넣기 전에는 이 줄이 없다 |
 | 표에 없는 칸 | 챕터 전 한 칸(`pre_quest_*`)과 챕터별 채울 양처럼 확률 안내가 읽지 않는 칸은 내부 이름을 보이지 않는다. 전부 모르는 칸이면 「확률 안내의 값을 바꿨어요」, 일부만 모르면 끝에 「그 밖의 값도」를 붙인다 |
 | 맨 아래 줄 | 「2026년 10월 21일 / 확률 안내를 처음 열었어요」는 이력에 없으므로 `page.tsx`의 상수 한 줄(`FIRST_OPENED_ROW`)이고 항상 이력 줄 아래에 붙는다. 날짜는 임시값이다. 시행일은 출시 전에 사용자가 확정한다 |
 | 머리 문장 | 「확률 안내에 적힌 값을 바꾸면 바뀐 날짜와 내용을 여기에 적어요.」 |
@@ -162,7 +162,7 @@ code:
 ## 7. 시험
 
 - `jam-web/src/lib/probability/__tests__/disclosure.test.ts`: 표 행(동기화·챕터 오름 보상(A3 확정 값, 챕터별 개수 묶음)·보정 장치·시스템 드랍), 설정을 바꾸면 따라 바뀜, 단위 변환, 0인 값, 읽기 실패에 `{ ok: false }`와 기본값 상수 미유출, 읽는 칸.
-- `jam-web/src/lib/probability/__tests__/changeLog.test.ts`: 칸 이름 표와 30칸의 맞물림, 30칸 문장(이름·단위·조사)과 조사 규칙, 옛 «캡슐» 이력의 «이전 잼 보상» 이름, 보상이 바뀐 사실 한 줄(글자 값 칸), 여러 칸·표에 없는 칸·구역 구분, KST 날짜 경계, 읽는 행(`affects_disclosure`, 최신순)과 읽는 칸, 읽기 실패와 빈 이력의 구분.
+- `jam-web/src/lib/probability/__tests__/changeLog.test.ts`: 칸 이름 표와 30칸의 맞물림, 30칸 문장(이름·단위·조사)과 조사 규칙, 옛 «캡슐» 이력의 «이전 JAM 보상» 이름, 보상이 바뀐 사실 한 줄(글자 값 칸), 여러 칸·표에 없는 칸·구역 구분, KST 날짜 경계, 읽는 행(`affects_disclosure`, 최신순)과 읽는 칸, 읽기 실패와 빈 이력의 구분.
 - `jam-web/src/app/(legal)/probability/page.test.tsx`: 구성과 문구, 표 마크업, 섹션별 읽기 실패(바뀐 날짜 표 아래 안내 포함), 바뀐 날짜 표의 이력 줄·맨 아래 줄, 유저 ID·변경 메모·내부 칸 이름·방향어 부재, 금지어, 줄바꿈 클래스, 색·애니메이션 없음.
 - `jam-web/src/lib/probability/__tests__/tierUpDisclosure.test.ts`: 등급 올리기 표 값(기본 설정 0.7에서 Common·Rare·Epic은 두 줄·Mystic은 Mystic 100% 한 줄, 설정을 바꾸면 따라 바뀜, `tierUpProbabilities`와 같음), 0과 1에서 0% 줄이 남음, `combine_policy`만 엄격하게 읽고 따로 실패함, `tierUp.ts`를 직접 가져오지 않음.
 - `jam-web/src/app/(legal)/probability/page.tierUp.test.tsx`: 등급 올리기 섹션의 자리·구성·표 마크업·사라진 문구·읽기 실패와 「확률이 없는 것」 문단.

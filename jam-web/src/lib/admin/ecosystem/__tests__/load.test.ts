@@ -286,7 +286,7 @@ describe('loadEcosystemSnapshot — 읽기 실패', () => {
     expect(nodes.jam.statusKind).toBe('no_target')
   })
 
-  it('유저 표를 못 읽으면 유저 조건이 필요한 마디만 읽지 못함이고 시스템 드랍·잼·지점은 계산된다', async () => {
+  it('유저 표를 못 읽으면 유저 조건이 필요한 마디만 읽지 못함이고 시스템 드랍·JAM·지점은 계산된다', async () => {
     const db = makeDb(FULL_TABLES())
     db.failTables.add('users')
     const nodes = byId((await load(db)).nodes)
@@ -334,7 +334,7 @@ describe('loadEcosystemSnapshot — 읽기 실패', () => {
 })
 
 describe('loadEcosystemSnapshot — 기간 경계 쿼리', () => {
-  it('활동·실패·잼은 7×24시간 전 시각 이후만 읽는다', async () => {
+  it('활동·실패·JAM은 7×24시간 전 시각 이후만 읽는다', async () => {
     const db = makeDb(FULL_TABLES())
     await load(db)
     const since = iso(START)

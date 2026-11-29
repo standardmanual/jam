@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { formatBalanceNumber } from '@/lib/admin/balance/fields'
+import { formatBalanceNumber, joinBalanceUnit } from '@/lib/admin/balance/fields'
 import { UNKNOWN_ACTOR_LABEL, type BalanceHistoryEntry } from '@/lib/admin/balance/history'
 import { formatKstYmdHm } from '@/lib/admin/kst-format'
 
@@ -49,9 +49,8 @@ export function BalanceHistory({ sectionId, entries, labels, units = {} }: Balan
               <ul className="space-y-0.5">
                 {entry.changes.map((change) => (
                   <li key={change.field} className={cn('text-sm text-balance', TEXT)}>
-                    {labels[change.field] ?? change.field}: {formatBalanceNumber(change.from)}
-                    {units[change.field] ?? ''} → {formatBalanceNumber(change.to)}
-                    {units[change.field] ?? ''}
+                    {labels[change.field] ?? change.field}: {joinBalanceUnit(formatBalanceNumber(change.from), units[change.field])} →{' '}
+                    {joinBalanceUnit(formatBalanceNumber(change.to), units[change.field])}
                   </li>
                 ))}
               </ul>

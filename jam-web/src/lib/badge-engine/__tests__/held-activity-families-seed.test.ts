@@ -692,7 +692,7 @@ function setMetric(number: string, value: number) {
 
 const idsOf = (list: SeedRow[]) => list.map((r) => toBadgeRow(r).id)
 
-describe('엔진 평가 — 활동·체크인·드랍·잼 12계열(실제 발급 경로)', () => {
+describe('엔진 평가 — 활동·체크인·드랍·JAM 12계열(실제 발급 경로)', () => {
   for (const number of Object.keys(TRIGGER_OF_NUMBER)) {
     const sorted = ordered(rows.filter((r) => r.number === number))
     const leveled = sorted[0].level !== null
@@ -752,7 +752,7 @@ describe('엔진 평가 — 활동·체크인·드랍·잼 12계열(실제 발�
     expect(await issueFor('active_week_streak')).toEqual([])
   })
 
-  it('7-3·7-4: 한 주에 잼 230 미만(229)인 주는 세지 않고, 7-3은 건너뛴 주도 쌓아 세고 7-4는 이어진 주만 센다', async () => {
+  it('7-3·7-4: 한 주에 230 JAM 미만(229)인 주는 세지 않고, 7-3은 건너뛴 주도 쌓아 세고 7-4는 이어진 주만 센다', async () => {
     mocks.fetchDailyEarnedRows.mockResolvedValue(jamEarnedRows(6, 229, 1))
     expect(await issueFor('jam_week_count')).toEqual([])
     expect(await issueFor('jam_week_streak')).toEqual([])

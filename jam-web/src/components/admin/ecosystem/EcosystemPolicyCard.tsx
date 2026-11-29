@@ -12,6 +12,7 @@ import { Badge } from '@/components/admin/ui/badge'
 import { Button } from '@/components/admin/ui/button'
 import { Card, CardContent } from '@/components/admin/ui/card'
 import type { PolicyItem, PolicyType } from '@/lib/admin/policyDashboard/types'
+import { joinUnit } from '@/lib/format/joinUnit'
 import { DevRequestButton, type OpenDevRequest } from './DevRequestButton'
 
 const POLICY_TYPE_LABEL: Record<PolicyType, string> = {
@@ -29,7 +30,7 @@ function liveValueText(policy: PolicyItem, liveValues: Readonly<Record<string, u
   if (policy.type !== 'admin_link' || link === undefined || link.liveField === undefined) return null
   const value = liveValues[link.liveField]
   if (value === undefined || value === null) return LIVE_VALUE_MISSING_TEXT
-  return `${String(value)}${link.unit ?? ''}`
+  return joinUnit(String(value), link.unit)
 }
 
 export interface EcosystemPolicyCardProps {

@@ -62,7 +62,7 @@ const writeInput = (values: Record<string, number>, overrides: { expectedUpdated
 const save = (values: unknown, extra: { note?: unknown; expectedUpdatedAt?: unknown } = {}) =>
   saveBalanceSection(db.client, { binding: SERVICE_JAM_BINDING, values, expectedUpdatedAt: SECTION_STAMP, actor: ACTOR, ...extra })
 
-describe('서비스 활동 잼 칸 정의', () => {
+describe('서비스 활동 JAM 칸 정의', () => {
   it('구역 키는 servicejam이고 종류 7칸 다음에 하루 상한, 주간 상한이 온다', () => {
     expect(SERVICE_JAM_SECTION_ID).toBe('servicejam')
     expect(SERVICE_JAM_BINDING.id).toBe('servicejam')
@@ -79,10 +79,10 @@ describe('서비스 활동 잼 칸 정의', () => {
     ])
   })
 
-  it('두 묶음(활동 종류별 잼, 받을 수 있는 양의 상한)으로 나뉘고 모두 잼 단위의 0 이상 정수이며 확률 안내에는 반영되지 않는다', () => {
-    expect(new Set(SERVICE_JAM_FIELDS.map((def) => def.group))).toEqual(new Set(['활동 종류별 잼', '받을 수 있는 양의 상한']))
+  it('두 묶음(활동 종류별 JAM, 받을 수 있는 양의 상한)으로 나뉘고 모두 JAM 단위의 0 이상 정수이며 확률 안내에는 반영되지 않는다', () => {
+    expect(new Set(SERVICE_JAM_FIELDS.map((def) => def.group))).toEqual(new Set(['활동 종류별 JAM', '받을 수 있는 양의 상한']))
     for (const def of SERVICE_JAM_FIELDS) {
-      expect(def.unit, def.key).toBe('잼')
+      expect(def.unit, def.key).toBe('JAM')
       expect(def.decimals, def.key).toBe(0)
       expect(def.min, def.key).toBe(0)
       expect(def.max, def.key).toBe(INTEGER_MAX)
@@ -90,7 +90,7 @@ describe('서비스 활동 잼 칸 정의', () => {
     }
   })
 
-  it('상한 두 칸의 안내에 «0이면 상한 없음이 아니라 받는 잼이 없다»가 적혀 있다', () => {
+  it('상한 두 칸의 안내에 «0이면 상한 없음이 아니라 받는 JAM이 없다»가 적혀 있다', () => {
     expect(SERVICE_JAM_CAP_ZERO_MEANING).toContain('«상한 없음»이 아니라')
     expect(byKey.service_jam_daily_cap.hint).toContain(SERVICE_JAM_CAP_ZERO_MEANING)
     expect(byKey.service_jam_weekly_cap.hint).toContain(SERVICE_JAM_CAP_ZERO_MEANING)
@@ -145,7 +145,7 @@ describe('서비스 활동 잼 칸 정의', () => {
     }
   })
 
-  it('경고는 하루 상한 0, 주간 상한 0, 종류별 잼이 모두 0일 때를 가린다', () => {
+  it('경고는 하루 상한 0, 주간 상한 0, 종류별 JAM이 모두 0일 때를 가린다', () => {
     const warnings = SERVICE_JAM_BINDING.zeroWarnings ?? []
     expect(warnings.map((warning) => warning.keys)).toEqual([['service_jam_daily_cap'], ['service_jam_weekly_cap'], [...SERVICE_JAM_RULE_KEYS]])
     expect(warnings[2].message).toBe(SERVICE_JAM_ALL_RULES_ZERO_WARNING)
@@ -306,9 +306,9 @@ describe('SERVICE_JAM_BINDING.write — 행 단위 갱신', () => {
   })
 })
 
-describe('서비스 활동 잼 구역 저장 (공용 저장을 지난다)', () => {
-  it('종류별 잼과 상한을 바꾸면 저장되고 칸 이름으로 한 줄 이력에 남으며 확률 안내 반영 표시는 없다', async () => {
-    const out = await save({ 'rule:pickup:amount': 3, service_jam_daily_cap: 50, 'rule:drop:amount': 0 }, { note: '픽업 잼 시험' })
+describe('서비스 활동 JAM 구역 저장 (공용 저장을 지난다)', () => {
+  it('종류별 JAM과 상한을 바꾸면 저장되고 칸 이름으로 한 줄 이력에 남으며 확률 안내 반영 표시는 없다', async () => {
+    const out = await save({ 'rule:pickup:amount': 3, service_jam_daily_cap: 50, 'rule:drop:amount': 0 }, { note: '픽업 JAM 시험' })
     expect(out.ok).toBe(true)
     if (!out.ok) return
     expect(out.changes).toEqual([
@@ -319,10 +319,10 @@ describe('서비스 활동 잼 구역 저장 (공용 저장을 지난다)', () =
     expect(ruleRow('pickup')!.amount).toBe(3)
     expect(policyRow().service_jam_daily_cap).toBe(50)
     expect(historyRows()).toHaveLength(1)
-    expect(historyRows()[0]).toMatchObject({ section_key: 'servicejam', note: '픽업 잼 시험', affects_disclosure: false, changed_by: ACTOR })
+    expect(historyRows()[0]).toMatchObject({ section_key: 'servicejam', note: '픽업 JAM 시험', affects_disclosure: false, changed_by: ACTOR })
   })
 
-  it('0도 저장된다: 상한 0(받는 잼 없음), 종류별 잼 0', async () => {
+  it('0도 저장된다: 상한 0(받는 JAM 없음), 종류별 0 JAM', async () => {
     const out = await save({ service_jam_weekly_cap: 0, 'rule:mission_complete:amount': 0 })
     expect(out.ok).toBe(true)
     expect(policyRow().service_jam_weekly_cap).toBe(0)

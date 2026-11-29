@@ -102,7 +102,7 @@ describe('정상 — 구성과 값', () => {
     const text = textOf(await render())
     expect(text).toContain('확률 안내')
     expect(text).toContain('JAM!에서 확률로 정해지는 것과 그 확률을 모두 적었어요.')
-    expect(text).toContain('JAM!에는 유료 결제가 없어요. 잼과 포인트는 돈으로 팔지 않아요.')
+    expect(text).toContain('JAM!에는 유료 결제가 없어요. JAM과 포인트는 돈으로 팔지 않아요.')
   })
 
   it('섹션이 동기화 → 챕터 오름 보상 → 시스템 드랍 → 등급 UP → 확률이 없는 것 → 보정 장치 → 바뀐 날짜 순이고 제목에 «캡슐»이 없다', async () => {
@@ -118,7 +118,7 @@ describe('정상 — 구성과 값', () => {
     expect(text).toContain('개수와 잠김')
     expect(text).toContain('확정으로 받는 개수1개, 등산은 2개')
     expect(text).toContain('보너스 기회2번')
-    expect(text).toContain('보너스 한 번의 확률활동의 잼 ÷ 600, 최대 25%')
+    expect(text).toContain('보너스 한 번의 확률활동의 JAM ÷ 600, 최대 25%')
     expect(text).toContain('잠긴 채 받을 확률25%')
     expect(text).toMatch(/Common84%Rare13%Epic2\.5%Mystic0\.5%/)
     const lowering = '이 확률은 처음 뽑는 등급이에요. 그 등급에 받을 수 있는 아이템 배지가 없으면 한 등급씩 낮춰서 무작위로 골라요.'
@@ -238,7 +238,7 @@ describe('바뀐 날짜 — 변경 이력에서 읽는다', () => {
     const text = textOf(section)
     expect(text).toContain(
       '2026년 10월 23일동기화 Common 확률을 84%에서 83%로, 동기화 Rare 확률을 12%에서 13%로 바꿨어요' +
-        '2026년 10월 22일이전 잼 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요' +
+        '2026년 10월 22일이전 JAM 보상 Epic 보정 횟수를 15번에서 12번으로 바꿨어요' +
         '2026년 10월 21일확률 안내를 처음 열었어요'
     )
     expect(count(section, '<tr')).toBe(3)
@@ -272,7 +272,7 @@ describe('바뀐 날짜 — 변경 이력에서 읽는다', () => {
       ]),
     })
     const text = textOf(sectionOf(html, '바뀐 날짜'))
-    expect(text).toContain('2026년 10월 23일이전 잼 보상 Common 확률을 70%에서 69%로 바꿨어요2026년 10월 23일이전 잼 보상 Common 확률을 71%에서 70%로 바꿨어요')
+    expect(text).toContain('2026년 10월 23일이전 JAM 보상 Common 확률을 70%에서 69%로 바꿨어요2026년 10월 23일이전 JAM 보상 Common 확률을 71%에서 70%로 바꿨어요')
   })
 
   it('값 0을 지우지 않고, 표에 없는 칸은 내부 이름 없이 일반 문장이다', async () => {
@@ -286,7 +286,7 @@ describe('바뀐 날짜 — 변경 이력에서 읽는다', () => {
     const section = sectionOf(html, '바뀐 날짜')
     const text = textOf(section)
     expect(text).toContain('2026년 10월 23일확률 안내의 값을 바꿨어요')
-    expect(text).toContain('이전 잼 보상 보너스 확률을 20%에서 0%로, 그 밖의 값도 바꿨어요')
+    expect(text).toContain('이전 JAM 보상 보너스 확률을 20%에서 0%로, 그 밖의 값도 바꿨어요')
     expect(text).not.toContain('캡슐')
     expect(section).not.toMatch(/pre_quest|chapter|bonus_probability/)
   })
@@ -301,9 +301,9 @@ describe('바뀐 날짜 — 변경 이력에서 읽는다', () => {
       ]),
     })
     const text = textOf(sectionOf(html, '바뀐 날짜'))
-    expect(text).toContain('2026년 12월 1일아이템 배지를 받는 보상을 이전 잼 보상에서 챕터 오름 보상으로 바꿨어요')
+    expect(text).toContain('2026년 12월 1일아이템 배지를 받는 보상을 이전 JAM 보상에서 챕터 오름 보상으로 바꿨어요')
     expect(text).toContain('2026년 12월 2일챕터 오름 보상 Common 확률을 30%에서 25%로 바꿨어요')
-    expect(text).toContain('2026년 10월 22일이전 잼 보상 Common 확률을 70%에서 69%로 바꿨어요')
+    expect(text).toContain('2026년 10월 22일이전 JAM 보상 Common 확률을 70%에서 69%로 바꿨어요')
     expect(text).not.toContain('캡슐')
     expect(html).not.toMatch(/reward_system|chapter_reward_switch/)
   })
@@ -351,7 +351,7 @@ describe('표 마크업 — 의미 있는 표, 가로 스크롤 없음', () => {
     const rarityCells = cells.filter((c) => /^(84|13|2\.5|0\.5|30|40|22|8|100|0)%$/.test(c.text))
     expect(rarityCells.length).toBeGreaterThanOrEqual(12)
     for (const cell of rarityCells) expect(cell.cls, cell.text).toContain('whitespace-nowrap')
-    const sentence = cells.find((c) => c.text.includes('활동의 잼 ÷ 600'))
+    const sentence = cells.find((c) => c.text.includes('활동의 JAM ÷ 600'))
     expect(sentence?.cls).not.toContain('whitespace-nowrap')
     const tribeCell = cells.find((c) => c.text.includes('아이템 배지마다'))
     expect(tribeCell?.cls).not.toContain('whitespace-nowrap')

@@ -52,7 +52,7 @@ import {
  *
  * `ChapterGaugeCardSkeleton`(불러오는 중)과 `ChapterGaugeCardError`(불러오기 실패)는 카드와 같은 높이를 지킨다.
  *
- * @summary 트라이브 이름·챕터 번호와 모은 잼 게이지를 한 장에 담은 어두운 카드다. 챕터 진행을 보여 주는 프로필·홈에서 쓴다.
+ * @summary 트라이브 이름·챕터 번호와 모은 JAM 게이지를 한 장에 담은 어두운 카드다. 챕터 진행을 보여 주는 프로필·홈에서 쓴다.
  */
 
 const LOGO_VIEWBOX_W = 2610

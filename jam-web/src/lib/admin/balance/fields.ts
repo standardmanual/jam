@@ -7,6 +7,7 @@
  */
 import type { BalanceChange, BalanceFieldDef, BalanceSnapshot, BalanceValues, BalanceZeroWarning } from './types'
 import { INTEGER_MAX } from './types'
+import { joinUnit } from '@/lib/format/joinUnit'
 
 /** 등급 확률 네 칸의 합계 기준과 허용 오차 — DB 제약(`jam_policy_sync_rarity_sum_100` 등)과 같다. */
 const RARITY_SUM_TARGET = 100
@@ -18,6 +19,11 @@ const DECIMAL_EPSILON = 1e-7
 /** 화면·문장에 쓰는 숫자 글자(천 단위 쉼표, 소수는 필요한 자리까지). */
 export function formatBalanceNumber(n: number): string {
   return n.toLocaleString('ko-KR', { maximumFractionDigits: 6 })
+}
+
+/** 숫자 글자에 단위를 붙인다. 재화 단위 «JAM»은 한 칸 띄우고, «배»·«주»·«km/h» 같은 단위는 붙여 쓴다. */
+export function joinBalanceUnit(valueText: string, unit?: string): string {
+  return joinUnit(valueText, unit)
 }
 
 /**

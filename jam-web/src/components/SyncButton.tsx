@@ -114,7 +114,7 @@ export default function SyncButton({
            badges 카운터에는 아이템 드랍 배지·미션 보상 배지가 빠져 있어, 그 값을 쓰면
            아이템배지만 드랍된 날 배지를 받고도 연출이 뜨지 않는다 (20260823_008 확정). */
         /* 결과 갈래(배지 연출 / 토스트 / 새로 읽기만)와 이번에 받은 잼 한 줄은 resolveSyncResult가 정한다(티켓 20261025_2050).
-           잼 합계가 0이거나 없으면 잼 줄이 없고, 갈래는 예전 그대로다. */
+           JAM 합계가 0이거나 없으면 JAM 줄이 없고, 갈래는 예전 그대로다. */
         const result = resolveSyncResult({ badgeCount: badges.length, pickedFirst, jamEarned: data.jamEarned })
 
         if (result.kind === 'reveal') {

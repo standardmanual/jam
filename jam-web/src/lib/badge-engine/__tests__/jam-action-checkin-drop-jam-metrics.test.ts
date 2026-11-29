@@ -346,7 +346,7 @@ describe('countJamWeeks — 한 주에 기준 이상 모은 주의 수', () => {
     expect(countJamWeeks([], 200)).toBe(0)
   })
 
-  it('기본 기준은 1잼이다', () => {
+  it('기본 기준은 1 JAM이다', () => {
     expect(DEFAULT_JAM_WEEK_MIN_EARNED).toBe(1)
     expect(countJamWeeks([day('2026-10-14', 1)])).toBe(1)
     expect(countJamWeeks([day('2026-10-14', 0)])).toBe(0)
@@ -397,7 +397,7 @@ describe('jamWeekStreak — 기준 이상 모은 주가 이어진 최장 주 수
     expect(jamWeekStreak(rows, 200)).toBe(3)
   })
 
-  it('잼을 전혀 못 모은 주(행이 없는 주)가 끼어도 끊긴다', () => {
+  it('JAM을 전혀 못 모은 주(행이 없는 주)가 끼어도 끊긴다', () => {
     expect(jamWeekStreak([day('2026-10-05', 200), day('2026-10-19', 200)], 200)).toBe(1)
   })
 
@@ -409,7 +409,7 @@ describe('jamWeekStreak — 기준 이상 모은 주가 이어진 최장 주 수
     expect(jamWeekStreak([day('2026-10-18', 200), day('2026-10-19', 200)], 200)).toBe(2)
   })
 
-  it('기본 기준 1잼으로는 잼을 모은 주가 이어진 만큼 센다', () => {
+  it('기본 기준 1 JAM으로는 JAM을 모은 주가 이어진 만큼 센다', () => {
     expect(jamWeekStreak([day('2026-10-14', 1), day('2026-10-21', 5)])).toBe(2)
   })
 })

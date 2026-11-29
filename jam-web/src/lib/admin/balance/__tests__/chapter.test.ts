@@ -63,7 +63,7 @@ const save = (values: unknown, extra: { note?: unknown; expectedUpdatedAt?: unkn
   saveBalanceSection(db.client, { binding: CHAPTER_BINDING, values, expectedUpdatedAt: SECTION_STAMP, actor: ACTOR, ...extra })
 
 describe('칸 이름', () => {
-  it('필요 잼은 required_jam:챕터 형식이고 편집하는 챕터(1~9)만 읽는다', () => {
+  it('필요 JAM은 required_jam:챕터 형식이고 편집하는 챕터(1~9)만 읽는다', () => {
     expect(requiredJamKey(3)).toBe('required_jam:3')
     expect(parseRequiredJamKey('required_jam:1')).toBe(1)
     expect(parseRequiredJamKey('required_jam:9')).toBe(9)
@@ -77,7 +77,7 @@ describe('칸 이름', () => {
 })
 
 describe('챕터 칸 정의', () => {
-  it('구역 키는 chapter이고 칸은 필요 잼 아홉 칸뿐이다(챕터 10·활동별 점수 규칙 칸은 없다)', () => {
+  it('구역 키는 chapter이고 칸은 필요 JAM 아홉 칸뿐이다(챕터 10·활동별 점수 규칙 칸은 없다)', () => {
     expect(CHAPTER_SECTION_ID).toBe('chapter')
     expect(CHAPTER_BINDING.id).toBe('chapter')
     expect(CHAPTER_COUNT).toBe(10)
@@ -88,12 +88,12 @@ describe('챕터 칸 정의', () => {
     expect(CHAPTER_FIELDS.some((def) => def.key.startsWith('required:') || def.key.startsWith('rule:'))).toBe(false)
   })
 
-  it('필요 잼은 잼 단위의 1 이상 정수이고 확률 안내에는 반영되지 않는다', () => {
+  it('필요 JAM은 JAM 단위의 1 이상 정수이고 확률 안내에는 반영되지 않는다', () => {
     for (const key of CHAPTER_REQUIRED_JAM_KEYS) {
       const def = byKey[key]
       expect(def.group).toBe(CHAPTER_REQUIRED_JAM_GROUP)
       expect(def.label).toBe(`챕터 ${Number(key.slice('required_jam:'.length))}`)
-      expect(def.unit).toBe('잼')
+      expect(def.unit).toBe('JAM')
       expect([def.decimals, def.min, def.max]).toEqual([0, 1, INTEGER_MAX])
     }
     for (const def of CHAPTER_FIELDS) {
@@ -104,7 +104,7 @@ describe('챕터 칸 정의', () => {
     expect(CHAPTER_BINDING.validateTogether).toBeUndefined()
   })
 
-  it('필요 잼 기본값이 마이그레이션 364 시드와 같다(챕터 1~9, 챕터 10은 없다)', () => {
+  it('필요 JAM 기본값이 마이그레이션 364 시드와 같다(챕터 1~9, 챕터 10은 없다)', () => {
     const sql = readFileSync(join(process.cwd(), 'supabase/migrations/364_chapter_jam_expand.sql'), 'utf8')
     const block = sql.slice(sql.indexOf('FROM (VALUES'), sql.indexOf(') AS v(chapter_no, jam)'))
     const seed = [...block.matchAll(/\((\d+),\s*(\d+)\)/g)].map((match) => [Number(match[1]), Number(match[2])])
@@ -114,7 +114,7 @@ describe('챕터 칸 정의', () => {
     for (const [chapterNo, jam] of seed) expect(byKey[`required_jam:${chapterNo}`].defaultValue, `챕터 ${chapterNo}`).toBe(jam)
   })
 
-  it('칸마다 범위를 지킨다: 필요 잼 0은 거절, 소수 거절. 연결 검사도 같은 기준이다', () => {
+  it('칸마다 범위를 지킨다: 필요 0 JAM은 거절, 소수 거절. 연결 검사도 같은 기준이다', () => {
     expect(checkFieldValue(byKey['required_jam:2'], 1)).toBeNull()
     expect(checkFieldValue(byKey['required_jam:2'], 0)).not.toBeNull()
     expect(checkFieldValue(byKey['required_jam:2'], 1.5)).not.toBeNull()
@@ -231,7 +231,7 @@ describe('CHAPTER_BINDING.read — 수정 시각이 밀리초까지 같을 때',
 })
 
 describe('CHAPTER_BINDING.write — 행 단위 갱신', () => {
-  it('필요 잼 칸을 바꾸면 그 챕터 행 하나의 required_jam만 갱신한다(옛 점수 열은 건드리지 않는다)', async () => {
+  it('필요 JAM 칸을 바꾸면 그 챕터 행 하나의 required_jam만 갱신한다(옛 점수 열은 건드리지 않는다)', async () => {
     const res = await CHAPTER_BINDING.write(db.client, writeInput({ 'required_jam:3': 1300 }))
     expect(res).toEqual({ ok: true, updatedAt: NEXT })
     expect(db.updates).toEqual([{ required_jam: 1300, updated_at: NEXT }])
@@ -335,8 +335,8 @@ describe('CHAPTER_BINDING.write — 행 단위 갱신', () => {
 })
 
 describe('챕터 구역 저장 (공용 저장을 지난다)', () => {
-  it('필요 잼을 바꾸면 저장되고 칸 이름으로 한 줄 이력에 남으며 확률 안내 반영 표시는 없다', async () => {
-    const out = await save({ 'required_jam:3': 1300, 'required_jam:2': 1120 }, { note: '챕터 잼 조정' })
+  it('필요 JAM을 바꾸면 저장되고 칸 이름으로 한 줄 이력에 남으며 확률 안내 반영 표시는 없다', async () => {
+    const out = await save({ 'required_jam:3': 1300, 'required_jam:2': 1120 }, { note: '챕터 JAM 조정' })
     expect(out.ok).toBe(true)
     if (!out.ok) return
     expect(out.changes).toEqual([{ field: 'required_jam:3', from: 1260, to: 1300 }])
@@ -348,7 +348,7 @@ describe('챕터 구역 저장 (공용 저장을 지난다)', () => {
     expect(historyRows()[0]).toMatchObject({
       section_key: 'chapter',
       changes: [{ field: 'required_jam:3', from: 1260, to: 1300 }],
-      note: '챕터 잼 조정',
+      note: '챕터 JAM 조정',
       affects_disclosure: false,
       changed_by: ACTOR,
     })
@@ -361,7 +361,7 @@ describe('챕터 구역 저장 (공용 저장을 지난다)', () => {
     expect(definitionRow(4)!.required_jam).toBe(3000)
   })
 
-  it('챕터 1의 필요 잼도 저장된다', async () => {
+  it('챕터 1의 필요 JAM도 저장된다', async () => {
     const out = await save({ 'required_jam:1': 900 })
     expect(out.ok).toBe(true)
     if (!out.ok) return
@@ -369,7 +369,7 @@ describe('챕터 구역 저장 (공용 저장을 지난다)', () => {
     expect(definitionRow(1)!.required_jam).toBe(900)
   })
 
-  it('필요 잼 0과 소수는 칸 범위에서 거절된다', async () => {
+  it('필요 0 JAM과 소수는 칸 범위에서 거절된다', async () => {
     const out = await save({ 'required_jam:2': 0, 'required_jam:3': 1.5 })
     expect(out).toMatchObject({ ok: false, status: 400 })
     if (out.ok) return

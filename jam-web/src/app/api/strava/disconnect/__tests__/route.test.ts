@@ -198,7 +198,7 @@ describe('POST /api/strava/disconnect', () => {
     expect(state.updates[0].payload).toMatchObject({ disconnect_reason: 'user_disconnected' })
   })
 
-  it('이 라우트가 직접 읽고 쓰는 테이블은 strava_connections뿐이다(기록·배지·잼·포인트는 건드리지 않는다)', async () => {
+  it('이 라우트가 직접 읽고 쓰는 테이블은 strava_connections뿐이다(기록·배지·JAM·포인트는 건드리지 않는다)', async () => {
     await POST()
 
     expect(new Set(state.touchedTables)).toEqual(new Set(['strava_connections']))

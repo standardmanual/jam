@@ -102,7 +102,7 @@ describe('게시', () => {
     expect((await res.json()).chapterRises).toBeNull()
   })
 
-  it('글과 본문에 캡슐·잼 소멸 말이 없다 (티켓 20261105_0105 T5, 20261127_1745 C12)', async () => {
+  it('글과 본문에 캡슐·JAM 소멸 말이 없다 (티켓 20261105_0105 T5, 20261127_1745 C12)', async () => {
     const res = await route.GET(request())
     expect(h.post.mock.calls[0][1]).not.toContain('캡슐')
     expect(h.post.mock.calls[0][1]).not.toContain('소멸')
