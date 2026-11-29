@@ -17,7 +17,7 @@ code:
 정본 컴포넌트 목록은 [README](README.md)에 있다.
 
 <!-- BEGIN generated: gen-token-catalog -->
-토큰 454개 · 기본값 (primitive) 134개 · 의미 (semantic) 62개 · 컴포넌트 (component) 120개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 22개
+토큰 455개 · 기본값 (primitive) 134개 · 의미 (semantic) 63개 · 컴포넌트 (component) 120개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 22개
 
 **층 규칙**: 색·px·ms 같은 직접 값은 기본값 층에만 둔다. 의미 층과 컴포넌트 층은 기본값을 참조한다.
 화면 코드는 의미·컴포넌트 토큰과 서비스 눈금 클래스만 쓴다. 기본값을 직접 쓸 수 있는 곳은 토큰 파일·정본 폴더 등 일부뿐이다.
@@ -43,7 +43,7 @@ code:
 | `--base-neutral-400` | `#a3a3a3` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-500` | `#737373` | 〃 | — | 0 | 0 | 0 | 0 | 3 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-600` | `#525252` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
-| `--base-neutral-700` | `#404040` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
+| `--base-neutral-700` | `#404040` | 〃 | — | 0 | 0 | 0 | 0 | 2 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-800` | `#262626` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
 | `--base-neutral-900` | `#171717` | 〃 | — | 0 | 0 | 0 | 0 | 13 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-950` | `#0a0a0a` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
@@ -172,20 +172,21 @@ code:
 
 | 이름 | 정의 값 | 최종 값 | 클래스 | var() | 클래스 사용 | 문자열 | 쓰는 파일 | 토큰 안 참조 | 비고 |
 |---|---|---|---|---|---|---|---|---|---|
-| `--background` | `var(--base-neutral-800)` | `#262626` | `*-background` | 12 | 76 | 0 | 52 | 1 | — |
+| `--background` | `var(--base-neutral-800)` | `#262626` | `*-background` | 11 | 76 | 0 | 51 | 1 | — |
 | `--background-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-background-secondary` | 17 | 12 | 0 | 17 | 1 | — |
 | `--page-bg` | `var(--base-neutral-200)` | `#e5e5e5` | `*-page-bg` | 2 | 0 | 0 | 1 | 3 | — |
 | `--card-bg` | `var(--base-white)` | `#ffffff` | `*-card-bg` | 13 | 11 | 0 | 19 | 2 | — |
 | `--btn-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-btn-secondary` | 5 | 5 | 0 | 4 | 1 | — |
+| `--btn-dark` | `var(--base-neutral-700)` | `#404040` | `*-btn-dark` | 0 | 2 | 0 | 2 | 1 | — |
 | `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 15 | 0 | 21 | 3 | — |
 | `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 20 | 15 | 0 | 21 | 2 | — |
 | `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 6 | 0 | 0 | 3 | 2 | — |
-| `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 76 | 597 | 2 | 220 | 6 | — |
+| `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 75 | 597 | 2 | 220 | 6 | — |
 | `--muted` | `var(--base-neutral-500)` | `#737373` | `*-muted` | 39 | 245 | 1 | 142 | 2 | — |
 | `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | `*-foreground-on-page` | 6 | 3 | 0 | 4 | 1 | — |
 | `--muted-on-page` | `var(--muted-on-inverse)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-page` | 1 | 0 | 0 | 1 | 1 | — |
 | `--border-on-page` | `var(--base-neutral-700)` | `#404040` | `*-border-on-page` | 2 | 0 | 0 | 1 | 1 | — |
-| `--foreground-on-surface` | `var(--base-neutral-900)` | `#171717` | `*-foreground-on-surface` | 2 | 0 | 0 | 1 | 1 | — |
+| `--foreground-on-surface` | `var(--base-neutral-900)` | `#171717` | `*-foreground-on-surface` | 3 | 0 | 0 | 2 | 1 | — |
 | `--muted-on-surface` | `var(--base-neutral-500)` | `#737373` | `*-muted-on-surface` | 1 | 0 | 0 | 1 | 1 | — |
 | `--border-on-surface` | `var(--base-neutral-200)` | `#e5e5e5` | `*-border-on-surface` | 2 | 0 | 0 | 1 | 1 | — |
 | `--action` | `var(--base-neutral-900)` | `#171717` | `*-action` | 0 | 2 | 0 | 1 | 1 | — |
@@ -195,7 +196,7 @@ code:
 | `--action-on-surface` | `var(--base-neutral-900)` | `#171717` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--action-foreground-on-surface` | `var(--snow)` | `#fcfcfc` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--link` | `var(--base-neutral-900)` | `#171717` | `*-link` | 5 | 11 | 2 | 16 | 1 | — |
-| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 42 | 33 | 0 | 43 | 11 | — |
+| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 43 | 34 | 0 | 44 | 11 | — |
 | `--muted-on-inverse` | `color-mix(in srgb, var(--snow) 70%, transparent)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-inverse` | 5 | 9 | 0 | 7 | 3 | — |
 | `--overlay-foreground` | `var(--base-white)` | `#ffffff` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--accent` | `var(--base-neutral-900)` | `#171717` | `*-accent` | 14 | 15 | 0 | 20 | 1 | — |
@@ -471,8 +472,8 @@ code:
 | `--blur` | `8px` | 〃 | `blur · backdrop-blur` | 0 | 51 | 0 | 11 | 0 | — |
 | `--shadow` | `0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)` | 〃 | `shadow` | 0 | 2 | 0 | 1 | 0 | — |
 | `--radius` | `0.25rem` | 〃 | `rounded` | 0 | 79 | 0 | 45 | 6 | reference 정의(클래스 값만)와 별개로 globals.css에 변수 정의가 있음 |
-| `--background` | `oklch(1 0 0)` | 〃 | `*-background` | 12 | 76 | 0 | 52 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
-| `--foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-foreground` | 76 | 597 | 2 | 220 | 6 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--background` | `oklch(1 0 0)` | 〃 | `*-background` | 11 | 76 | 0 | 51 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-foreground` | 75 | 597 | 2 | 220 | 6 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--card` | `oklch(1 0 0)` | 〃 | `*-card` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--popover` | `oklch(1 0 0)` | 〃 | `*-popover` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--popover-foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-popover-foreground` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |

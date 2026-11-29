@@ -15,6 +15,7 @@
   --page-bg: var(--base-neutral-200);           /* 서비스 열 바깥(html·body) 바탕 */
   --card-bg: var(--base-white);                 /* Card default 면, 시트·모달·ListRow 면. 외곽선 없이 면으로만 구분한다(바탕 --background #f5f5f5 위 흰 면) */
   --btn-secondary: var(--base-neutral-200);     /* Button secondary·outline 면. 카드 위 연한 면이 필요하면 이 값을 쓴다 */
+  --btn-dark: var(--base-neutral-700);          /* Button dim 면(#404040, 티켓 20261129_1850). 바탕·카드·컬러 티켓 어디서나 같은 어두운 회색이다(알림 서클 --border-on-page와 같은 값) */
   --background-inverse: var(--base-neutral-900);
   --surface: var(--base-white);
   --surface-on-inverse: color-mix(in srgb, var(--snow) 15%, transparent); /* 반전 면 위 한 단계 밝은 면(썸네일 박스 등). --snow 15% */

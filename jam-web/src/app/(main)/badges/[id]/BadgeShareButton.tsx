@@ -153,7 +153,7 @@ export default function BadgeShareButton({ imageUrl, badgeName, hasEarned }: Bad
         {/* 흐린 모양은 버튼이 아니라 감싸는 칸에 준다 — 버튼 자신의 스타일이 opacity를 직접 정해서 className으로는 못 바꾼다. 팝오버는 이 칸 밖이라 흐려지지 않는다. */}
         <div className={isDisabled ? 'opacity-40' : undefined}>
           <Button
-            variant="primary"
+            variant="dim"
             fullWidth
             onClick={handleButtonClick}
             aria-disabled={isDisabled || undefined}

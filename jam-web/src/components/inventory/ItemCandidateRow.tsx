@@ -114,8 +114,9 @@ export default function ItemCandidateRow({
         {locked ? (
           pointsTitle ? <span className="text-xs text-foreground text-center break-keep wrap-break-word">{pointsTitle}</span> : null
         ) : (
-          // 일련번호 칩도 모든 칩의 기준인 ListRowChip 규격(12px·2px 8px·20px)이다. 색(--background 면)만 다르다(티켓 20261112_0010)
-          <ListRowChip className="tracking-wider" style={{ background: 'var(--background)', color: 'var(--foreground)' }}>
+          // 일련번호 칩도 모든 칩의 기준인 ListRowChip 규격(12px·2px 8px·20px)이다. 색만 다르다: 흰 면(--snow) + 검정 글자(티켓 20261129_1850, 사용자 지시 2026-11-29.
+          // 이전에는 --background 면이었다 — 서비스 바탕이 #262626이 되며 검정 칩이 됐다). 흰 면이라 글자는 면 위 값(--foreground-on-surface)을 직접 쓴다
+          <ListRowChip className="tracking-wider" style={{ background: 'var(--snow)', color: 'var(--foreground-on-surface)' }}>
             {formatSerial(candidate)}
           </ListRowChip>
         )}

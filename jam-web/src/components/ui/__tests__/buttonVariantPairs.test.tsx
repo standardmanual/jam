@@ -26,7 +26,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import ServiceButton from '../Button'
 
-type PairVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'subtle'
+type PairVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'subtle' | 'dim'
 
 /** 변형별 토큰 표(sub 기준). */
 const PAIRS: ReadonlyArray<{
@@ -42,6 +42,8 @@ const PAIRS: ReadonlyArray<{
   { variant: 'ghost', face: 'transparent', text: 'link', border: 'transparent' },
   // 알림 서클과 같은 면(--border, 티켓 20261129_1632): 바탕 위 neutral-700 + 흰 글자, 면 위 neutral-200 + 검정 글자
   { variant: 'subtle', face: 'border', text: 'foreground', border: 'transparent' },
+  // 어두운 회색 알약(--btn-dark #404040 + 흰 글자): 주변 면과 상관없이 같다(티켓 20261129_1850)
+  { variant: 'dim', face: 'btn-dark', text: 'snow', border: 'transparent' },
 ]
 
 const renderService = (variant: PairVariant, props: Record<string, unknown> = {}) =>
@@ -66,6 +68,25 @@ describe('변형별 면·글자·테두리 토큰', () => {
 
   it('danger 글자는 --snow다(--danger가 검정이라 --foreground 글자는 보이지 않는다)', () => {
     expect(classesOf(renderService('danger'))).not.toContain('text-foreground')
+  })
+})
+
+describe('dim — 어두운 회색 알약 (티켓 20261129_1850)', () => {
+  it('--btn-dark는 neutral-700(#404040)이고 Tailwind 이름이 있다', () => {
+    const root = path.join(__dirname, '..', '..', '..', '..')
+    expect(readFileSync(path.join(root, 'design-system/tokens/semantic.css'), 'utf8')).toMatch(/--btn-dark: var\(--base-neutral-700\);/)
+    expect(readFileSync(path.join(root, 'src/app/globals.css'), 'utf8')).toMatch(/--color-btn-dark: var\(--btn-dark\);/)
+  })
+
+  it('컬러 티켓 안쪽 구간의 «버튼은 잉크색 글자» 규칙이 dim을 건너뛴다(흰 글자가 보여야 한다)', () => {
+    const css = readFileSync(path.join(__dirname, '..', '..', '..', 'app/(main)/badges/[id]/BadgeTicket.module.css'), 'utf8')
+    expect(css).toContain(':not(.bg-btn-dark)')
+  })
+
+  it('공유하기·모두 빼기가 dim이다', () => {
+    const base = path.join(__dirname, '..', '..', '..', 'app/(main)')
+    expect(readFileSync(path.join(base, 'badges/[id]/BadgeShareButton.tsx'), 'utf8')).toMatch(/variant="dim"/)
+    expect(readFileSync(path.join(base, 'collections/[id]/SlotGrid.tsx'), 'utf8')).toMatch(/variant="dim"/)
   })
 })
 

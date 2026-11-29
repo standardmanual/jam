@@ -165,6 +165,12 @@ export const PrimaryOnSurface: Story = {
   args: { variant: 'primary', surface: 'main', fullWidth: true, children: d.drops.permissionRetry },
 };
 
+/** 어두운 회색 알약(--btn-dark #404040 + 흰 글자) — 배지 상세 «공유하기»·컬렉션 상세 «모두 빼기»(티켓 20261129_1850). 바탕·카드·컬러 티켓 어디서나 같다. */
+export const Dim: Story = {
+  name: '어두운 회색 알약',
+  args: { variant: 'dim', fullWidth: true, children: d.badges.shareButtonLabel },
+};
+
 /** 알림 서클과 같은 면(--border)의 작은 보조 알약 — 프로필 «편집»(티켓 20261129_1632). 바탕 위에서는 한 단계 밝은 회색 + 흰 글자다. */
 export const Subtle: Story = {
   name: '보조 알약 — 알림 서클과 같은 면',

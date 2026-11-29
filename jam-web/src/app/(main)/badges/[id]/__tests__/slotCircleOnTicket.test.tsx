@@ -12,7 +12,7 @@ describe('티켓 위 칸 원 버튼 아이콘', () => {
   const css = readFileSync(new URL('../BadgeTicket.module.css', import.meta.url), 'utf-8')
 
   it('.faceKeepCards의 버튼 잉크색 규칙은 data-slot-circle 버튼을 제외한다', () => {
-    expect(css).toContain(':global(button:not(.bg-accent):not([data-slot-circle]))')
+    expect(css).toContain(':global(button:not(.bg-accent):not(.bg-btn-dark):not([data-slot-circle]))')
   })
 
   it.each(['plus', 'minus'] as const)('%s 원 버튼은 표식과 --snow 글자색(text-snow)을 함께 가진다', (icon) => {

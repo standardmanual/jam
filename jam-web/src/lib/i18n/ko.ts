@@ -1474,13 +1474,13 @@ export const ko = {
      * `shortNotice`·`partialNotice`는 서버(`api/itembooks/[id]/slots`)가 완성해 `error`로 내려보내는 문장이다(ADR 0001).
      */
     unslotAll: {
-      button: '한번에 빼기',
+      button: '모두 빼기',
       title: '배지를 모두 뺄까요?',
       /** 시트 본문 — 첫 문장은 항상, 둘째는 완성한 컬렉션일 때만 보인다. 피그마 시안(asset)에 맞춰 «등급이 풀려요» 문장은 뺐다(티켓 20261110_2108, 사용자 결정) */
       bodyReturn: '장착한 배지가 모두 인벤토리로 돌아가요.',
       bodyCompleted: '완성한 이력은 그대로 남아요.',
       cancel: '취소',
-      confirm: '한번에 빼기',
+      confirm: '모두 빼기',
       /** 제출 중 확정 버튼 라벨 — 이 화면의 버튼은 동사형이라 진행형도 동사형이다(UX Writing 가이드 5.3) */
       confirming: '빼는 중',
       successToast: '장착한 배지를 모두 뺐어요',

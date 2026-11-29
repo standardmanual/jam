@@ -53,6 +53,16 @@ describe('ItemCandidateRow 잠긴 변형', () => {
     expect(html).not.toContain('필요')
   })
 
+  it('일련번호 칩은 흰 면(--snow) + 검정 글자(--foreground-on-surface)다 (티켓 20261129_1850)', () => {
+    const html = render(
+      <ItemCandidateRow candidate={{ id: 'a', serial_number: 5, serial_prefix: 'ABCD', expires_at: null }} rarity="common" onClick={vi.fn()} />
+    )
+    const chip = html.match(/<[a-z]+ [^>]*style="([^"]*)"[^>]*>ABCD000005</)
+    expect(chip?.[1]).toContain('background:var(--snow)')
+    expect(chip?.[1]).toContain('color:var(--foreground-on-surface)')
+    expect(chip?.[1]).not.toContain('var(--background)')
+  })
+
   it('열린 개체는 일련번호를 보인다(회귀 방지)', () => {
     const html = render(
       <ItemCandidateRow candidate={{ id: 'a', serial_number: 5, serial_prefix: 'ABCD', expires_at: null }} rarity="common" onClick={vi.fn()} />
