@@ -33,7 +33,7 @@ function loaded() {
   return {
     day: '2026-10-30',
     rises: { yesterday: 9, yesterdayUsers: 7, last7Days: 40 },
-    pending: { pendingUsers: 5, pendingRows: 6, totalUsers: 100 },
+    pending: { pendingUsers: 5, pendingRows: 6, chapterUsers: 100, oldestPendingDays: 2 },
   }
 }
 

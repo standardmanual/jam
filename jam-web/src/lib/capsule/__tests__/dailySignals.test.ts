@@ -1,7 +1,7 @@
 /**
  * 챕터 운영 신호 일일 요약 (티켓 20261127_1745 C12, 앞 정의는 20261031_1525)
  *
- * - 읽기: 어제(KST) 구간의 챕터 오름 행 수·유저 수, 최근 7일(어제까지) 행 수, 대기 보상 유저 수·행 수·전체 유저 수, 항목별 독립 실패. 옛 표(`capsule_opens`·`capsule_pending_rewards`)는 읽지 않는다
+ * - 읽기: 어제(KST) 구간의 챕터 오름 행 수·유저 수, 최근 7일(어제까지) 행 수, 대기 보상 유저 수·행 수·챕터가 있는 유저 수·가장 오래된 대기 일수, 항목별 독립 실패. 옛 표(`capsule_opens`·`capsule_pending_rewards`)는 읽지 않는다
  * - 글: 못 읽은 항목은 «읽지 못했어요», 유저 0명, «캡슐»·소멸 말 없음, 임계 숫자·개인 값 없음
  *
  * 실행: cd jam-web && npx vitest run src/lib/capsule/__tests__/dailySignals.test.ts
@@ -31,7 +31,7 @@ function fakeService(tables: Record<string, TableFake>) {
       const mine: Call[] = []
       let head = false
       const builder: Record<string, unknown> = {}
-      for (const method of ['select', 'eq', 'gte', 'lt', 'order']) {
+      for (const method of ['select', 'eq', 'not', 'gte', 'lt', 'order']) {
         builder[method] = (...args: unknown[]) => {
           const call = { table, method, args }
           calls.push(call)
@@ -68,9 +68,9 @@ function grants(overrides: Partial<TableFake> = {}): TableFake {
     rows: (filters) =>
       filters.some((c) => c.method === 'eq' && c.args[0] === 'status')
         ? [
-            { user_id: 'u1', chapter_no: 2 },
-            { user_id: 'u1', chapter_no: 3 },
-            { user_id: 'u3', chapter_no: 2 },
+            { user_id: 'u1', chapter_no: 2, created_at: '2026-10-29T10:00:00Z' },
+            { user_id: 'u1', chapter_no: 3, created_at: '2026-10-28T03:00:00Z' },
+            { user_id: 'u3', chapter_no: 2, created_at: '2026-10-30T01:00:00Z' },
           ]
         : [
             { user_id: 'u1', chapter_no: 2 },
@@ -85,12 +85,16 @@ function grants(overrides: Partial<TableFake> = {}): TableFake {
 
 describe('readChapterDailySignals', () => {
   it('어제(KST) 구간으로 챕터 오름을 묻고 행 수·유저 수·7일 합과 대기 보상 유저를 센다', async () => {
-    const { service, calls } = fakeService({ chapter_reward_grants: grants(), users: { count: 40 } })
+    const { service, calls } = fakeService({ chapter_reward_grants: grants(), user_chapters: { count: 40 } })
     const signals = await readChapterDailySignals(service, NOW)
 
     expect(signals.day).toBe('2026-10-30')
     expect(signals.rises).toEqual({ yesterday: 4, yesterdayUsers: 3, last7Days: 31 })
-    expect(signals.pending).toEqual({ pendingUsers: 2, pendingRows: 3, totalUsers: 40 })
+    expect(signals.pending).toEqual({ pendingUsers: 2, pendingRows: 3, chapterUsers: 40, oldestPendingDays: 3 })
+
+    // 분모는 챕터가 있는 유저(chapter_no가 NULL이 아닌 user_chapters 행)다
+    const notNull = calls.find((c) => c.table === 'user_chapters' && c.method === 'not')
+    expect(notNull?.args).toEqual(['chapter_no', 'is', null])
 
     // 어제 KST 하루 = 10-29 15:00Z ~ 10-30 15:00Z, 최근 7일 = 10-24 15:00Z ~ 10-30 15:00Z
     const gte = calls.filter((c) => c.method === 'gte').map((c) => c.args)
@@ -101,34 +105,56 @@ describe('readChapterDailySignals', () => {
   })
 
   it('옛 캡슐 표와 잼 소멸 표는 읽지 않고 결과에도 소멸 값이 없다', async () => {
-    const { service, calls } = fakeService({ chapter_reward_grants: { rows: [], count: 0 }, users: { count: 1 } })
+    const { service, calls } = fakeService({ chapter_reward_grants: { rows: [], count: 0 }, user_chapters: { count: 1 } })
     const signals = await readChapterDailySignals(service, NOW)
     const tables = new Set(calls.map((c) => c.table))
-    expect(tables).toEqual(new Set(['chapter_reward_grants', 'users']))
+    expect(tables).toEqual(new Set(['chapter_reward_grants', 'user_chapters']))
     expect(signals).not.toHaveProperty('forfeit')
     expect(signals).not.toHaveProperty('opens')
   })
 
   it('한 항목이 실패해도 나머지는 읽는다', async () => {
-    const { service } = fakeService({ chapter_reward_grants: grants({ error: 'boom' }), users: { count: 10 } })
+    const { service } = fakeService({ chapter_reward_grants: grants({ error: 'boom' }), user_chapters: { count: 10 } })
     const signals = await readChapterDailySignals(service, NOW)
     expect(signals.rises).toBeNull()
-    // 대기 보상도 같은 표를 읽으므로 같이 실패하지만, 유저 수 조회 실패와 따로 처리된다
+    // 대기 보상도 같은 표를 읽으므로 같이 실패한다
     expect(signals.pending).toBeNull()
   })
 
   it('대기 항목만 실패하면 오름은 읽는다', async () => {
-    const { service } = fakeService({ chapter_reward_grants: grants(), users: { error: 'boom' } })
+    const { service } = fakeService({ chapter_reward_grants: grants(), user_chapters: { error: 'boom' } })
     const signals = await readChapterDailySignals(service, NOW)
     expect(signals.rises).toEqual({ yesterday: 4, yesterdayUsers: 3, last7Days: 31 })
     expect(signals.pending).toBeNull()
   })
 
   it('오른 유저가 없으면 모두 0이다', async () => {
-    const { service } = fakeService({ chapter_reward_grants: { rows: [], count: 0 }, users: { count: 5 } })
+    const { service } = fakeService({ chapter_reward_grants: { rows: [], count: 0 }, user_chapters: { count: 5 } })
     const signals = await readChapterDailySignals(service, NOW)
     expect(signals.rises).toEqual({ yesterday: 0, yesterdayUsers: 0, last7Days: 0 })
-    expect(signals.pending).toEqual({ pendingUsers: 0, pendingRows: 0, totalUsers: 5 })
+    expect(signals.pending).toEqual({ pendingUsers: 0, pendingRows: 0, chapterUsers: 5, oldestPendingDays: null })
+  })
+
+  it('대기가 없으면 가장 오래된 대기 일수는 null이다', async () => {
+    const { service } = fakeService({ chapter_reward_grants: { rows: [], count: 0 }, user_chapters: { count: 2 } })
+    const signals = await readChapterDailySignals(service, NOW)
+    expect(signals.pending?.oldestPendingDays).toBeNull()
+  })
+
+  it('가장 오래된 대기 일수는 KST 날짜 차다(UTC로는 같은 날이어도 KST로 하루 차이)', async () => {
+    // NOW = KST 10-31 09:10. 10-29 14:59Z = KST 10-29 23:59 → 2일, 10-29 15:00Z = KST 10-30 00:00 → 1일
+    const at = (created_at: string) => ({ ...grants(), rows: () => [{ user_id: 'u1', chapter_no: 2, created_at }] })
+    const a = await readChapterDailySignals(fakeService({ chapter_reward_grants: at('2026-10-29T14:59:00Z'), user_chapters: { count: 2 } }).service, NOW)
+    const b = await readChapterDailySignals(fakeService({ chapter_reward_grants: at('2026-10-29T15:00:00Z'), user_chapters: { count: 2 } }).service, NOW)
+    expect(a.pending?.oldestPendingDays).toBe(2)
+    expect(b.pending?.oldestPendingDays).toBe(1)
+  })
+
+  it('챕터가 있는 유저 수 조회가 실패해도 오름 값은 남는다', async () => {
+    const { service } = fakeService({ chapter_reward_grants: grants(), user_chapters: { error: 'boom' } })
+    const signals = await readChapterDailySignals(service, NOW)
+    expect(signals.rises).toEqual({ yesterday: 4, yesterdayUsers: 3, last7Days: 31 })
+    expect(signals.pending).toBeNull()
   })
 })
 
@@ -136,7 +162,7 @@ function signals(overrides: Partial<ChapterDailySignals> = {}): ChapterDailySign
   return {
     day: '2026-10-30',
     rises: { yesterday: 12, yesterdayUsers: 9, last7Days: 70 },
-    pending: { pendingUsers: 5, pendingRows: 6, totalUsers: 200 },
+    pending: { pendingUsers: 5, pendingRows: 6, chapterUsers: 200, oldestPendingDays: 3 },
     ...overrides,
   }
 }
@@ -150,19 +176,24 @@ describe('formatChapterDailySignals', () => {
     expect(text).not.toContain('캡슐')
     expect(text).not.toContain('소멸')
     expect(lines[1]).toBe('챕터 오름: 어제 12번(9명), 최근 7일 70번')
-    expect(lines[2]).toContain('5명 / 전체 200명 (2.5%)')
-    expect(lines[2]).toContain('대기 중인 보상 6건')
+    expect(lines[2]).toBe('대기 보상 유저 비율: 5명 / 챕터가 있는 유저 200명 (2.5%), 대기 중인 보상 6건, 가장 오래된 대기 3일째')
   })
 
   it('못 읽은 항목은 «읽지 못했어요»로 적고 나머지는 적는다', () => {
     const lines = formatChapterDailySignals(signals({ rises: null })).split('\n')
     expect(lines[1]).toBe('챕터 오름: 읽지 못했어요')
-    expect(lines[2]).toContain('5명 / 전체 200명')
+    expect(lines[2]).toContain('5명 / 챕터가 있는 유저 200명')
   })
 
-  it('전체 유저가 0명이면 대기 보상 유저 비율을 읽지 못했어요로 적는다', () => {
-    const text = formatChapterDailySignals(signals({ pending: { pendingUsers: 0, pendingRows: 0, totalUsers: 0 } }))
-    expect(text.split('\n')[2]).toBe('대기 보상 유저 비율: 읽지 못했어요')
+  it('대기가 없으면 «가장 오래된 대기 없음»으로 적는다', () => {
+    const text = formatChapterDailySignals(signals({ pending: { pendingUsers: 0, pendingRows: 0, chapterUsers: 2, oldestPendingDays: null } }))
+    expect(text.split('\n')[2]).toBe('대기 보상 유저 비율: 0명 / 챕터가 있는 유저 2명 (0.0%), 대기 중인 보상 0건, 가장 오래된 대기 없음')
+  })
+
+  it('값이 모두 0이어도 챕터가 있는 유저 수가 글에 있고, 0명이면 비율 없이 적는다', () => {
+    const text = formatChapterDailySignals(signals({ pending: { pendingUsers: 0, pendingRows: 0, chapterUsers: 0, oldestPendingDays: null } }))
+    expect(text.split('\n')[2]).toBe('대기 보상 유저 비율: 0명 / 챕터가 있는 유저 0명, 대기 중인 보상 0건, 가장 오래된 대기 없음')
+    expect(text).not.toContain('NaN')
   })
 
   it('두 항목을 모두 못 읽었을 때만 isAllUnread다', () => {
