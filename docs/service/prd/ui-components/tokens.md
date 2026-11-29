@@ -17,7 +17,7 @@ code:
 정본 컴포넌트 목록은 [README](README.md)에 있다.
 
 <!-- BEGIN generated: gen-token-catalog -->
-토큰 455개 · 기본값 (primitive) 134개 · 의미 (semantic) 63개 · 컴포넌트 (component) 120개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 22개
+토큰 463개 · 기본값 (primitive) 134개 · 의미 (semantic) 63개 · 컴포넌트 (component) 128개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 23개
 
 **층 규칙**: 색·px·ms 같은 직접 값은 기본값 층에만 둔다. 의미 층과 컴포넌트 층은 기본값을 참조한다.
 화면 코드는 의미·컴포넌트 토큰과 서비스 눈금 클래스만 쓴다. 기본값을 직접 쓸 수 있는 곳은 토큰 파일·정본 폴더 등 일부뿐이다.
@@ -35,7 +35,7 @@ code:
 |---|---|---|---|---|---|---|---|---|---|
 | `--base-white` | `#ffffff` | 〃 | — | 0 | 0 | 0 | 0 | 6 | 다른 토큰의 재료로 쓰임 |
 | `--base-snow` | `#fcfcfc` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
-| `--base-black` | `#000000` | 〃 | — | 0 | 0 | 0 | 0 | 9 | 다른 토큰의 재료로 쓰임 |
+| `--base-black` | `#000000` | 〃 | — | 0 | 0 | 0 | 0 | 10 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-50` | `#fafafa` | 〃 | — | 0 | 0 | 0 | 0 | 0 | — |
 | `--base-neutral-100` | `#f5f5f5` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-200` | `#e5e5e5` | 〃 | — | 0 | 0 | 0 | 0 | 8 | 다른 토큰의 재료로 쓰임 |
@@ -114,7 +114,7 @@ code:
 | `--text-2xl--line-height` | `calc(2 / 1.5)` | 〃 | `text-2xl` | 1 | 90 | 0 | 84 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--leading-loose` | `1.6` | 〃 | `leading-loose` | 0 | 2 | 0 | 1 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--leading-reading` | `1.75` | 〃 | `leading-reading` | 0 | 10 | 0 | 4 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--spacing` | `0.25rem` | 〃 | `p-4·gap-2 등 간격 클래스 전부` | 0 | 5747 | 0 | 460 | 0 | — |
+| `--spacing` | `0.25rem` | 〃 | `p-4·gap-2 등 간격 클래스 전부` | 0 | 5748 | 0 | 460 | 0 | — |
 | `--breakpoint-sm` | `40rem` | 〃 | `sm:` | 0 | 75 | 0 | 27 | 0 | — |
 | `--breakpoint-md` | `48rem` | 〃 | `md:` | 0 | 173 | 0 | 87 | 0 | — |
 | `--breakpoint-lg` | `64rem` | 〃 | `lg:` | 0 | 35 | 0 | 22 | 0 | — |
@@ -262,6 +262,14 @@ code:
 | `--login-background` | `var(--base-black)` | `#000000` | — | 2 | 0 | 0 | 1 | 0 | — |
 | `--ticket-ink` | `var(--base-neutral-900)` | `#171717` | — | 14 | 0 | 0 | 2 | 0 | — |
 | `--ticket-paper` | `var(--base-white)` | `#ffffff` | — | 3 | 0 | 0 | 1 | 0 | — |
+| `--ticket-silhouette-yellow` | `#B4600F` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--ticket-silhouette-green` | `#2E6B17` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--ticket-silhouette-pink` | `#8E2C69` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--ticket-silhouette-sky` | `#1D6F8E` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--ticket-silhouette-red` | `#8A1414` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--ticket-silhouette-purple` | `#5E3E92` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--ticket-silhouette-blue` | `#0B4E80` | 〃 | — | 1 | 0 | 0 | 1 | 0 | — |
+| `--ticket-ink-black` | `var(--base-black)` | `#000000` | — | 0 | 0 | 0 | 0 | 0 | — |
 | `--tabbar-background` | `color-mix(in srgb, var(--base-white) 72%, transparent)` | `color-mix(in srgb, #ffffff 72%, transparent)` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--tabbar-blur` | `20px` | 〃 | — | 2 | 0 | 0 | 1 | 0 | — |
 | `--tabbar-selection` | `color-mix(in srgb, var(--base-black) 8%, transparent)` | `color-mix(in srgb, #000000 8%, transparent)` | — | 1 | 0 | 0 | 1 | 0 | — |
@@ -569,6 +577,7 @@ code:
 | `--font-weight-light` | 기본값 (primitive) | 0 |
 | `--leading-normal` | 기본값 (primitive) | 0 |
 | `--drop-shadow-xs` | 기본값 (primitive) | 0 |
+| `--ticket-ink-black` | 컴포넌트 (component) | 0 |
 | `--radius-xs` | 어드민 (admin) | 1 |
 | `--radius-4xl` | 어드민 (admin) | 1 |
 <!-- END generated: gen-token-catalog -->

@@ -169,7 +169,8 @@ describe('MissionStatusClient — 랭킹형', () => {
   it('행은 onInverse 톤이고 막대 채움·«나» 원은 티켓색 한 색(--mission-ticket)이다', () => {
     const html = render(base)
     expect(html).toContain('background:var(--surface-on-inverse)')
-    expect(html).toContain('width:22px;height:22px;background:var(--mission-ticket)')
+    expect(html).toContain('size-6')
+    expect(html).toContain('background:var(--mission-ticket)')
     expect(html.match(/background:var\(--mission-ticket\)/g)!.length).toBeGreaterThanOrEqual(4)
     expect(html).toContain('background:var(--capsule-track)')
     expect(html).not.toContain('background:var(--accent)')

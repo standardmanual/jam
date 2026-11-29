@@ -43,7 +43,7 @@ export default function TicketPhoto({ badge, hasEarned, silhouette, backgroundAn
         {!hasEarned && (
           <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
             <filter id={SILHOUETTE_FILTER_ID} colorInterpolationFilters="sRGB">
-              <feFlood floodColor={silhouette} result="fill" />
+              <feFlood style={{ floodColor: silhouette }} result="fill" />
               <feComposite in="fill" in2="SourceAlpha" operator="in" />
             </filter>
           </svg>

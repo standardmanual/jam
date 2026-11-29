@@ -53,7 +53,7 @@ export interface RankingListRowProps {
    */
   barShape?: 'flat' | 'capsule'
   /**
-   * 내 행 표식 모양. 기본 `chip`은 이름 옆 «나» 칩(홈 랭킹보드 카드)이고, `circle`은 진행 막대 채움(`barColor`)과 같은 면의 지름 22 원 안 «나»(미션 상황 화면, 티켓 20261111_2049·20261127_1145)다.
+   * 내 행 표식 모양. 기본 `chip`은 이름 옆 «나» 칩(홈 랭킹보드 카드)이고, `circle`은 진행 막대 채움(`barColor`)과 같은 면의 지름 24 원 안 «나»(미션 상황 화면, 티켓 20261111_2049·20261127_1145)다.
    */
   meMarker?: 'chip' | 'circle'
   /**
@@ -63,7 +63,7 @@ export interface RankingListRowProps {
 }
 
 /**
- * 내 행 표식 원 — 지름 22, 글자 12px 굵게·줄 높이 1. 글자만으로 뜻이 전달되므로 접근성 이름도 같은 «나»다.
+ * 내 행 표식 원 — 지름 24(`size-6`, 간격 눈금 24; 이전 22는 눈금에 없어 가까운 눈금으로 옮겼다, 티켓 20261129_2213), 글자 12px 굵게·줄 높이 1. 글자만으로 뜻이 전달되므로 접근성 이름도 같은 «나»다.
  * 면은 진행 막대 채움과 같은 한 색(`color`), 글자는 티켓 글자색(--ticket-text, 티켓 밖이면 --foreground)이다 — 코랄 면 위 대비 때문이다(티켓 20261127_1145).
  */
 function MeCircle({ color }: { color: string }) {
@@ -71,12 +71,8 @@ function MeCircle({ color }: { color: string }) {
     <span
       role="img"
       aria-label={d.missions.statusMeChip}
-      className="text-xs leading-none font-bold rounded-full"
-      style={{
-        display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        width: 22, height: 22,
-        background: color, color: 'var(--ticket-text, var(--foreground))',
-      }}
+      className="inline-flex size-6 shrink-0 items-center justify-center text-xs leading-none font-bold rounded-full"
+      style={{ background: color, color: 'var(--ticket-text, var(--foreground))' }}
     >
       {d.missions.statusMeChip}
     </span>

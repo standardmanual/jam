@@ -43,6 +43,16 @@
   --login-background: var(--base-black); /* 로그인 화면 바탕 */
   --ticket-ink: var(--base-neutral-900); /* 배지 티켓 카드 안 글자색 */
   --ticket-paper: var(--base-white); /* 배지 티켓 카드 면에 티켓색을 섞는 흰 바탕 */
+  /* 미획득 배지 실루엣 색 7개(티켓 20261129_2213, 사용자 승인 2026-11-29). 사진 자리 바탕(티켓색 70%+흰 30%)과 3:1 이상 구분되는 같은 색 가족의 어두운 색이고 노랑만 오렌지로 돌렸다.
+     같은 hex를 `src/lib/badgeTicket/ticketColor.ts`의 `TICKET_SILHOUETTE`가 계산·시험용으로 거울처럼 들고 있고, 시험이 두 값이 같음을 고정한다. */
+  --ticket-silhouette-yellow: #B4600F;
+  --ticket-silhouette-green: #2E6B17;
+  --ticket-silhouette-pink: #8E2C69;
+  --ticket-silhouette-sky: #1D6F8E;
+  --ticket-silhouette-red: #8A1414;
+  --ticket-silhouette-purple: #5E3E92;
+  --ticket-silhouette-blue: #0B4E80;
+  --ticket-ink-black: var(--base-black); /* 티켓색 위 글자가 검정 한계를 넘을 때 쓰는 순수 검정(미션 현황 코랄 티켓) */
 }
 
 /*

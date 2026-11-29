@@ -31,10 +31,12 @@ describe('RankingListRow — barColor·meMarker', () => {
     expect(html).not.toContain('background:var(--accent)')
   })
 
-  it('meMarker="circle"이면 22px 원이 막대 채움(barColor)과 같은 면이고 «나» 칩은 없다 (티켓 20261127_1145)', () => {
+  it('meMarker="circle"이면 24px(size-6) 원이 막대 채움(barColor)과 같은 면이고 «나» 칩은 없다 (티켓 20261127_1145)', () => {
     const html = render({ meMarker: 'circle', barColor: 'var(--mission-ticket)' })
     expect(html).toContain('role="img" aria-label="나"')
-    expect(html).toContain('width:22px;height:22px;background:var(--mission-ticket);color:var(--ticket-text, var(--foreground))')
+    expect(html).toContain('size-6')
+    expect(html).toContain('background:var(--mission-ticket);color:var(--ticket-text, var(--foreground))')
+    expect(html).not.toContain('width:22px')
     expect(html).not.toContain('background:var(--accent-soft)')
   })
 

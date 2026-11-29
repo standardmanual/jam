@@ -19,6 +19,9 @@ import {
   ticketSilhouetteColor,
   TICKET_COLOR_KEYS,
   TICKET_SILHOUETTE,
+  TICKET_INK_HEX,
+  TICKET_PAPER_HEX,
+  TICKET_INK_BLACK_HEX,
   withTicketColorQuery,
 } from '../ticketColor'
 import { FEED_COLORS } from '@/lib/today/feedConstants'
@@ -136,7 +139,7 @@ describe('resolveTicketColor — 색 결정 6가지', () => {
   it('색 객체에 끝색과 실루엣 색이 담긴다', () => {
     const color = resolveTicketColor({ fromBg: 'yellow' })
     expect(color.endColor).toContain('h - 20')
-    expect(color.silhouette).toBe(TICKET_SILHOUETTE.yellow)
+    expect(color.silhouette).toBe('var(--ticket-silhouette-yellow)')
   })
 })
 
@@ -203,11 +206,29 @@ describe('미획득 실루엣 색', () => {
     return `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`
   }
 
-  it('일곱 키 모두 hex 표가 있고 ticketSilhouetteColor가 같은 값을 준다', () => {
+  it('일곱 키 모두 hex 표가 있고 ticketSilhouetteColor는 토큰 참조 문자열을 준다', () => {
     for (const key of TICKET_COLOR_KEYS) {
       expect(TICKET_SILHOUETTE[key]).toMatch(/^#[0-9A-F]{6}$/)
-      expect(ticketSilhouetteColor(key)).toBe(TICKET_SILHOUETTE[key])
+      expect(ticketSilhouetteColor(key)).toBe(`var(--ticket-silhouette-${key})`)
     }
+  })
+
+  it('hex 표는 component.css의 --ticket-silhouette-{키} 토큰과 같은 값이다 (티켓 20261129_2213)', () => {
+    const component = readFileSync(new URL('../../../../design-system/tokens/component.css', import.meta.url), 'utf-8')
+    for (const key of TICKET_COLOR_KEYS) {
+      expect(component, key).toMatch(new RegExp(`--ticket-silhouette-${key}:\\s*${TICKET_SILHOUETTE[key]};`, 'i'))
+    }
+  })
+
+  it('글자 후보 hex 거울이 기본값·티켓 토큰과 같은 값이다 (티켓 20261129_2213)', () => {
+    const primitive = readFileSync(new URL('../../../../design-system/tokens/primitive.css', import.meta.url), 'utf-8')
+    const component = readFileSync(new URL('../../../../design-system/tokens/component.css', import.meta.url), 'utf-8')
+    expect(primitive).toMatch(new RegExp(`--base-neutral-900:\\s*${TICKET_INK_HEX};`, 'i'))
+    expect(primitive).toMatch(new RegExp(`--base-white:\\s*${TICKET_PAPER_HEX};`, 'i'))
+    expect(primitive).toMatch(new RegExp(`--base-black:\\s*${TICKET_INK_BLACK_HEX};`, 'i'))
+    expect(component).toContain('--ticket-ink: var(--base-neutral-900);')
+    expect(component).toContain('--ticket-paper: var(--base-white);')
+    expect(component).toContain('--ticket-ink-black: var(--base-black);')
   })
 
   it('일곱 티켓색 모두 사진 자리 바탕과 3:1 이상 구분된다', () => {

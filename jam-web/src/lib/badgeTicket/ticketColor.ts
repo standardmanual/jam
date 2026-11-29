@@ -17,7 +17,11 @@ export type TicketColorKey = (typeof TICKET_COLOR_KEYS)[number]
 type TicketInheritKey = TicketColorKey | 'green-deep'
 const INHERIT_KEYS: readonly string[] = FEED_COLOR_KEYS.filter((key) => key !== 'white')
 
-/** 미획득 실루엣 색(키별 hex). 사진 자리 바탕(티켓색 70%+흰색 30%)과 3:1 이상 구분되는 같은 색상의 어두운 색이다 — 시험이 고정한다. 노랑만 오렌지로 돌렸다. */
+/**
+ * 미획득 실루엣 색(키별 hex) — component.css의 티켓 실루엣 토큰 7개의 거울이다. 값의 원천은 토큰이고, 이 표는 대비 계산·시험이 hex 숫자를 필요로 해서 둔다
+ * (두 값이 같음은 시험이 고정한다, 티켓 20261129_2213). 화면에는 hex를 넘기지 않고 `ticketSilhouetteColor`가 주는 실루엣 토큰 참조 문자열을 넘긴다.
+ * 사진 자리 바탕(티켓색 70%+흰색 30%)과 3:1 이상 구분되는 같은 색상의 어두운 색이다 — 시험이 고정한다. 노랑만 오렌지로 돌렸다.
+ */
 export const TICKET_SILHOUETTE: Record<TicketColorKey, string> = {
   yellow: '#B4600F',
   green: '#2E6B17',
@@ -28,9 +32,28 @@ export const TICKET_SILHOUETTE: Record<TicketColorKey, string> = {
   blue: '#0B4E80',
 }
 
-export function ticketSilhouetteColor(key: TicketColorKey): string {
-  return TICKET_SILHOUETTE[key]
+/** 화면에 넘기는 실루엣 색: 토큰 참조 문자열(토큰 참조 검사가 이름을 글자 그대로 찾도록 표로 적는다) */
+const TICKET_SILHOUETTE_VAR: Record<TicketColorKey, string> = {
+  yellow: 'var(--ticket-silhouette-yellow)',
+  green: 'var(--ticket-silhouette-green)',
+  pink: 'var(--ticket-silhouette-pink)',
+  sky: 'var(--ticket-silhouette-sky)',
+  red: 'var(--ticket-silhouette-red)',
+  purple: 'var(--ticket-silhouette-purple)',
+  blue: 'var(--ticket-silhouette-blue)',
 }
+
+export function ticketSilhouetteColor(key: TicketColorKey): string {
+  return TICKET_SILHOUETTE_VAR[key]
+}
+
+/**
+ * 티켓 면 위 글자·카드 안 글자 후보의 hex — 기본값 토큰의 거울이다(`--base-neutral-900`=`--ticket-ink`, `--base-white`=`--ticket-paper`, `--base-black`=`--ticket-ink-black`).
+ * 대비 계산이 hex 숫자를 필요로 해서 둔다. 같은 값임은 시험이 토큰 파일을 읽어 고정한다(티켓 20261129_2213).
+ */
+export const TICKET_INK_HEX = '#171717'
+export const TICKET_PAPER_HEX = '#ffffff'
+export const TICKET_INK_BLACK_HEX = '#000000'
 
 export interface TicketColor {
   key: TicketColorKey
@@ -74,8 +97,8 @@ const COVER_TICKET_L_MIN = 0.2
 const CARD_MIX_DEFAULT = 70
 const CARD_MIX_SECONDARY_DEFAULT = 45
 /** 글자색 후보 순서 — 짙은 회색, 흰색, 안 되면 순수 검정 */
-const TEXT_CANDIDATES = ['#171717', '#ffffff', '#000000'] as const
-const CARD_INK = '#171717'
+const TEXT_CANDIDATES = [TICKET_INK_HEX, TICKET_PAPER_HEX, TICKET_INK_BLACK_HEX] as const
+const CARD_INK = TICKET_INK_HEX
 const MIN_CONTRAST = 4.5
 
 /** 표지색에서 파생한(또는 팔레트로 대신한) 티켓색. `BadgeTicket`이 팔레트 키 없이 받는다 */
@@ -195,8 +218,8 @@ export function missionTicketColor(): MissionTicketColor {
     cssVar: '--mission-ticket',
     hex: MISSION_TICKET_HEX,
     endColor: MISSION_TICKET_END_COLOR,
-    silhouette: '#000000',
-    text: '#000000',
+    silhouette: TICKET_INK_BLACK_HEX,
+    text: TICKET_INK_BLACK_HEX,
   }
 }
 
