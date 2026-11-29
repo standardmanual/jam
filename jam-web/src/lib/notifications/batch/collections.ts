@@ -18,7 +18,14 @@
  * |---|---|
  * | 완성 가능 (남은 칸을 전부 지금 채울 수 있음) | **#11만** |
  * | 잔여 1칸 도달 (아직 그 배지 없음) | **#10만** |
- * | 그 외 넣을 게 있음 | **#9만** |
+ * | 그 외 넣을 칸이 있음 | **#9만** |
+ *
+ * ## #9의 «넣을 칸» (티켓 20261129_1836)
+ *
+ * #9는 컬렉션 상세의 «+» 버튼(`isSlottableCell`: 장착하지 않았고 넣을 수 있는 개체가 있는 칸)과 **같은 판정**으로 센다.
+ * 배지 목록 컬렉션 카드의 레드 닷도 같은 판정이다(티켓 20261129_1058). 이전에는 완성 분모의 미충전 배지 중 미장착 보유가 있는 것을 세서,
+ * 4등급 컬렉션에서 등급이 정해지지 않은 칸의 다른 등급 개체나 같은 이름의 여러 등급을 따로 세어 «+»가 없는 컬렉션까지 알림이 나갔다.
+ * `count`는 «+»가 보이는 칸 수(= 지금 넣을 수 있는 아이템 배지 수)다.
  *
  * **이 우선순위는 R12의 전제 조건이다.** 없으면 이미 보유한 배지를 "찾아"라고 말하게 된다.
  *
@@ -34,7 +41,8 @@
  */
 import { groupedTargetsKey, scopedGroupKey } from '@/lib/notifications/groupKey'
 import { kstDateString } from '@/lib/notifications/kst'
-import { computeBookCompletion, type CompletionBadgeInput } from '@/lib/itembook/completion-basis'
+import { computeBookCompletion, type BookCompletion, type CompletionBadgeInput } from '@/lib/itembook/completion-basis'
+import { buildBadgeSlots, isSlottableCell, type BadgeSlotCandidate, type BadgeSlotRecord } from '@/lib/itembook/tier-badge-slots'
 import {
   fetchAllRows,
   fetchAllRowsIn,
@@ -152,13 +160,14 @@ export function selectCollectionDrafts(input: CollectionScanInput): Notification
 
     for (const book of input.books) {
       // tier_mode 컬렉션은 분모가 그 유저가 꽂은 등급에 따라 달라 유저별로 센다
-      const badges = book.tier_mode
-        ? (computeBookCompletion(flatByBook.get(book.id) ?? [], new Set(), {
+      const tierCompletion = book.tier_mode
+        ? computeBookCompletion(flatByBook.get(book.id) ?? [], new Set(), {
             filledByBook: state.filledByBook,
             tierModeBookIds: new Set([book.id]),
-          })
-            .get(book.id)
-            ?.denomIds.map((id) => badgeById.get(id)!) ?? [])
+          }).get(book.id)
+        : undefined
+      const badges = book.tier_mode
+        ? (tierCompletion?.denomIds.map((id) => badgeById.get(id)!) ?? [])
         : (denomBadgesByBook.get(book.id) ?? [])
       if (badges.length === 0) continue // 배지 없는 북은 완성 개념이 없다
 
@@ -189,22 +198,17 @@ export function selectCollectionDrafts(input: CollectionScanInput): Notification
         continue
       }
 
-      // ── #9 장착 가능 — 잔여 칸에 지금 넣을 수 있는 미장착 보유 배지 수
-      if (slottable.length > 0) {
-        // 키에 쓸 "가장 최근 획득 시각" — 새 아이템이 들어와야 키가 바뀐다
-        let latest = ''
-        for (const b of slottable) {
-          const at = state.unslottedBadgeObtainedAt.get(b.id) ?? ''
-          if (at > latest) latest = at
-        }
+      // ── #9 장착 가능 — 컬렉션 상세에서 «+»가 보이는 칸 수(`isSlottableCell`, 배지 목록 레드 닷과 같은 판정)
+      const cells = slottableCellsOf(book, input.badgesByBook.get(book.id) ?? [], state, tierCompletion)
+      if (cells.count > 0) {
         drafts.push({
           userId,
           type: 'collection_slottable',
-          payload: { item_book_id: book.id, book_name: book.name, count: slottable.length },
+          payload: { item_book_id: book.id, book_name: book.name, count: cells.count },
           groupKey: scopedGroupKey(
             'collection_slottable',
             book.id,
-            latest ? kstDateString(latest) : 'unknown'
+            cells.latestObtainedAt ? kstDateString(cells.latestObtainedAt) : 'unknown'
           ),
           mode: 'once',
         })
@@ -215,6 +219,45 @@ export function selectCollectionDrafts(input: CollectionScanInput): Notification
   }
 
   return foldCollectionDrafts(drafts)
+}
+
+/**
+ * 한 컬렉션에서 «+»가 보이는 칸(`isSlottableCell`)의 수와, 그 칸에 넣을 개체의 가장 최근 획득 시각.
+ * 칸 만들기는 컬렉션 상세·배지 목록과 같은 `buildBadgeSlots`다. 칸은 아이템 배지만 된다(체크인 배지는 직접 넣지 않는다).
+ * 개체 후보는 «미장착 보유 배지 id»만 알면 되므로 id만 가진 자리표시 후보를 쓴다(후보의 id가 배지 id다).
+ */
+function slottableCellsOf(
+  book: CollectionBook,
+  bookBadges: CollectionBadge[],
+  state: UserCollectionState,
+  completion: BookCompletion | undefined
+): { count: number; latestObtainedAt: string } {
+  const itemBadges = bookBadges.filter((b) => (b.type ?? 'item') === 'item')
+  const filled = state.filledByBook.get(book.id)
+  const candidatesByBadge = new Map<string, BadgeSlotCandidate[]>()
+  const slotByBadge = new Map<string, BadgeSlotRecord>()
+  for (const b of itemBadges) {
+    if (state.unslottedBadgeObtainedAt.has(b.id)) {
+      candidatesByBadge.set(b.id, [{ id: b.id, serial_number: 0, serial_prefix: null, expires_at: null }])
+    }
+    if (filled?.has(b.id)) slotByBadge.set(b.id, { id: b.id, slotted_at: '', inventory_item_id: '' })
+  }
+  const cells = buildBadgeSlots({
+    badges: itemBadges.map((b) => ({ id: b.id, name: b.name, image_url: null, rarity: b.rarity ?? null })),
+    candidatesByBadge,
+    slotByBadge,
+    tierMode: Boolean(book.tier_mode),
+    completion,
+  }).filter(isSlottableCell)
+
+  let latestObtainedAt = ''
+  for (const cell of cells) {
+    for (const candidate of cell.candidates) {
+      const at = state.unslottedBadgeObtainedAt.get(candidate.id) ?? ''
+      if (at > latestObtainedAt) latestObtainedAt = at
+    }
+  }
+  return { count: cells.length, latestObtainedAt }
 }
 
 /** R11 — #9·#10을 대상 2건 이상이면 한 행으로 접는다 (#11은 위에서 이미 접혔다) */
@@ -350,6 +393,8 @@ export async function buildCollectionDrafts(ctx: BatchContext): Promise<StepOutp
       .is('slotted_in', null)
       // 잠긴 개체는 장착할 수 없어 «장착 가능·완성 임박·완성 가능» 소식에 세지 않는다(티켓 20261018_0056, 운영 로직 8.3절)
       .eq('locked', false)
+      // 파괴된 개체도 컬렉션 화면의 후보에서 빠진다(`badges/page.tsx`·`collections/[id]/page.tsx`와 같다, 티켓 20261129_1836)
+      .is('destroyed_at', null)
   )
 
   const stateByUser = new Map<string, UserCollectionState>()

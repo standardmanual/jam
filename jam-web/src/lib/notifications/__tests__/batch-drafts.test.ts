@@ -125,6 +125,53 @@ describe('#9 collection_slottable / #10 collection_near_complete / #11 collectio
     expect(drafts.filter((d) => d.type === 'collection_slottable')).toHaveLength(0)
   })
 
+  describe('#9는 컬렉션 상세의 «+» 칸 수로 센다 (티켓 20261129_1836)', () => {
+    const RARITIES = ['common', 'rare', 'epic', 'mystic']
+    const NAMES = ['소포', '연필', '열쇠', '고무줄']
+    const tierBook = [{ id: 'book-t', name: '4등급 컬렉션', tier_mode: true }]
+    const tierBadges = new Map([
+      [
+        'book-t',
+        NAMES.flatMap((name) => RARITIES.map((rarity) => ({ id: `${name}-${rarity}`, name, rarity, type: 'item' }))),
+      ],
+    ])
+    const run = (filled: string[], unslotted: string[]) =>
+      selectCollectionDrafts({
+        books: tierBook,
+        badgesByBook: tierBadges,
+        stateByUser: new Map([
+          [
+            'u1',
+            {
+              filledByBook: new Map(filled.length > 0 ? [['book-t', new Set(filled)]] : []),
+              unslottedBadgeObtainedAt: new Map(unslotted.map((id) => [id, '2026-08-25T01:00:00Z'])),
+            },
+          ],
+        ]),
+      }).filter((d) => d.type === 'collection_slottable')
+
+    it('컬렉션 등급이 정해졌으면 다른 등급 개체는 «+»가 없어 알리지 않는다', () => {
+      // 소포를 common으로 꽂아 컬렉션 등급이 common이다. 연필은 rare만 있어 넣을 수 없다
+      expect(run(['소포-common'], ['연필-rare'])).toHaveLength(0)
+    })
+
+    it('컬렉션 등급과 같은 등급 개체가 있는 칸만 센다', () => {
+      const drafts = run(['소포-common'], ['연필-common', '열쇠-common', '연필-rare'])
+      expect(drafts).toHaveLength(1)
+      expect(drafts[0].payload).toMatchObject({ item_book_id: 'book-t', count: 2 })
+    })
+
+    it('컬렉션 등급이 아직 없으면 같은 이름은 등급이 달라도 한 칸이다', () => {
+      const drafts = run([], ['연필-common', '연필-rare', '열쇠-epic'])
+      expect(drafts).toHaveLength(1)
+      expect(drafts[0].payload).toMatchObject({ item_book_id: 'book-t', count: 2 })
+    })
+
+    it('이미 꽂은 이름의 중복 개체는 «+»가 없어 세지 않는다', () => {
+      expect(run(['소포-common'], ['소포-common'])).toHaveLength(0)
+    })
+  })
+
   it('#9의 group_key는 최신 미장착 아이템의 KST 획득일 — 상태가 그대로면 다시 알리지 않는다', () => {
     const state = new Map([
       [
