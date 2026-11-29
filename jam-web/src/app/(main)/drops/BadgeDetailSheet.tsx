@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import Button from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import BottomSheet from '@/components/ui/BottomSheet'
-import { SHEET_BUTTON_CLASS } from '@/components/ui/sheetClasses'
 import BadgeHeroSection from '@/components/BadgeHeroSection'
 import { LabelChip } from '@/components/ui/LabelChip'
 import { LockedTile } from '@/components/ui/LockedTile'
@@ -61,7 +60,7 @@ interface BadgeDetailSheetProps {
    * 서버가 완성한 문구를 그대로 받는다(ADR 0001).
    */
   notice?: string | null
-  /** true면 [픽업]을 비활성으로 둔다 — 장소 차단처럼 다시 눌러도 같은 결과일 때. [취소]는 항상 눌린다 */
+  /** true면 [픽업]을 비활성으로 둔다 — 장소 차단처럼 다시 눌러도 같은 결과일 때. 시트는 바탕 탭·끌어내리기로 닫는다 */
   pickupDisabled?: boolean
 }
 
@@ -110,11 +109,11 @@ export default function BadgeDetailSheet({
   // 콜백 ref + state로 두면 DOM이 실제로 붙는 시점에 effect가 다시 돌아 확실히 측정된다.
   /** 스크롤 영역 안의 한 페이지 래퍼 — 아래 padding에서 safe-area 실제값을 역산한다. */
   const [contentEl, setContentEl] = useState<HTMLDivElement | null>(null)
-  /** 픽업/취소 버튼 행 — 하단 점유 높이를 실측하는 기준 박스. */
+  /** 픽업 버튼 행 — 하단 점유 높이를 실측하는 기준 박스. */
   const [actionsEl, setActionsEl] = useState<HTMLDivElement | null>(null)
 
   // 20260826_005: 이 시트는 BottomSheet의 footer prop을 쓰지 않고 스크롤 영역 맨 아래에 직접
-  // 픽업/취소 버튼을 놓는다. 그래서 BottomSheet가 대신 신고해줄 수 없어 여기서 "화면 하단부터
+  // 픽업 버튼을 놓는다. 그래서 BottomSheet가 대신 신고해줄 수 없어 여기서 "화면 하단부터
   // 버튼 상단까지의 높이"를 직접 신고한다 — 픽업 실패 토스트가 이 버튼들과 거의 완전히 포개져
   // 버튼 탭이 토스트 디스미스로 먹히던 문제를 막는다(Toast.tsx / uiOverlay.ts 참고).
   //
@@ -233,11 +232,11 @@ export default function BadgeDetailSheet({
         {/* 액션 버튼 — 콘텐츠와 같은 스크롤 영역 안, 페이지 맨 끝에 위치.
             부모의 padding-bottom(탭바 높이만큼)이 이미 확보돼 있어
             스크롤 끝까지 내리면 탭바 위에서 항상 보이고 눌린다. */}
-        <div ref={setActionsEl} className={notice ? 'flex gap-4' : 'mt-auto flex gap-4'}>
-          <Button fullWidth variant="secondary" surface="main" className={SHEET_BUTTON_CLASS} onClick={onCancel} disabled={pickingUp}>
-            {d.drops.cancel}
-          </Button>
-          <Button fullWidth surface="main" className={SHEET_BUTTON_CLASS} loading={pickingUp} disabled={pickupDisabled} onClick={onPickup}>
+        {/* 픽업 버튼 하나만 둔다(취소 버튼 없음, 시트는 바탕 탭·끌어내리기로 닫는다). 체크인 지점 카드의 «드랍» 버튼과 같은 모양이다:
+            기본 크기(높이 50px)의 `Button surface="main"` + 면 위 검정 알약. 시트 바탕은 #262626이라 `data-light-surface`로 이 줄의 버튼 쌍을
+            면 위 값(--action 검정 + 흰 글자)으로 되돌린다(티켓 20261129_1843, 사용자 지시 2026-11-29). */}
+        <div ref={setActionsEl} data-light-surface="" className={notice ? 'flex' : 'mt-auto flex'}>
+          <Button fullWidth surface="main" loading={pickingUp} disabled={pickupDisabled} onClick={onPickup}>
             {d.drops.pickupButton}
           </Button>
         </div>

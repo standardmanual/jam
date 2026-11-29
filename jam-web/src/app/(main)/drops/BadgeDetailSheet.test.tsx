@@ -133,13 +133,11 @@ describe('BadgeDetailSheet 막힘 안내', () => {
     expect(html).not.toMatch(/<button[^>]*disabled/)
   })
 
-  it('장소 차단은 안내와 함께 [픽업]만 비활성이고 [취소]는 눌린다', () => {
+  it('장소 차단은 안내와 함께 [픽업]이 비활성이다', () => {
     const html = render(base, { notice: d.drops.pickupPoiBlocked, pickupDisabled: true })
     expect(html).toContain(d.drops.pickupPoiBlocked)
     const disabledButtons = html.match(/<button[^>]*disabled[^>]*>/g) ?? []
     expect(disabledButtons).toHaveLength(1)
-    const cancel = html.match(new RegExp(`<button[^>]*>(?:(?!</button>).)*${d.drops.cancel}`))
-    expect(cancel?.[0]).not.toContain('disabled')
   })
 })
 
@@ -164,15 +162,24 @@ describe('BadgeDetailSheet 흰 카드 구조 (티켓 20261112_1629)', () => {
     expect(html.indexOf('Epic')).toBeLessThan(html.indexOf('>열린 배지 이름</h1>'))
   })
 
-  it('카드 아래 순서는 시리얼 → 장소 카드 → 취소·픽업이다', () => {
+  it('카드 아래 순서는 시리얼 → 장소 카드 → 픽업이다', () => {
     const serial = html.indexOf('>000005<')
     const poi = html.indexOf('성수역')
-    const cancel = html.indexOf(d.drops.cancel)
     const pickup = html.indexOf(d.drops.pickupButton)
     expect(html.indexOf('손바닥보다')).toBeLessThan(serial)
     expect(serial).toBeLessThan(poi)
-    expect(poi).toBeLessThan(cancel)
-    expect(cancel).toBeLessThan(pickup)
+    expect(poi).toBeLessThan(pickup)
+  })
+
+  it('취소 버튼은 없고, 픽업은 «드랍» 버튼과 같은 기본 크기의 검정 알약이다 (티켓 20261129_1843)', () => {
+    expect(html).not.toContain(d.drops.cancel)
+    const row = html.match(/<div[^>]*data-light-surface=""[^>]*><button[^>]*class="([^"]*)"[^>]*>/)
+    expect(row?.[1]).toContain('bg-action')
+    expect(row?.[1]).toContain('text-action-foreground')
+    // 시트 전용 키운 패딩(py-4!)을 쓰지 않는다 — 드랍 버튼과 같은 높이 50px
+    expect(row?.[1]).not.toContain('py-4!')
+    expect(row?.[1]).toContain('py-3')
+    expect(html.match(/<button/g)).toHaveLength(1)
   })
 
   it('잠긴 개체도 같은 카드 구조다 — 등급 칩과 «잠김» 칩이 나란히, 잠금 타일, 시리얼 자리는 비어 있다', () => {
