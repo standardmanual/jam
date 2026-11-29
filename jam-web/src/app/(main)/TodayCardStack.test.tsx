@@ -137,7 +137,7 @@ describe('TodayCardStack — 섹션 머리와 카드 0장', () => {
     const html = render([makeCard()])
     expect(html).not.toContain('투데이')
     expect(html).not.toContain('오늘의 소식')
-    expect(html.startsWith('<section><div class="flex flex-col gap-2">')).toBe(true)
+    expect(html.startsWith('<section><div class="flex flex-col gap-3">')).toBe(true)
   })
 
   it('여러 장이 섞여 있어도 순서를 지킨다', () => {
