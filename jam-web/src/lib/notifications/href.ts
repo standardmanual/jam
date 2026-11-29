@@ -65,15 +65,17 @@ export function notificationTarget(view: NotificationView): NotificationTarget {
     //   단일 개체(A칸)  → 그 개체 상세          첫 배지 + α    → 프로필
     //   1종 다수(B칸)   → 카테고리 목록          활동 2건 이상  → 프로필
     //   2종 이상        → /badges               포인트 섞임    → 프로필
+    //   배지 없이 포인트만 → /points            JAM 섞임       → 프로필
     //
-    // 포인트가 섞이면 배지 목록으로 보낼 수 없어 프로필로 올라간다. 다만 A칸은
+    // 포인트나 JAM이 섞이면 배지 목록으로 보낼 수 없어 프로필로 올라간다. 다만 A칸은
     // 보여줄 개체가 하나로 확정돼 있어(A2) 개체 상세를 유지한다.
     case 'activity_recap': {
       const c = recapContent(p)
       if (c.firstBadgeId) {
         return single(c.totalBadges > 1 ? (meHref ?? '/badges') : `/badges/${c.firstBadgeId}`)
       }
-      if (c.totalBadges === 0) return single(c.points > 0 ? '/points' : meHref ?? '/badges')
+      // 포인트만이면 포인트 내역, JAM이 있으면(포인트가 섞여도) 챕터 게이지가 있는 프로필이다
+      if (c.totalBadges === 0) return single(c.points > 0 && c.jam <= 0 ? '/points' : meHref ?? '/badges')
       if (c.activityCount >= 2) return single(meHref ?? '/badges')
 
       const single1 = c.totalBadges === 1
@@ -84,7 +86,7 @@ export function notificationTarget(view: NotificationView): NotificationTarget {
         // 아이템은 도감이 아니라 **내가 받은 개체**로 보낸다(A6)
         if (c.items.length === 1) return single(`/inventory/${c.items[0].inventory_item_id}`)
       }
-      if (c.points > 0) return single(meHref ?? '/badges')
+      if (c.points > 0 || c.jam > 0) return single(meHref ?? '/badges')
       if (c.kinds >= 2 || c.rare) return single('/badges')
       if (c.activityBadges.length > 0) return single('/badges?tab=activity')
       if (c.checkins.length > 0) return single('/badges?tab=checkin')

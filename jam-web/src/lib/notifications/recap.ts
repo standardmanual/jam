@@ -20,6 +20,8 @@
  *   · ①보상은 `bumps_badge=false`라 병합이 dot을 다시 켜지 않는다. 중간 상태가
  *     유저를 불러내지 않는다.
  *   · 같은 활동 재처리(F5)는 `appendKeys`의 중복 제거가 흡수한다.
+ *   · 포인트(`points`)와 JAM(`jam`)은 배지 같은 종류가 아니라 문장 꼬리라 `sumKeys`로 더한다.
+ *     JAM은 챕터 진행값이 쌓이는 한 곳(`applyChapterJam`)에서 부른다(티켓 20261129_1901).
  */
 import { createNotification, type NotificationServiceClient } from './index'
 import { dailyGroupKey } from './groupKey'
@@ -38,8 +40,8 @@ const RECAP_APPEND_KEYS = [
   'item_badges',
 ] as const
 
-/** 포인트는 종류가 아니라 문장 꼬리의 부속이라 합산한다 */
-const RECAP_SUM_KEYS = ['points'] as const
+/** 포인트와 JAM은 종류가 아니라 문장 꼬리의 부속이라 합산한다(둘은 별개 재화다) */
+const RECAP_SUM_KEYS = ['points', 'jam'] as const
 
 function isEmpty(fragment: ActivityRecapFragment): boolean {
   return (
@@ -47,7 +49,8 @@ function isEmpty(fragment: ActivityRecapFragment): boolean {
     (fragment.checkin_badges?.length ?? 0) === 0 &&
     (fragment.item_badges?.length ?? 0) === 0 &&
     !fragment.first_badge_id &&
-    (fragment.points ?? 0) === 0
+    (fragment.points ?? 0) === 0 &&
+    (fragment.jam ?? 0) === 0
   )
 }
 

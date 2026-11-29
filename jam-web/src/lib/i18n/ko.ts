@@ -1601,6 +1601,8 @@ export const ko = {
     slotPlaceMore: '{name} 외 {count}곳',
     /** R3 — 유저 노출 문구의 화폐 단위는 「포인트」다(「JAM 포인트」·「P」 금지) */
     slotPoints: '{amount} 포인트',
+    /** JAM은 포인트와 별개 재화다 — 알림 소식에서는 재화명을 「JAM」으로 쓴다(티켓 20261129_1901). 「JAM 포인트」로 붙여 쓰지 않는다 */
+    slotJam: '{amount} JAM',
     slotRank: '{rank}위',
     /** 챕터 오름 소식 — 「챕터 3에 올랐어요」 */
     slotChapter: '챕터 {chapterNo}',
@@ -1613,12 +1615,15 @@ export const ko = {
 
     // ── ① 활동 결산 (RECAP_CASEBOOK A~F / 20260827_014) ──
     //
-    // 문장을 [머리] + [꼬리] 두 조각으로 조립한다. 포인트는 「종류」가 아니라 문장 꼬리에
-    // 붙는 부속이라(티켓 §A), 머리마다 포인트 있는 판·없는 판을 따로 쓰면 문구가 두 배로
-    // 늘고 서로 어긋난다. 꼬리 하나만 갈아 끼운다.
+    // 문장을 [머리] + [꼬리] 두 조각으로 조립한다. 포인트와 JAM은 「종류」가 아니라 문장 꼬리에
+    // 붙는 부속이라(티켓 §A), 머리마다 보상 있는 판·없는 판을 따로 쓰면 문구가 두 배로
+    // 늘고 서로 어긋난다. 꼬리 하나만 갈아 끼운다. `{rewards}`는 «50 포인트», «120 JAM»,
+    // «50 포인트, 120 JAM» 중 하나다(포인트가 앞, 쉼표로 이어 마지막 재화에만 조사를 붙인다).
     //
-    //   recapHeadActivityOne + recapTail       → 한강 러너 배지를 획득했어요            (A1)
-    //   recapHeadActivityOne + recapTailPoints → 한강 러너 배지와 50 포인트를 획득했어요 (A2)
+    //   recapHeadActivityOne + recapTail        → 한강 러너 배지를 획득했어요                    (A1)
+    //   recapHeadActivityOne + recapTailRewards → 한강 러너 배지와 50 포인트를 획득했어요         (A2)
+    //   recapHeadActivityOne + recapTailRewards → 한강 러너 배지와 50 포인트, 120 JAM을 획득했어요
+    //   recapHeadRewardsOnly + recapTail        → 120 JAM을 획득했어요
     recapHeadActivityOne: '{badgeName} 배지',
     recapHeadActivityMany: '{badgeName} 외 {badgeCount}',
     recapHeadRareOne: '{rarity} 배지 {badgeName}',
@@ -1630,10 +1635,10 @@ export const ko = {
     /** C1 — 숫자만으로는 뭘 받았는지 몰라 보러 가게 한다 */
     recapHeadTotalConfirm: '획득한 {badgeCount}',
     recapHeadActivities: '{activityCount}에서 {badgeCount}',
-    /** 활동 밖 적립(믹스 위로 포인트 등)만 남은 결산 */
-    recapHeadPointsOnly: '{points}',
+    /** 배지 없이 포인트·JAM만 남은 결산(활동 밖 적립, JAM만 쌓인 동기화 등) */
+    recapHeadRewardsOnly: '{rewards}',
     recapTail: '{을/를} 획득했어요',
-    recapTailPoints: '{와/과} {points}{을/를} 획득했어요',
+    recapTailRewards: '{와/과} {rewards}{을/를} 획득했어요',
     recapTailConfirm: '{을/를} 확인해보세요',
     /** A5 — 「~에서 배지를 획득하다」와 서술어가 달라 조사도 「에」다 */
     msgRecapCheckinRepeated: '{poiName}에 {visitCount}번째 체크인 했어요',

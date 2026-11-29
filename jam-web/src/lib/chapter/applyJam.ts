@@ -20,6 +20,8 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { logEngineDecision } from '@/lib/engine-log'
+// `@/lib/notifications` 인덱스가 아니라 recap에서 직접 가져온다(순환 방지)
+import { recordActivityRecap } from '@/lib/notifications/recap'
 
 export interface ApplyChapterJamInput {
   userId: string
@@ -61,6 +63,15 @@ async function recordChapterJamIssue(
   } catch (e) {
     // logEngineDecision은 스스로 던지지 않지만 이 함수의 약속이 «절대 던지지 않음»이다
     console.error('[chapter-jam] 기록 중 예외:', e)
+  }
+}
+
+/** 쌓인 JAM을 활동 결산 소식에 합친다. 던지지 않는다 — 소식 실패가 적립 결과를 바꾸지 않는다 */
+async function recordJamRecap(userId: string, applied: number): Promise<void> {
+  try {
+    await recordActivityRecap(userId, { jam: applied })
+  } catch (e) {
+    console.error(`[chapter-jam] 활동 결산 소식 기록 예외 — userId: ${userId}:`, e)
   }
 }
 
@@ -117,6 +128,8 @@ export async function applyChapterJam(supabase: SupabaseClient, input: ApplyChap
     if (!duplicate && applied !== amount) {
       await recordChapterJamIssue(userId, 'chapter_jam_mismatch', eventKey, { amount, applied })
     }
+    // 새로 쌓인 양만 오늘(KST) 활동 결산 소식에 합친다. 실패해도 적립 결과는 그대로다(티켓 20261129_1901)
+    if (!duplicate && applied > 0) await recordJamRecap(userId, applied)
     return {
       ok: true,
       duplicate,
