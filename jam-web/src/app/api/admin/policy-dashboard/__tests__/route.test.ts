@@ -23,6 +23,7 @@ vi.mock('@/lib/combine/policy', () => ({
 }))
 
 vi.mock('@/lib/inventory/policy', () => ({
+  DEFAULT_INVENTORY_POLICY: { max_slots: 30 },
   getInventoryPolicy: async () => ({ max_slots: 50 }),
 }))
 

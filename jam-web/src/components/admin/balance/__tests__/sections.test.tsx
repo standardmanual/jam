@@ -33,6 +33,7 @@ import { ABUSING_BINDING } from '@/lib/admin/balance/abusing'
 import { AMBIENT_BINDING } from '@/lib/admin/balance/ambient'
 import { BADGEPOINTS_BINDING } from '@/lib/admin/balance/badgepoints'
 import { INVENTORY_BINDING } from '@/lib/admin/balance/inventory'
+import { DEFAULT_INVENTORY_POLICY } from '@/lib/inventory/policy'
 import { LOCKED_BINDING } from '@/lib/admin/balance/locked'
 import { BALANCE_LOAD_FAILED_MESSAGE } from '@/lib/admin/balance/save'
 import {
@@ -599,7 +600,7 @@ describe('BalanceSectionBody — 인벤토리 구역 (7-3 1회)', () => {
     expect([...out.matchAll(/<input /g)]).toHaveLength(1)
     expect(out).toMatch(/id="balance-inventory-max_slots"[^>]*value="10"/)
     expect(out).toContain('인벤토리 최대치')
-    expect(out).toContain('기본값 10개')
+    expect(out).toContain(`기본값 ${DEFAULT_INVENTORY_POLICY.max_slots}개`)
     expect(out).not.toContain('<legend')
     expect(out).not.toContain('role="status"')
   })

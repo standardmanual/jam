@@ -7,6 +7,7 @@
  * UX 글쓰기 사전(SLOP_DICTIONARY.md) 원칙 준수.
  */
 
+import { DEFAULT_INVENTORY_POLICY } from '@/lib/inventory/policy'
 import type { PolicyItem } from './types'
 
 export const POLICIES_DATA: readonly PolicyItem[] = [
@@ -728,11 +729,12 @@ export const POLICIES_DATA: readonly PolicyItem[] = [
     chapterTitle: '인벤토리, 컬렉션, 믹스',
     title: '인벤토리 기본 최대 슬롯',
     type: 'admin_link',
-    currentSpec: '10칸 (사용자 결정 2026-10-31, 운영에서 어드민 설정으로 바꿀 수 있음)',
-    defaultValue: 10,
+    currentSpec:
+      '정책은 칸 수 숫자를 정하지 않고 어드민 설정(inventory_policy.max_slots)이 정본임. 2026-11-29 기준 운영 설정은 30칸(코드 폴백도 30, 테이블 컬럼 기본값은 50)',
+    defaultValue: DEFAULT_INVENTORY_POLICY.max_slots,
     dbTable: 'inventory_policy',
     dbColumn: 'max_slots',
-    userExperience: '모든 회원은 기본적으로 최대 10개의 아이템 배지를 소지할 수 있어요.',
+    userExperience: '모든 회원은 운영에서 정한 칸 수만큼 아이템 배지를 소지할 수 있어요.',
     basisDoc: '운영 로직 8.2절',
     ticketId: '20260904_1646',
     adminLink: {
