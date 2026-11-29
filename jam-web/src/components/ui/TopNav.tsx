@@ -27,7 +27,7 @@ import { d } from '@/lib/i18n'
  * 앵커 시맨틱은 사라지고 button 기반 프로그래매틱 이동으로 바뀐다(뒤로가기 버튼이라
  * 실사용 영향은 낮다고 판단 — 완료 기록 참고).
  *
- * - 배경: 기본값은 불투명 --background(#f5f5f5)다(티켓 20261108_1940) — 서비스 열 바탕과 같은 회색이다.
+ * - 배경: 기본값은 불투명 --background(#262626)다(티켓 20261108_1940, 색 변경 20261129_1238) — 서비스 열 바탕과 같은 면이다. 로고·로고 글자·뒤로가기·제목은 바탕 위 글자 토큰(--foreground-on-page, 흰색)이다(티켓 20261129_1406).
  *   DS TopNav는 건드리지 않고 이 래퍼가 `headerStyle`의 기본 background만 채운다. 호출부가 넘긴
  *   `headerStyle.background`가 있으면 그쪽이 이긴다(예: 배지 상세의 테마 배경) / 텍스트: --foreground
  * - elevation: 보더/드롭섀도 없음(20260816_012) — 헤더와 본문이 같은 바탕이라 구분선도 없다
@@ -162,15 +162,15 @@ export default function TopNav({ title = '', onBack, backHref, rightSlot, showBa
     // 로고는 그대로 홈 링크이고 글자는 누르지 않는다. 한글은 줄 상자 안에서 아래로 치우쳐 보여 글자만 1px 올린다.
     <div className="flex items-center gap-2 shrink-0">
       <Link href="/" aria-label="홈으로 이동" className="shrink-0 flex items-center">
-        <span aria-hidden="true" className="jam-logo-mark block h-5" />
+        <span aria-hidden="true" className="jam-logo-mark block h-5 bg-foreground-on-page" />
       </Link>
-      <span className="text-lg font-bold leading-none text-foreground relative -top-px">{logoText}</span>
+      <span className="text-lg font-bold leading-none text-foreground-on-page relative -top-px">{logoText}</span>
     </div>
   ) : logo ? (
     <Link href="/" aria-label="홈으로 이동" className="shrink-0">
-      {/* 로고 PNG는 흰색 한 색이라 크림 위 1.05:1이다 — 알파만 마스크로 쓰고 색은 --foreground(17.07:1)로 칠한다.
+      {/* 로고 PNG는 흰색 한 색이다 — 알파만 마스크로 쓰고 색은 바탕 위 글자 토큰(--foreground-on-page, 흰색)으로 칠한다(티켓 20261129_1406).
           접근 가능한 이름은 바깥 Link의 aria-label이 맡는다. */}
-      <span aria-hidden="true" className="jam-logo-mark block h-6" />
+      <span aria-hidden="true" className="jam-logo-mark block h-6 bg-foreground-on-page" />
     </Link>
   ) : null
 

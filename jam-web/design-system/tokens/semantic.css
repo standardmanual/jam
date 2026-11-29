@@ -3,9 +3,9 @@
  * 쓰임새 이름이다. 색은 반드시 primitive.css의 기본값을 참조한다(투명도는 color-mix(in srgb, var(--기본값) N%, transparent)).
  * 눈금에 없는 치수(44px 같은)는 직접 값을 허용한다. 층 규칙의 전문은 primitive.css 머리 주석에 있다.
  * 값의 원천: 피그마 `JAM-Modulor-V2`(Theme 컬렉션)와 docs/plan/jam2/11 JAM 2.0 디자인 시스템.md 2~4절.
- * 다크 테마는 두지 않는다(결정 4). 다만 서비스 열 바탕(--background)만 어두운 회색(#262626)이다(티켓 20261129_1238): 별도 테마 값 묶음이 아니라, 열 래퍼(data-page-dark)가 글자·선 변수를
- * -on-page 값으로 덮고 흰 면·연한 면이 -on-surface 값으로 되돌리는 방식이다(globals.css). 어드민은 globals.css의 [data-admin-theme] 안에서 같은 이름을 다시 정의해 덮고,
- * 어드민 안의 서비스 미리보기는 data-service-theme로 이 값을 되찾는다 — 그래서 색 블록은 :root와 [data-service-theme] 둘 다에 선언한다.
+ * 서비스 기본 바탕은 블랙 계열이다(#262626, 티켓 20261129_1238): 디스플레이 다크 모드가 아니라 기본 디자인 토큰 자체를 바꾼 것이다. 라이트/다크 전환은 없다(결정 4).
+ * 바탕 위 글자·선(-on-page)과 면 위 글자·선(-on-surface)을 따로 두고, 열 래퍼 `data-page-base`가 둘을 가른다(page-base.css).
+ * 어드민은 globals.css의 [data-admin-theme] 안에서 같은 이름을 다시 정의해 덮고, 어드민 안의 서비스 미리보기는 data-service-theme로 이 값을 되찾는다 — 그래서 색 블록은 :root와 [data-service-theme] 둘 다에 선언한다.
  */
 :root,
 [data-service-theme] {
@@ -22,7 +22,7 @@
   /* ── 글자 ─────────────────────────────────────────────────── */
   --foreground: var(--base-neutral-900);
   --muted: var(--base-neutral-500);
-  /* 어두운 서비스 열 바탕(--background #262626) 위의 글자·선 (티켓 20261129_1238). 열 래퍼(data-page-dark)가 위 --foreground·--muted·--link·--border·--separator를
+  /* 서비스 기본 바탕(--background #262626) 위의 글자·선 (티켓 20261129_1238). 열 래퍼(data-page-base, page-base.css)가 위 --foreground·--muted·--link·--border·--separator를
      이 값으로 덮고, 흰 면·연한 면(카드·시트·탭바)은 아래 -on-surface 값으로 되돌린다. 값을 바꾸면 한 곳에서 열 전체가 따라온다. */
   --foreground-on-page: var(--snow);
   --muted-on-page: var(--muted-on-inverse);

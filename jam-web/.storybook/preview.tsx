@@ -21,11 +21,12 @@ const preview: Preview = {
       test: 'todo',
     },
 
-    // JAM 2.0은 라이트 전용이다. 기본 배경은 크림 (#f1f0eb = --background). 라이트/다크 전환은 없다.
+    // 서비스 기본 바탕은 블랙 계열이다(--background #262626, 티켓 20261129_1238). 디스플레이 다크 모드가 아니라 기본 토큰이라 전환은 없다.
+    // 스토리북 배경 값은 CSS 변수를 못 읽어서 --background의 값(--base-neutral-800)을 직접 적는다. 토큰을 바꾸면 여기도 같이 바꾼다.
     backgrounds: {
       default: 'background',
       values: [
-        { name: 'background', value: '#f1f0eb' },
+        { name: 'background', value: '#262626' },
       ],
     },
 
@@ -36,7 +37,8 @@ const preview: Preview = {
   decorators: [
     // MODULAR 컴포넌트 렌더 컨텍스트: 최소 너비 + 토큰 상속 보장
     (Story: () => ReactNode) => (
-      <div style={{ minWidth: 320, fontFamily: 'var(--font-family-base)', textWrap: 'balance', wordBreak: 'keep-all' }}>
+      // data-page-base: 서비스 열 래퍼와 같은 표식이다 — 바탕 위 글자는 밝은 값, 카드·면 위 글자는 어두운 값으로 그린다(page-base.css).
+      <div data-page-base="" style={{ minWidth: 320, color: 'var(--foreground)', fontFamily: 'var(--font-family-base)', textWrap: 'balance', wordBreak: 'keep-all' }}>
         <Story />
       </div>
     ),

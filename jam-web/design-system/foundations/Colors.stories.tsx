@@ -102,10 +102,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function ColorsPage() {
   return (
-    <div style={{ padding: 32, background: 'var(--background)', minHeight: '100vh', color: 'var(--foreground)', fontFamily: 'var(--font-family-base)' }}>
+    <div data-page-base="" style={{ padding: 32, background: 'var(--background)', minHeight: '100vh', color: 'var(--foreground)', fontFamily: 'var(--font-family-base)' }}>
       <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 8 }}>Color Tokens</h1>
       <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 40 }}>
-        JAM 2.0 컬러 시스템(라이트 전용). 컴포넌트에서는 <code style={{ color: 'var(--link)' }}>--base-*</code>를 직접 참조하지 않고
+        JAM 2.0 컬러 시스템. 서비스 기본 바탕은 블랙 계열(#262626)이고, 디스플레이 다크 모드가 아니라 기본 토큰이다. 컴포넌트에서는 <code style={{ color: 'var(--link)' }}>--base-*</code>를 직접 참조하지 않고
         역할 토큰(<code style={{ color: 'var(--link)' }}>--background</code>, <code style={{ color: 'var(--link)' }}>--foreground</code>,
         <code style={{ color: 'var(--link)' }}>--accent</code> 등)만 사용한다.
         토큰은 세 층이다: 기본값(primitive.css) · 의미(semantic.css) · 컴포넌트(component.css). 색 직접 값은 기본값 층에만 있고 나머지는 참조한다.
@@ -113,7 +113,7 @@ function ColorsPage() {
       </p>
 
       <Section title="Semantic — Background">
-        <Swatch token="--background" desc="서비스 열 바탕(흰색)" />
+        <Swatch token="--background" desc="서비스 열 바탕(#262626, 블랙 계열 기본 바탕). 바탕 위 글자는 -on-page 값, 면 위 글자는 -on-surface 값" />
         <Swatch token="--background-secondary" desc="한 단계 어두운 배경 — tint Card 등" />
         <Swatch token="--background-inverse" desc="반전 배경 (검정 계열)" />
         <Swatch token="--surface" desc="시트·모달 등 흰 면(그림자 없음)" />
@@ -124,10 +124,16 @@ function ColorsPage() {
       </Section>
 
       <Section title="Semantic — Text">
-        <Swatch token="--foreground" desc="기본 텍스트" />
+        <Swatch token="--foreground" desc="기본 텍스트 — 바탕 위에서는 흰색 계열, 흰·회색 면 위에서는 검정(열 래퍼 data-page-base가 가른다)" />
         <Swatch token="--muted" desc="보조 텍스트" />
         <Swatch token="--link" desc="링크·포커스 링. 본문 글자와 같은 검정이라 색만으로 링크를 구분하지 않는다" />
         <Swatch token="--snow" desc="반전 면 위 텍스트" />
+        <Swatch token="--foreground-on-page" desc="서비스 바탕(#262626) 위 글자·로고·아이콘 — 흰색 계열. TopNav의 로고·제목·뒤로가기가 쓴다" />
+        <Swatch token="--muted-on-page" desc="서비스 바탕 위 보조 글자" />
+        <Swatch token="--border-on-page" desc="서비스 바탕 위 선·서클 면(상단 바 동기화·알림 서클)" />
+        <Swatch token="--foreground-on-surface" desc="흰 카드·회색 카드·탭바 등 연한 면 위 글자 — 검정 계열" />
+        <Swatch token="--muted-on-surface" desc="연한 면 위 보조 글자" />
+        <Swatch token="--border-on-surface" desc="연한 면 안의 선" />
         <Swatch token="--accent-foreground" desc="accent 면 위 텍스트" />
       </Section>
 

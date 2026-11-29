@@ -4,7 +4,7 @@ import type { ReactNode, CSSProperties, HTMLAttributes } from 'react';
 export interface LabelChipProps extends HTMLAttributes<HTMLSpanElement> {
   /**
    * 색조. `default`(기본)는 `--background-secondary` 채움 + `--foreground` 글자로 기본 `Card`(흰 면) 위에서 쓴다.
-   * `inverse`는 `--background-inverse`(어두운 알약) 채움 + `--snow` 글자로 크림 바탕 위(기사 화면)에서 쓴다.
+   * `inverse`는 `--background-inverse`(어두운 알약) 채움 + `--snow` 글자로 서비스 바탕 위(기사 화면)에서 쓴다. 바탕이 #262626이라 알약(#171717)과의 대비가 낮다 — 기사 화면에서 보며 정한다(티켓 20261129_1406 잔여 이슈).
    */
   tone?: 'default' | 'inverse';
   /**
@@ -37,7 +37,7 @@ const TONES = {
  *
  * 변형은 `tone` 하나뿐이다(티켓 20261001_1737, 1248). `default`(기본)는 `--background-secondary` 채움 + `--foreground` 글자로
  * 기본 `Card`(흰 면) 위와 사진 위 어두운 막 위에서 쓰고(티켓 20261015_2133: 면을 `--background`에서 올려 흰 카드 위 윤곽을 살렸다),
- * `inverse`는 `--background-inverse`(어두운 알약) 채움 + `--snow` 글자로 크림 바탕 위(기사 화면)에서 쓴다.
+ * `inverse`는 `--background-inverse`(어두운 알약) 채움 + `--snow` 글자로 서비스 바탕 위(기사 화면)에서 쓴다. 바탕이 #262626이라 알약(#171717)과의 대비가 낮다 — 기사 화면에서 보며 정한다(티켓 20261129_1406 잔여 이슈).
  * 두 색조는 배경·글자색만 다르고 나머지(12px bold 대문자·padding 6px 10px·
  * `--radius-full`·lineHeight 1)는 같다. `size` 변형은 없다.
  * `self-start` 같은 배치는 부모가 flex-col이냐 row 안이냐에 따라 달라지는 호출부 몫이라

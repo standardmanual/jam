@@ -2,13 +2,14 @@
 @import "tokens/primitive.css";
 @import "tokens/semantic.css";
 @import "tokens/component.css";
+@import "tokens/page-base.css";
 
 html { background: var(--background); color-scheme: light; }
 /* text-wrap·word-break는 상속되어 span·li·td·button 등 모든 요소에 적용된다 */
 body {
   margin: 0;
   background: var(--background);
-  color: var(--foreground);
+  color: var(--foreground-on-page); /* 바탕(#262626) 위 글자 — 서비스 열 래퍼는 data-page-base가 같은 값을 건다 */
   font-family: var(--font-family-base);
   font-weight: 400;
   -webkit-tap-highlight-color: transparent;

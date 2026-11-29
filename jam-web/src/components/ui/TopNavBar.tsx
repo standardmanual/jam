@@ -26,7 +26,7 @@ export interface TopNavProps {
  *   - h1 font-size: --text-base (16px) → --text-2xl (24px) — semantic/visual alignment
  *   - CDN icon replaced with inline SVG chevron-left
  *   - Uses IconButton-compatible inline SVG approach (no import needed here)
- *   - elevation: 보더/드롭섀도 없음(20260816_012). 면은 불투명 --background라 크림 바탕 페이지와 같은 면이고
+ *   - elevation: 보더/드롭섀도 없음(20260816_012). 면은 불투명 --background라 서비스 바탕(#262626)과 같은 면이고
  *     구분선도 없다 — 헤더와 본문이 하나로 이어진다(티켓 20261015_2133에서 옛 「배경톤 차이로 구분」 설명을 바로잡음)
  *
  * 20260820_009: 서비스 실연결 — 서비스 `TopNav.tsx`를 캐노니컬 스펙으로 값 정렬(padding
@@ -96,7 +96,7 @@ export function TopNavBar({
                     style={{
                       width: 44, height: 44,
                       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: 'var(--foreground)', flexShrink: 0,
+                      color: 'var(--foreground-on-page)', flexShrink: 0,
                       // 제목이 chevron 바로 옆에 붙도록 오른쪽 여백을 당긴다(띄어쓰기 한 칸 정도). 터치 영역 44×44는 그대로 두려고
                       // 버튼을 제목 위 층에 올린다(티켓 20261104_2131)
                       marginRight: -17, position: 'relative', zIndex: 1,
@@ -116,7 +116,7 @@ export function TopNavBar({
                     style={{
                       width: 44, height: 44,
                       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: 'var(--foreground)', flexShrink: 0,
+                      color: 'var(--foreground-on-page)', flexShrink: 0,
                       // 제목이 chevron 바로 옆에 붙도록 오른쪽 여백을 당긴다(띄어쓰기 한 칸 정도). 터치 영역 44×44는 그대로 두려고
                       // 버튼을 제목 위 층에 올린다(티켓 20261104_2131)
                       marginRight: -17, position: 'relative', zIndex: 1,
@@ -136,7 +136,7 @@ export function TopNavBar({
                 fontSize: 'var(--text-base)',
                 lineHeight: 'var(--text-base--line-height)',
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                color: 'var(--foreground)',
+                color: 'var(--foreground-on-page)',
                 // 한글 글자 모양은 줄 상자 안에서 아래로 치우쳐 chevron보다 1px 낮게 보인다. 모양 중심을 chevron 중심에 맞춘다
                 // (실측: 글자 중심 29.0px, chevron 중심 28px, 티켓 20261104_2143)
                 position: 'relative', top: -1,

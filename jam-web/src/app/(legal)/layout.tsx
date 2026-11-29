@@ -13,7 +13,7 @@ import { PAGE_GRADIENT_BACKGROUND } from '@/lib/pageBackground'
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
-      data-page-dark=""
+      data-page-base=""
       className="min-h-dvh w-full max-w-[var(--app-max-width)] mx-auto text-foreground pb-[var(--spacing-safe-bottom)]"
       style={PAGE_GRADIENT_BACKGROUND}
     >

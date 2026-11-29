@@ -373,8 +373,8 @@ export default function BottomSheet({
         aria-modal="true"
         aria-labelledby={hasHeader ? titleId : undefined}
         tabIndex={-1}
-        // 서비스 열 바탕색 패널은 어두운 열과 같은 글자·선 색을 쓴다(globals.css `data-page-dark`, 티켓 20261129_1238). 카드 패널은 이전 그대로다.
-        data-page-dark={panelTone === 'background' ? '' : undefined}
+        // 서비스 열 바탕색 패널은 어두운 열과 같은 글자·선 색을 쓴다(globals.css `data-page-base`, 티켓 20261129_1238). 카드 패널은 이전 그대로다.
+        data-page-base={panelTone === 'background' ? '' : undefined}
         className={[
           'relative rounded-t-2xl flex flex-col',
           panelTone === 'background' ? 'bg-background text-foreground' : 'bg-[var(--card-bg)] text-foreground',

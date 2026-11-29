@@ -17,7 +17,7 @@ code:
 정본 컴포넌트 목록은 [README](README.md)에 있다.
 
 <!-- BEGIN generated: gen-token-catalog -->
-토큰 448개 · 기본값 (primitive) 134개 · 의미 (semantic) 56개 · 컴포넌트 (component) 120개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 29개
+토큰 448개 · 기본값 (primitive) 134개 · 의미 (semantic) 56개 · 컴포넌트 (component) 120개 · 어드민 (admin) 138개 · 쓰는 곳 0인 토큰 22개
 
 **층 규칙**: 색·px·ms 같은 직접 값은 기본값 층에만 둔다. 의미 층과 컴포넌트 층은 기본값을 참조한다.
 화면 코드는 의미·컴포넌트 토큰과 서비스 눈금 클래스만 쓴다. 기본값을 직접 쓸 수 있는 곳은 토큰 파일·정본 폴더 등 일부뿐이다.
@@ -43,7 +43,7 @@ code:
 | `--base-neutral-400` | `#a3a3a3` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-500` | `#737373` | 〃 | — | 0 | 0 | 0 | 0 | 3 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-600` | `#525252` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
-| `--base-neutral-700` | `#404040` | 〃 | — | 0 | 0 | 0 | 0 | 1 | — |
+| `--base-neutral-700` | `#404040` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-800` | `#262626` | 〃 | — | 1 | 0 | 0 | 1 | 1 | — |
 | `--base-neutral-900` | `#171717` | 〃 | — | 0 | 0 | 0 | 0 | 10 | 다른 토큰의 재료로 쓰임 |
 | `--base-neutral-950` | `#0a0a0a` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
@@ -53,13 +53,13 @@ code:
 | `--base-rarity-amber` | `#f5a300` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-rarity-pink` | `#ff2d87` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
 | `--base-capsule-orange` | `#f94c31` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
-| `--jam-red` | `#FF1D1D` | 〃 | `*-jam-red` | 6 | 1 | 1 | 7 | 2 | — |
-| `--jam-yellow` | `#F9FD69` | 〃 | `*-jam-yellow` | 4 | 0 | 1 | 2 | 1 | — |
-| `--jam-green` | `#59C02B` | 〃 | `*-jam-green` | 3 | 0 | 1 | 3 | 2 | — |
-| `--jam-purple` | `#BA8AF7` | 〃 | `*-jam-purple` | 2 | 0 | 1 | 2 | 1 | — |
-| `--jam-blue` | `#0695EC` | 〃 | `*-jam-blue` | 2 | 0 | 1 | 2 | 1 | — |
+| `--jam-red` | `#FF1D1D` | 〃 | `*-jam-red` | 6 | 2 | 1 | 8 | 2 | — |
+| `--jam-yellow` | `#F9FD69` | 〃 | `*-jam-yellow` | 4 | 1 | 1 | 3 | 1 | — |
+| `--jam-green` | `#59C02B` | 〃 | `*-jam-green` | 3 | 1 | 1 | 4 | 2 | — |
+| `--jam-purple` | `#BA8AF7` | 〃 | `*-jam-purple` | 2 | 1 | 1 | 3 | 1 | — |
+| `--jam-blue` | `#0695EC` | 〃 | `*-jam-blue` | 2 | 1 | 1 | 3 | 1 | — |
 | `--jam-coral` | `#D3474D` | 〃 | — | 0 | 0 | 0 | 0 | 1 | 다른 토큰의 재료로 쓰임 |
-| `--jam-pink` | `#F372C1` | 〃 | `*-jam-pink` | 2 | 0 | 1 | 2 | 1 | — |
+| `--jam-pink` | `#F372C1` | 〃 | `*-jam-pink` | 2 | 1 | 1 | 3 | 1 | — |
 | `--jam-sky` | `#51CDF5` | 〃 | `*-jam-sky` | 2 | 0 | 1 | 2 | 1 | — |
 | `--jam-green-deep` | `#3D851E` | 〃 | `*-jam-green-deep` | 0 | 0 | 1 | 1 | 1 | — |
 | `--jam-chip-white` | `#FFFFFF` | 〃 | `*-jam-chip-white` | 0 | 0 | 1 | 1 | 1 | — |
@@ -173,28 +173,28 @@ code:
 | 이름 | 정의 값 | 최종 값 | 클래스 | var() | 클래스 사용 | 문자열 | 쓰는 파일 | 토큰 안 참조 | 비고 |
 |---|---|---|---|---|---|---|---|---|---|
 | `--background` | `var(--base-neutral-800)` | `#262626` | `*-background` | 12 | 75 | 0 | 51 | 1 | — |
-| `--background-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-background-secondary` | 13 | 12 | 0 | 17 | 5 | — |
+| `--background-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-background-secondary` | 17 | 13 | 0 | 18 | 1 | — |
 | `--page-bg` | `var(--base-neutral-200)` | `#e5e5e5` | `*-page-bg` | 2 | 0 | 0 | 1 | 3 | — |
-| `--card-bg` | `var(--base-white)` | `#ffffff` | `*-card-bg` | 9 | 10 | 0 | 18 | 6 | — |
-| `--btn-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-btn-secondary` | 1 | 4 | 0 | 3 | 5 | — |
+| `--card-bg` | `var(--base-white)` | `#ffffff` | `*-card-bg` | 13 | 11 | 0 | 19 | 2 | — |
+| `--btn-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-btn-secondary` | 5 | 5 | 0 | 4 | 1 | — |
 | `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 16 | 0 | 22 | 3 | — |
-| `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 16 | 14 | 0 | 20 | 6 | — |
+| `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 20 | 15 | 0 | 21 | 2 | — |
 | `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 6 | 0 | 0 | 3 | 2 | — |
-| `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 80 | 597 | 2 | 221 | 8 | — |
+| `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 76 | 596 | 2 | 220 | 6 | — |
 | `--muted` | `var(--base-neutral-500)` | `#737373` | `*-muted` | 39 | 245 | 1 | 142 | 2 | — |
-| `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | — | 0 | 0 | 0 | 0 | 2 | — |
-| `--muted-on-page` | `var(--muted-on-inverse)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | — | 0 | 0 | 0 | 0 | 1 | — |
-| `--border-on-page` | `var(--base-neutral-700)` | `#404040` | — | 0 | 0 | 0 | 0 | 2 | — |
-| `--foreground-on-surface` | `var(--base-neutral-900)` | `#171717` | — | 0 | 0 | 0 | 0 | 2 | — |
-| `--muted-on-surface` | `var(--base-neutral-500)` | `#737373` | — | 0 | 0 | 0 | 0 | 1 | — |
-| `--border-on-surface` | `var(--base-neutral-200)` | `#e5e5e5` | — | 0 | 0 | 0 | 0 | 2 | — |
+| `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | `*-foreground-on-page` | 6 | 3 | 0 | 4 | 1 | — |
+| `--muted-on-page` | `var(--muted-on-inverse)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-page` | 1 | 0 | 0 | 1 | 1 | — |
+| `--border-on-page` | `var(--base-neutral-700)` | `#404040` | `*-border-on-page` | 2 | 0 | 0 | 1 | 1 | — |
+| `--foreground-on-surface` | `var(--base-neutral-900)` | `#171717` | `*-foreground-on-surface` | 2 | 0 | 0 | 1 | 1 | — |
+| `--muted-on-surface` | `var(--base-neutral-500)` | `#737373` | `*-muted-on-surface` | 1 | 0 | 0 | 1 | 1 | — |
+| `--border-on-surface` | `var(--base-neutral-200)` | `#e5e5e5` | `*-border-on-surface` | 2 | 0 | 0 | 1 | 1 | — |
 | `--link` | `var(--base-neutral-900)` | `#171717` | `*-link` | 5 | 11 | 2 | 16 | 1 | — |
-| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 38 | 33 | 0 | 42 | 12 | — |
+| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 42 | 34 | 0 | 43 | 8 | — |
 | `--muted-on-inverse` | `color-mix(in srgb, var(--snow) 70%, transparent)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-inverse` | 5 | 9 | 0 | 7 | 3 | — |
 | `--overlay-foreground` | `var(--base-white)` | `#ffffff` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--accent` | `var(--base-neutral-900)` | `#171717` | `*-accent` | 14 | 16 | 0 | 21 | 1 | — |
 | `--accent-foreground` | `var(--snow)` | `#fcfcfc` | `*-accent-foreground` | 13 | 4 | 0 | 12 | 1 | — |
-| `--accent-soft` | `var(--base-neutral-100)` | `#f5f5f5` | `*-accent-soft` | 1 | 0 | 0 | 1 | 5 | — |
+| `--accent-soft` | `var(--base-neutral-100)` | `#f5f5f5` | `*-accent-soft` | 5 | 1 | 0 | 2 | 1 | — |
 | `--border` | `var(--base-neutral-200)` | `#e5e5e5` | `*-border` | 11 | 346 | 1 | 138 | 1 | — |
 | `--field-border` | `var(--base-neutral-400)` | `#a3a3a3` | `*-field-border` | 2 | 0 | 0 | 2 | 1 | — |
 | `--separator` | `var(--base-neutral-200)` | `#e5e5e5` | `*-separator` | 2 | 0 | 0 | 2 | 1 | — |
@@ -203,8 +203,8 @@ code:
 | `--warning` | `var(--base-neutral-600)` | `#525252` | `*-warning` | 1 | 1 | 0 | 2 | 1 | — |
 | `--danger` | `var(--base-neutral-900)` | `#171717` | `*-danger` | 3 | 1 | 0 | 3 | 1 | — |
 | `--danger-text` | `var(--base-danger-red)` | `#d61f1f` | `*-danger-text` | 0 | 1 | 0 | 1 | 1 | — |
-| `--default` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default` | 1 | 0 | 0 | 1 | 6 | — |
-| `--default-soft` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default-soft` | 4 | 0 | 0 | 4 | 5 | — |
+| `--default` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default` | 5 | 1 | 0 | 2 | 2 | — |
+| `--default-soft` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default-soft` | 8 | 1 | 0 | 5 | 1 | — |
 | `--opacity-disabled` | `0.4` | 〃 | — | 2 | 0 | 0 | 2 | 0 | — |
 | `--point-text` | `var(--base-point-orange)` | `#ff4400` | `*-point-text` | 1 | 2 | 0 | 2 | 1 | — |
 | `--field-radius` | `100px` | 〃 | — | 3 | 0 | 0 | 2 | 0 | — |
@@ -465,29 +465,29 @@ code:
 | `--blur` | `8px` | 〃 | `blur · backdrop-blur` | 0 | 51 | 0 | 11 | 0 | — |
 | `--shadow` | `0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)` | 〃 | `shadow` | 0 | 2 | 0 | 1 | 0 | — |
 | `--radius` | `0.25rem` | 〃 | `rounded` | 0 | 79 | 0 | 45 | 6 | reference 정의(클래스 값만)와 별개로 globals.css에 변수 정의가 있음 |
-| `--background` | `oklch(1 0 0)` | 〃 | `*-background` | 12 | 75 | 0 | 51 | 1 | — |
-| `--foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-foreground` | 80 | 597 | 2 | 221 | 8 | — |
-| `--card` | `oklch(1 0 0)` | 〃 | `*-card` | 0 | 1 | 0 | 1 | 1 | — |
-| `--popover` | `oklch(1 0 0)` | 〃 | `*-popover` | 0 | 1 | 0 | 1 | 1 | — |
-| `--popover-foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-popover-foreground` | 0 | 1 | 0 | 1 | 1 | — |
-| `--primary` | `oklch(0.216 0.006 56.043)` | 〃 | `*-primary` | 0 | 168 | 0 | 57 | 1 | — |
-| `--primary-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-primary-foreground` | 0 | 8 | 0 | 6 | 1 | — |
-| `--secondary` | `oklch(0.97 0.001 106.424)` | 〃 | `*-secondary` | 0 | 3 | 0 | 3 | 1 | — |
-| `--secondary-foreground` | `oklch(0.216 0.006 56.043)` | 〃 | `*-secondary-foreground` | 0 | 2 | 0 | 2 | 1 | — |
-| `--muted` | `oklch(0.97 0.001 106.424)` | 〃 | `*-muted` | 39 | 245 | 1 | 142 | 2 | — |
-| `--muted-foreground` | `oklch(0.553 0.013 58.071)` | 〃 | `*-muted-foreground` | 0 | 1013 | 0 | 251 | 1 | — |
-| `--accent` | `oklch(0.216 0.006 56.043)` | 〃 | `*-accent` | 14 | 16 | 0 | 21 | 1 | — |
-| `--accent-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-accent-foreground` | 13 | 4 | 0 | 12 | 1 | — |
-| `--destructive` | `oklch(0.577 0.245 27.325)` | 〃 | `*-destructive` | 0 | 116 | 0 | 35 | 1 | — |
-| `--border` | `oklch(0.923 0.003 48.717)` | 〃 | `*-border` | 11 | 346 | 1 | 138 | 1 | — |
-| `--input` | `oklch(0.923 0.003 48.717)` | 〃 | `*-input` | 0 | 8 | 0 | 6 | 1 | — |
-| `--ring` | `oklch(0.709 0.01 56.259)` | 〃 | `*-ring` | 0 | 41 | 0 | 25 | 1 | — |
-| `--sidebar` | `oklch(0.985 0.001 106.423)` | 〃 | `*-sidebar` | 0 | 5 | 0 | 1 | 1 | — |
-| `--sidebar-foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-sidebar-foreground` | 0 | 12 | 0 | 2 | 1 | — |
-| `--sidebar-accent` | `oklch(0.97 0.001 106.424)` | 〃 | `*-sidebar-accent` | 1 | 13 | 0 | 2 | 1 | — |
-| `--sidebar-accent-foreground` | `oklch(0.216 0.006 56.043)` | 〃 | `*-sidebar-accent-foreground` | 0 | 16 | 0 | 1 | 1 | — |
-| `--sidebar-border` | `oklch(0.923 0.003 48.717)` | 〃 | `*-sidebar-border` | 1 | 4 | 0 | 1 | 1 | — |
-| `--sidebar-ring` | `oklch(0.709 0.01 56.259)` | 〃 | `*-sidebar-ring` | 0 | 7 | 0 | 2 | 1 | — |
+| `--background` | `oklch(1 0 0)` | 〃 | `*-background` | 12 | 75 | 0 | 51 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-foreground` | 76 | 596 | 2 | 220 | 6 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--card` | `oklch(1 0 0)` | 〃 | `*-card` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--popover` | `oklch(1 0 0)` | 〃 | `*-popover` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--popover-foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-popover-foreground` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--primary` | `oklch(0.216 0.006 56.043)` | 〃 | `*-primary` | 0 | 168 | 0 | 57 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--primary-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-primary-foreground` | 0 | 8 | 0 | 6 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--secondary` | `oklch(0.97 0.001 106.424)` | 〃 | `*-secondary` | 0 | 3 | 0 | 3 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--secondary-foreground` | `oklch(0.216 0.006 56.043)` | 〃 | `*-secondary-foreground` | 0 | 2 | 0 | 2 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--muted` | `oklch(0.97 0.001 106.424)` | 〃 | `*-muted` | 39 | 245 | 1 | 142 | 2 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--muted-foreground` | `oklch(0.553 0.013 58.071)` | 〃 | `*-muted-foreground` | 0 | 1013 | 0 | 251 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--accent` | `oklch(0.216 0.006 56.043)` | 〃 | `*-accent` | 14 | 16 | 0 | 21 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--accent-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-accent-foreground` | 13 | 4 | 0 | 12 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--destructive` | `oklch(0.577 0.245 27.325)` | 〃 | `*-destructive` | 0 | 116 | 0 | 35 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--border` | `oklch(0.923 0.003 48.717)` | 〃 | `*-border` | 11 | 346 | 1 | 138 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--input` | `oklch(0.923 0.003 48.717)` | 〃 | `*-input` | 0 | 8 | 0 | 6 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--ring` | `oklch(0.709 0.01 56.259)` | 〃 | `*-ring` | 0 | 41 | 0 | 25 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--sidebar` | `oklch(0.985 0.001 106.423)` | 〃 | `*-sidebar` | 0 | 5 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--sidebar-foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-sidebar-foreground` | 0 | 12 | 0 | 2 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--sidebar-accent` | `oklch(0.97 0.001 106.424)` | 〃 | `*-sidebar-accent` | 1 | 13 | 0 | 2 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--sidebar-accent-foreground` | `oklch(0.216 0.006 56.043)` | 〃 | `*-sidebar-accent-foreground` | 0 | 16 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--sidebar-border` | `oklch(0.923 0.003 48.717)` | 〃 | `*-sidebar-border` | 1 | 4 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--sidebar-ring` | `oklch(0.709 0.01 56.259)` | 〃 | `*-sidebar-ring` | 0 | 7 | 0 | 2 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--radius-xs` | `4px` | 〃 | `rounded-xs` | 0 | 0 | 0 | 0 | 1 | — |
 | `--radius-sm` | `8px` | 〃 | `rounded-sm` | 0 | 18 | 0 | 12 | 1 | — |
 | `--radius-md` | `calc(var(--radius) * 0.8)` | `calc(0.25rem * 0.8)` | `rounded-md` | 0 | 92 | 0 | 57 | 1 | — |
@@ -544,7 +544,6 @@ code:
 |---|---|---|
 | `--base-neutral-50` | 기본값 (primitive) | 0 |
 | `--base-neutral-300` | 기본값 (primitive) | 0 |
-| `--base-neutral-700` | 기본값 (primitive) | 1 |
 | `--radius-xs` | 기본값 (primitive) | 1 |
 | `--radius-4xl` | 기본값 (primitive) | 1 |
 | `--spacing-20` | 기본값 (primitive) | 0 |
@@ -563,12 +562,6 @@ code:
 | `--font-weight-light` | 기본값 (primitive) | 0 |
 | `--leading-normal` | 기본값 (primitive) | 0 |
 | `--drop-shadow-xs` | 기본값 (primitive) | 0 |
-| `--foreground-on-page` | 의미 (semantic) | 2 |
-| `--muted-on-page` | 의미 (semantic) | 1 |
-| `--border-on-page` | 의미 (semantic) | 2 |
-| `--foreground-on-surface` | 의미 (semantic) | 2 |
-| `--muted-on-surface` | 의미 (semantic) | 1 |
-| `--border-on-surface` | 의미 (semantic) | 2 |
 | `--radius-xs` | 어드민 (admin) | 1 |
 | `--radius-4xl` | 어드민 (admin) | 1 |
 <!-- END generated: gen-token-catalog -->

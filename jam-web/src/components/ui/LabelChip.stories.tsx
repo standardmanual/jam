@@ -6,9 +6,9 @@ import { LabelChip } from './LabelChip';
 import { Card } from './Card';
 
 /**
- * 기본 색조(`default`) Story는 **기본 Card(흰 면) 위**에서 보여준다. 크림 캔버스에 칩만 두면 칩 면(`--background-secondary`)과의
+ * 기본 색조(`default`) Story는 **기본 Card(흰 면) 위**에서 보여준다. 캔버스(서비스 바탕)에 칩만 두면 칩 면(`--background-secondary`)과의
  * 대비가 약해 실제 모습이 아니다 — 실제 호출부(현황 줄·온보딩 퀘스트 카드)가 모두 흰 카드 안이다.
- * 반전 색조(`tone="inverse"`) Story는 반대로 **크림 바탕 위**에서 보여준다(기사 화면 칩, 어두운 알약).
+ * 반전 색조(`tone="inverse"`) Story는 반대로 **서비스 바탕 위**에서 보여준다(기사 화면 칩, 어두운 알약).
  */
 const meta: Meta<typeof LabelChip> = {
   title: 'UI/Cards/LabelChip',
@@ -59,9 +59,9 @@ export const SelfStart: Story = {
   ),
 };
 
-/** 기사 화면(`ArticleView`)의 라벨 칩 — 크림 바탕 위 어두운 칩. 모양(높이·여백·글자 크기)은 기본 색조와 같다. */
+/** 기사 화면(`ArticleView`)의 라벨 칩 — 서비스 바탕(#262626) 위 어두운 칩. 모양(높이·여백·글자 크기)은 기본 색조와 같다. */
 export const ToneInverse: Story = {
-  name: '반전 색조 — 크림 바탕 위',
+  name: '반전 색조 — 서비스 바탕 위',
   render: () => (
     <div style={{ width: CARD_WIDTH }}>
       <span data-testid="tone-inverse">

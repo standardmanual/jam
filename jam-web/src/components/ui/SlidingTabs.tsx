@@ -34,7 +34,7 @@ export interface SlidingTabsProps<K extends string = string> {
   onChange: (key: K) => void
   /**
    * 팔레트(JAM 2.0 라이트, 티켓 20261015_2133). 비활성 라벨은 두 팔레트 모두 `--muted`, hover는 `--foreground`다.
-   * - `onSurface`(기본): 크림 바탕 위 — 트랙은 `--default`, 활성 pill은 `--background-inverse`, 활성 라벨은 `--snow`
+   * - `onSurface`(기본): 서비스 바탕(#262626) 위 — 트랙은 `--default`, 활성 pill은 `--background-inverse`, 활성 라벨은 `--snow`
    * - `onCard`: 흰 카드 위 — 트랙은 `--background-secondary`, 활성 pill은 `--accent`, 활성 라벨은 `--accent-foreground`
    */
   variant?: 'onSurface' | 'onCard'

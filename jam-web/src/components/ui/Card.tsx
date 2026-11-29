@@ -20,7 +20,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClick
  * tone: 'default' | 'tint' | 'inverse'
  *
  * 면 레시피(JAM 2.0 라이트, 티켓 20261015_2133):
- *   - default: --card-bg(#ffffff) 면, 테두리 없음. #f5f5f5 바탕(--background) 위에서 면 대비로만 구분한다. 그림자는 쓰지 않는다(티켓 20261108_1940).
+ *   - default: --card-bg(#ffffff) 면, 테두리 없음. #262626 바탕(--background, 블랙 계열 기본 바탕·티켓 20261129_1238) 위에서 면 대비로만 구분한다. 그림자는 쓰지 않는다(티켓 20261108_1940).
  *   - tint:    --background-secondary(테두리 없음). 카드 안 구획용이다. 흰 카드 안에 흰 카드를 겹치지 않고 안쪽 구획은 이 tint를 쓴다.
  *   - inverse: --background-inverse(어두운 반전 면) + --snow 글자(+ 글자 토큰 --foreground·--muted·--link을 반전 값으로 지정), 테두리 없음. 서비스 화면에서는
  *              선택 표시 같은 신호 용도뿐이다. default와 같이 테두리가 없어 박스 크기가 같다(티켓 20261108_1940).

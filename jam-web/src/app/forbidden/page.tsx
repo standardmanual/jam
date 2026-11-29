@@ -3,7 +3,7 @@ import { BanIcon } from '@/components/ui/icons'
 
 export default function AdminForbiddenPage() {
   return (
-    <div data-page-dark="" className="min-h-dvh bg-background text-foreground flex items-center justify-center">
+    <div data-page-base="" className="min-h-dvh bg-background text-foreground flex items-center justify-center">
       <div role="status" className="flex flex-col items-center gap-4 text-center px-6 max-w-sm">
         <div className="text-muted">
           <BanIcon width={48} height={48} />

@@ -1,0 +1,41 @@
+/*
+ * 서비스 기본 바탕 규칙 (티켓 20261129_1238, 이름·위치 정리 20261129_1406)
+ *
+ * 서비스의 기본 디자인 토큰은 블랙 계열이다: 열 바탕 `--background`가 #262626(`--base-neutral-800`)이다.
+ * 디스플레이 다크 모드가 아니다 — 라이트/다크 전환이 없고, 기본 토큰 자체를 바꾼 것이다.
+ *
+ * 그래서 바탕 위에 바로 놓이는 글자·선은 밝은 값(`--foreground-on-page` 등)이어야 하고, 흰 카드·회색 카드·탭바 같은 면 위 글자는 어두운 값
+ * (`--foreground-on-surface` 등)이어야 한다. 이 파일이 그 두 쪽을 한 곳에서 정한다:
+ *   - `[data-page-base]`(서비스 열 래퍼): `--foreground`·`--muted`·`--link`·`--border`·`--separator`를 -on-page 값으로 덮는다.
+ *   - 그 안의 연한 면(아래 `:is(...)` 목록): 같은 변수를 -on-surface 값으로 되돌린다. 새 면을 목록에 없는 방식으로 칠하면 `data-light-surface` 표식을 단다.
+ * 값은 semantic.css의 역할 토큰이 가진다. 되돌릴 때는 이 파일의 import(globals.css·styles.css)와 semantic.css의 `--background` 한 줄을 함께 되돌린다.
+ */
+@layer components {
+  [data-page-base] {
+    --foreground: var(--foreground-on-page);
+    --muted: var(--muted-on-page);
+    --link: var(--foreground-on-page);
+    --border: var(--border-on-page);
+    --separator: var(--border-on-page);
+    color: var(--foreground);
+  }
+  [data-page-base] :is(
+    .bg-card-bg, .bg-surface, .bg-background-secondary, .bg-btn-secondary, .bg-default, .bg-default-soft, .bg-accent-soft, .bg-snow, .bg-jam-red, .bg-jam-yellow, .bg-jam-green, .bg-jam-purple, .bg-jam-blue, .bg-jam-pink, .jam-tabbar, .t-tabs, [data-light-surface],
+    [style*="background:var(--card-bg"], [style*="background: var(--card-bg"], [style*="background-color:var(--card-bg"], [style*="background-color: var(--card-bg"],
+    [style*="background:var(--surface)"], [style*="background: var(--surface)"], [style*="background-color:var(--surface)"], [style*="background-color: var(--surface)"],
+    [style*="background:var(--background-secondary)"], [style*="background: var(--background-secondary)"], [style*="background-color:var(--background-secondary)"], [style*="background-color: var(--background-secondary)"],
+    [style*="background:var(--btn-secondary)"], [style*="background: var(--btn-secondary)"], [style*="background-color:var(--btn-secondary)"], [style*="background-color: var(--btn-secondary)"],
+    [style*="background:var(--default)"], [style*="background: var(--default)"], [style*="background-color:var(--default)"], [style*="background-color: var(--default)"],
+    [style*="background:var(--default-soft)"], [style*="background: var(--default-soft)"], [style*="background-color:var(--default-soft)"], [style*="background-color: var(--default-soft)"],
+    [style*="background:var(--accent-soft)"], [style*="background: var(--accent-soft)"], [style*="background-color:var(--accent-soft)"], [style*="background-color: var(--accent-soft)"],
+    [style*="background:var(--snow)"], [style*="background: var(--snow)"], [style*="background-color:var(--snow)"], [style*="background-color: var(--snow)"],
+    [style*="background:var(--jam-"], [style*="background: var(--jam-"], [style*="background-color:var(--jam-"], [style*="background-color: var(--jam-"]
+  ) {
+    --foreground: var(--foreground-on-surface);
+    --muted: var(--muted-on-surface);
+    --link: var(--foreground-on-surface);
+    --border: var(--border-on-surface);
+    --separator: var(--border-on-surface);
+    color: var(--foreground);
+  }
+}

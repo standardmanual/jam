@@ -94,7 +94,7 @@ function Inner() {
 
   return (
     <div
-      data-page-dark=""
+      data-page-base=""
       className="fixed inset-0 z-[var(--z-navigation-loader)] flex items-center justify-center bg-background/90"
       style={{
         opacity: phase === 'fading' ? 0 : 1,
