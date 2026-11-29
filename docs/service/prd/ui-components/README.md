@@ -44,7 +44,7 @@ code:
 | `Card.tsx` | Card | 흰 면의 둥근 카드 틀이다. 서비스 화면 대부분의 묶음 면이며 tint는 카드 안 구획, inverse는 선택·안내 신호에 쓴다. | UI/Cards/Card (4개) |
 | `Carousel.tsx` | Carousel | 가운데 카드가 선택되는 무한 순환 가로 캐러셀이다. 지도의 장소 카드 모달에서 쓴다. | UI/Navigation/Carousel (3개) |
 | `CategorySticker.tsx` | CategorySticker | 홈 피드 카드 모서리에 붙는 분류 스티커다. 정원 바탕에 분류 문구와 JAM 로고 글자를 얹는다. | UI/Cards/CategorySticker (3개) |
-| `ChapterGaugeCard.tsx` | ChapterGaugeCard, ChapterGaugeCardSkeleton, ChapterGaugeCardError | 트라이브 이름·챕터 번호와 모은 잼 게이지를 한 장에 담은 어두운 카드다. 챕터 진행을 보여 주는 프로필·홈에서 쓴다. | UI/Cards/ChapterGaugeCard (20개) |
+| `ChapterGaugeCard.tsx` | ChapterGaugeCard, ChapterGaugeCardSkeleton, ChapterGaugeCardError | 트라이브 이름·챕터 번호와 모은 JAM 게이지를 한 장에 담은 어두운 카드다. 챕터 진행을 보여 주는 프로필·홈에서 쓴다. | UI/Cards/ChapterGaugeCard (20개) |
 | `Checkbox.tsx` | Checkbox | 라벨이 붙은 체크박스다. 온보딩의 만 14세 이상 확인에서 쓴다. | UI/Forms/Checkbox (2개) |
 | `CollectionGridCard.tsx` | CollectionGridCard | 컬렉션 한 개를 수집 진행도와 함께 보여 주는 격자 카드다. 배지 목록의 컬렉션 탭에서 쓴다. | UI/Cards/CollectionGridCard (5개) |
 | `CountLabelButton.tsx` | CountLabelButton | 숫자 위·이름 아래로 쌓은 누르는 칸이다. 프로필의 팔로워·팔로잉·포인트 칸에서 쓴다. | UI/Buttons/CountLabelButton (3개) |
@@ -64,7 +64,7 @@ code:
 | `MixerSlot.tsx` | ActionCircle, MixerSlot | 믹스·등급 올리기에서 재료 배지를 담는 슬롯 카드다. 빈 칸·잠긴 칸·채운 칸 세 상태를 그린다. | UI/Patterns/MixerSlot (4개) |
 | `NotificationBell.tsx` | NotificationBell | 읽지 않은 알림이 있으면 빨간 점이 뜨는 종 버튼이다. 상단 바 오른쪽에서 쓴다. | UI/Navigation/NotificationBell (2개) |
 | `PointText.tsx` | PointText | 포인트 값과 «포인트» 단위를 주황색 한 덩어리로 보여 준다. 미션·레시피 보상, 포인트 내역, 문장 속 포인트에서 쓴다. | UI/Patterns/PointText (3개) |
-| `PopInNumber.tsx` | PopInNumber | 숫자가 바뀔 때 각 자리가 블러와 함께 아래에서 들어오는 숫자 전환이다. 프로필의 팔로워 수와 챕터 게이지 카드의 모은 잼에서 쓴다. | UI/Patterns/PopInNumber (2개) |
+| `PopInNumber.tsx` | PopInNumber | 숫자가 바뀔 때 각 자리가 블러와 함께 아래에서 들어오는 숫자 전환이다. 프로필의 팔로워 수와 챕터 게이지 카드의 모은 JAM에서 쓴다. | UI/Patterns/PopInNumber (2개) |
 | `ProgressBar.tsx` | ProgressBar | 진행률을 가로 막대로 보여 주는 바다. 미션 상세·오늘 상태 띠·랭킹 줄에서 쓴다. | UI/Feedback/ProgressBar (4개) |
 | `ProgressCountBar.tsx` | ProgressCountBar | 진행 막대와 오른쪽 «n/n» 수치를 한 줄로 보여 준다. 컬렉션 상세와 인벤토리에서 쓴다. | UI/Feedback/ProgressCountBar (2개) |
 | `RarityBadge.tsx` | RarityBadge | 배지 등급(Rare·Epic·Mystic 등)을 보여 주는 칩이다. 홈 피드·미션 목록·배지 상세·컬렉션·등급 올리기에서 쓴다. | UI/Cards/RarityBadge (7개) |
