@@ -174,6 +174,40 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* 어두운 서비스 열 (티켓 20261129_1238) — 서비스 열 바탕(--background)이 어두운 회색(#262626)이라 열 안에서 바탕 위에 바로 놓인 글자·선은 밝은 색이어야 한다.
+   열 래퍼(`data-page-dark`: (main)·(legal)·(onboarding) 레이아웃)가 글자·선 변수를 어두운 바탕용 값으로 덮고, 연한 면(흰 카드·회색 카드·시트·탭바)은
+   안쪽에서 원래 값으로 되돌려 면 위 글자는 이전과 같다. components 레이어라 `text-*` 같은 유틸리티가 항상 이긴다.
+   되돌릴 때는 이 블록과 semantic.css의 `--background` 한 줄을 함께 되돌리면 된다(커밋 한 번으로 되돌림). */
+@layer components {
+  [data-page-dark] {
+    --foreground: var(--foreground-on-page);
+    --muted: var(--muted-on-page);
+    --link: var(--foreground-on-page);
+    --border: var(--border-on-page);
+    --separator: var(--border-on-page);
+    color: var(--foreground);
+  }
+  [data-page-dark] :is(
+    .bg-card-bg, .bg-surface, .bg-background-secondary, .bg-btn-secondary, .bg-default, .bg-default-soft, .bg-accent-soft, .bg-snow, .bg-jam-red, .bg-jam-yellow, .bg-jam-green, .bg-jam-purple, .bg-jam-blue, .bg-jam-pink, .jam-tabbar, .t-tabs, [data-light-surface],
+    [style*="background:var(--card-bg"], [style*="background: var(--card-bg"], [style*="background-color:var(--card-bg"], [style*="background-color: var(--card-bg"],
+    [style*="background:var(--surface)"], [style*="background: var(--surface)"], [style*="background-color:var(--surface)"], [style*="background-color: var(--surface)"],
+    [style*="background:var(--background-secondary)"], [style*="background: var(--background-secondary)"], [style*="background-color:var(--background-secondary)"], [style*="background-color: var(--background-secondary)"],
+    [style*="background:var(--btn-secondary)"], [style*="background: var(--btn-secondary)"], [style*="background-color:var(--btn-secondary)"], [style*="background-color: var(--btn-secondary)"],
+    [style*="background:var(--default)"], [style*="background: var(--default)"], [style*="background-color:var(--default)"], [style*="background-color: var(--default)"],
+    [style*="background:var(--default-soft)"], [style*="background: var(--default-soft)"], [style*="background-color:var(--default-soft)"], [style*="background-color: var(--default-soft)"],
+    [style*="background:var(--accent-soft)"], [style*="background: var(--accent-soft)"], [style*="background-color:var(--accent-soft)"], [style*="background-color: var(--accent-soft)"],
+    [style*="background:var(--snow)"], [style*="background: var(--snow)"], [style*="background-color:var(--snow)"], [style*="background-color: var(--snow)"],
+    [style*="background:var(--jam-"], [style*="background: var(--jam-"], [style*="background-color:var(--jam-"], [style*="background-color: var(--jam-"]
+  ) {
+    --foreground: var(--foreground-on-surface);
+    --muted: var(--muted-on-surface);
+    --link: var(--foreground-on-surface);
+    --border: var(--border-on-surface);
+    --separator: var(--border-on-surface);
+    color: var(--foreground);
+  }
+}
+
 /* text-wrap·word-break는 상속되어 span·li·td·button 등 모든 요소에 적용된다 */
 body {
   background: var(--page-bg);

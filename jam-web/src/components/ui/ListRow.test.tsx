@@ -51,10 +51,10 @@ describe('ListRow 슬롯 배치', () => {
     expect(html).not.toContain('margin-top:var(--list-row-line-gap)')
   })
 
-  it('leadBadge는 lead 우하단의 검정 필(--foreground 면, --snow 글자)이다', () => {
+  it('leadBadge는 lead 우하단의 검정 필(--background-inverse 면, --snow 글자)이다', () => {
     const html = render(<ListRow lead="L" leadBadge="×3" title="제목" />)
 
-    expect(html).toMatch(/position:absolute;right:var\(--list-row-lead-badge-offset\);bottom:var\(--list-row-lead-badge-offset\)[^>]*background:var\(--foreground\);color:var\(--snow\)[^>]*>×3<\/span>/)
+    expect(html).toMatch(/position:absolute;right:var\(--list-row-lead-badge-offset\);bottom:var\(--list-row-lead-badge-offset\)[^>]*background:var\(--background-inverse\);color:var\(--snow\)[^>]*>×3<\/span>/)
   })
 
   it('lead 크기는 --list-row-lead-size 하나다(prop 없음)', () => {

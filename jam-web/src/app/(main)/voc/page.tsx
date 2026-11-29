@@ -50,7 +50,7 @@ const CATEGORY_CHIP_CLASS = `${CHIP_BASE_CLASS} bg-background-secondary text-for
 const STATUS_CHIP_CLASS: Record<string, string> = {
   문의중: `${CHIP_BASE_CLASS} bg-btn-secondary text-foreground`,
   확인중: `${CHIP_BASE_CLASS} bg-btn-secondary text-foreground`,
-  답변완료: `${CHIP_BASE_CLASS} bg-foreground text-snow`,
+  답변완료: `${CHIP_BASE_CLASS} bg-background-inverse text-snow`,
 }
 
 // "심각도 {severity}/5" 템플릿에서 숫자 부분만 볼드+포인트 컬러로 강조한다

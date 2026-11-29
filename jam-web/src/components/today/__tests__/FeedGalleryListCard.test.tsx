@@ -157,7 +157,7 @@ describe('목록형 — 항목 수와 화살표 칸', () => {
 
   it('화살표 칸은 검정 바탕 정사각 안의 → 아이콘(aria-hidden)이다', () => {
     const html = render(listView())
-    expect(html).toContain('bg-foreground')
+    expect(html).toContain('bg-background-inverse')
     expect(html).toContain('M5 12h14M13 6l6 6-6 6')
     expect(html).toContain(`width="${FEED_GALLERY.arrowIconSize}"`)
     expect(html).toContain('aria-hidden="true"')

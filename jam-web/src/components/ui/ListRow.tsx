@@ -191,7 +191,7 @@ function Lead({ lead, shape, badge, tone }: { lead: ReactNode; shape: 'tile' | '
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             minWidth: 'var(--list-row-lead-badge-size)', height: 'var(--list-row-lead-badge-size)', padding: '0 var(--list-row-lead-badge-padding-x)', whiteSpace: 'nowrap',
             borderRadius: 'var(--radius-full)',
-            background: 'var(--foreground)', color: 'var(--snow)', border: `1px solid ${t.face}`,
+            background: 'var(--background-inverse)', color: 'var(--snow)', border: `1px solid ${t.face}`,
             fontSize: 'var(--text-xs)', fontWeight: ROW_WEIGHT.strong, fontVariantNumeric: 'tabular-nums',
           }}
         >

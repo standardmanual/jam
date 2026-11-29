@@ -64,7 +64,7 @@ function MoreCell({ view, href }: { view: FeedCardView; href: string }) {
   const label = t(d.todayCard.feedListViewAll, { title: view.title.replace(/\s+/g, ' ').trim() })
   return (
     <Cell href={view.tracking ? href : undefined} label={view.tracking ? label : undefined}>
-      <span className={`${TILE_CLASS} bg-foreground text-snow`}>
+      <span className={`${TILE_CLASS} bg-background-inverse text-snow`}>
         <svg
           viewBox="0 0 24 24"
           width={FEED_GALLERY.arrowIconSize}
