@@ -246,4 +246,15 @@ describe('인벤토리 페이지 — 믹스·등급 UP 버튼 줄 (티켓 202611
     expect(html).toContain(`${d.combine.tierUp.title}</a>`)
     expect(html).not.toContain('믹스하기')
   })
+
+  it('버튼 줄이 맨 위, 슬롯 게이지가 그 아래다 (티켓 20261129_1855, 이전에는 게이지가 위)', async () => {
+    state.inventory = { id: 'inv-1', used_slots: 3, max_slots: 50, inventory_items: [inventoryItem('item-ok', OK_BADGE)] }
+    const html = await render()
+    const buttons = html.indexOf('href="/combine"')
+    const gauge = html.indexOf('3/50')
+    expect(buttons).toBeGreaterThan(-1)
+    expect(gauge).toBeGreaterThan(buttons)
+    // 게이지는 버튼 줄 아래 12px(mt-3) 래퍼 안에 있다
+    expect(html).toMatch(/<div class="mt-3"><div[^>]*>/)
+  })
 })
