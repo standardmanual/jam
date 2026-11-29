@@ -31,7 +31,7 @@ function main() {
     process.exit(1)
   }
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'))
-  const { tribe_dir, collection_id, collection_name, tribe_name, style_id, model, size, items } = spec
+  const { tribe_dir, collection_id, collection_name, style_id, model, size, items } = spec
 
   const briefRoot = path.join(tribe_dir, 'briefs')
   const collectionDir = path.join(briefRoot, `${collection_id} ${collection_name}`)

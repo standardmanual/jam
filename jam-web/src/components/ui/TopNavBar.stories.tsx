@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import React from 'react';
 import { TopNavBar } from './TopNavBar';
 
 const meta: Meta<typeof TopNavBar> = {

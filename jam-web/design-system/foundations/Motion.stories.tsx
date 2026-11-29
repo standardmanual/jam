@@ -10,7 +10,6 @@ function useTokenValue(name: string): string {
 function DurationRow({ token, desc, ease = '--ease-smooth-out' }: { token: string; desc: string; ease?: string }) {
   const [active, setActive] = useState(false);
   const duration = useTokenValue(token);
-  const easeValue = useTokenValue(ease);
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 0', borderBottom: '1px solid var(--border)' }}>

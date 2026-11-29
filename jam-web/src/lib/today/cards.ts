@@ -23,7 +23,7 @@ import type { BundleBadgeInput } from '@/lib/admin/recipe-grade-bundles'
 import { resourceOfTemplate } from './cardView'
 import type { MissionConditionValues } from './feedValueChips'
 import { sortHomeCards } from './cardSelection'
-import { COLLECTION_BURST_BADGE_LIMIT, pickCollectionItemBadges, type CollectionItemBadgeRow } from './collectionBurstBadges'
+import { pickCollectionItemBadges, type CollectionItemBadgeRow } from './collectionBurstBadges'
 import { kstDateString } from '@/lib/notifications/kst'
 /**
  * 순수 함수라 서버 전용 의존이 없는 `targetHref.ts`로 옮겼다(티켓 20260911_1454) — 이 파일

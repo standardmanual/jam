@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import React from 'react'
 import AvatarPickButton from './AvatarPickButton'
 import { d } from '@/lib/i18n'
 

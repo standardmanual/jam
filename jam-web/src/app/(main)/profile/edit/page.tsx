@@ -258,7 +258,7 @@ export default function ProfileEditPage() {
       {/* 간격은 세 층이 눈금(Tailwind 간격 토큰)으로 나뉜다(티켓 20261129_1853, 사용자 지시 2026-11-29):
           구획 사이 32(gap-8) > 같은 구획 안 입력 묶음 사이 16(gap-4) > 라벨·사진 아래 설명과 그 대상 사이 8(gap-2·mb-2).
           구획은 ① 프로필 사진 ② 아이디·이름 ③ Strava 동기화 ④ 취소·저장 순이고, 마지막 구획은 화면 아래로 밀지 않고 앞 구획 바로 뒤에 같은 32로 이어진다. */}
-      <div className="flex-1 flex flex-col px-4 pt-4 pb-6 gap-8">
+      <div className="flex-1 flex flex-col px-4 pt-4 pb-6 gap-8">{/* spacing-allow: 구획 사이 32px는 사용자 지시(티켓 20261129_1853), 32px 역할 토큰이 없어 눈금 클래스를 그대로 쓴다 */}
         {/* ① 프로필 사진 */}
         <div className="flex flex-col items-center gap-2">
           <AvatarPickButton

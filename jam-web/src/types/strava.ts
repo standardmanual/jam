@@ -80,7 +80,7 @@ export interface StravaSummaryActivity {
  * 단일 활동 상세 응답의 구간 분할(1km / 1mile 단위).
  * 목록(Summary) 응답에는 **오지 않는다** — 상세 조회에서만 채워진다.
  */
-interface StravaSplit {
+export interface StravaSplit {
   distance: number            // 미터
   elapsed_time: number        // 초
   elevation_difference: number | null  // 미터

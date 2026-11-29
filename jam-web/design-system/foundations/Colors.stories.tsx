@@ -11,7 +11,6 @@ function useTokenValue(name: string): string {
 function Swatch({
   token,
   desc,
-  onDark = true,
   bar = false,
 }: {
   token: string;

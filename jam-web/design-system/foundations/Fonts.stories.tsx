@@ -7,7 +7,6 @@ function useTokenValue(name: string): string {
 }
 
 function WeightRow({ weight, label }: { weight: number; label: string }) {
-  const fontFamily = useTokenValue('--font-family-base');
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
       <div style={{ width: 40, flexShrink: 0, fontSize: 11, color: 'var(--muted)', textAlign: 'right' }}>{weight}</div>

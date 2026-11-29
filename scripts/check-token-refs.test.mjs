@@ -19,6 +19,8 @@ assert.deepEqual(findUndefinedTokens('const css = `--local: 1px; margin: var(--l
 assert.deepEqual(findUndefinedTokens('color: var(--g)', tokens, ':root { --g: red; }'), [], 'globals.css에 정의된 이름은 넘어간다')
 assert.deepEqual(findUndefinedTokens('color: var(--background)', tokens), [], '토큰 파일에 정의된 이름은 넘어간다')
 assert.deepEqual(findUndefinedTokens('설명: var(--weight-*)', tokens), [], '와일드카드 설명 표기는 넘어간다')
+assert.deepEqual(findUndefinedTokens('[style*="background:var(--jam-"], [style*="background: var(--jam-"] { color: red; }', tokens), [], 'style 속성 선택자 문자열 속 var(--접두는 토큰 참조가 아니다')
+assert.deepEqual(findUndefinedTokens("[style*='background-color:var(--jam-'] { color: var(--nope); }", tokens), ['--nope'], '선택자를 걷어도 같은 규칙 안의 실제 미정의 참조는 잡는다')
 
 assert.deepEqual(findUndefinedTokens('max-height: var(--radix-select-content-available-height)', tokens), [], 'Radix가 실행 때 넣는 변수는 넘어간다')
 assert.deepEqual([...declaredNames("const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })")], ['--font-geist-sans'], 'next/font의 variable 설정은 선언으로 인정한다')

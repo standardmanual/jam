@@ -40,8 +40,11 @@ export function loadTokenNames(dir = TOKEN_DIR) {
 }
 
 /** 소스 한 파일에서 정의 안 된 var(--x) 이름 목록을 돌려준다. */
-export function findUndefinedTokens(src, tokenNames, globalsSrc = '') {
+export function findUndefinedTokens(rawSrc, tokenNames, globalsSrc = '') {
   const missing = new Set()
+  // CSS 속성 선택자의 문자열(`[style*="background:var(--jam-"]`)은 인라인 style 안의 글자를 찾는 패턴이지 토큰 참조가 아니다.
+  // `var(--jam-`처럼 이름이 끝나지 않은 접두 문자열이 미정의 토큰으로 읽히므로 선택자 통째로 걷고 본다(티켓 20261129_2120).
+  const src = rawSrc.replace(/\[\s*style\s*[*^$|~]?=\s*(?:"[^"\n]*"|'[^'\n]*')\s*[is]?\s*\]/g, '[]')
   // 컴포넌트가 자기 style로 주입하는 지역 변수(`'--eye-color': eyeColor`)와 템플릿 문자열 안 CSS 선언(`--x: value`)은 토큰이 아니다.
   // `var(--x)` 참조는 이름 뒤에 `,`나 `)`가 오지 `:`가 오지 않으므로 이 패턴에 걸리지 않는다.
   const localVars = new Set([...src.matchAll(/['"]?(--[\w-]+)['"]?\s*:/g)].map((m) => m[1]))

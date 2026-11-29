@@ -456,11 +456,6 @@ describe('MissionDetailClient 상태 칩 — 끝난 미션 (티켓 20261111_2152
 })
 
 describe('MissionDetailClient 나의 진행 상황 카드 면 (티켓 20261111_2201)', () => {
-  const card = (html: string) => {
-    const i = html.indexOf(d.missions.myProgressTitle)
-    return html.slice(html.lastIndexOf('<div', i), html.indexOf('</div>', i) + 200)
-  }
-
   it('수치형·달성형 카드 면이 흰색이다 — 카드 면에 레드를 깔지 않는다 (티켓 20261112_1629)', () => {
     for (const opts of [
       { participating: true, missionType: 'distance', progressValue: 3.2, conditionJson: { distance_km: 10 } },

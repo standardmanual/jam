@@ -20,7 +20,6 @@ import type { BadgeCondition, DayOfWeek } from '@/types/database'
 import { getConditionField } from './conditionRegistry'
 import { kmhToPaceSecPerKm } from '@/types/strava'
 import {
-  TIME_BANDS,
   timeBandOfHour,
   kstDateKeyOfStart,
   kstHourOfStart,
