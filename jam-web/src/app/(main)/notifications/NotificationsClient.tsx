@@ -138,7 +138,7 @@ function RowIcon({ view, inverse }: { view: NotificationView; inverse: boolean }
 }
 
 /**
- * 문구 — **payload 슬롯만 볼드**. 컬러 강조는 쓰지 않는다(PRD §5).
+ * 문구 — **payload 슬롯만 볼드**. 컬러 강조는 «포인트»·«JAM» 재화 조각(`pointify`)에만 쓴다(PRD §5, JAM은 티켓 20261129_2118).
  * 강조 지점을 소식마다 정의하지 않고 토크나이저 결과를 그대로 그린다.
  * 클릭 영역 안이라 `<p>` 없이 조각 모음으로 돌려준다. 글자색은 ListRow 톤이 정한다.
  * 줄바꿈(word-break: keep-all·overflow-wrap: break-word·min-width: 0)은 ListRow가 맡는다.
@@ -149,9 +149,9 @@ function NotificationBody({ view }: { view: NotificationView }) {
     <>
       {tokens.map((token, i) =>
         token.bold ? (
-          <ListRowEm key={i}>{pointify(token.text)}</ListRowEm>
+          <ListRowEm key={i}>{pointify(token.text, { includeJam: true })}</ListRowEm>
         ) : (
-          <Fragment key={i}>{pointify(token.text)}</Fragment>
+          <Fragment key={i}>{pointify(token.text, { includeJam: true })}</Fragment>
         )
       )}
     </>

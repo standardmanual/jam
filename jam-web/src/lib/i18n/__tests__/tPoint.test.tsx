@@ -71,6 +71,26 @@ describe('pointify', () => {
     expect(r.text).toBe('100 포인트를 쓰고 +20 포인트를 받았어요')
   })
 
+  it('«숫자 JAM» 조각도 칠하고 조사는 밖에 둔다 (티켓 20261129_2118)', () => {
+    const r = paint(pointify('60 포인트, 5 JAM을 획득했어요', { includeJam: true }))
+    expect(r.pieces).toEqual(['60 포인트', '5 JAM'])
+    expect(r.text).toBe('60 포인트, 5 JAM을 획득했어요')
+    expect(paint(pointify('1,240 JAM을 획득했어요', { includeJam: true })).pieces).toEqual(['1,240 JAM'])
+  })
+
+  it('includeJam을 생략하면 JAM은 칠하지 않는다', () => {
+    const r = paint(pointify('이번에 1,240 JAM을 받았어요'))
+    expect(r.pieces).toEqual([])
+    expect(pointify('이번에 1,240 JAM을 받았어요')).toBe('이번에 1,240 JAM을 받았어요')
+    expect(paint(pointify('60 포인트, 5 JAM을 획득했어요')).pieces).toEqual(['60 포인트'])
+  })
+
+  it('숫자 없는 «JAM»은 칠하지 않는다', () => {
+    const r = paint(pointify('JAM이 모자라요', { includeJam: true }))
+    expect(r.pieces).toEqual([])
+    expect(pointify('JAM이 모자라요', { includeJam: true })).toBe('JAM이 모자라요')
+  })
+
   it('조각이 없으면 같은 문자열을 돌려준다', () => {
     expect(pointify('포인트로 열 수 있어요')).toBe('포인트로 열 수 있어요')
     expect(pointify('배지 3개를 받았어요')).toBe('배지 3개를 받았어요')

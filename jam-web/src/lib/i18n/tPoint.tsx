@@ -37,18 +37,22 @@ export function tPoint(template: string, vars?: Record<string, string | number>)
  * (티켓 20261104_2319 3회차). `tPoint`를 쓸 수 없는 곳 전용이다.
  *
  * - 부호는 `+`, `-`, `−`(U+2212)를 오렌지에 포함한다. 숫자는 천 단위 쉼표를 허용한다.
+ * - `includeJam`이 참이면 «숫자 JAM» 조각도 같은 오렌지로 칠한다. 알림 소식 «60 포인트, 5 JAM을 획득했어요»에서만 쓴다
+ *   (사용자 지시 2026-11-29, 티켓 20261129_2118). 생략하면 JAM은 칠하지 않는다(동기화 결과 «이번에 1,240 JAM을 받았어요» 등).
+ *   단위 글자는 `PointText`의 `unit`으로 넘긴다.
  * - 조각이 없으면 같은 문자열을 그대로 돌려준다.
  * - 값은 이미 포맷된 문자열이라 그대로 PointText에 넘긴다. 색 클래스는 적지 않는다.
  */
-const POINT_IN_TEXT = /([+\-−]?\d[\d,]*) 포인트/g
+const POINT_IN_TEXT = /([+\-−]?\d[\d,]*) (포인트|JAM)/g
 
-export function pointify(text: string): ReactNode {
+export function pointify(text: string, options?: { includeJam?: boolean }): ReactNode {
   const nodes: ReactNode[] = []
   let cursor = 0
   for (const match of text.matchAll(POINT_IN_TEXT)) {
+    if (match[2] === 'JAM' && !options?.includeJam) continue
     const start = match.index ?? 0
     if (start > cursor) nodes.push(<Fragment key={`t${cursor}`}>{text.slice(cursor, start)}</Fragment>)
-    nodes.push(<PointText key={`p${start}`} value={match[1]} />)
+    nodes.push(<PointText key={`p${start}`} value={match[1]} unit={match[2]} />)
     cursor = start + match[0].length
   }
   if (cursor === 0) return text
