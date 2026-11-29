@@ -170,13 +170,16 @@ export async function deductPointsByAdmin(
   return result
 }
 
-/** 활동 결산의 포인트 꼬리로 보내는 적립 reason. 운영진 지급(`admin_grant`)은 #44가 따로 있다. */
+/**
+ * 활동 결산의 포인트 꼬리로 보내는 적립 reason. 운영진 지급(`admin_grant`)은 #44가 따로 있다.
+ * `item_book_completion_point_reward`는 일부러 넣지 않았다 — 이 지급은 장착 DB 함수(마이그레이션 157·222)가 SQL `award_points`로 직접 하므로
+ * `awardPoints()`를 지나지 않아 여기에 도달하지 못한다. 결산은 장착 라우트가 합친다(`lib/itembook/slotCompletionPointRecap.ts`, 티켓 20261129_1939 2차).
+ */
 const POINT_RECAP_REASONS: ReadonlySet<PointReason> = new Set<PointReason>([
   'badge_point_reward',
   'mission_point_reward',
   'combine_fail_reward',
   'combine_recipe_reward',
-  'item_book_completion_point_reward',
 ])
 
 /**
@@ -186,7 +189,7 @@ const POINT_RECAP_REASONS: ReadonlySet<PointReason> = new Set<PointReason>([
  * 여기 한 곳에 심으면 호출부를 손대지 않아도 된다.
  *
  * - #5(활동 결산의 포인트 꼬리)는 `POINT_RECAP_REASONS`의 양수 적립이 모두 대상이다 —
- *   배지(미션 경유 포함)·미션·믹스·컬렉션 완성 포인트. 미션 완료 소식(#22)은 R4에 따라
+ *   배지(미션 경유 포함)·미션·믹스 포인트(컬렉션 완성 포인트는 장착 라우트가 따로 합친다). 미션 완료 소식(#22)은 R4에 따라
  *   보상을 문구에 싣지 않으므로 미션 경유분을 빼면 그 포인트는 어느 알림에도 나오지 않는다.
  *   미션 1건에서 `mission_point_reward`와 `badge_point_reward` 두 지급이 나도 각각 따로 받은
  *   포인트라 하루 결산에 합산된다(이중 계산이 아니다). `admin_grant`는 #44가 따로 있어 제외한다.

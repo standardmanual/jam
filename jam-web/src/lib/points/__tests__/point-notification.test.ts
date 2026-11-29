@@ -4,7 +4,9 @@
  *
  * 검증 대상은 PRD §3 ①이 정한 트리거다:
  *   「`badge_point_reward`(미션 경유 포함)·`mission_point_reward`·`combine_fail_reward`·
- *    `combine_recipe_reward`·`item_book_completion_point_reward`의 양수 적립」
+ *    `combine_recipe_reward`의 양수 적립」(TS `awardPoints()`를 지나는 경로)
+ * 컬렉션 완성 포인트(`item_book_completion_point_reward`)는 장착 DB 함수가 SQL로 직접 지급해 이 경로를 지나지 않는다.
+ * 그 결산은 장착 라우트가 합친다 — `src/app/api/itembooks/[id]/slot/__tests__/route.test.ts`(티켓 20261129_1939 2차).
  *
  * 20260827_014 — 독립 행 #5(points_earned)는 사라지고 **결산 문장 꼬리**로 흡수됐다.
  * 20261129_1939 — 미션 완료 소식(#22)이 보상을 말하지 않게 되어(R4) 미션 경유분과
@@ -87,7 +89,6 @@ describe('포인트 적립 — 결산 꼬리로 합쳐진다', () => {
     ['mission_point_reward', 300, { sourceMissionId: MISSION }],
     ['combine_fail_reward', 100, {}],
     ['combine_recipe_reward', 200, {}],
-    ['item_book_completion_point_reward', 400, {}],
   ] as const)('%s 적립은 결산 points로 합산된다', async (reason, amount, options) => {
     await awardPoints(USER, amount, reason, options)
 
@@ -97,6 +98,11 @@ describe('포인트 적립 — 결산 꼬리로 합쳐진다', () => {
     expect(calls[0].groupKey).toBe(RECAP_KEY())
     expect(calls[0].sumKeys).toContain('points')
     expect(calls[0].payload).toEqual({ points: amount })
+  })
+
+  it('item_book_completion_point_reward는 이 경로의 결산 대상이 아니다 — 장착 라우트가 합친다(DB 함수가 직접 지급해 awardPoints를 지나지 않음)', async () => {
+    await awardPoints(USER, 400, 'item_book_completion_point_reward', {})
+    expect(createNotificationMock).not.toHaveBeenCalled()
   })
 
   it('미션 1건의 두 지급(mission_point_reward + badge_point_reward)은 같은 하루 결산 키로 보낸다', async () => {
