@@ -12,6 +12,8 @@ import { ButtonHTMLAttributes, forwardRef, type CSSProperties } from 'react'
  * - `secondary` : --btn-secondary / --foreground / 투명. 한 영역에 primary는 하나, 나머지는 secondary
  * - `danger`    : --danger / --snow / 투명. --danger가 검정이라 글자는 --snow다(primary와 같은 면, 문구·위치로 구분)
  * - `outline`   : --btn-secondary / --foreground / 투명. 외곽선이 없어 secondary와 같은 면이다(사용자 결정)
+ * - `subtle`    : --border / --foreground / 투명. 알림 서클(`bg-border`)과 같은 면의 작은 보조 알약이다 — 서비스 바탕 위에서는 한 단계 밝은 회색 + 흰 글자,
+ *                 면 위에서는 연한 회색 + 검정 글자다(티켓 20261129_1632, 사용자 지시 2026-11-29. 프로필 «편집»)
  * - `ghost`     : 투명 / --link / 투명
  * - `arrow`     : 화살표(→) 접두 텍스트 버튼. 배경·테두리 없음(투명 테두리), --foreground
  *
@@ -29,7 +31,7 @@ import { ButtonHTMLAttributes, forwardRef, type CSSProperties } from 'react'
  *
  * @summary 변형·크기·면을 고르는 기본 버튼이다. 로그인·팔로우·배지 상세 등 거의 모든 화면에서 쓴다.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'arrow'
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'arrow' | 'subtle'
 
 export type ButtonSurface = 'main' | 'sub' | 'dark'
 /**
@@ -59,6 +61,7 @@ const colorClasses: Record<Exclude<ButtonVariant, 'primary'>, string> = {
   secondary: 'text-foreground bg-btn-secondary border-transparent',
   danger: 'text-snow bg-danger border-transparent',
   outline: 'text-foreground bg-btn-secondary border-transparent',
+  subtle: 'text-foreground bg-border border-transparent',
   ghost: 'text-link bg-transparent border-transparent',
   arrow: 'text-foreground bg-transparent border-transparent',
 }
@@ -91,6 +94,7 @@ const shapeClasses: Record<ButtonVariant, string> = {
   secondary: pillShape,
   danger: pillShape,
   outline: pillShape,
+  subtle: pillShape,
   ghost: pillShape,
   arrow: 'rounded-full px-6 text-2xl',
 }

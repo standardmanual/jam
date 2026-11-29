@@ -26,7 +26,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import ServiceButton from '../Button'
 
-type PairVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost'
+type PairVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'subtle'
 
 /** 변형별 토큰 표(sub 기준). */
 const PAIRS: ReadonlyArray<{
@@ -40,6 +40,8 @@ const PAIRS: ReadonlyArray<{
   { variant: 'danger', face: 'danger', text: 'snow', border: 'transparent' },
   { variant: 'outline', face: 'btn-secondary', text: 'foreground', border: 'transparent' },
   { variant: 'ghost', face: 'transparent', text: 'link', border: 'transparent' },
+  // 알림 서클과 같은 면(--border, 티켓 20261129_1632): 바탕 위 neutral-700 + 흰 글자, 면 위 neutral-200 + 검정 글자
+  { variant: 'subtle', face: 'border', text: 'foreground', border: 'transparent' },
 ]
 
 const renderService = (variant: PairVariant, props: Record<string, unknown> = {}) =>

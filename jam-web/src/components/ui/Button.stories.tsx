@@ -164,3 +164,9 @@ export const PrimaryOnSurface: Story = {
   ),
   args: { variant: 'primary', surface: 'main', fullWidth: true, children: d.drops.permissionRetry },
 };
+
+/** 알림 서클과 같은 면(--border)의 작은 보조 알약 — 프로필 «편집»(티켓 20261129_1632). 바탕 위에서는 한 단계 밝은 회색 + 흰 글자다. */
+export const Subtle: Story = {
+  name: '보조 알약 — 알림 서클과 같은 면',
+  args: { variant: 'subtle', surface: 'main', size: 'xs', children: d.profile.editButton },
+};

@@ -571,9 +571,10 @@ export default function ProfileClient({
             {isOwnProfile && (
               <div className="flex items-center justify-end">
                 {/* 칩 크기(목록 칩과 같은 12px 글자·2px 8px 여백)로 줄인다(2026-11-08 사용자 요청). 테두리 1px만큼 여백을 뺀다 */}
+                {/* 면은 알림 서클과 같은 `subtle`(--border)이다(티켓 20261129_1632, 사용자 지시 2026-11-29) */}
                 <Button
                   surface="main"
-                  variant="outline"
+                  variant="subtle"
                   size="xs"
                   className="shrink-0 leading-4"
                   style={{ minHeight: 0, padding: '1px 7px' }}
