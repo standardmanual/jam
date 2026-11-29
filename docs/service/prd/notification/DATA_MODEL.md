@@ -67,7 +67,7 @@ CREATE TYPE notification_type AS ENUM (
   'chapter_up',  -- 20261019_1316 마이그레이션 255. 챕터 오름(챕터 1 시작도 보낸다. 활동 피드는 챕터 2 이상일 때만 올린다, `lib/chapter/rise.ts`). payload { chapter_no } — 한 번에 여러 챕터를 넘으면 가장 높은 챕터 하나
   'tribe_changed',  -- 20261021_1247 마이그레이션 261. 어드민 트라이브 변경. payload { new_tribe_name } — 사유는 싣지 않는다(운영 기록은 user_tribe_changes에만)
   'capsule_nearly_full',  -- 20261028_1734 마이그레이션 302. 보류가 1개인 동안 다음 캡슐의 채움이 70·80·90%에 닿음. payload { stage: 70|80|90 }. 캡슐은 전환 배포 때 폐지되며(상위 티켓 20261127_1720) 2026-11-05부터 앱은 보내지 않는다. 값과 이미 받은 행은 기록으로 보존한다
-  'capsule_jam_blocked'  -- 20261028_1734 마이그레이션 302. 보류가 1개에서 2개가 되어 잼을 받을 수 없게 됨. payload {} (담을 값 없음). 캡슐은 전환 배포 때 폐지되며(상위 티켓 20261127_1720) 2026-11-05부터 앱은 보내지 않는다. 값과 이미 받은 행은 기록으로 보존한다
+  'capsule_jam_blocked'  -- 20261028_1734 마이그레이션 302. 보류가 1개에서 2개가 되어 JAM을 받을 수 없게 됨. payload {} (담을 값 없음). 캡슐은 전환 배포 때 폐지되며(상위 티켓 20261127_1720) 2026-11-05부터 앱은 보내지 않는다. 값과 이미 받은 행은 기록으로 보존한다
 );
 
 CREATE TABLE public.notifications (
@@ -457,7 +457,7 @@ SELECT로 존재를 확인해야 하고 그 확인과 INSERT 사이에 재시도
 | 41 동기화 지연 | `sync_stalled:{정체 시작 KST일자}` | **다시 동기화한 뒤 또 정체됐을 때** |
 | 42 인벤토리 포화 | `inventory_full:{YYYY-MM-DD}` | 7일 뒤 (배치가 최근 발송 이력을 확인) |
 | 53 캡슐 채움 단계 | 없음(`group_key` NULL, 항상 새 행) | `user_capsules.alert_stage`(0·70·80·90)가 단계를 기억한다. 보류가 1개인 동안 단계가 높아질 때만 알리고, 캡슐이 열리거나 보류로 옮겨지면 0으로 돌아가 다음 캡슐에서 다시 알린다. 캡슐은 전환 배포 때 폐지되고 이 소식은 2026-11-05부터 보내지 않는다(`user_capsules`는 기록으로 보존한다) |
-| 54 잼을 받을 수 없음 | 없음(`group_key` NULL, 항상 새 행) | DB의 보류 1→2 전환(`capsule_hold_reward`의 `blockedNow`)이 한 번뿐인 사건이다. 받아서 줄었다가 다시 2개가 되면 새 사건이라 다시 나간다 |
+| 54 JAM을 받을 수 없음 | 없음(`group_key` NULL, 항상 새 행) | DB의 보류 1→2 전환(`capsule_hold_reward`의 `blockedNow`)이 한 번뿐인 사건이다. 받아서 줄었다가 다시 2개가 되면 새 사건이라 다시 나간다 |
 | 46 남은 칸 알림 | 없음(`group_key` NULL, 항상 새 행) | `inventory.slot_alert_stage`가 단계(0·3·1)를 기억한다. 단계가 나빠질 때만 알리고 좋아지면 낮춰 다시 알릴 수 있다 |
 
 > **#9·#41의 키에 날짜가 아니라 "상태의 시작 시점"이 들어간 이유.** 일자 키를 쓰면 상태가
@@ -514,7 +514,7 @@ Strava 동기화는 webhook이 없어 100% 수동이다. 유저가 버튼을 눌
 | `mission_participation_cancelled` | `{ missions: [{ mission_id, title }] }` — 한 번의 트라이브 변경으로 취소된 미션 전부. 개수는 배열 길이로 세고 `target_count`는 두지 않는다 |
 | `chapter_up` | `{ chapter_no }` — 오른 챕터 가운데 가장 높은 번호(챕터 1 시작이면 1). 챕터 이름·점수는 싣지 않는다(챕터는 숫자로만 표기한다) |
 | `tribe_changed` | `{ new_tribe_name }` — 바뀐 트라이브 이름. 사유(코드·메모)는 싣지 않는다. 이름이 비면 렌더러가 이름 없는 문장을 쓴다 |
-| `capsule_nearly_full` | `{ stage }` — 70·80·90 중 하나. 그 밖의 값이면 렌더러가 숫자 없는 문장을 쓴다. 잼 양과 보상 내용은 싣지 않는다 |
+| `capsule_nearly_full` | `{ stage }` — 70·80·90 중 하나. 그 밖의 값이면 렌더러가 숫자 없는 문장을 쓴다. JAM 양과 보상 내용은 싣지 않는다 |
 | `capsule_jam_blocked` | `{}` — 담을 값이 없다 |
 | `followed` | `{ actor_ids: [...] }` — append. 2명까지 이름 나열에 필요 (§4-1) |
 | `sync_stalled` | `{ days: 3 }` |
