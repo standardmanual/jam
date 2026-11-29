@@ -55,3 +55,14 @@ describe('프로필 목록의 유저 검색창', () => {
     expect(listAt).toBeGreaterThan(-1)
   })
 })
+
+describe('프로필 목록은 불러오는 동안 스켈레톤을 그리지 않는다 (티켓 20261129_1630)', () => {
+  it('Skeleton import·t-skel 마크업이 없다', () => {
+    expect(profile).not.toMatch(/Skeleton/)
+    expect(profile).not.toMatch(/t-skel|jam-skel/)
+  })
+
+  it('탭 목록은 불러오는 중이 아닐 때만 그린다', () => {
+    expect(profile).toMatch(/<section aria-busy=\{isTabLoading\}>\{isTabLoading \? null : renderTabContent\(\)\}<\/section>/)
+  })
+})

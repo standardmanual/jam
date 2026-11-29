@@ -9,7 +9,6 @@ import { d, t } from '@/lib/i18n'
 import { buildQueryHref, currentQuerySource, pushUrlQuery, readSingleParam, replaceUrlQuery } from '@/lib/urlQueryState'
 import TopNav from '@/components/ui/TopNav'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { Skeleton } from '@/components/ui/Skeleton'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import CountLabelButton from '@/components/ui/CountLabelButton'
@@ -401,8 +400,7 @@ export default function ProfileClient({
   // 헤더의 표시 이름 폴백(516행)과 동일한 규칙: 이름 없으면 anonymous.
   const subjectName = (profile && getDisplayName(profile)) || d.profile.anonymous
 
-  // 로딩 표시는 Skeleton loader and reveal(14-skeleton-reveal.md)이 담당하므로
-  // 여기서는 실제 콘텐츠만 그린다.
+  // 목록을 불러오는 동안은 스켈레톤 없이 비워 두고, 여기서는 실제 콘텐츠만 그린다(티켓 20261129_1630).
   // 타인 프로필의 기본 화면 — 그 사람의 배지 그리드(티켓 20261108_1216). 데이터는 서버가 내려준 피드에서 온다.
   const renderBadgeGrid = () => {
     if (badgeItems.length === 0) {
@@ -624,26 +622,10 @@ export default function ProfileClient({
             타인 프로필에는 prop이 없다. */}
         {isOwnProfile && chapter !== undefined && <ChapterGaugeSection chapter={chapter} blocked={blocked ?? null} />}
 
-        {/* 탭 콘텐츠 — 탭뷰일 때만.
-            로딩은 Skeleton loader and reveal(14-skeleton-reveal.md)로 처리한다.
-            콘텐츠 높이가 가변이라 `.jam-skel-flow` 변형을 써서 콘텐츠는 흐름에 두고
-            스켈레톤만 위에 겹친다. */}
+        {/* 탭 콘텐츠 — 탭뷰일 때만(팔로워·팔로잉·포인트 목록).
+            불러오는 동안 스켈레톤을 그리지 않는다(티켓 20261129_1630, 사용자 지시 2026-11-29): 흰 막대 6개가 어두운 바탕 위에서 너무 튀었다. 불러오는 동안은 비워 두고 목록이 오면 그린다. */}
         {isTabView && (
-          <section>
-            <div
-              className={['t-skel', 'jam-skel-flow', isTabLoading ? '' : 'is-revealed'].filter(Boolean).join(' ')}
-              style={{ '--jam-skel-min-h': '280px' } as CSSProperties}
-            >
-              <div className="t-skel-skeleton is-pulsing flex flex-col gap-2 content-start" aria-hidden="true">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <Skeleton key={i} height={72} radius="2xl" className="w-full" />
-                ))}
-              </div>
-              <div className="t-skel-content" aria-busy={isTabLoading}>
-                {isTabLoading ? null : renderTabContent()}
-              </div>
-            </div>
-          </section>
+          <section aria-busy={isTabLoading}>{isTabLoading ? null : renderTabContent()}</section>
         )}
 
         {/* 기본뷰(해시 없음) — 본인은 활동 피드, 타인은 그 사람의 배지 그리드(티켓 20261108_1216).
