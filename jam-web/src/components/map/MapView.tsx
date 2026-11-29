@@ -623,7 +623,9 @@ export default function MapView({
   }
 
   return (
-    <div className="relative w-full h-full">
+    // data-light-surface: 지도 타일은 밝은 면이라 마커·라벨·버튼의 글자·선 변수를 면 위 값으로 되돌린다(page-base.css, 티켓 20261129_1640).
+    // 서비스 바탕(#262626) 위의 값(--muted·--foreground가 밝은색)이 마커 HTML에 그대로 들어가 서클이 흰색으로 보였다.
+    <div data-light-surface="" className="relative w-full h-full">
       {/*
        * touch-none(touch-action: none) — 네이버 지도 SDK가 자체적으로 팬/핀치줌을
        * 처리하므로, 브라우저의 네이티브 페이지 핀치줌이 같은 터치 제스처에 동시에

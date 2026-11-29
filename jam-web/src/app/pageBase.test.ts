@@ -99,3 +99,11 @@ describe('스토리북도 같은 바탕이다', () => {
     expect(preview).toContain('data-page-base=""')
   })
 })
+
+describe('지도는 밝은 면이다 (티켓 20261129_1640)', () => {
+  it('MapView 루트가 data-light-surface라 마커 서클(--muted 회색)·라벨 글자가 면 위 값이다', () => {
+    const map = read('src/components/map/MapView.tsx')
+    expect(map).toContain('<div data-light-surface="" className="relative w-full h-full">')
+    expect(map).toContain("const bg = hasDrops ? DROP_MARKER_ACTIVE_BG : 'var(--muted)'")
+  })
+})
