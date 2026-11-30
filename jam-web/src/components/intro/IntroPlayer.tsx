@@ -65,7 +65,8 @@ export default function IntroPlayer() {
   }
 
   const scene = player.scene
-  const chapterScenes = SCENES.filter((s) => s.chapterId === scene.chapterId)
+  // 위치 표시는 같은 챕터 안에서도 시나리오 이름(positionName)이 같은 마디끼리 센다(«9조각 · 2/4»)
+  const chapterScenes = SCENES.filter((s) => s.chapterId === scene.chapterId && s.positionName === scene.positionName)
   const chapterLabel = scene.positionName ?? d.intro.chapters[scene.chapterId]
   const positionLabel = t(d.intro.controls.position, {
     chapter: chapterLabel,
