@@ -2,8 +2,9 @@
 id: "20261130_1727"
 category: Infra
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-11-30
+closed: 2026-11-30
 ---
 
 # [Infra] dev-login 계정을 새로 만들면 username이 비어 프로필이 홈으로 튕긴다
@@ -59,30 +60,39 @@ created: 2026-11-30
 ## 완료 기록 *(작업 완료 후 작성)*
 
 ### 구현 내용 요약
+`/api/dev-login`이 고정 테스트 계정의 `users.username`이 NULL일 때만 시드 값 `dev.tester`로 채운다. 새 함수 `ensureDevLoginUsername`은 `kept`(이미 값 있음) · `assigned`(채움) · `skipped`(읽기·쓰기 실패, 행 없음, 예외)를 돌려주고 던지지 않는다. 쓰기에는 `.is('username', null)` 조건을 함께 건다. 라우트에서 `ensureDevLoginTribe` 바로 뒤에 부르며, 환경 게이트 안쪽이라 프로덕션은 기존대로 404다.
 
 ### 변경된 파일
 ```
--
+jam-web/src/lib/env/test-accounts.ts (DEV_LOGIN_USERNAME 추가, 주석 수정)
+jam-web/src/lib/env/dev-login-username.ts (신규)
+jam-web/src/lib/env/__tests__/dev-login-username.test.ts (신규, 6건)
+jam-web/src/app/api/dev-login/route.ts
+jam-web/src/app/api/dev-login/__tests__/route.test.ts (2건 추가)
 ```
 
 ### 테스트 결과
-- [ ] 
+- [x] 민지 게이트 PASS(대상 테스트 19건 통과)
+- [x] 카리나가 머지 전 설치본에서 `scripts/verify.sh` 전 단계 통과(종료코드 0)
+- [ ] 실제 staging 화면 확인은 push 전이라 하지 못했다
 
 ### 배포 정보
-- 배포일: 
-- 환경: production
-- 커밋: 
+- 배포일: 미배포(로컬 staging까지만 머지, push 안 함)
+- 환경: staging
+- 커밋: `ef2630277`(구현), `f10bb9edd`(머지)
 
 ### 실행 지표
 
 | 실행 | 에이전트 | 전체 토큰 | 출력 토큰(아현 / 게이트) | 소요 | 도구 호출 |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-| 합계 |  |  |  |  |  |
+| 1회차 | 2(아현·민지) | 83,406 | 13,644 / 2,258 | 15분 26초 | 34 |
+| 합계 | 2 | 83,406 | 13,644 / 2,258 | 15분 26초 | 34 |
 
 ### 주요 의사결정 / 핵심 메모
 - 데이터 보정은 메인 세션이 먼저 했다(커밋 ee9dd9758). 이 티켓은 재발 방지 코드만 다룬다.
 - 1단계 규모 사전 판정: 파일 5개·약 110줄로 `plan_only` 기준(100줄 이상)에 걸려, 구현 계획을 파일 단위로 적고 계획 반환 면제로 진행한다.
 
+- 게이트의 범위 밖 발견물은 티켓 `20261130_1743`(주석의 관측값 덮어쓰기), `20261130_1744`(빈 문자열 username)로 남겼다.
+
 ### 잔여 이슈
--
+- staging push 뒤 실제 화면에서 `/profile` 진입과 로그아웃을 확인한다(사용자가 push를 요청할 때).
