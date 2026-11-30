@@ -35,6 +35,7 @@ const AFTER_PHRASE_AT = 5000 // 글자가 왼쪽으로 밀리고 오른쪽 문�
 const SHIFT_PX = 100 // 오른쪽 문장이 들어올 만큼 밀리는 거리(무대 px)
 const TABBAR_WIDTH = 388 // 탭바 최대 폭(--floating-bar-max-width)과 같다
 const TABBAR_ZOOM = 1.5
+const TABBAR_ACTIVE_OFFSET = 151 // 탭바 가운데에서 투데이 칸 가운데까지 거리(무대 px). 확대할 때 이만큼 옮겨 투데이가 가운데에 오게 한다
 
 const bigText: CSSProperties = { color: 'var(--foreground-on-page)', lineHeight: 1.3 }
 
@@ -61,7 +62,7 @@ export function OpenScene1({ t: time, reduced }: SceneProps) {
             width: TABBAR_WIDTH,
             display: 'flex',
             justifyContent: 'center',
-            transform: `scale(${time >= TABBAR_FOCUS_AT ? TABBAR_ZOOM : 1})`,
+            transform: time >= TABBAR_FOCUS_AT ? `translateX(${TABBAR_ACTIVE_OFFSET * TABBAR_ZOOM}px) scale(${TABBAR_ZOOM})` : 'none',
             transition: reduced ? 'none' : `transform 1000ms ${EASE_OUT}`,
           }}
         >

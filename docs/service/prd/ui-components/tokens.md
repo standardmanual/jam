@@ -100,10 +100,10 @@ code:
 | `--scale-modal` | `0.96` | 〃 | — | 0 | 0 | 0 | 0 | 0 | — |
 | `--scale-compact` | `0.7` | 〃 | — | 5 | 0 | 0 | 1 | 0 | — |
 | `--font-family-base` | `"Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif` | 〃 | — | 15 | 0 | 0 | 12 | 1 | — |
-| `--text-xs` | `0.75rem` | 〃 | `text-xs` | 17 | 834 | 0 | 229 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--text-xs--line-height` | `calc(1 / 0.75)` | 〃 | `text-xs` | 11 | 834 | 0 | 225 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--text-sm` | `0.875rem` | 〃 | `text-sm` | 7 | 970 | 0 | 301 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--text-sm--line-height` | `calc(1.25 / 0.875)` | 〃 | `text-sm` | 4 | 970 | 0 | 300 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-xs` | `0.75rem` | 〃 | `text-xs` | 17 | 836 | 0 | 230 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-xs--line-height` | `calc(1 / 0.75)` | 〃 | `text-xs` | 11 | 836 | 0 | 226 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-sm` | `0.875rem` | 〃 | `text-sm` | 7 | 968 | 0 | 300 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-sm--line-height` | `calc(1.25 / 0.875)` | 〃 | `text-sm` | 4 | 968 | 0 | 299 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-base` | `1rem` | 〃 | `text-base` | 12 | 141 | 0 | 86 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-base--line-height` | `calc(1.5 / 1)` | 〃 | `text-base` | 9 | 141 | 0 | 83 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-lg` | `1.125rem` | 〃 | `text-lg` | 0 | 61 | 0 | 39 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
@@ -163,8 +163,8 @@ code:
 | `--animate-spin` | `spin 1s linear infinite` | 〃 | `animate-spin` | 0 | 13 | 0 | 9 | 0 | — |
 | `--animate-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | 〃 | `animate-pulse` | 0 | 4 | 0 | 4 | 0 | — |
 | `--aspect-video` | `16 / 9` | 〃 | `aspect-video` | 0 | 2 | 0 | 1 | 0 | — |
-| `--default-transition-duration` | `150ms` | 〃 | `transition · transition-*` | 0 | 295 | 0 | 131 | 0 | — |
-| `--default-transition-timing-function` | `cubic-bezier(0.4, 0, 0.2, 1)` | 〃 | `transition · transition-*` | 0 | 295 | 0 | 131 | 0 | — |
+| `--default-transition-duration` | `150ms` | 〃 | `transition · transition-*` | 0 | 296 | 0 | 131 | 0 | — |
+| `--default-transition-timing-function` | `cubic-bezier(0.4, 0, 0.2, 1)` | 〃 | `transition · transition-*` | 0 | 296 | 0 | 131 | 0 | — |
 | `--default-font-family` | `var(--font-geist-sans)` | 〃 | — | 0 | 0 | 0 | 0 | 0 | Tailwind 기본 스타일이 읽음 |
 | `--default-mono-font-family` | `var(--font-geist-mono)` | 〃 | — | 0 | 0 | 0 | 0 | 0 | Tailwind 기본 스타일이 읽음 |
 
@@ -342,8 +342,8 @@ code:
 | `--reveal-dur` | `var(--duration-slow)` | `400ms` | — | 4 | 0 | 1 | 2 | 0 | — |
 | `--reveal-blur` | `2px` | 〃 | — | 2 | 0 | 0 | 1 | 0 | — |
 | `--reveal-ease` | `var(--ease-in-out)` | `ease-in-out` | — | 4 | 0 | 0 | 1 | 0 | — |
-| `--tabs-dur` | `300ms` | 〃 | — | 10 | 0 | 0 | 2 | 0 | — |
-| `--tabs-ease` | `var(--ease-smooth-out)` | `cubic-bezier(0.22, 1, 0.36, 1)` | — | 10 | 0 | 0 | 2 | 0 | — |
+| `--tabs-dur` | `300ms` | 〃 | — | 9 | 0 | 0 | 2 | 0 | — |
+| `--tabs-ease` | `var(--ease-smooth-out)` | `cubic-bezier(0.22, 1, 0.36, 1)` | — | 9 | 0 | 0 | 2 | 0 | — |
 | `--tabs-text-muted` | `var(--muted)` | `#737373` | — | 1 | 0 | 2 | 2 | 0 | — |
 | `--tabs-text-active` | `var(--snow)` | `#fcfcfc` | — | 2 | 0 | 2 | 2 | 0 | — |
 | `--tabs-bar-bg` | `var(--default)` | `#e5e5e5` | — | 1 | 0 | 2 | 2 | 0 | — |
