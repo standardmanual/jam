@@ -301,6 +301,12 @@ if [ "${JAM_SKIP_DOCLINT:-0}" != "1" ]; then
       && ! node scripts/gen-token-catalog.mjs --stage >&2; then
       doclint=1
     fi
+    # DESIGN.md의 토큰 값 생성 구간과 스토리북 배경 대조 (티켓 20261130_1442).
+    if [ -f scripts/check-design-doc.mjs ] \
+      && git diff --cached --name-only --no-renames -- 'jam-web/design-system/*' 'jam-web/src/*' 'jam-web/DESIGN.md' 'jam-web/.storybook/*' | grep -q . \
+      && ! node scripts/check-design-doc.mjs --stage >&2; then
+      doclint=1
+    fi
     if [ -f scripts/gen-scheduled-jobs.mjs ] && ! node scripts/gen-scheduled-jobs.mjs --check >&2; then
       doclint=1
     fi

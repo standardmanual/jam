@@ -1,5 +1,5 @@
 #!/bin/bash
-# verify — 20단계를 한 번에 실행한다: lint · typecheck · test · asset-bundle · slop · scripts-test · contract · team-doc · team-map · ticket-index · scheduled-jobs · home-feed-doc · skills · client-server-imports · spacing · ui-rules · token-refs · admin-palette · component-list · token-catalog.
+# verify — 21단계를 한 번에 실행한다: lint · typecheck · test · asset-bundle · slop · scripts-test · contract · team-doc · team-map · ticket-index · scheduled-jobs · home-feed-doc · skills · client-server-imports · spacing · ui-rules · token-refs · admin-palette · component-list · token-catalog · design-doc.
 # (티켓 20260918_0421, 근거: JAM-WORK/05_자동화목록.md A1)
 #
 # 출력은 통과/실패와 실패 항목만 남긴다(20줄 이내). 단계별 전체 로그는 임시 파일에 남기고
@@ -177,8 +177,15 @@ else
   rm -f "$LOG_PREFIX.token-catalog"
 fi
 
+# DESIGN.md 생성 구간·서술의 토큰 이름과 값·스토리북 배경이 토큰 파일과 같은지 확인한다 (티켓 20261130_1442).
+if ! ( cd "$REPO_ROOT" && node scripts/check-design-doc.mjs --check ) >"$LOG_PREFIX.design-doc" 2>&1; then
+  FAILED+=("design-doc")
+else
+  rm -f "$LOG_PREFIX.design-doc"
+fi
+
 if [ ${#FAILED[@]} -eq 0 ]; then
-  echo "verify 통과: lint · typecheck · test · asset-bundle · slop · scripts-test · contract · team-doc · team-map · ticket-index · scheduled-jobs · home-feed-doc · skills · client-server-imports · spacing · ui-rules · token-refs · admin-palette · component-list · token-catalog"
+  echo "verify 통과: lint · typecheck · test · asset-bundle · slop · scripts-test · contract · team-doc · team-map · ticket-index · scheduled-jobs · home-feed-doc · skills · client-server-imports · spacing · ui-rules · token-refs · admin-palette · component-list · token-catalog · design-doc"
   exit 0
 else
   echo "verify 실패: ${FAILED[*]}"

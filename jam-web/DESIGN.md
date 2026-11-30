@@ -150,4 +150,34 @@ Creative North Star는 2026-10-16에 밝은 종이 바탕을 전제로 «The Fie
 
 ## 현재 기본 토큰 값
 
-이 절의 표는 생성기가 토큰 파일에서 만든다. 손으로 고치지 않는다(생성기는 티켓 20261130_1442에서 붙인다).
+이 절의 표는 생성기가 토큰 파일에서 만든다. 손으로 고치지 않는다(`scripts/check-design-doc.mjs`가 쓴다).
+
+<!-- BEGIN generated: check-design-doc -->
+| 토큰 | 최종 값 | 정의 파일 |
+|---|---|---|
+| `--background` | `#262626` | `jam-web/design-system/tokens/semantic.css` |
+| `--page-bg` | `#e5e5e5` | `jam-web/design-system/tokens/semantic.css` |
+| `--card-bg` | `#ffffff` | `jam-web/design-system/tokens/semantic.css` |
+| `--surface` | `#ffffff` | `jam-web/design-system/tokens/semantic.css` |
+| `--background-secondary` | `#e5e5e5` | `jam-web/design-system/tokens/semantic.css` |
+| `--background-inverse` | `#171717` | `jam-web/design-system/tokens/semantic.css` |
+| `--foreground-on-page` | `#fcfcfc` | `jam-web/design-system/tokens/semantic.css` |
+| `--muted-on-page` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `jam-web/design-system/tokens/semantic.css` |
+| `--border-on-page` | `#404040` | `jam-web/design-system/tokens/semantic.css` |
+| `--foreground-on-surface` | `#171717` | `jam-web/design-system/tokens/semantic.css` |
+| `--muted-on-surface` | `#737373` | `jam-web/design-system/tokens/semantic.css` |
+| `--border-on-surface` | `#e5e5e5` | `jam-web/design-system/tokens/semantic.css` |
+| `--action-on-page` | `#fcfcfc` | `jam-web/design-system/tokens/semantic.css` |
+| `--action-on-surface` | `#171717` | `jam-web/design-system/tokens/semantic.css` |
+| `--accent` | `#171717` | `jam-web/design-system/tokens/semantic.css` |
+| `--font-family-base` | `"Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif` | `jam-web/design-system/tokens/primitive.css` |
+| `--rarity-common` | `#737373` | `jam-web/design-system/tokens/component.css` |
+| `--rarity-rare` | `#00cc7a` | `jam-web/design-system/tokens/component.css` |
+| `--rarity-epic` | `#f5a300` | `jam-web/design-system/tokens/component.css` |
+| `--rarity-mystic` | `#ff2d87` | `jam-web/design-system/tokens/component.css` |
+| `--jam-red` | `#FF1D1D` | `jam-web/design-system/tokens/primitive.css` |
+| `--jam-yellow` | `#F9FD69` | `jam-web/design-system/tokens/primitive.css` |
+| `--jam-green` | `#59C02B` | `jam-web/design-system/tokens/primitive.css` |
+| `--jam-purple` | `#BA8AF7` | `jam-web/design-system/tokens/primitive.css` |
+| `--jam-blue` | `#0695EC` | `jam-web/design-system/tokens/primitive.css` |
+<!-- END generated: check-design-doc -->
