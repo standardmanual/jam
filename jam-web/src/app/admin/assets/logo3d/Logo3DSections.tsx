@@ -22,6 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/admin/ui/p
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/admin/ui/select'
 import { searchGoogleFonts } from '@/lib/admin/googleFonts'
 import { cn } from '@/lib/utils'
+import { useFrameCoalescedUpdate } from '../useFrameCoalescedUpdate'
 import { LOGO3D_PARAM_RANGES, type Logo3DParams } from '@/lib/logo-3d/types'
 import {
   FONT_WEIGHT_OPTIONS,
@@ -63,12 +64,19 @@ type SliderRowProps = {
 }
 
 function SliderRow({ id, label, value, min, max, step, unit = '', disabled = false, onChange }: SliderRowProps) {
+  // 끄는 동안 손잡이와 값 표시는 draft로 바로 따라가고, 상위 상태는 프레임당 한 번만 갱신한다(티켓 20261130_1736).
+  const [draft, setDraft] = useState<number | null>(null)
+  const coalescer = useFrameCoalescedUpdate((v: number) => {
+    onChange(v)
+    setDraft(null)
+  })
+  const shown = draft ?? value
   return (
     <div className={disabled ? 'opacity-50' : undefined}>
       <label htmlFor={id} className="mt-2.5 mb-1 flex items-center justify-between gap-2.5 text-[11px]">
         <span className="break-keep wrap-break-word">{label}</span>
         <output className="text-[10px] text-[#6f766c] tabular-nums">
-          {value.toFixed(decimalsOf(step))}
+          {shown.toFixed(decimalsOf(step))}
           {unit}
         </output>
       </label>
@@ -78,9 +86,17 @@ function SliderRow({ id, label, value, min, max, step, unit = '', disabled = fal
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={shown}
         disabled={disabled}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => {
+          const next = Number(e.target.value)
+          setDraft(next)
+          coalescer.schedule(next)
+        }}
+        onPointerUp={() => coalescer.flush()}
+        onPointerCancel={() => coalescer.flush()}
+        onKeyUp={() => coalescer.flush()}
+        onBlur={() => coalescer.flush()}
         className="h-3.5 w-full cursor-pointer border-0 bg-transparent p-0 accent-[#5f7a45] shadow-none focus-visible:ring-0"
       />
     </div>

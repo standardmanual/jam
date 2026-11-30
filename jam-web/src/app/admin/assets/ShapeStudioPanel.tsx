@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/admin/ui/select'
 import { Switch } from '@/components/admin/ui/switch'
+import { useFrameCoalescedUpdate } from './useFrameCoalescedUpdate'
 import {
   getLayerKeys,
   type GradientDirection,
@@ -226,6 +227,13 @@ function RangeSliderRow({
   onChange,
 }: RangeSliderRowProps) {
   const startedRef = useRef(false)
+  // 끄는 동안 손잡이와 값 표시는 draft로 바로 따라가고, 상위 상태(미리보기)는 프레임당 한 번만 갱신한다(티켓 20261130_1736).
+  const [draft, setDraft] = useState<number | null>(null)
+  const coalescer = useFrameCoalescedUpdate((v: number, commit: boolean) => {
+    onChange(v, commit)
+    setDraft(null)
+  })
+  const shown = draft ?? value
 
   return (
     <div>
@@ -235,7 +243,7 @@ function RangeSliderRow({
       >
         <span className="break-keep wrap-break-word">{label}</span>
         <output className="text-[10px] text-[#6f766c] tabular-nums">
-          {value}
+          {shown}
           {unit}
         </output>
       </label>
@@ -245,7 +253,7 @@ function RangeSliderRow({
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={shown}
         disabled={disabled}
         onPointerDown={() => {
           startedRef.current = false
@@ -253,10 +261,18 @@ function RangeSliderRow({
         onChange={(e) => {
           const commit = !startedRef.current
           startedRef.current = true
-          onChange(Number(e.target.value), commit)
+          const next = Number(e.target.value)
+          setDraft(next)
+          coalescer.schedule(next, commit)
+          // 되돌리기 기록을 남기는 첫 변경은 기다리지 않고 바로 반영한다. 이어지는 값만 프레임에 묶는다.
+          if (commit) coalescer.flush()
         }}
+        onPointerUp={() => coalescer.flush()}
+        onPointerCancel={() => coalescer.flush()}
+        onKeyUp={() => coalescer.flush()}
         onBlur={() => {
           startedRef.current = false
+          coalescer.flush()
         }}
         className="h-3.5 w-full cursor-pointer border-0 bg-transparent p-0 accent-[#5f7a45] shadow-none focus-visible:ring-0"
       />
