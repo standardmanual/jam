@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-30T14:57:44.017Z",
+  "exportedAt": "2026-11-30T16:20:41.438Z",
   "badges": [
     {
       "id": "9625b688-602a-4430-be64-d46f1f2eca12",
@@ -17230,6 +17230,83 @@
       "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/ops-inbox/missions/3c030c14-857b-482b-9074-562631adcb5b.webp?v=1793611216258",
       "starts_at": "2026-11-04T15:00:00+00:00",
       "ends_at": "2026-11-08T14:59:59+00:00"
+    }
+  ],
+  "itemBooks": [
+    {
+      "id": "ad1a2ef7-4499-0773-f0c8-ba31e96087f2",
+      "name": "노을 헌터의 기록",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/ad1a2ef7-4499-0773-f0c8-ba31e96087f2.webp?v=1795519343906"
+    },
+    {
+      "id": "af74bb10-30c7-603d-c6f9-cf7f95533f58",
+      "name": "행운의 잡동사니",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/af74bb10-30c7-603d-c6f9-cf7f95533f58.webp?v=1795519265046"
+    },
+    {
+      "id": "76e66f30-a4a1-0f10-0b9d-ba256f4411c5",
+      "name": "배터리 방전의 공포",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/76e66f30-a4a1-0f10-0b9d-ba256f4411c5.webp?v=1795519625244"
+    },
+    {
+      "id": "79ab7cbd-a18e-d9d3-d340-940bece93f32",
+      "name": "길거리 우체통의 편지",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/79ab7cbd-a18e-d9d3-d340-940bece93f32.webp?v=1795519549641"
+    },
+    {
+      "id": "a92d8af5-78cc-9d19-738f-9b6897f0f6d7",
+      "name": "창고의 문구 상자",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/a92d8af5-78cc-9d19-738f-9b6897f0f6d7.webp?v=1795519061117"
+    },
+    {
+      "id": "46557b9f-ebf9-58f6-33a7-47067847ced1",
+      "name": "삼십 초의 소리",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/46557b9f-ebf9-58f6-33a7-47067847ced1.webp?v=1795519700796"
+    },
+    {
+      "id": "fb3adceb-50c2-9306-ea19-8fd49637d27f",
+      "name": "비 오는 날의 기름 냄새",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/fb3adceb-50c2-9306-ea19-8fd49637d27f.webp?v=1795519165978"
+    },
+    {
+      "id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6",
+      "name": "골목길 필름 스냅",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/31a58a77-acff-58c9-93b5-0d3ac046aaa6.webp?v=1795517564941"
+    },
+    {
+      "id": "321e6f64-f01d-d74e-9824-a80843e36d0e",
+      "name": "매직 아워",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/321e6f64-f01d-d74e-9824-a80843e36d0e.webp?v=1795519745860"
+    },
+    {
+      "id": "7ecbc840-6167-03a3-95b7-acca945951b1",
+      "name": "무명을 쫓는 야식가들",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/7ecbc840-6167-03a3-95b7-acca945951b1.webp?v=1795519485807"
+    },
+    {
+      "id": "75cb518f-77c2-b1af-4d11-e0843c7517e5",
+      "name": "겨울잠의 안식처",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/75cb518f-77c2-b1af-4d11-e0843c7517e5.webp?v=1795519669483"
+    },
+    {
+      "id": "91696f3a-beb7-66f3-03c0-9398596ad56e",
+      "name": "시장 골목의 전설",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/91696f3a-beb7-66f3-03c0-9398596ad56e.webp?v=1795519467620"
+    },
+    {
+      "id": "9b6ac9a0-f665-923f-e778-3b82f6eb5bbe",
+      "name": "짝 잃은 양말",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/9b6ac9a0-f665-923f-e778-3b82f6eb5bbe.webp?v=1795519115647"
+    },
+    {
+      "id": "93c93225-cd68-8b93-a56d-f7494955ac01",
+      "name": "아날로그 믹스테이프",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/93c93225-cd68-8b93-a56d-f7494955ac01.webp?v=1795519396380"
+    },
+    {
+      "id": "cd526b91-4088-303d-f157-2db59e663f4d",
+      "name": "유리 칸 닦는 아침",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/cd526b91-4088-303d-f157-2db59e663f4d.webp?v=1795519208183"
     }
   ],
   "todayCards": [

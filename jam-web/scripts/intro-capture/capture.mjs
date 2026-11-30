@@ -144,7 +144,12 @@ async function main() {
         const file = path.join(outDir, `${target.id}.${config.format}`)
         const sharp = (await import('sharp')).default
         // Playwright는 webp 직접 저장을 못 해 png로 찍어 sharp로 바꾼다.
-        const png = await page.screenshot({ type: 'png', fullPage })
+        const shot = await page.screenshot({ type: 'png', fullPage })
+        // 긴 캡처는 푸터(약관 링크·큰 로고) 위에서 자른다. 연출이 끝까지 넘겨도 푸터가 보이지 않게 한다.
+        const footerTop = fullPage ? await page.evaluate(() => { const f = document.querySelector('footer'); return f ? f.getBoundingClientRect().top + window.scrollY : null }) : null
+        const full = await sharp(shot).metadata()
+        const cut = footerTop ? Math.min(full.height, Math.round(footerTop * scale)) : null
+        const png = cut ? await sharp(shot).extract({ left: 0, top: 0, width: full.width, height: cut }).png().toBuffer() : shot
         const info = await sharp(png).metadata()
         if (config.format === 'webp') await sharp(png).webp({ quality: config.quality }).toFile(file)
         else fs.writeFileSync(file, png)
