@@ -50,7 +50,7 @@ const withRootFontScale = (percent: number, width: number) =>
 export default meta;
 type Story = StoryObj<typeof ChapterGaugeCard>;
 
-/** 시작 — 칩만 보이고 채움은 그리지 않는다. 오렌지 «0»은 칩 오른쪽 바깥(44 + 8)에, 필요 잼 숫자는 오른쪽 끝에 있다(칩 둘레 오렌지 실선이 없는지 확대해 본다) */
+/** 시작 — 칩(38×26, 둘레 오렌지 3px)만 보이고 채움은 그리지 않는다. 오렌지 «0»은 채움 머리 오른쪽 바깥(44 + 8)에, 필요 잼 숫자는 오른쪽 끝에 있다(칩 둘레 오렌지 실선이 없는지 확대해 본다) */
 export const Start: Story = {
   name: '시작 (0 / 2,344, 챕터 1)',
   args: { ...COMMON, tribeName: '야간 러너', chapterNo: 1, filled: 0, required: 2344 },

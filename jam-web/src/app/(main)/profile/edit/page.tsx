@@ -265,6 +265,7 @@ export default function ProfileEditPage() {
             src={avatarUrl}
             alt={d.onboarding.avatarAlt}
             label={d.profileEdit.changePhotoAlt}
+            shape="circle"
             uploading={uploading}
             onClick={() => fileInputRef.current?.click()}
           />

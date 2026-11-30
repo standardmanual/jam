@@ -43,6 +43,19 @@ describe('접근성', () => {
     expect(h).toMatch(/<span aria-hidden="true" data-chapter-chip=""/)
     expect(h).toMatch(/<svg aria-hidden="true"/)
   })
+  it('칩은 채움 안쪽에 앉는다: 인셋 3px, 폭 38px, 높이는 100%에서 6px을 뺀 값이다(티켓 20261130_1342)', () => {
+    const h = html()
+    const chip = h.match(/data-chapter-chip="" class="[^"]*" style="([^"]*)"/)?.[1] ?? ''
+    expect(chip).toContain('left:3px')
+    expect(chip).toContain('top:3px')
+    expect(chip).toContain('width:38px')
+    expect(chip).toContain('height:calc(100% - 6px)')
+    // 칩이 트랙 높이 전체를 덮던 클래스가 없다
+    expect(h).not.toMatch(/data-chapter-chip="" class="[^"]*\b(left-0|top-0|h-full)\b/)
+  })
+  it('워드마크 폭은 24px이다', () => {
+    expect(html()).toMatch(/<svg aria-hidden="true"[^>]*width="24"/)
+  })
   it('눌리는 요소가 없다', () => {
     const h = html()
     expect(h).not.toContain('<button')

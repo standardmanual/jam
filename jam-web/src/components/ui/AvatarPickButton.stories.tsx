@@ -18,6 +18,12 @@ export const Empty: Story = {
   args: { src: null },
 }
 
+/** 원형 — 프로필 편집 화면이 쓰는 모양이다(프로필 페이지 아바타와 같다) */
+export const Circle: Story = {
+  name: '원형',
+  args: { src: null, shape: 'circle' },
+}
+
 /** 사진을 올리는 동안 — 덮개와 스피너가 얹히고 버튼은 비활성 */
 export const Uploading: Story = {
   name: '올리는 중',

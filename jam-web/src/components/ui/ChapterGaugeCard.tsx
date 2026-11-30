@@ -8,6 +8,7 @@ import { LOGO_GLYPHS } from '@/components/ui/CategorySticker'
 import { prefersReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import {
+  CHAPTER_CHIP_INSET_PX,
   CHAPTER_CHIP_WIDTH_PX,
   CHAPTER_TRACK_HEIGHT_PX,
   CHAPTER_TRACK_PADDING_PX,
@@ -36,8 +37,8 @@ import {
  * 잼은 챕터를 올리는 경험치다. 카드는 문장을 만들지 않는다 — 영문 라벨(`chapterLabel`)과 접근성 문구(`ariaLabel`·`trackAriaLabel`)는 호출부가 넘긴다.
  * 눌러도 아무 일도 없다(`button`·`jam-press`·커서가 없다). 화면은 폭과 위치만 정한다.
  *
- * 채움: 왼쪽 끝에서 시작하고 길이 = 칩 폭(44px) + (트랙 안쪽 폭 - 칩 폭) × 채움 정도다. 칩이 채움의 왼쪽 끝을 덮는다.
- * 값이 0이면 채움을 그리지 않는다. 칩 아래에 가려진 오렌지 가장자리가 칩 둘레에 실선처럼 비치지 않게 하려는 것이다.
+ * 채움: 왼쪽 끝에서 시작하고 길이 = 채움 머리 길이(44px) + (트랙 안쪽 폭 - 44) × 채움 정도다. 칩(38×26)이 채움 머리 안쪽에 앉아 둘레에 오렌지가 3px 보인다(티켓 20261130_1342).
+ * 값이 0이면 채움을 그리지 않는다. 칩과 트랙이 같은 색이라 이때는 칩 윤곽 없이 워드마크만 보인다.
  * 필요 잼 숫자: 트랙 안 오른쪽 끝에 닻을 내린 오렌지 글자(16px)다. 정적이고 팝인이 없다. 채움이 숫자에 걸치면 채움 안에 같은 숫자의 어두운 복사본을
  * 트랙 안쪽 폭 상자로 깔아 두어, 채움이 닿은 부분만 하드 컷으로 어둡게 보인다(`overflow-hidden`이 자른다).
  * 모은 잼 숫자(16px, 필요 잼 숫자와 같은 크기): 채움 끝을 따른다. 채움 안에 들어갈 폭이면 채움 안쪽 오른쪽 끝(어두운 글자 `--capsule-track`),
@@ -251,7 +252,7 @@ export default function ChapterGaugeCard({ tribeName, chapterNo, chapterLabel, f
   const outsideLeftPx = target > 0 ? fillWidthPx(innerWidth, target) : CHAPTER_CHIP_WIDTH_PX
   // 안쪽 숫자의 오른쪽 여백 — 기본은 12(토큰), 필요 잼 영역에 닿으면 그 앞에서 멈추도록 키운다
   const insideRightPaddingPx = insideNumberRightPaddingPx(innerWidth, target, shownRequiredCharCount, requiredCharW)
-  // 값이 0이면 채움을 그리지 않는다. 시작 길이는 칩보다 트랙 안쪽 여백만큼 들여 칩 둘레에 오렌지 가장자리가 비치지 않게 한다
+  // 값이 0이면 채움을 그리지 않는다. 시작 길이(칩 머리 44 - 트랙 안쪽 여백 2)는 칩(왼쪽 3 + 폭 38 = 41) 오른쪽 끝 바로 밖까지만 닿는다
   const fillWidth =
     motion.ratio > 0
       ? `calc(${CHAPTER_CHIP_WIDTH_PX}px + (100% - ${CHAPTER_CHIP_WIDTH_PX}px) * ${motion.ratio})`
@@ -332,12 +333,19 @@ export default function ChapterGaugeCard({ tribeName, chapterNo, chapterLabel, f
           </span>
         )}
 
-        {/* JAM 워드마크 칩 — 맨 위에서 채움의 왼쪽 끝을 덮는다. 장식이다 */}
+        {/* JAM 워드마크 칩 — 맨 위에서 채움의 왼쪽 끝 안쪽에 앉는다(둘레 오렌지 3px). 장식이다 */}
         <span
           aria-hidden="true"
           data-chapter-chip=""
-          className="absolute left-0 top-0 flex h-full items-center justify-center rounded-full"
-          style={{ width: CHAPTER_CHIP_WIDTH_PX, background: 'var(--capsule-track)', color: 'var(--snow)' }}
+          className="absolute flex items-center justify-center rounded-full"
+          style={{
+            left: CHAPTER_CHIP_INSET_PX,
+            top: CHAPTER_CHIP_INSET_PX,
+            width: CHAPTER_CHIP_WIDTH_PX - CHAPTER_CHIP_INSET_PX * 2,
+            height: `calc(100% - ${CHAPTER_CHIP_INSET_PX * 2}px)`,
+            background: 'var(--capsule-track)',
+            color: 'var(--snow)',
+          }}
         >
           <Wordmark />
         </span>

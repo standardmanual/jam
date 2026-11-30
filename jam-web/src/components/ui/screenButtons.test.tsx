@@ -36,6 +36,17 @@ describe('AvatarPickButton', () => {
     expect(busy).toContain('animate-spin')
     expect(idle).not.toContain('animate-spin')
   })
+
+  it('모양은 기본이 둥근 사각이고 circle이면 아바타와 덮개가 모두 원이다', () => {
+    const rounded = renderToStaticMarkup(<AvatarPickButton src={null} alt="" label="사진 바꾸기" uploading onClick={() => {}} />)
+    const circle = renderToStaticMarkup(<AvatarPickButton src={null} alt="" label="사진 바꾸기" shape="circle" uploading onClick={() => {}} />)
+    // 스피너도 rounded-full이라 아바타 면(`relative …`)과 덮개(`inset-0 …`)의 모서리만 따로 본다
+    expect(rounded).toMatch(/relative rounded-2xl overflow-hidden/)
+    expect(rounded).toContain('inset-0 rounded-2xl')
+    expect(circle).toMatch(/relative rounded-full overflow-hidden/)
+    expect(circle).toContain('inset-0 rounded-full')
+    expect(circle).not.toContain('rounded-2xl')
+  })
 })
 
 describe('IconButton locate', () => {

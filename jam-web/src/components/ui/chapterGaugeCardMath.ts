@@ -12,8 +12,10 @@ export const CHAPTER_CHIP_WIDTH_PX = 44
 export const CHAPTER_TRACK_HEIGHT_PX = 36
 /** 트랙 안쪽 여백(px) — 채움·칩이 앉는 높이는 트랙 높이에서 이 값의 두 배를 뺀 32px다 */
 export const CHAPTER_TRACK_PADDING_PX = 2
-/** JAM 워드마크 폭(px) — 높이는 로고 원본 비율(2610×865)을 지킨다 */
-export const CHAPTER_WORDMARK_WIDTH_PX = 26
+/** 칩 둘레 인셋(px) — 칩이 채움 안쪽에 앉고 둘레에 오렌지가 이만큼 보인다(사용자 승인 2026-11-30, 티켓 20261130_1342). 칩은 폭 44 - 인셋×2, 높이 32 - 인셋×2다. 채움 길이 식(`CHAPTER_CHIP_WIDTH_PX`)은 그대로다 */
+export const CHAPTER_CHIP_INSET_PX = 3
+/** JAM 워드마크 폭(px) — 높이는 로고 원본 비율(2610×865)을 지킨다. 칩을 줄이며 26에서 24로 함께 줄였다 */
+export const CHAPTER_WORDMARK_WIDTH_PX = 24
 
 /** 숫자를 채움 안에 둘 수 있는지 재는 값 — 칩과 숫자 사이 간격(px), 글자 하나의 폭(px, 추정; 두 숫자 모두 16px 글자라 필요 잼 숫자와 같은 값), 채움 오른쪽 끝에서 띄우는 간격(px, = --spacing-12) */
 export const NUMBER_CHIP_GAP_PX = 4
