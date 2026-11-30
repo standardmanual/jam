@@ -6,6 +6,7 @@
  */
 import type { NearbyPoi } from '@/types/drops'
 import type { PoiBadgeMarker } from '@/components/map/MapView'
+import type { PickupDrop } from '@/app/(main)/drops/BadgeDetailSheet'
 import type { IntroContent } from './content'
 import { DEMO_LOCATION } from './demoUser'
 
@@ -14,8 +15,8 @@ export interface ApiFixtures {
   drops: { pois: NearbyPoi[] }
   /** GET /api/checkin-badges?... */
   checkinBadges: { pois: PoiBadgeMarker[]; clusters: never[] }
-  /** GET /api/drops/poi/{id}: 픽업 가능한 드랍은 유저 이름이 실리므로 비워 둔다 */
-  poiDrops: { drops: never[] }
+  /** GET /api/drops/poi/{id}: 장소 카드에 보일 드랍된 아이템 배지. 드랍한 사람 이름은 가공한 데모 닉네임이다 */
+  poiDrops: { drops: PickupDrop[] }
   /** GET /api/inventory/items */
   inventoryItems: { items: never[] }
 }
@@ -23,6 +24,9 @@ export interface ApiFixtures {
 const IN_RANGE_COUNT = 3
 const NEARBY_COUNT = 8
 const MARKER_COUNT = 6
+const POI_DROP_COUNT = 4
+/** 가공한 데모 닉네임(실제 유저 이름이 아니다) */
+const DEMO_DROPPER_NAMES = ['잼러너A', '잼러너B', '잼러너C', '잼러너D']
 
 function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180
@@ -63,10 +67,27 @@ export function buildApiFixtures(content: IntroContent): ApiFixtures {
       earned: true,
     }),
   )
+  const dropped = content.badges.filter((b) => b.type === 'item' && b.rarity && b.rarity !== 'mystic' && b.image_url).slice(0, POI_DROP_COUNT)
+  const droppedAt = new Date(Date.now() - 3_600_000).toISOString()
+  const poiDrops = dropped.map(
+    (b, i): PickupDrop => ({
+      id: `demo-drop-${i}`,
+      badge_id: b.id,
+      badge_name: b.name,
+      badge_rarity: b.rarity as string,
+      badge_image_url: b.image_url,
+      dropper_name: DEMO_DROPPER_NAMES[i % DEMO_DROPPER_NAMES.length],
+      dropped_at: droppedAt,
+      serial: null,
+      serial_prefix: null,
+      serial_number: null,
+      expires_at: null,
+    }),
+  )
   return {
     drops: { pois: nearby },
     checkinBadges: { pois: markers, clusters: [] },
-    poiDrops: { drops: [] },
+    poiDrops: { drops: poiDrops },
     inventoryItems: { items: [] },
   }
 }

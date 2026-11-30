@@ -34,9 +34,9 @@
       "id": "checkin-map",
       "screen": "checkin",
       "map": true,
-      "waitFor": "[style*='border-radius: 50%'][style*='2px solid']",
+      "waitFor": "[style*='border-radius:50%'][style*='map-drop-marker-active']",
       "settleMs": 2500,
-      "boxes": { "checkinMarker": "[style*='border-radius: 50%'][style*='2px solid'] >> nth=0" }
+      "boxes": { "checkinMarker": "[style*='border-radius:50%'][style*='map-drop-marker-active'] >> nth=0" }
     },
     { "id": "checkin-card", "screen": "checkin?card=1", "map": true, "waitFor": "[role='dialog']", "settleMs": 2500 },
     { "id": "missions", "screen": "missions" },

@@ -59,8 +59,17 @@ export interface ExportedPoi {
   category: string
 }
 
+/** 컬렉션(아이템북) 표지. 읽기 전용 컨텐츠이고 유저 정보는 없다(티켓 20261201_0030 재작업) */
+export interface ExportedItemBook {
+  id: string
+  name: string
+  image_url: string | null
+}
+
 export interface IntroContent {
   exportedAt: string | null
+  /** 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+  itemBooks?: ExportedItemBook[]
   badges: ExportedBadge[]
   pois: ExportedPoi[]
   tribes: ExportedTribe[]
@@ -83,4 +92,14 @@ export function pickTextFreeImage(content: IntroContent): string | null {
     if (url) return url
   }
   return null
+}
+
+/** 글자 없는 컨텐츠 이미지 전부(내보낸 컨텐츠에 있는 것만, `TEXT_FREE_IMAGE_IDS` 순서). 미션 목록 표지를 고를 때 쓴다 */
+export function pickTextFreeImages(content: IntroContent): string[] {
+  const urls: string[] = []
+  for (const id of TEXT_FREE_IMAGE_IDS) {
+    const url = content.todayCards.find((c) => c.cover_image_url?.includes(id))?.cover_image_url
+    if (url) urls.push(url)
+  }
+  return urls
 }

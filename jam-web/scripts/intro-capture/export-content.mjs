@@ -7,7 +7,7 @@
  * 출력: jam-web/src/lib/introCapture/content.json
  *
  * - SELECT만 한다. 쓰기 메서드를 쓰지 않는다(시험이 이 파일 글자를 검사한다).
- * - 컨텐츠 데이터(배지·장소·트라이브·미션·홈 피드 카드)만, 화면에 필요한 열만 읽는다.
+ * - 컨텐츠 데이터(배지·장소·트라이브·미션·컬렉션 표지·홈 피드 카드)만, 화면에 필요한 열만 읽는다.
  *   유저 테이블(users·인벤토리·참가·완료 기록)은 읽지 않는다. 유저 쪽 값은 src/lib/introCapture/demoUser.ts의 데모 값이다.
  */
 import fs from 'node:fs'
@@ -22,6 +22,8 @@ export const EXPORT_QUERIES = [
   { key: 'pois', table: 'poi', columns: 'id, name, latitude, longitude, category', limit: 1000, filters: [['eq', 'is_active', true]] },
   { key: 'tribes', table: 'tribes', columns: 'id, name, name_en, tagline, image_url, sort_order', limit: 50, filters: [['eq', 'is_active', true]] },
   { key: 'missions', table: 'missions', columns: 'id, title, description, mission_type, condition_json, reward_points, reward_badge_ids, image_url, starts_at, ends_at', limit: 300, filters: [] },
+  // 컬렉션 탭 표지(읽기 전용 컨텐츠, 유저 정보 없음). 진행 수치는 유저 값이라 demoUser 쪽 데모 값을 쓴다
+  { key: 'itemBooks', table: 'item_books', columns: 'id, name, image_url', limit: 100, filters: [['eq', 'is_active', true], ['not', 'image_url', 'is', null]] },
   { key: 'todayCards', table: 'today_cards', columns: 'id, template_type, feed_type, title, subtitle, description, cover_image_url, region_label', limit: 100, filters: [['eq', 'is_active', true]] },
 ]
 
@@ -40,7 +42,7 @@ async function run() {
   const out = { exportedAt: new Date().toISOString() }
   for (const q of EXPORT_QUERIES) {
     let query = client.from(q.table).select(q.columns).limit(q.limit)
-    for (const [op, column, value] of q.filters) query = query[op](column, value)
+    for (const [op, ...args] of q.filters) query = query[op](...args)
     const { data, error } = await query
     if (error) {
       console.error(`${q.table} 조회 실패: ${error.message}`)

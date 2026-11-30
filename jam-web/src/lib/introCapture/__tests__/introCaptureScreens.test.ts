@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { introContent } from '../content'
+import { introContent, pickTextFreeImages, type IntroContent } from '../content'
 import { buildBadgesProps, buildInventoryProps, buildMissionsListProps, buildProfileProps } from '../buildProps'
 import { buildApiFixtures, resolveApiFixture, setActiveFixtures } from '../apiFixtures'
 import { blockCaptureSideEffects } from '../CaptureShell'
@@ -113,6 +113,29 @@ describe('새 캡처 화면 props에 유저 정보가 없다', () => {
     expect(props.badges.every((b) => b.earned.id.startsWith('demo-'))).toBe(true)
   })
 
+  it('배지 컬렉션 탭: 내보낸 컬렉션이 있으면 진행 중 카드가 나온다(비어 있지 않다)', () => {
+    const content: IntroContent = {
+      ...introContent,
+      itemBooks: Array.from({ length: 8 }, (_, i) => ({ id: `book-${i}`, name: `컬렉션 ${i}`, image_url: `https://example.com/${i}.webp` })),
+    }
+    const props = buildBadgesProps(content)
+    expect(props.itemBooks.length).toBe(6)
+    expect(props.itemBookProgress).toHaveLength(6)
+    for (const p of props.itemBookProgress) {
+      expect(p.completed).toBe(false)
+      expect(p.owned).toBeLessThan(p.total)
+      expect(p.rarities).not.toContain('mystic')
+    }
+    expect(buildBadgesProps({ ...introContent, itemBooks: undefined }).itemBooks).toEqual([])
+  })
+
+  it('미션 목록 표지는 글자 없는 컨텐츠 이미지다(구운 글자 비침 방지)', () => {
+    const textFree = pickTextFreeImages(introContent)
+    const props = buildMissionsListProps(introContent)
+    if (textFree.length === 0) return
+    for (const m of props.ongoing) expect(textFree).toContain(m.image_url)
+  })
+
   it('미션 목록: 참가·완료 표시와 배지 보상 행이 없다', () => {
     const props = buildMissionsListProps(introContent)
     expect(props.ongoing.length).toBeGreaterThan(0)
@@ -140,6 +163,16 @@ describe('새 캡처 화면 props에 유저 정보가 없다', () => {
     expect(props.username).toBe('demo_runner')
     expect(props.profile?.avatar_url).toBeNull()
   })
+
+  it('프로필: 데모 유저가 획득한 배지(내보낸 컨텐츠, Mystic 제외)가 있다', () => {
+    const props = buildProfileProps(introContent)
+    expect(props.feedItems.length).toBeGreaterThan(0)
+    for (const item of props.feedItems) {
+      expect(item.event_type).toBe('badge_earned')
+      expect((item.metadata as Record<string, unknown>).rarity).not.toBe('mystic')
+      expect((item.metadata as Record<string, unknown>).badge_image_url).toBeTruthy()
+    }
+  })
 })
 
 describe('고정 응답과 동작 막기', () => {
@@ -149,7 +182,17 @@ describe('고정 응답과 동작 막기', () => {
     expect(fixtures.drops.pois.length).toBeGreaterThan(0)
     expect(fixtures.drops.pois[0].in_drop_range).toBe(true)
     expect(fixtures.checkinBadges.pois.every((p) => p.earned)).toBe(true)
-    expect(JSON.stringify(fixtures)).not.toMatch(/dropper|username|user_id|email/)
+    expect(JSON.stringify(fixtures)).not.toMatch(/username|user_id|email/)
+  })
+
+  it('장소 카드: 드랍된 아이템 배지가 몇 개 있고 드랍한 이름은 가공한 데모 닉네임이다', () => {
+    const drops = fixtures.poiDrops.drops
+    expect(drops.length).toBeGreaterThan(0)
+    for (const drop of drops) {
+      expect(drop.dropper_name).toMatch(/^잼러너[A-Z]$/)
+      expect(drop.badge_rarity).not.toBe('mystic')
+      expect(drop.badge_image_url).toBeTruthy()
+    }
   })
 
   it('GET 경로 4개만 고정 응답이 있고 나머지는 없다', () => {
@@ -193,6 +236,15 @@ describe('캡처 스크립트', () => {
   it('요소 상자 이름은 알려진 대상 이름이다', () => {
     const names = new Set(config.targets.flatMap((t: { boxes?: Record<string, string> }) => Object.keys(t.boxes ?? {})))
     expect([...names].sort()).toEqual(['badgesTab.activity', 'badgesTab.checkin', 'badgesTab.collection', 'checkinMarker', 'inventoryEmptySlot', 'profileTribeLine'])
+  })
+
+  it('체크인 마커 선택자는 실제 마커 HTML(공백 없는 style 문자열)에 맞는다', () => {
+    const mapSource = fs.readFileSync(path.join(webRoot, 'src/components/map/MapView.tsx'), 'utf8')
+    expect(mapSource).toContain('border-radius:50%')
+    expect(mapSource).toContain('var(--map-drop-marker-active)')
+    const checkin = config.targets.find((t: { id: string }) => t.id === 'checkin-map')
+    expect(checkin.waitFor).toContain("border-radius:50%")
+    expect(checkin.boxes.checkinMarker).toContain('map-drop-marker-active')
   })
 
   it('쓰기 요청과 /api 요청은 막는다', () => {
