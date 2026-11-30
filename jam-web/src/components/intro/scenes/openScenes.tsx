@@ -99,7 +99,7 @@ const CARD_FIRST_AT = 3200
 const CARD_STEP_MS = 800
 const PILL_POINT = { x: 322, y: 28 } // 판 좌표(430px 폭 기준) 동기화 알약 가운데
 const DOT_START = { x: 330, y: 220 }
-const CAROUSEL_BOX = { left: 24, top: 10, width: 352, height: 340 } // 중경에서 판이 차지하는 무대 영역
+export const CAROUSEL_BOX = { left: 24, top: 10, width: 352, height: 340 } // 중경에서 판이 차지하는 무대 영역
 
 export function OpenScene2({ t: time, reduced }: SceneProps) {
   const risen = time >= PANEL_RISE_AT
@@ -169,6 +169,8 @@ export function OpenScene2({ t: time, reduced }: SceneProps) {
 export interface SceneDefinition {
   id: string
   chapterId: 'open' | 'philosophy' | 'menu' | 'scenario'
+  /** 위치 표시에 챕터 이름 대신 쓰는 이름(시나리오 마디: «푸드트럭») */
+  positionName?: string
   durationMs: number
   Component: ComponentType<SceneProps>
 }

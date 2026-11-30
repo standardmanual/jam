@@ -18,8 +18,9 @@ import { useScenePlayer } from './player/useScenePlayer'
 import { MENU_SCENES } from './scenes/menuScenes'
 import { OPEN_SCENES, type SceneDefinition } from './scenes/openScenes'
 import { PHILOSOPHY_SCENES } from './scenes/philosophyScenes'
+import { SCENARIO_D_SCENES } from './scenes/scenarioDScenes'
 
-const SCENES: readonly SceneDefinition[] = [...OPEN_SCENES, ...PHILOSOPHY_SCENES, ...MENU_SCENES]
+const SCENES: readonly SceneDefinition[] = [...OPEN_SCENES, ...PHILOSOPHY_SCENES, ...MENU_SCENES, ...SCENARIO_D_SCENES]
 const CHAPTER_ORDER = ['open', 'philosophy', 'menu', 'scenario'] as const
 
 /**
@@ -64,7 +65,7 @@ export default function IntroPlayer() {
 
   const scene = player.scene
   const chapterScenes = SCENES.filter((s) => s.chapterId === scene.chapterId)
-  const chapterLabel = d.intro.chapters[scene.chapterId]
+  const chapterLabel = scene.positionName ?? d.intro.chapters[scene.chapterId]
   const positionLabel = t(d.intro.controls.position, {
     chapter: chapterLabel,
     n: chapterScenes.indexOf(scene) + 1,
