@@ -2,7 +2,7 @@
 id: "20261130_1325"
 category: Infra
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-11-30
 ---
 
@@ -28,6 +28,12 @@ created: 2026-11-30
 ## 완료 기록 *(작업 완료 후 작성)*
 
 ### 구현 내용 요약
+- 지금 서비스의 사실을 가리키는 8곳의 경로를 `docs/service/SERVICE_OPERATIONS.md`로 바꿨다(카리나, 2026-11-30). 절 번호는 두 문서가 같아 그대로 두었다.
+  - 에이전트·스킬: `.claude/agents/jam-marketer.md`, `.claude/agents/jam-pm.md`, `.claude/skills/jam-story/references/marketer-ops-bundle.md`
+  - PRD: `docs/service/prd/chapter/PRD.md`, `docs/service/prd/content-automation/PRD.md`(링크), `docs/service/prd/probability/PRD.md`
+  - 코드 주석: `jam-web/src/lib/admin/policyDashboard/policiesData.ts` 4줄, `jam-web/src/lib/badge-engine/timeBands.ts` 4줄
+- `docs/service/legal/TERMS_OF_SERVICE.md` 13줄은 «2026-10-22 기준 10번 문서를 근거로 했다»는 지난 사실이라 고치지 않았다.
+- `scripts/verify.sh` 전 항목 통과.
 
 
 ### 잔여 이슈

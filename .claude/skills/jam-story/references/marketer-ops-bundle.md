@@ -37,7 +37,7 @@ before submitting, and plan each card to register.
 - Never introduce, rank or single out an individual user: use aggregates only.
 - Use only what exists: live missions, badges and recipes, or a mission or badge item proposed in
   this same bundle; never present invented ones or invented numbers as fact. Check every action
-  word, screen name and reward against `docs/plan/jam2/10 JAM 2.0 서비스 운영 로직.md` before handing
+  word, screen name and reward against `docs/service/SERVICE_OPERATIONS.md` before handing
   the draft on.
 - Weather appears only in the reason chip (`rationale.kind = weather`) and in the copy, never as a
   mission condition.

@@ -1,7 +1,7 @@
 /**
  * JAM! 서비스 운영 정책 전수 카탈로그 (티켓 20261022_1631)
  *
- * 기준 문서: `docs/plan/jam2/10 JAM 2.0 서비스 운영 로직.md` (1~19장)
+ * 기준 문서: `docs/service/SERVICE_OPERATIONS.md` (1~19장)
  * 개발 티켓: 묶음 0~7 (`docs/tickets/p2-normal/20261016_*` ~ `20261022_*`)
  *
  * UX 글쓰기 사전(SLOP_DICTIONARY.md) 원칙 준수.

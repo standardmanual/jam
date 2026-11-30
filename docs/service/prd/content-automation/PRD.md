@@ -229,7 +229,7 @@ T05·T13이 체크인 지점을 홈피드 컨텐츠로 내보이는 유형이다
 - 상황판 PRD: [`admin-boards/PRD.md`](../admin-boards/PRD.md)
 - 어드민 운영툴 PRD: [`ops-tool/PRD.md`](../ops-tool/PRD.md)
 - 홈피드 기능 정의: [`home-feed/PRD.md`](../home-feed/PRD.md)
-- JAM 2.0 서비스 운영 로직: [`10 JAM 2.0 서비스 운영 로직.md`](<../../../plan/jam2/10 JAM 2.0 서비스 운영 로직.md>)
+- JAM 2.0 서비스 운영 로직: [`SERVICE_OPERATIONS.md`](../../SERVICE_OPERATIONS.md)
 - 라이브 운영 블루프린트: [`07 JAM! 라이브 운영 블루프린트.md`](<../../../plan/vision/07 JAM! 라이브 운영 블루프린트.md>)
 - 에이전트 루틴 재설정: 티켓 [20260930_1504](../../../tickets/p2-normal/20260930_1504_Infra_에이전트와-루틴-재설정-첫-주간-루틴.md)
 - 2026-10-26 개정 때 참고한 상위 기획서는 저장소 밖 개인 작업 폴더에 있어 링크하지 않는다. 그 결정 사항은 이 문서 본문(§6 유형 유지, §9 특화 패턴)에 옮겨져 있다.
