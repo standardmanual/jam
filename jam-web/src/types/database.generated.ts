@@ -50,18 +50,10 @@ export type Database = {
         Row: {
           gps_daily_distance_cap_km: number
           gps_max_speed_kmh: number
-          hard_common_rate: number
-          hard_epic_rate: number
-          hard_mystic_rate: number
-          hard_rare_rate: number
           id: number
           mismatch_cycling_min_speed_kmh: number
           mismatch_run_min_speed_kmh: number
           poi_block_hours: number
-          soft_common_rate: number
-          soft_epic_rate: number
-          soft_mystic_rate: number
-          soft_rare_rate: number
           transit_cycling_max_speed_kmh: number
           transit_ratio_filter_pct: number
           transit_run_max_speed_kmh: number
@@ -74,18 +66,10 @@ export type Database = {
         Insert: {
           gps_daily_distance_cap_km?: number
           gps_max_speed_kmh?: number
-          hard_common_rate?: number
-          hard_epic_rate?: number
-          hard_mystic_rate?: number
-          hard_rare_rate?: number
           id?: number
           mismatch_cycling_min_speed_kmh?: number
           mismatch_run_min_speed_kmh?: number
           poi_block_hours?: number
-          soft_common_rate?: number
-          soft_epic_rate?: number
-          soft_mystic_rate?: number
-          soft_rare_rate?: number
           transit_cycling_max_speed_kmh?: number
           transit_ratio_filter_pct?: number
           transit_run_max_speed_kmh?: number
@@ -98,18 +82,10 @@ export type Database = {
         Update: {
           gps_daily_distance_cap_km?: number
           gps_max_speed_kmh?: number
-          hard_common_rate?: number
-          hard_epic_rate?: number
-          hard_mystic_rate?: number
-          hard_rare_rate?: number
           id?: number
           mismatch_cycling_min_speed_kmh?: number
           mismatch_run_min_speed_kmh?: number
           poi_block_hours?: number
-          soft_common_rate?: number
-          soft_epic_rate?: number
-          soft_mystic_rate?: number
-          soft_rare_rate?: number
           transit_cycling_max_speed_kmh?: number
           transit_ratio_filter_pct?: number
           transit_run_max_speed_kmh?: number
@@ -194,7 +170,6 @@ export type Database = {
       }
       ambient_drop_config: {
         Row: {
-          all_random: boolean
           auto_enabled: boolean
           batch_size: number
           category_mode: string
@@ -214,7 +189,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          all_random?: boolean
           auto_enabled?: boolean
           batch_size?: number
           category_mode?: string
@@ -234,7 +208,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          all_random?: boolean
           auto_enabled?: boolean
           batch_size?: number
           category_mode?: string
@@ -362,6 +335,57 @@ export type Database = {
           stage_ratio?: string
           target_type?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      asset_presets_layers_backup_20261121: {
+        Row: {
+          backed_up_at: string
+          id: string
+          layers: Json
+          name: string
+          stage_ratio: string
+          target_type: string
+        }
+        Insert: {
+          backed_up_at?: string
+          id: string
+          layers: Json
+          name: string
+          stage_ratio: string
+          target_type: string
+        }
+        Update: {
+          backed_up_at?: string
+          id?: string
+          layers?: Json
+          name?: string
+          stage_ratio?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
+      badge_copy_backup_20261116: {
+        Row: {
+          backed_up_at: string
+          badge_id: string
+          field: string
+          new_value: string
+          old_value: string
+        }
+        Insert: {
+          backed_up_at?: string
+          badge_id: string
+          field: string
+          new_value: string
+          old_value: string
+        }
+        Update: {
+          backed_up_at?: string
+          badge_id?: string
+          field?: string
+          new_value?: string
+          old_value?: string
         }
         Relationships: []
       }
@@ -560,6 +584,48 @@ export type Database = {
           metric_key?: string
           unit_ko?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      badge_point_backup_289: {
+        Row: {
+          after_point: number
+          backed_up_at: string
+          badge_id: string
+          before_point: number
+        }
+        Insert: {
+          after_point: number
+          backed_up_at?: string
+          badge_id: string
+          before_point: number
+        }
+        Update: {
+          after_point?: number
+          backed_up_at?: string
+          badge_id?: string
+          before_point?: number
+        }
+        Relationships: []
+      }
+      badge_point_backup_290: {
+        Row: {
+          after_point: number
+          backed_up_at: string
+          badge_id: string
+          before_point: number
+        }
+        Insert: {
+          after_point: number
+          backed_up_at?: string
+          badge_id: string
+          before_point: number
+        }
+        Update: {
+          after_point?: number
+          backed_up_at?: string
+          badge_id?: string
+          before_point?: number
         }
         Relationships: []
       }
@@ -951,38 +1017,6 @@ export type Database = {
           },
         ]
       }
-      capsule_unseen_results: {
-        Row: {
-          created_at: string
-          id: string
-          payload: Json
-          seen_at: string | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          payload?: Json
-          seen_at?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          payload?: Json
-          seen_at?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "capsule_unseen_results_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       capsule_policy: {
         Row: {
           bonus_count: number
@@ -1030,6 +1064,38 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      capsule_unseen_results: {
+        Row: {
+          created_at: string
+          id: string
+          payload: Json
+          seen_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          payload?: Json
+          seen_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: Json
+          seen_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capsule_unseen_results_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       chapter_definitions: {
         Row: {
@@ -1254,6 +1320,38 @@ export type Database = {
           },
         ]
       }
+      combination_recipe_slots: {
+        Row: {
+          allowed_badge_ids: string[]
+          badge_type: string
+          id: string
+          recipe_id: string
+          slot_order: number
+        }
+        Insert: {
+          allowed_badge_ids: string[]
+          badge_type: string
+          id?: string
+          recipe_id: string
+          slot_order: number
+        }
+        Update: {
+          allowed_badge_ids?: string[]
+          badge_type?: string
+          id?: string
+          recipe_id?: string
+          slot_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "combination_recipe_slots_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "combination_recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       combination_recipes: {
         Row: {
           allow_no_reward: boolean
@@ -1303,38 +1401,6 @@ export type Database = {
             columns: ["first_success_badge_id"]
             isOneToOne: false
             referencedRelation: "badges"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      combination_recipe_slots: {
-        Row: {
-          allowed_badge_ids: string[]
-          badge_type: string
-          id: string
-          recipe_id: string
-          slot_order: number
-        }
-        Insert: {
-          allowed_badge_ids: string[]
-          badge_type: string
-          id?: string
-          recipe_id: string
-          slot_order: number
-        }
-        Update: {
-          allowed_badge_ids?: string[]
-          badge_type?: string
-          id?: string
-          recipe_id?: string
-          slot_order?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "combination_recipe_slots_recipe_id_fkey"
-            columns: ["recipe_id"]
-            isOneToOne: false
-            referencedRelation: "combination_recipes"
             referencedColumns: ["id"]
           },
         ]
@@ -1455,6 +1521,27 @@ export type Database = {
         }
         Relationships: []
       }
+      cross_gate_backup_20261031: {
+        Row: {
+          backed_up_at: string
+          family_key: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          family_key: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          family_key?: string
+          row_id?: string
+          snapshot?: Json
+        }
+        Relationships: []
+      }
       custody_events: {
         Row: {
           actor_user_id: string | null
@@ -1533,87 +1620,6 @@ export type Database = {
           },
         ]
       }
-      drop_policy: {
-        Row: {
-          adjacent_weight: number
-          bonus_drop_rate: number
-          bonus_drop_rate_intense: number
-          comeback_gap_days: number
-          completed_book_weight: number
-          completion_decay: number
-          context_override_rate: number
-          daily_downgrade_common: number
-          daily_downgrade_from: number
-          explore_weight: number
-          id: number
-          intense_duration_min: number
-          intense_elevation_m: number
-          last_piece_pity_threshold: number
-          momentum_weight: number
-          mystery_spice_rate: number
-          rare_pity_threshold: number
-          rarity_common: number
-          rarity_epic: number
-          rarity_mystic: number
-          rarity_rare: number
-          same_book_penalty: number
-          updated_at: string
-          weekly_first_rare_mult: number
-        }
-        Insert: {
-          adjacent_weight?: number
-          bonus_drop_rate?: number
-          bonus_drop_rate_intense?: number
-          comeback_gap_days?: number
-          completed_book_weight?: number
-          completion_decay?: number
-          context_override_rate?: number
-          daily_downgrade_common?: number
-          daily_downgrade_from?: number
-          explore_weight?: number
-          id?: number
-          intense_duration_min?: number
-          intense_elevation_m?: number
-          last_piece_pity_threshold?: number
-          momentum_weight?: number
-          mystery_spice_rate?: number
-          rare_pity_threshold?: number
-          rarity_common?: number
-          rarity_epic?: number
-          rarity_mystic?: number
-          rarity_rare?: number
-          same_book_penalty?: number
-          updated_at?: string
-          weekly_first_rare_mult?: number
-        }
-        Update: {
-          adjacent_weight?: number
-          bonus_drop_rate?: number
-          bonus_drop_rate_intense?: number
-          comeback_gap_days?: number
-          completed_book_weight?: number
-          completion_decay?: number
-          context_override_rate?: number
-          daily_downgrade_common?: number
-          daily_downgrade_from?: number
-          explore_weight?: number
-          id?: number
-          intense_duration_min?: number
-          intense_elevation_m?: number
-          last_piece_pity_threshold?: number
-          momentum_weight?: number
-          mystery_spice_rate?: number
-          rare_pity_threshold?: number
-          rarity_common?: number
-          rarity_epic?: number
-          rarity_mystic?: number
-          rarity_rare?: number
-          same_book_penalty?: number
-          updated_at?: string
-          weekly_first_rare_mult?: number
-        }
-        Relationships: []
-      }
       engine_decision_log: {
         Row: {
           created_at: string
@@ -1670,6 +1676,27 @@ export type Database = {
         }
         Relationships: []
       }
+      extra_mission_backup_20261031: {
+        Row: {
+          backed_up_at: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          kind?: string
+          row_id?: string
+          snapshot?: Json
+        }
+        Relationships: []
+      }
       feed_color_overrides: {
         Row: {
           color_key: string
@@ -1688,6 +1715,45 @@ export type Database = {
           hex?: string
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      gate_key_backup_20261031: {
+        Row: {
+          cross_between_axis: Json | null
+          gate_mission_badge: Json | null
+          id: string | null
+        }
+        Insert: {
+          cross_between_axis?: Json | null
+          gate_mission_badge?: Json | null
+          id?: string | null
+        }
+        Update: {
+          cross_between_axis?: Json | null
+          gate_mission_badge?: Json | null
+          id?: string | null
+        }
+        Relationships: []
+      }
+      gate_mission_backup_20261028: {
+        Row: {
+          backed_up_at: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          kind?: string
+          row_id?: string
+          snapshot?: Json
         }
         Relationships: []
       }
@@ -1946,6 +2012,36 @@ export type Database = {
           },
         ]
       }
+      item_badge_img_backup_20261111: {
+        Row: {
+          id: string | null
+          old_image_url: string | null
+        }
+        Insert: {
+          id?: string | null
+          old_image_url?: string | null
+        }
+        Update: {
+          id?: string | null
+          old_image_url?: string | null
+        }
+        Relationships: []
+      }
+      item_book_img_backup_20261111: {
+        Row: {
+          id: string | null
+          old_image_url: string | null
+        }
+        Insert: {
+          id?: string | null
+          old_image_url?: string | null
+        }
+        Update: {
+          id?: string | null
+          old_image_url?: string | null
+        }
+        Relationships: []
+      }
       item_book_tier_default_rewards: {
         Row: {
           reward_points: number
@@ -2108,6 +2204,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      item_books_cover_backup_20261118: {
+        Row: {
+          id: string | null
+          new_image_url: string | null
+          old_image_url: string | null
+          picked_badge_id: string | null
+        }
+        Insert: {
+          id?: string | null
+          new_image_url?: string | null
+          old_image_url?: string | null
+          picked_badge_id?: string | null
+        }
+        Update: {
+          id?: string | null
+          new_image_url?: string | null
+          old_image_url?: string | null
+          picked_badge_id?: string | null
+        }
+        Relationships: []
       }
       item_issue_log: {
         Row: {
@@ -2321,24 +2438,6 @@ export type Database = {
           },
         ]
       }
-      service_jam_rules: {
-        Row: {
-          amount: number
-          kind: string
-          updated_at: string
-        }
-        Insert: {
-          amount: number
-          kind: string
-          updated_at?: string
-        }
-        Update: {
-          amount?: number
-          kind?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       jam_transactions: {
         Row: {
           admin_reason_label: string | null
@@ -2415,6 +2514,48 @@ export type Database = {
           },
         ]
       }
+      launch_backup_20261026: {
+        Row: {
+          backed_up_at: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          kind?: string
+          row_id?: string
+          snapshot?: Json
+        }
+        Relationships: []
+      }
+      launch_backup_20261106: {
+        Row: {
+          backed_up_at: string
+          kind: string
+          row_id: string | null
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          kind: string
+          row_id?: string | null
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          kind?: string
+          row_id?: string | null
+          snapshot?: Json
+        }
+        Relationships: []
+      }
       mission_allowed_tribes: {
         Row: {
           created_at: string
@@ -2447,6 +2588,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mission_copy_backup_20261104: {
+        Row: {
+          backed_up_at: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          kind?: string
+          row_id?: string
+          snapshot?: Json
+        }
+        Relationships: []
       }
       mission_item_rewards: {
         Row: {
@@ -2702,6 +2864,87 @@ export type Database = {
           },
         ]
       }
+      missions_backup_20261126: {
+        Row: {
+          condition_json: Json | null
+          condition_text: string | null
+          created_at: string | null
+          description: string | null
+          ends_at: string | null
+          exposure_at: string | null
+          exposure_mode: string | null
+          gate_axis: string | null
+          gate_stage: string | null
+          gated_badge_id: string | null
+          id: string | null
+          image_source: string | null
+          image_url: string | null
+          max_completions: number | null
+          mission_type: string | null
+          reward_badge_ids: string[] | null
+          reward_id: string | null
+          reward_points: number | null
+          reward_type: string | null
+          starts_at: string | null
+          status_display_type: string | null
+          title: string | null
+          visibility_rule_json: Json | null
+          visible_rank_count: number | null
+        }
+        Insert: {
+          condition_json?: Json | null
+          condition_text?: string | null
+          created_at?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_at?: string | null
+          exposure_mode?: string | null
+          gate_axis?: string | null
+          gate_stage?: string | null
+          gated_badge_id?: string | null
+          id?: string | null
+          image_source?: string | null
+          image_url?: string | null
+          max_completions?: number | null
+          mission_type?: string | null
+          reward_badge_ids?: string[] | null
+          reward_id?: string | null
+          reward_points?: number | null
+          reward_type?: string | null
+          starts_at?: string | null
+          status_display_type?: string | null
+          title?: string | null
+          visibility_rule_json?: Json | null
+          visible_rank_count?: number | null
+        }
+        Update: {
+          condition_json?: Json | null
+          condition_text?: string | null
+          created_at?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_at?: string | null
+          exposure_mode?: string | null
+          gate_axis?: string | null
+          gate_stage?: string | null
+          gated_badge_id?: string | null
+          id?: string | null
+          image_source?: string | null
+          image_url?: string | null
+          max_completions?: number | null
+          mission_type?: string | null
+          reward_badge_ids?: string[] | null
+          reward_id?: string | null
+          reward_points?: number | null
+          reward_type?: string | null
+          starts_at?: string | null
+          status_display_type?: string | null
+          title?: string | null
+          visibility_rule_json?: Json | null
+          visible_rank_count?: number | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_count: number
@@ -2818,6 +3061,222 @@ export type Database = {
           },
         ]
       }
+      ops_bundle_items_backup_20261101: {
+        Row: {
+          bundle_id: string | null
+          created_at: string | null
+          created_resource: Json | null
+          edited: Json | null
+          ends_at: string | null
+          format_errors: Json | null
+          id: string | null
+          item_key: string | null
+          kind: string | null
+          original: Json | null
+          pattern_no: string | null
+          position: number | null
+          starts_at: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ops_bundle_items_backup_20261102: {
+        Row: {
+          bundle_id: string | null
+          created_at: string | null
+          created_resource: Json | null
+          edited: Json | null
+          ends_at: string | null
+          format_errors: Json | null
+          id: string | null
+          item_key: string | null
+          kind: string | null
+          original: Json | null
+          pattern_no: string | null
+          position: number | null
+          starts_at: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ops_bundle_items_backup_20261102b: {
+        Row: {
+          bundle_id: string | null
+          created_at: string | null
+          created_resource: Json | null
+          edited: Json | null
+          ends_at: string | null
+          format_errors: Json | null
+          id: string | null
+          item_key: string | null
+          kind: string | null
+          original: Json | null
+          pattern_no: string | null
+          position: number | null
+          starts_at: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      ops_bundle_items_backup_20261126: {
+        Row: {
+          bundle_id: string | null
+          created_at: string | null
+          created_resource: Json | null
+          edited: Json | null
+          ends_at: string | null
+          format_errors: Json | null
+          id: string | null
+          item_key: string | null
+          kind: string | null
+          original: Json | null
+          pattern_no: string | null
+          position: number | null
+          starts_at: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bundle_id?: string | null
+          created_at?: string | null
+          created_resource?: Json | null
+          edited?: Json | null
+          ends_at?: string | null
+          format_errors?: Json | null
+          id?: string | null
+          item_key?: string | null
+          kind?: string | null
+          original?: Json | null
+          pattern_no?: string | null
+          position?: number | null
+          starts_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       ops_bundles: {
         Row: {
           author: string
@@ -2862,6 +3321,159 @@ export type Database = {
           raw?: Json
           raw_hash?: string
           received_at?: string
+          routine_run?: Json | null
+          title?: string | null
+          trends?: Json | null
+          week?: string | null
+        }
+        Relationships: []
+      }
+      ops_bundles_backup_20261101: {
+        Row: {
+          author: string | null
+          bundle_id: string | null
+          color_rationale_link: string | null
+          format_errors: Json | null
+          hypothesis: string | null
+          id: string | null
+          is_sample: boolean | null
+          raw: Json | null
+          raw_hash: string | null
+          received_at: string | null
+          routine_run: Json | null
+          title: string | null
+          trends: Json | null
+          week: string | null
+        }
+        Insert: {
+          author?: string | null
+          bundle_id?: string | null
+          color_rationale_link?: string | null
+          format_errors?: Json | null
+          hypothesis?: string | null
+          id?: string | null
+          is_sample?: boolean | null
+          raw?: Json | null
+          raw_hash?: string | null
+          received_at?: string | null
+          routine_run?: Json | null
+          title?: string | null
+          trends?: Json | null
+          week?: string | null
+        }
+        Update: {
+          author?: string | null
+          bundle_id?: string | null
+          color_rationale_link?: string | null
+          format_errors?: Json | null
+          hypothesis?: string | null
+          id?: string | null
+          is_sample?: boolean | null
+          raw?: Json | null
+          raw_hash?: string | null
+          received_at?: string | null
+          routine_run?: Json | null
+          title?: string | null
+          trends?: Json | null
+          week?: string | null
+        }
+        Relationships: []
+      }
+      ops_bundles_backup_20261102: {
+        Row: {
+          author: string | null
+          bundle_id: string | null
+          color_rationale_link: string | null
+          format_errors: Json | null
+          hypothesis: string | null
+          id: string | null
+          is_sample: boolean | null
+          raw: Json | null
+          raw_hash: string | null
+          received_at: string | null
+          routine_run: Json | null
+          title: string | null
+          trends: Json | null
+          week: string | null
+        }
+        Insert: {
+          author?: string | null
+          bundle_id?: string | null
+          color_rationale_link?: string | null
+          format_errors?: Json | null
+          hypothesis?: string | null
+          id?: string | null
+          is_sample?: boolean | null
+          raw?: Json | null
+          raw_hash?: string | null
+          received_at?: string | null
+          routine_run?: Json | null
+          title?: string | null
+          trends?: Json | null
+          week?: string | null
+        }
+        Update: {
+          author?: string | null
+          bundle_id?: string | null
+          color_rationale_link?: string | null
+          format_errors?: Json | null
+          hypothesis?: string | null
+          id?: string | null
+          is_sample?: boolean | null
+          raw?: Json | null
+          raw_hash?: string | null
+          received_at?: string | null
+          routine_run?: Json | null
+          title?: string | null
+          trends?: Json | null
+          week?: string | null
+        }
+        Relationships: []
+      }
+      ops_bundles_backup_20261102b: {
+        Row: {
+          author: string | null
+          bundle_id: string | null
+          color_rationale_link: string | null
+          format_errors: Json | null
+          hypothesis: string | null
+          id: string | null
+          is_sample: boolean | null
+          raw: Json | null
+          raw_hash: string | null
+          received_at: string | null
+          routine_run: Json | null
+          title: string | null
+          trends: Json | null
+          week: string | null
+        }
+        Insert: {
+          author?: string | null
+          bundle_id?: string | null
+          color_rationale_link?: string | null
+          format_errors?: Json | null
+          hypothesis?: string | null
+          id?: string | null
+          is_sample?: boolean | null
+          raw?: Json | null
+          raw_hash?: string | null
+          received_at?: string | null
+          routine_run?: Json | null
+          title?: string | null
+          trends?: Json | null
+          week?: string | null
+        }
+        Update: {
+          author?: string | null
+          bundle_id?: string | null
+          color_rationale_link?: string | null
+          format_errors?: Json | null
+          hypothesis?: string | null
+          id?: string | null
+          is_sample?: boolean | null
+          raw?: Json | null
+          raw_hash?: string | null
+          received_at?: string | null
           routine_run?: Json | null
           title?: string | null
           trends?: Json | null
@@ -2922,6 +3534,123 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ops_decisions_backup_20261101: {
+        Row: {
+          action: string | null
+          actor: string | null
+          batch_id: string | null
+          bundle_id: string | null
+          created_at: string | null
+          diff: Json | null
+          id: string | null
+          item_id: string | null
+          reason: string | null
+          slack_result: Json | null
+        }
+        Insert: {
+          action?: string | null
+          actor?: string | null
+          batch_id?: string | null
+          bundle_id?: string | null
+          created_at?: string | null
+          diff?: Json | null
+          id?: string | null
+          item_id?: string | null
+          reason?: string | null
+          slack_result?: Json | null
+        }
+        Update: {
+          action?: string | null
+          actor?: string | null
+          batch_id?: string | null
+          bundle_id?: string | null
+          created_at?: string | null
+          diff?: Json | null
+          id?: string | null
+          item_id?: string | null
+          reason?: string | null
+          slack_result?: Json | null
+        }
+        Relationships: []
+      }
+      ops_decisions_backup_20261102: {
+        Row: {
+          action: string | null
+          actor: string | null
+          batch_id: string | null
+          bundle_id: string | null
+          created_at: string | null
+          diff: Json | null
+          id: string | null
+          item_id: string | null
+          reason: string | null
+          slack_result: Json | null
+        }
+        Insert: {
+          action?: string | null
+          actor?: string | null
+          batch_id?: string | null
+          bundle_id?: string | null
+          created_at?: string | null
+          diff?: Json | null
+          id?: string | null
+          item_id?: string | null
+          reason?: string | null
+          slack_result?: Json | null
+        }
+        Update: {
+          action?: string | null
+          actor?: string | null
+          batch_id?: string | null
+          bundle_id?: string | null
+          created_at?: string | null
+          diff?: Json | null
+          id?: string | null
+          item_id?: string | null
+          reason?: string | null
+          slack_result?: Json | null
+        }
+        Relationships: []
+      }
+      ops_decisions_backup_20261102b: {
+        Row: {
+          action: string | null
+          actor: string | null
+          batch_id: string | null
+          bundle_id: string | null
+          created_at: string | null
+          diff: Json | null
+          id: string | null
+          item_id: string | null
+          reason: string | null
+          slack_result: Json | null
+        }
+        Insert: {
+          action?: string | null
+          actor?: string | null
+          batch_id?: string | null
+          bundle_id?: string | null
+          created_at?: string | null
+          diff?: Json | null
+          id?: string | null
+          item_id?: string | null
+          reason?: string | null
+          slack_result?: Json | null
+        }
+        Update: {
+          action?: string | null
+          actor?: string | null
+          batch_id?: string | null
+          bundle_id?: string | null
+          created_at?: string | null
+          diff?: Json | null
+          id?: string | null
+          item_id?: string | null
+          reason?: string | null
+          slack_result?: Json | null
+        }
+        Relationships: []
       }
       ops_dev_requests: {
         Row: {
@@ -3120,6 +3849,141 @@ export type Database = {
           },
         ]
       }
+      ops_patterns_backup_20261031: {
+        Row: {
+          card_shapes: Json | null
+          created_at: string | null
+          knobs: Json | null
+          menus: string[] | null
+          name: string | null
+          origin: string | null
+          origin_item_id: string | null
+          pattern_no: string | null
+          pause_reason: string | null
+          pitfalls: string | null
+          principle: string | null
+          samples: Json | null
+          status: string | null
+          updated_at: string | null
+          updated_by: string | null
+          user_experience: string | null
+        }
+        Insert: {
+          card_shapes?: Json | null
+          created_at?: string | null
+          knobs?: Json | null
+          menus?: string[] | null
+          name?: string | null
+          origin?: string | null
+          origin_item_id?: string | null
+          pattern_no?: string | null
+          pause_reason?: string | null
+          pitfalls?: string | null
+          principle?: string | null
+          samples?: Json | null
+          status?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          user_experience?: string | null
+        }
+        Update: {
+          card_shapes?: Json | null
+          created_at?: string | null
+          knobs?: Json | null
+          menus?: string[] | null
+          name?: string | null
+          origin?: string | null
+          origin_item_id?: string | null
+          pattern_no?: string | null
+          pause_reason?: string | null
+          pitfalls?: string | null
+          principle?: string | null
+          samples?: Json | null
+          status?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          user_experience?: string | null
+        }
+        Relationships: []
+      }
+      ops_patterns_backup_372: {
+        Row: {
+          angles: Json | null
+          card_shapes: Json | null
+          created_at: string | null
+          knobs: Json | null
+          menus: string[] | null
+          name: string | null
+          origin: string | null
+          origin_item_id: string | null
+          pattern_no: string | null
+          pause_reason: string | null
+          pitfalls: string | null
+          principle: string | null
+          samples: Json | null
+          status: string | null
+          topic: string | null
+          updated_at: string | null
+          updated_by: string | null
+          user_experience: string | null
+        }
+        Insert: {
+          angles?: Json | null
+          card_shapes?: Json | null
+          created_at?: string | null
+          knobs?: Json | null
+          menus?: string[] | null
+          name?: string | null
+          origin?: string | null
+          origin_item_id?: string | null
+          pattern_no?: string | null
+          pause_reason?: string | null
+          pitfalls?: string | null
+          principle?: string | null
+          samples?: Json | null
+          status?: string | null
+          topic?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          user_experience?: string | null
+        }
+        Update: {
+          angles?: Json | null
+          card_shapes?: Json | null
+          created_at?: string | null
+          knobs?: Json | null
+          menus?: string[] | null
+          name?: string | null
+          origin?: string | null
+          origin_item_id?: string | null
+          pattern_no?: string | null
+          pause_reason?: string | null
+          pitfalls?: string | null
+          principle?: string | null
+          samples?: Json | null
+          status?: string | null
+          topic?: string | null
+          updated_at?: string | null
+          updated_by?: string | null
+          user_experience?: string | null
+        }
+        Relationships: []
+      }
+      ops_patterns_card_shapes_backup_20261122: {
+        Row: {
+          card_shapes: Json | null
+          pattern_no: string | null
+        }
+        Insert: {
+          card_shapes?: Json | null
+          pattern_no?: string | null
+        }
+        Update: {
+          card_shapes?: Json | null
+          pattern_no?: string | null
+        }
+        Relationships: []
+      }
       ops_routine_starts: {
         Row: {
           agents: Json
@@ -3157,6 +4021,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ops_routine_starts_backup_20261101: {
+        Row: {
+          agents: Json | null
+          author: string | null
+          bundle_id: string | null
+          id: string | null
+          run_key: string | null
+          started_at: string | null
+          week: string | null
+        }
+        Insert: {
+          agents?: Json | null
+          author?: string | null
+          bundle_id?: string | null
+          id?: string | null
+          run_key?: string | null
+          started_at?: string | null
+          week?: string | null
+        }
+        Update: {
+          agents?: Json | null
+          author?: string | null
+          bundle_id?: string | null
+          id?: string | null
+          run_key?: string | null
+          started_at?: string | null
+          week?: string | null
+        }
+        Relationships: []
       }
       ops_rules: {
         Row: {
@@ -3224,6 +4118,24 @@ export type Database = {
           name?: string
           no?: never
           updated_at?: string
+        }
+        Relationships: []
+      }
+      ops_w49_retry_merge_backup_20261124: {
+        Row: {
+          id: string
+          kind: string
+          row_data: Json
+        }
+        Insert: {
+          id: string
+          kind: string
+          row_data: Json
+        }
+        Update: {
+          id?: string
+          kind?: string
+          row_data?: Json
         }
         Relationships: []
       }
@@ -3611,17 +4523,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "point_transactions_source_inventory_item_id_fkey"
-            columns: ["source_inventory_item_id"]
-            isOneToOne: false
-            referencedRelation: "inventory_items"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "point_transactions_source_badge_id_fkey"
             columns: ["source_badge_id"]
             isOneToOne: false
             referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "point_transactions_source_inventory_item_id_fkey"
+            columns: ["source_inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
             referencedColumns: ["id"]
           },
           {
@@ -3694,6 +4606,27 @@ export type Database = {
           },
         ]
       }
+      post_release_cleanup_backup_20261130: {
+        Row: {
+          backed_up_at: string
+          payload: Json
+          row_key: string
+          source: string
+        }
+        Insert: {
+          backed_up_at?: string
+          payload: Json
+          row_key: string
+          source: string
+        }
+        Update: {
+          backed_up_at?: string
+          payload?: Json
+          row_key?: string
+          source?: string
+        }
+        Relationships: []
+      }
       ranking_modes: {
         Row: {
           created_at: string
@@ -3757,6 +4690,123 @@ export type Database = {
           },
         ]
       }
+      recipe_merge_backup_20261114_cards: {
+        Row: {
+          id: string | null
+          recipe_id: string | null
+        }
+        Insert: {
+          id?: string | null
+          recipe_id?: string | null
+        }
+        Update: {
+          id?: string | null
+          recipe_id?: string | null
+        }
+        Relationships: []
+      }
+      recipe_merge_backup_20261114_pending: {
+        Row: {
+          id: string | null
+          recipe_id: string | null
+        }
+        Insert: {
+          id?: string | null
+          recipe_id?: string | null
+        }
+        Update: {
+          id?: string | null
+          recipe_id?: string | null
+        }
+        Relationships: []
+      }
+      recipe_merge_backup_20261114_recipes: {
+        Row: {
+          allow_no_reward: boolean
+          created_at: string
+          description: string | null
+          first_success_badge_id: string | null
+          grade_mode: string
+          id: string
+          name: string | null
+          reward_badge_ids: string[]
+          reward_locked: boolean
+          reward_points: number
+          valid_from: string | null
+          valid_until: string | null
+        }
+        Insert: {
+          allow_no_reward: boolean
+          created_at: string
+          description?: string | null
+          first_success_badge_id?: string | null
+          grade_mode: string
+          id: string
+          name?: string | null
+          reward_badge_ids: string[]
+          reward_locked: boolean
+          reward_points: number
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Update: {
+          allow_no_reward?: boolean
+          created_at?: string
+          description?: string | null
+          first_success_badge_id?: string | null
+          grade_mode?: string
+          id?: string
+          name?: string | null
+          reward_badge_ids?: string[]
+          reward_locked?: boolean
+          reward_points?: number
+          valid_from?: string | null
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
+      recipe_merge_backup_20261114_slots: {
+        Row: {
+          allowed_badge_ids: string[]
+          badge_type: string
+          id: string
+          recipe_id: string
+          slot_order: number
+        }
+        Insert: {
+          allowed_badge_ids: string[]
+          badge_type: string
+          id: string
+          recipe_id: string
+          slot_order: number
+        }
+        Update: {
+          allowed_badge_ids?: string[]
+          badge_type?: string
+          id?: string
+          recipe_id?: string
+          slot_order?: number
+        }
+        Relationships: []
+      }
+      recipe_merge_backup_20261114_success_logs: {
+        Row: {
+          id: string | null
+          is_recipe_first: boolean | null
+          recipe_id: string | null
+        }
+        Insert: {
+          id?: string | null
+          is_recipe_first?: boolean | null
+          recipe_id?: string | null
+        }
+        Update: {
+          id?: string | null
+          is_recipe_first?: boolean | null
+          recipe_id?: string | null
+        }
+        Relationships: []
+      }
       retained_records: {
         Row: {
           created_at: string
@@ -3787,6 +4837,84 @@ export type Database = {
           retained_until?: string
           source_id?: string
           subject_user_id?: string
+        }
+        Relationships: []
+      }
+      retire_backup_20261022: {
+        Row: {
+          backed_up_at: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          kind: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          kind?: string
+          row_id?: string
+          snapshot?: Json
+        }
+        Relationships: []
+      }
+      sample_seed_232_backup_20261031: {
+        Row: {
+          backed_up_at: string
+          row_id: string
+          snapshot: Json | null
+          tbl: string
+        }
+        Insert: {
+          backed_up_at?: string
+          row_id: string
+          snapshot?: Json | null
+          tbl: string
+        }
+        Update: {
+          backed_up_at?: string
+          row_id?: string
+          snapshot?: Json | null
+          tbl?: string
+        }
+        Relationships: []
+      }
+      sample_seed_232_slot_fix_backup_20261109: {
+        Row: {
+          backed_up_at: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          row_id?: string
+          snapshot?: Json
+        }
+        Relationships: []
+      }
+      service_jam_rules: {
+        Row: {
+          amount: number
+          kind: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          kind: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          kind?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -4069,6 +5197,39 @@ export type Database = {
           },
         ]
       }
+      today_card_events_backup_20261102b: {
+        Row: {
+          card_id: string | null
+          card_shape: string | null
+          content_type_id: string | null
+          event: string | null
+          followup_action: string | null
+          id: number | null
+          occurred_at: string | null
+          pattern_no: string | null
+        }
+        Insert: {
+          card_id?: string | null
+          card_shape?: string | null
+          content_type_id?: string | null
+          event?: string | null
+          followup_action?: string | null
+          id?: number | null
+          occurred_at?: string | null
+          pattern_no?: string | null
+        }
+        Update: {
+          card_id?: string | null
+          card_shape?: string | null
+          content_type_id?: string | null
+          event?: string | null
+          followup_action?: string | null
+          id?: number | null
+          occurred_at?: string | null
+          pattern_no?: string | null
+        }
+        Relationships: []
+      }
       today_cards: {
         Row: {
           badge_ids: string[]
@@ -4243,6 +5404,351 @@ export type Database = {
           },
         ]
       }
+      today_cards_backup_20261102: {
+        Row: {
+          badge_ids: string[] | null
+          body_markdown: string | null
+          content_type_id: string | null
+          cover_image_url: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          exposure_tags: string[] | null
+          id: string | null
+          image_source: string | null
+          is_active: boolean | null
+          item_book_id: string | null
+          layout_type: string | null
+          mission_id: string | null
+          pattern_no: string | null
+          ranking_mode_id: string | null
+          recipe_id: string | null
+          region_label: string | null
+          shape: string | null
+          sort_order: number | null
+          starts_at: string | null
+          subtitle: string | null
+          target_href: string | null
+          template_type: string | null
+          title: string | null
+          title_in_image: boolean | null
+        }
+        Insert: {
+          badge_ids?: string[] | null
+          body_markdown?: string | null
+          content_type_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_tags?: string[] | null
+          id?: string | null
+          image_source?: string | null
+          is_active?: boolean | null
+          item_book_id?: string | null
+          layout_type?: string | null
+          mission_id?: string | null
+          pattern_no?: string | null
+          ranking_mode_id?: string | null
+          recipe_id?: string | null
+          region_label?: string | null
+          shape?: string | null
+          sort_order?: number | null
+          starts_at?: string | null
+          subtitle?: string | null
+          target_href?: string | null
+          template_type?: string | null
+          title?: string | null
+          title_in_image?: boolean | null
+        }
+        Update: {
+          badge_ids?: string[] | null
+          body_markdown?: string | null
+          content_type_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_tags?: string[] | null
+          id?: string | null
+          image_source?: string | null
+          is_active?: boolean | null
+          item_book_id?: string | null
+          layout_type?: string | null
+          mission_id?: string | null
+          pattern_no?: string | null
+          ranking_mode_id?: string | null
+          recipe_id?: string | null
+          region_label?: string | null
+          shape?: string | null
+          sort_order?: number | null
+          starts_at?: string | null
+          subtitle?: string | null
+          target_href?: string | null
+          template_type?: string | null
+          title?: string | null
+          title_in_image?: boolean | null
+        }
+        Relationships: []
+      }
+      today_cards_backup_20261102b: {
+        Row: {
+          badge_ids: string[] | null
+          body_markdown: string | null
+          content_type_id: string | null
+          cover_image_url: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          exposure_tags: string[] | null
+          id: string | null
+          image_source: string | null
+          is_active: boolean | null
+          item_book_id: string | null
+          layout_type: string | null
+          mission_id: string | null
+          pattern_no: string | null
+          ranking_mode_id: string | null
+          recipe_id: string | null
+          region_label: string | null
+          shape: string | null
+          sort_order: number | null
+          starts_at: string | null
+          subtitle: string | null
+          target_href: string | null
+          template_type: string | null
+          title: string | null
+          title_in_image: boolean | null
+        }
+        Insert: {
+          badge_ids?: string[] | null
+          body_markdown?: string | null
+          content_type_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_tags?: string[] | null
+          id?: string | null
+          image_source?: string | null
+          is_active?: boolean | null
+          item_book_id?: string | null
+          layout_type?: string | null
+          mission_id?: string | null
+          pattern_no?: string | null
+          ranking_mode_id?: string | null
+          recipe_id?: string | null
+          region_label?: string | null
+          shape?: string | null
+          sort_order?: number | null
+          starts_at?: string | null
+          subtitle?: string | null
+          target_href?: string | null
+          template_type?: string | null
+          title?: string | null
+          title_in_image?: boolean | null
+        }
+        Update: {
+          badge_ids?: string[] | null
+          body_markdown?: string | null
+          content_type_id?: string | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_tags?: string[] | null
+          id?: string | null
+          image_source?: string | null
+          is_active?: boolean | null
+          item_book_id?: string | null
+          layout_type?: string | null
+          mission_id?: string | null
+          pattern_no?: string | null
+          ranking_mode_id?: string | null
+          recipe_id?: string | null
+          region_label?: string | null
+          shape?: string | null
+          sort_order?: number | null
+          starts_at?: string | null
+          subtitle?: string | null
+          target_href?: string | null
+          template_type?: string | null
+          title?: string | null
+          title_in_image?: boolean | null
+        }
+        Relationships: []
+      }
+      today_cards_backup_20261126: {
+        Row: {
+          badge_ids: string[] | null
+          bg_color_key: string | null
+          body_markdown: string | null
+          box_color_key: string | null
+          box_kind: string | null
+          box_shape: string | null
+          chip_color_key: string | null
+          chips: Json | null
+          collection_burst: Json | null
+          content_type_id: string | null
+          cover_colors: Json | null
+          cover_image_url: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          exposure_tags: string[] | null
+          feed_seed: number | null
+          feed_type: string | null
+          id: string | null
+          image_source: string | null
+          is_active: boolean | null
+          item_book_id: string | null
+          layout_type: string | null
+          list_items: Json | null
+          list_more_href: string | null
+          mission_id: string | null
+          pattern_no: string | null
+          ranking_mode_id: string | null
+          recipe_id: string | null
+          region_label: string | null
+          shape: string | null
+          show_description: boolean | null
+          sort_order: number | null
+          stamp_enabled: boolean | null
+          stamp_slot: string | null
+          starts_at: string | null
+          subtitle: string | null
+          target_href: string | null
+          template_type: string | null
+          title: string | null
+          title_chip_words: string[] | null
+          title_in_image: boolean | null
+        }
+        Insert: {
+          badge_ids?: string[] | null
+          bg_color_key?: string | null
+          body_markdown?: string | null
+          box_color_key?: string | null
+          box_kind?: string | null
+          box_shape?: string | null
+          chip_color_key?: string | null
+          chips?: Json | null
+          collection_burst?: Json | null
+          content_type_id?: string | null
+          cover_colors?: Json | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_tags?: string[] | null
+          feed_seed?: number | null
+          feed_type?: string | null
+          id?: string | null
+          image_source?: string | null
+          is_active?: boolean | null
+          item_book_id?: string | null
+          layout_type?: string | null
+          list_items?: Json | null
+          list_more_href?: string | null
+          mission_id?: string | null
+          pattern_no?: string | null
+          ranking_mode_id?: string | null
+          recipe_id?: string | null
+          region_label?: string | null
+          shape?: string | null
+          show_description?: boolean | null
+          sort_order?: number | null
+          stamp_enabled?: boolean | null
+          stamp_slot?: string | null
+          starts_at?: string | null
+          subtitle?: string | null
+          target_href?: string | null
+          template_type?: string | null
+          title?: string | null
+          title_chip_words?: string[] | null
+          title_in_image?: boolean | null
+        }
+        Update: {
+          badge_ids?: string[] | null
+          bg_color_key?: string | null
+          body_markdown?: string | null
+          box_color_key?: string | null
+          box_kind?: string | null
+          box_shape?: string | null
+          chip_color_key?: string | null
+          chips?: Json | null
+          collection_burst?: Json | null
+          content_type_id?: string | null
+          cover_colors?: Json | null
+          cover_image_url?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          exposure_tags?: string[] | null
+          feed_seed?: number | null
+          feed_type?: string | null
+          id?: string | null
+          image_source?: string | null
+          is_active?: boolean | null
+          item_book_id?: string | null
+          layout_type?: string | null
+          list_items?: Json | null
+          list_more_href?: string | null
+          mission_id?: string | null
+          pattern_no?: string | null
+          ranking_mode_id?: string | null
+          recipe_id?: string | null
+          region_label?: string | null
+          shape?: string | null
+          show_description?: boolean | null
+          sort_order?: number | null
+          stamp_enabled?: boolean | null
+          stamp_slot?: string | null
+          starts_at?: string | null
+          subtitle?: string | null
+          target_href?: string | null
+          template_type?: string | null
+          title?: string | null
+          title_chip_words?: string[] | null
+          title_in_image?: boolean | null
+        }
+        Relationships: []
+      }
+      today_cards_feed_backup_20261122: {
+        Row: {
+          bg_color_key: string | null
+          box_color_key: string | null
+          chip_color_key: string | null
+          feed_seed: number | null
+          feed_type: string | null
+          id: string | null
+        }
+        Insert: {
+          bg_color_key?: string | null
+          box_color_key?: string | null
+          chip_color_key?: string | null
+          feed_seed?: number | null
+          feed_type?: string | null
+          id?: string | null
+        }
+        Update: {
+          bg_color_key?: string | null
+          box_color_key?: string | null
+          chip_color_key?: string | null
+          feed_seed?: number | null
+          feed_type?: string | null
+          id?: string | null
+        }
+        Relationships: []
+      }
       trades: {
         Row: {
           created_at: string
@@ -4334,6 +5840,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tribe_retire_backup_20261031: {
+        Row: {
+          backed_up_at: string
+          row_id: string
+          snapshot: Json
+        }
+        Insert: {
+          backed_up_at?: string
+          row_id: string
+          snapshot: Json
+        }
+        Update: {
+          backed_up_at?: string
+          row_id?: string
+          snapshot?: Json
+        }
+        Relationships: []
       }
       tribes: {
         Row: {
@@ -4464,6 +5988,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_activity_badges_backup_20261116: {
+        Row: {
+          badge_id: string | null
+          condition_snapshot: Json | null
+          earn_count: number | null
+          earn_history: Json | null
+          earned_at: string | null
+          id: string | null
+          share_card_url: string | null
+          triggered_by: string | null
+          triggered_by_activity_date: string | null
+          triggered_by_activity_name: string | null
+          triggered_by_distance_km: number | null
+          triggered_by_poi_id: string | null
+          triggered_by_strava_id: number | null
+          user_id: string | null
+        }
+        Insert: {
+          badge_id?: string | null
+          condition_snapshot?: Json | null
+          earn_count?: number | null
+          earn_history?: Json | null
+          earned_at?: string | null
+          id?: string | null
+          share_card_url?: string | null
+          triggered_by?: string | null
+          triggered_by_activity_date?: string | null
+          triggered_by_activity_name?: string | null
+          triggered_by_distance_km?: number | null
+          triggered_by_poi_id?: string | null
+          triggered_by_strava_id?: number | null
+          user_id?: string | null
+        }
+        Update: {
+          badge_id?: string | null
+          condition_snapshot?: Json | null
+          earn_count?: number | null
+          earn_history?: Json | null
+          earned_at?: string | null
+          id?: string | null
+          share_card_url?: string | null
+          triggered_by?: string | null
+          triggered_by_activity_date?: string | null
+          triggered_by_activity_name?: string | null
+          triggered_by_distance_km?: number | null
+          triggered_by_poi_id?: string | null
+          triggered_by_strava_id?: number | null
+          user_id?: string | null
+        }
+        Relationships: []
       }
       user_activity_feed: {
         Row: {
@@ -4750,109 +6325,26 @@ export type Database = {
         Row: {
           capsule_epic_miss: number
           common_streak: number
-          daily_drop_count: number
-          daily_drop_date: string | null
-          last_activity_at: string | null
-          last_drop_book_id: string | null
-          last_drop_tribe_id: string | null
-          last_piece_pity: Json
-          total_drops: number
           updated_at: string
           user_id: string
         }
         Insert: {
           capsule_epic_miss?: number
           common_streak?: number
-          daily_drop_count?: number
-          daily_drop_date?: string | null
-          last_activity_at?: string | null
-          last_drop_book_id?: string | null
-          last_drop_tribe_id?: string | null
-          last_piece_pity?: Json
-          total_drops?: number
           updated_at?: string
           user_id: string
         }
         Update: {
           capsule_epic_miss?: number
           common_streak?: number
-          daily_drop_count?: number
-          daily_drop_date?: string | null
-          last_activity_at?: string | null
-          last_drop_book_id?: string | null
-          last_drop_tribe_id?: string | null
-          last_piece_pity?: Json
-          total_drops?: number
           updated_at?: string
           user_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "user_drop_state_last_drop_book_id_fkey"
-            columns: ["last_drop_book_id"]
-            isOneToOne: false
-            referencedRelation: "item_books"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_drop_state_last_drop_tribe_id_fkey"
-            columns: ["last_drop_tribe_id"]
-            isOneToOne: false
-            referencedRelation: "tribes"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "user_drop_state_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      user_family_progress: {
-        Row: {
-          activity_type: string
-          current: Json
-          family_name: string
-          last_activity_id: string | null
-          prev: Json | null
-          progress: number
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          activity_type: string
-          current: Json
-          family_name: string
-          last_activity_id?: string | null
-          prev?: Json | null
-          progress: number
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          activity_type?: string
-          current?: Json
-          family_name?: string
-          last_activity_id?: string | null
-          prev?: Json | null
-          progress?: number
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_family_progress_last_activity_id_fkey"
-            columns: ["last_activity_id"]
-            isOneToOne: false
-            referencedRelation: "strava_activities"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_family_progress_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
           },
@@ -5094,43 +6586,32 @@ export type Database = {
           },
         ]
       }
-      user_shadow_bans: {
+      user_onboarding_quests_backup_20261115: {
         Row: {
-          ban_level: string
-          created_at: string
-          created_by: string
-          expires_at: string | null
-          id: string
-          reason: string
-          user_id: string
+          completed_at: string | null
+          created_at: string | null
+          reward_granted_at: string | null
+          skipped_at: string | null
+          step_progress: Json | null
+          user_id: string | null
         }
         Insert: {
-          ban_level: string
-          created_at?: string
-          created_by?: string
-          expires_at?: string | null
-          id?: string
-          reason?: string
-          user_id: string
+          completed_at?: string | null
+          created_at?: string | null
+          reward_granted_at?: string | null
+          skipped_at?: string | null
+          step_progress?: Json | null
+          user_id?: string | null
         }
         Update: {
-          ban_level?: string
-          created_at?: string
-          created_by?: string
-          expires_at?: string | null
-          id?: string
-          reason?: string
-          user_id?: string
+          completed_at?: string | null
+          created_at?: string | null
+          reward_granted_at?: string | null
+          skipped_at?: string | null
+          step_progress?: Json | null
+          user_id?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "user_shadow_bans_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       user_suspensions: {
         Row: {
@@ -5411,10 +6892,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      capsule_auto_fill: {
-        Args: { p_user_id: string }
-        Returns: Json
-      }
+      capsule_auto_fill: { Args: { p_user_id: string }; Returns: Json }
       capsule_claim_pending: {
         Args: { p_items: Json; p_pending_id: string; p_user_id: string }
         Returns: Json
@@ -5437,10 +6915,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      capsule_hold_reward: {
-        Args: { p_user_id: string }
-        Returns: Json
-      }
+      capsule_hold_reward: { Args: { p_user_id: string }; Returns: Json }
       capsule_hold_rolled: {
         Args: { p_items: Json; p_user_id: string }
         Returns: Json
@@ -5467,20 +6942,26 @@ export type Database = {
         Args: { p_items: Json; p_user_id: string }
         Returns: Json
       }
-      capsule_receive_blocked: {
-        Args: { p_user_id: string }
+      capsule_receive_blocked: { Args: { p_user_id: string }; Returns: Json }
+      chapter_jam_apply: {
+        Args: {
+          p_amount: number
+          p_event_key: string
+          p_promote?: boolean
+          p_user_id: string
+        }
         Returns: Json
       }
-      combine_claim_pending: {
-        Args: { p_user_id: string }
+      chapter_jam_backfill_chunk: {
+        Args: { p_apply?: boolean; p_limit?: number }
         Returns: Json
       }
-      combine_grant_first_success: {
-        Args: { p_badge_id: string; p_force_pending?: boolean; p_locked?: boolean; p_recipe_id: string | null; p_user_id: string }
+      chapter_reward_claim: {
+        Args: { p_chapter_no: number; p_user_id: string }
         Returns: Json
       }
-      combine_grant_results: {
-        Args: { p_badge_ids: string[]; p_locked?: boolean; p_recipe_id: string | null; p_user_id: string }
+      chapter_reward_issue: {
+        Args: { p_chapter_no: number; p_items: Json; p_user_id: string }
         Returns: Json
       }
       chapter_start: {
@@ -5490,6 +6971,15 @@ export type Database = {
           reached_chapters: number[]
           score_added: number
         }[]
+      }
+      combine_claim_pending: { Args: { p_user_id: string }; Returns: Json }
+      combine_grant_first_success: {
+        Args: { p_badge_id: string; p_force_pending?: boolean; p_locked?: boolean; p_recipe_id: string | null; p_user_id: string }
+        Returns: Json
+      }
+      combine_grant_results: {
+        Args: { p_badge_ids: string[]; p_locked?: boolean; p_recipe_id: string | null; p_user_id: string }
+        Returns: Json
       }
       create_notification: {
         Args: {
@@ -5565,10 +7055,7 @@ export type Database = {
         Args: { p_sync_date: string; p_user_id: string }
         Returns: number
       }
-      inventory_slot_alert_step: {
-        Args: { p_user_id: string }
-        Returns: Json
-      }
+      inventory_slot_alert_step: { Args: { p_user_id: string }; Returns: Json }
       jam_apply: {
         Args: {
           p_admin_reason_label?: string
@@ -5589,6 +7076,7 @@ export type Database = {
           id: string
           reason: string
           source_activity_id: string | null
+          source_event_key: string | null
           user_id: string
         }
         SetofOptions: {
@@ -5603,10 +7091,6 @@ export type Database = {
         Returns: Json
       }
       jsonb_as_array: { Args: { p_value: Json }; Returns: Json }
-      locked_item_open_points: {
-        Args: { p_item_id: string; p_user_id: string }
-        Returns: Json
-      }
       jsonb_merge_sum: {
         Args: {
           p_append_keys?: string[]
@@ -5614,6 +7098,10 @@ export type Database = {
           p_old: Json
           p_sum_keys: string[]
         }
+        Returns: Json
+      }
+      locked_item_open_points: {
+        Args: { p_item_id: string; p_user_id: string }
         Returns: Json
       }
       mint_and_place_ambient_drop: {
@@ -5665,16 +7153,6 @@ export type Database = {
           p_user_id: string
         }
         Returns: Json
-      }
-      record_combine_success: {
-        Args: {
-          p_ingredient_badge_ids: string[]
-          p_points_awarded: number
-          p_recipe_id: string
-          p_result_badge_ids: string[]
-          p_user_id: string
-        }
-        Returns: boolean
       }
       record_combine_success_with_id: {
         Args: {
@@ -5733,6 +7211,11 @@ export type Database = {
         }
         Returns: Json
       }
+      today_cards_burst_valid: { Args: { c: Json }; Returns: boolean }
+      today_cards_chips_valid: { Args: { c: Json }; Returns: boolean }
+      today_cards_cover_colors_valid: { Args: { c: Json }; Returns: boolean }
+      today_cards_list_items_valid: { Args: { c: Json }; Returns: boolean }
+      today_cards_title_words_valid: { Args: { w: string[] }; Returns: boolean }
       unslot_item_from_book: {
         Args: { p_slot_id: string; p_user_id: string }
         Returns: Json

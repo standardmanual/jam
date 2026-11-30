@@ -589,13 +589,9 @@ describe('컬렉션 되돌림 참조 확인 (티켓 20261004_2039 가정 7)', ()
       const block = source.slice(start.index, starts[i + 1]?.index ?? source.length)
       for (const fk of block.matchAll(/columns: \["(\w+)"\]\n\s+isOneToOne: \w+\n\s+referencedRelation: "item_books"/g)) found.push(`${start.name}.${fk[1]}`)
     })
-    // 옛 드랍 엔진의 외래 키는 코드가 읽지 않아 목록에서 뺐지만, 열은 마이그레이션 272를 적용하기 전까지 생성 타입에 남아 있다.
-    // SQL 272 적용 뒤 생성 타입에서 이 외래 키가 사라지면 아래 제외 줄(과 filter)을 지우고 기대 개수를 그대로 10으로 둔다. (티켓 20261022_0938 2회)
-    const NOT_YET_DROPPED_FK = 'user_drop_state.last_drop_book_id'
-    const foundInUse = found.filter((name) => name !== NOT_YET_DROPPED_FK)
     const declared = ITEM_BOOK_UNDO_REFERENCE_TABLES.map((r) => `${r.table}.${r.column}`)
-    expect(declared.sort()).toEqual(foundInUse.sort())
-    expect(foundInUse).toHaveLength(10)
+    expect(declared.sort()).toEqual(found.sort())
+    expect(found).toHaveLength(10)
   })
 
   it('외래 키는 eq, 배열 칸은 contains로 목록 순서대로 읽고, 드랍 예약은 끝나지 않은 상태(scheduled·running)만 센다', async () => {

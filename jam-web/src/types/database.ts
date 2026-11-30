@@ -16,7 +16,8 @@
  * - `BadgeCondition`·`ActivityType`처럼 DB의 `jsonb`/`text[]`를 좁힌 도메인 타입은
  *   여기서만 정의된다. 생성 타입은 그것들을 `Json`/`string[]`로만 안다.
  *
- * 새 컬럼을 추가하거나 기존 컬럼을 바꿀 때는 `npm run db:types`로 생성 타입을 재생성한 뒤
+ * 새 컬럼을 추가하거나 기존 컬럼을 바꿀 때는 Supabase MCP `generate_typescript_types`로 생성 타입을
+ * 재생성한 뒤(`npm run db:types`는 제거돼 실행할 수 없다)
  * 이 파일의 해당 Row 인터페이스도 맞춰서 갱신할 것. 둘이 어긋나도 자동으로 걸러지지
  * 않으므로(하단 `Database` 인터페이스는 남아 있지만 클라이언트에 주입되지 않는다) 사람이
  * 직접 대조해야 한다. 2026-08-31 기준 불일치는 **0건**이다 — 한동안 어긋나 있던
@@ -1059,8 +1060,7 @@ export type AmbientDropAxisMode = 'explicit' | 'random'
  * 목표치 모델이 아니라, 실행마다 카테고리/등급비율/대상컬렉션 3축을 명시 또는 무작위로
  * 골라 batch_size개를 배치하는 배치 실행형 모델이다. 로직: `src/lib/ambient-drop/`.
  *
- * DB 표에는 옛 «전체 무작위» 열이 아직 남아 있지만 코드는 읽지도 쓰지도 않아 이 타입에 두지 않는다
- * (옛 프로덕션 코드가 읽어서 지우지 않았다. 열 정리는 티켓 20261022_0938 2회).
+ * 옛 «전체 무작위» 열(`all_random`)은 2026-11-30 출시 후 정리 SQL로 DB에서 지웠다.
  */
 export interface AmbientDropConfigRow {
   id: number
