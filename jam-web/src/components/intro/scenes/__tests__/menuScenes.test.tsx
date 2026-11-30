@@ -41,10 +41,10 @@ describe('MENU_SCENES', () => {
     }
   })
 
-  it('⑨ 움직임 줄이기에서 장소 카드가 올라온 상태이고 지도를 부르지 않는다', () => {
+  it('⑨ 캡처 파일이 없어도 글자 없는 빈 판 틀로 그려지고 지도·이미지를 부르지 않는다', () => {
     const Scene = MENU_SCENES[3].Component
     const html = renderToStaticMarkup(<Scene t={0} reduced />)
-    expect(html).toContain('translateY(0%)')
-    expect(html).not.toMatch(/naver|supabase|strava/i)
+    expect(html).toContain('data-capture-panel')
+    expect(html).not.toMatch(/naver|supabase|strava|<img/i)
   })
 })

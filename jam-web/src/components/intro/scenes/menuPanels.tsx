@@ -96,7 +96,10 @@ const PROFILE_TOP = 72
 const PROFILE_WIDTH = 234
 const GRID_PAD = 16
 
-const frameStyle = (height: number): CSSProperties =>
+/** 판 틀 모서리 클래스. 캡처 판(CapturePanel)도 같은 값을 쓴다 */
+export const PANEL_FRAME_CLASS = 'relative overflow-hidden rounded-2xl'
+
+export const frameStyle = (height: number): CSSProperties =>
   ({ width: '100%', height, background: 'var(--background)', '--topnav-safe-top': '0px', pointerEvents: 'none' }) as CSSProperties
 
 interface PanelFrameProps {
@@ -111,7 +114,7 @@ interface PanelFrameProps {
 /** 판 틀: 윗줄(TopNavBar) · 내용 · 아래 탭바(TabBarStatic). 내용이 넘치면 잘린다 */
 function PanelFrame({ height, activeHref, nav, children }: PanelFrameProps) {
   return (
-    <div data-page-base="" aria-hidden="true" inert className="relative flex flex-col overflow-hidden rounded-2xl" style={frameStyle(height)}>
+    <div data-page-base="" aria-hidden="true" inert className={`${PANEL_FRAME_CLASS} flex flex-col`} style={frameStyle(height)}>
       {nav && <TopNavBar showBack={false} {...nav} headerStyle={{ position: 'relative' }} />}
       <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
       {activeHref && (

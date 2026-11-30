@@ -96,17 +96,17 @@ code:
 
 ## 5-3. 메뉴 마디 ⑥~⑫ (33초)
 
-티켓 `20261130_1843`. 철학 ⑤의 다음이 ⑥이고, ⑫의 다음은 오픈 ①이다. 위치 표시는 «메뉴 · 1/7»~«메뉴 · 7/7», 챕터 이동의 «메뉴»는 ⑥으로 간다. 판은 모두 정본·표시 전용 컴포넌트를 조립한 것이고 눌리지 않는다. 체크인 판은 지도를 부르지 않고 서비스 바탕 위에 장소 마커와 장소 카드(`PoiCard`)만 둔다.
+티켓 `20261130_1843`. 철학 ⑤의 다음이 ⑥이고, ⑫의 다음은 오픈 ①이다. 위치 표시는 «메뉴 · 1/7»~«메뉴 · 7/7», 챕터 이동의 «메뉴»는 ⑥으로 간다. 판은 실제 서비스 화면 캡처 이미지(티켓 `20261201_0030` C-2, 5-6절)이고 눌리지 않는다. 캡처 파일이 아직 없으면 글자 없는 빈 판 틀로 물러선다. `/intro`는 지도 API를 부르지 않고 캡처 이미지만 쓴다. 손가락 점·확대 중심은 `targets.meta.json`의 요소 좌표 비율로 계산한다. 시나리오 D·B는 `menuPanels.tsx`의 판 조립을 아직 쓴다.
 
 | 마디 | 길이 | 무대 | 글자 | 기법 |
 |---|---|---|---|---|
 | ⑥ | 4초 | 판 5장(투데이·배지·체크인·미션·인벤토리)이 원경에서 나란히 왼쪽으로 흐르고(감속), 각 판 위에 탭 이름 | 탭 이름 5개 | 패닝 |
-| ⑦ | 5초 | 투데이 판(중경): 챕터 게이지 → 오늘 현황이 차례로 나오고 현황이 위로 스크롤 | «오늘의 나를 한눈에» | 차례 |
-| ⑧ | 5초 | 배지 판: 손가락 점이 탭 3개(액티비티 → 컬렉션 → 체크인)를 차례로 누르고 알약이 미끄러짐 | «움직임 · 물건 · 장소», 눌린 탭에 맞는 낱말이 강조 | 누름, 교체 |
-| ⑨ | 5초 | 체크인 판: 마커 하나를 누르면 장소 카드가 판 아래에서 올라오고 마커가 채워짐 | «가까운 장소에 두고, / 가져와요» | 누름, 상승 |
-| ⑩ | 5초 | 미션 판: 미션 카드가 차례로 나오고 목록이 위로 한 칸씩 넘어감 | «기간 안에 목표를 / 채우는 도전» | 차례 |
-| ⑪ | 5초 | 인벤토리 판: 빈 칸을 누르면 배지가 날아와 꽂히고 «n/n»이 1 오름 | «모으고, 꽂고, 섞어요» | 누름 |
-| ⑫ | 4초 | 프로필 판: 카메라가 중경에서 근경으로 확대되어 «트라이브 · 챕터 N» 줄이 화면 가운데에 옴 | 아래 띠 «나의 이야기가 쌓이는 곳» | 확대 |
+| ⑦ | 5초 | 투데이 캡처(중경): 긴 캡처가 위로 스크롤 | «오늘의 나를 한눈에» | 차례 |
+| ⑧ | 5초 | 배지 캡처: 손가락 점이 탭 3개(액티비티 → 컬렉션 → 체크인)를 차례로 누르고 탭이 선택된 캡처 3장이 불투명도로 바뀜 | «움직임 · 물건 · 장소», 눌린 탭에 맞는 낱말이 강조 | 누름, 교체 |
+| ⑨ | 5초 | 체크인 캡처: 마커 하나를 누르면 지도 캡처가 장소 카드가 올라온 캡처로 바뀜 | «가까운 장소에 두고, / 가져와요» | 누름, 상승 |
+| ⑩ | 5초 | 미션 목록 캡처: 긴 캡처가 위로 두 번 넘어감 | «기간 안에 목표를 / 채우는 도전» | 차례 |
+| ⑪ | 5초 | 인벤토리 캡처: 빈 칸을 누르면 그 칸이 채워지고 «n/n»이 1 오른 캡처로 바뀜 | «모으고, 꽂고, 섞어요» | 누름 |
+| ⑫ | 4초 | 프로필 캡처: 카메라가 중경에서 근경으로 확대되어 «트라이브 · 챕터 N» 줄이 화면 가운데에 옴 | 아래 띠 «나의 이야기가 쌓이는 곳» | 확대 |
 
 ⑦~⑪은 판을 왼쪽, 글자를 오른쪽 같은 자리에 둔다. 움직임 줄이기: 각 마디가 마지막 상태로 정지한다(⑥ 패닝 끝, ⑧ 체크인 탭 활성, ⑨ 장소 카드 올라온 상태, ⑪ 배지가 꽂힌 상태).
 장면 정의는 `components/intro/scenes/menuScenes.tsx`, 판 조립은 `menuPanels.tsx`(오픈 ②의 투데이 판도 여기 것을 쓴다), 문구는 `ko.ts`의 `intro.menu`, 데모 데이터는 `demoData.ts`다. 배지 판의 세 탭 이름은 서비스의 실제 탭(액티비티·체크인·컬렉션)이다.
@@ -147,7 +147,15 @@ code:
 - 숨은 경로: `/dev-sample/intro-capture/{today|mission}`(로그인 레이아웃 밖, noindex, 메뉴·홈 링크 없음). 실제 화면 컴포넌트에 서버 페이지가 넘기던 props를 데이터로 만들어 넘긴다. 프로덕션 배포(VERCEL_ENV=production)에서는 404이고 `proxy.ts` 공개 경로에도 넣지 않는다.
 - 동작 막기: `CaptureShell`이 `/api/` fetch를 거절하고 gtag·sendBeacon을 빈 함수로 바꾼다. 캡처 스크립트도 `/api/**`를 끊고 한 건이라도 나가면 실패로 알린다.
 - 상태 고르기: 화면은 주소(`today`, `mission`)로, 미션 «참가» 눌림은 컴포넌트 안 상태라 `targets.json`의 `steps`(클릭)로 고른다.
-- 캡처 절차: ① 메인 작업 폴더에서 `node jam-web/scripts/intro-capture/export-content.mjs` ② `jam-web`에서 `npm run dev` ③ `node jam-web/scripts/intro-capture/capture.mjs`(폭 390·배율 3·reducedMotion).
+- 캡처 절차: ① 메인 작업 폴더에서 `node jam-web/scripts/intro-capture/export-content.mjs` ② `jam-web`에서 `npm run dev` ③ `jam-web`에서 `node scripts/intro-capture/capture.mjs --channel chrome`(폭 390·배율 3·reducedMotion, 도움말 `--help`).
+
+### 메뉴 캡처 파일 계약 (티켓 20261201_0030 C-2)
+
+- 이미지: `public/intro/captures/{id}.webp`. id는 `today`·`today-full`·`badges-activity`·`badges-collection`·`badges-checkin`·`checkin-map`·`checkin-card`·`missions`·`missions-full`·`inventory-empty`·`inventory-filled`·`profile`(12장). 긴 캡처(`today-full`·`missions-full`)는 ⑦·⑩ 스크롤용이다.
+- 좌표: `public/intro/captures/targets.meta.json` = `{"version":1,"images":{"<id>":{"width","height","targets":{"<이름>":{"x","y","w","h"}}}}}`. 이미지 픽셀 기준 요소 경계 상자이고 `capture.mjs`가 기록한다(`--only`로 일부만 돌리면 그 id만 바뀐다). 대상 이름은 `badgesTab.activity`·`badgesTab.collection`·`badgesTab.checkin`·`checkinMarker`·`inventoryEmptySlot`·`profileTribeLine`이다. 읽기는 `src/lib/introCapture/captureMeta.ts` 한 곳이다.
+- 파일이 없을 때: meta에 항목이 없으면 이미지를 요청하지 않고 글자 없는 빈 판 틀(390×844 비율)과 판 가운데 좌표로 대체한다. meta가 깨져도 오류 없이 같게 물러선다.
+- 새 화면 값(숨은 경로): `badges?tab=activity|collection|checkin`·`checkin`(`?card=1`은 장소 카드가 올라온 상태)·`missions`·`inventory`·`inventory-filled`·`profile`. 체크인의 지도 마커·장소는 `apiFixtures.ts`의 고정 응답을 화면 안에서 돌려주고(GET만), 그 밖의 `/api`와 쓰기 요청은 거절한다. 지도 스크립트·타일은 캡처 때만 불린다.
+- 가로 휴대폰(844×390) 글자: 판 안 가장 작은 글자(12px)가 화면 기준 12px 이상이 되도록 중경 ⑦~⑪은 캡처를 판 안에서 `MENU_CAPTURE_ZOOM`(1.25)만큼 당긴다. 시험이 계산한다.
 
 ## 6. 정본 변형
 
