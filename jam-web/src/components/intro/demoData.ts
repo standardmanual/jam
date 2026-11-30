@@ -3,15 +3,17 @@ import type { BadgeRevealItem } from '@/components/ui/BadgeRevealCarousel'
 
 /**
  * /intro 데모 데이터 (티켓 20261130_1518). 실제 계정 데이터가 아니고 DB·Strava를 부르지 않는다.
- * 배지 그림은 서비스에 이미 있는 그림만 쓴다(사람·풍경 이미지와 브랜드 이름 없음).
+ * 배지 그림은 서비스 아이템 배지 그림 가운데 JAM 표식만 있는 것을 /public/intro/badges/ 로컬 파일로 쓴다(런타임에 외부 주소를 부르지 않는다, 사람 형상·브랜드 글자 없음).
  */
 
-/** 문장 속 슬롯이 돌아가며 보여 줄 배지 그림(0.2초마다 교체) */
+/** 문장 속 슬롯이 돌아가며 보여 줄 배지 그림(0.2초마다 교체). 서비스 아이템 배지 그림을 256px webp로 줄여 로컬에 둔 파일이다 */
 export const DEMO_SLOT_IMAGES = [
-  '/badges/sample/s001.png',
-  '/badges/sample/s003.png',
-  '/badges/sample/s004.png',
-  '/badges/sample/s005.png',
+  '/intro/badges/acorn-blue.webp',
+  '/intro/badges/leaf-green.webp',
+  '/intro/badges/acorn-orange.webp',
+  '/intro/badges/glove-sky.webp',
+  '/intro/badges/barrel-red.webp',
+  '/intro/badges/straw-red.webp',
 ] as const
 
 /** 투데이 판의 챕터 게이지 카드 값 */

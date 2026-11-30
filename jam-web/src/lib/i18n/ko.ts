@@ -2080,9 +2080,9 @@ export const ko = {
       greeting: '오늘도 수고했어요',
       tribeName: '한입만 연구회',
       demoBadges: [
-        { id: 'demo-1', name: '첫 동네 한 바퀴', description: '가까운 길을 처음 걸었어요' },
-        { id: 'demo-2', name: '아침 러너', description: '이른 시간에 달렸어요' },
-        { id: 'demo-3', name: '오르막 도전', description: '오르막을 끝까지 올랐어요' },
+        { id: 'demo-1', name: '푸른 도토리', description: '맑은 날 첫 도토리를 주웠어요' },
+        { id: 'demo-2', name: '초록 잎사귀', description: '숲길에서 잎사귀를 모았어요' },
+        { id: 'demo-3', name: '주황 도토리', description: '가을 숲에서 도토리를 찾았어요' },
       ],
     },
   },
