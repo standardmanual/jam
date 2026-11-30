@@ -60,7 +60,7 @@ export default function SyncButton({
   const [earnedBadges, setEarnedBadges] = useState<RevealBadge[]>([])
   const [earnedBadgesMore, setEarnedBadgesMore] = useState(0)
   // 이번 동기화로 받은 잼 한 줄. 동기화마다 새로 정하고, 없으면 명시적으로 비운다(이전 동기화의 값이 남으면 안 된다)
-  const [summaryMessage, setSummaryMessage] = useState<string | undefined>(undefined)
+  const [jamEarned, setJamEarned] = useState(0)
   const { toast } = useToast()
   const router = useRouter()
   const picker = usePendingItemsPicker()
@@ -123,7 +123,7 @@ export default function SyncButton({
           if (data.isFirstBadgeEver) trackEvent('first_badge_earned')
           setEarnedBadges(badges)
           setEarnedBadgesMore(data.earnedBadgesMore ?? 0)
-          setSummaryMessage(result.summaryMessage)
+          setJamEarned(result.jamEarned)
           setRevealOpen(true)
           // router.refresh()는 오버레이를 닫을 때로 미룬다 —
           // 연출이 떠 있는 동안 뒤 페이지가 리렌더되지 않도록.
@@ -173,7 +173,7 @@ export default function SyncButton({
         items={earnedBadges}
         moreCount={earnedBadgesMore}
         profileHref={profileHref}
-        summaryMessage={summaryMessage}
+        jamEarned={jamEarned}
         onClose={handleRevealClose}
       />
     </>

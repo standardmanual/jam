@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useDebouncedLoading } from '@/hooks/useDebouncedLoading'
 import { d } from '@/lib/i18n'
 import { trackEvent } from '@/lib/analytics/gtag'
-import { jamEarnedMessage } from '@/lib/strava/sync-result'
+import { foldJamEarned } from '@/lib/strava/sync-result'
 
 /**
  * 최초 Strava 연동 직후 도착 화면 피드백 (20260824_003, 20260824_008).
@@ -18,8 +18,8 @@ import { jamEarnedMessage } from '@/lib/strava/sync-result'
  * (되읽기 판정 기준은 `user_activity_feed.created_at` — 마이그레이션 093에서 추가한 기록 시각)
  *
  * 되읽기 응답의 `jamEarned`(이번 연동 직후 10분 창의 활동 정산 잼 합계, 티켓 20261026_1029)는
- * `jamEarnedMessage()`로 접어 오버레이 헤더 한 줄(`summaryMessage`)로 넘긴다. 합계가 0이거나 없으면
- * 줄이 없다. 배지 0개 분기는 이 줄을 쓰지 않고 연동 성공 토스트만 낸다.
+ * `foldJamEarned()`로 접어 오버레이의 `jamEarned`로 넘긴다(캐러셀 맨 마지막 JAM 카드, 티켓 20261130_1423). 합계가 0이거나 없으면
+ * 카드가 없다. 배지 0개 분기는 이 줄을 쓰지 않고 연동 성공 토스트만 낸다.
  *
  * 되읽는 구간에는 버튼이 없어 스피너를 걸 자리가 없다(수동 동기화는 `SyncButton`의 loading이
  * 담당). 이 구간의 대기 표현은 `WanderingEyesLoader`다 — `NavigationLoader`에서 이미 쓰는
@@ -67,7 +67,7 @@ function Inner({ username }: { username: string | null }) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [items, setItems] = useState<RevealBadge[]>([])
   const [moreCount, setMoreCount] = useState(0)
-  const [summaryMessage, setSummaryMessage] = useState<string | undefined>(undefined)
+  const [jamEarned, setJamEarned] = useState(0)
 
   /* 한 번 시작한 조회는 다시 시작하지 않는다. 아래에서 플래그를 지우려고 router.replace를
      호출하면 searchParams가 바뀌며 이펙트가 다시 도는데, 그때 재요청이 나가면 안 된다. */
@@ -150,7 +150,7 @@ function Inner({ username }: { username: string | null }) {
         }
         setItems(badges)
         setMoreCount(data.earnedBadgesMore ?? 0)
-        setSummaryMessage(jamEarnedMessage(data.jamEarned))
+        setJamEarned(foldJamEarned(data.jamEarned))
         setPhase('open')
         // GA4 first_badge_earned — "최초 1회"는 서버(recent-earned)가 user_activity_badges
         // 전체 행 수 기준으로 판정해 내려준 값을 그대로 신뢰한다(클라이언트 상태만으로는
@@ -218,7 +218,7 @@ function Inner({ username }: { username: string | null }) {
       loading={showLoadingOverlay}
       items={items}
       moreCount={moreCount}
-      summaryMessage={summaryMessage}
+      jamEarned={jamEarned}
       profileHref={username ? `/${username}` : '/profile'}
       onClose={handleClose}
     />

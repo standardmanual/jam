@@ -49,7 +49,7 @@ vi.mock('@/lib/analytics/gtag', () => ({
 import SyncButton from '@/components/SyncButton'
 import { d } from '@/lib/i18n'
 
-const JAM_LINE = '이번에 1,240 JAM을 받았어요'
+const JAM_LINE = '1,240 JAM을 받았어요'
 const BADGE = { id: 'b1', name: '들꽃', description: '길가에서 만났어요', imageUrl: null, rarity: 'common' as const }
 
 /** 동기화 응답을 흉내 낸다. `fetch`가 매번 새 `Response`를 만든다 */
@@ -83,7 +83,7 @@ describe('SyncButton — 처음 렌더', () => {
   it('오버레이가 닫혀 있어 JAM 줄이 보이지 않는다', async () => {
     respond({ ...base })
     const html = renderToStaticMarkup(<SyncButton username="runner" />)
-    expect(html).not.toContain('이번에 JAM')
+    expect(html).not.toContain('JAM을 받았어요')
   })
 })
 
@@ -122,7 +122,7 @@ describe('SyncButton — (b) 배지 0개', () => {
   it('소수 합계는 내리고 큰 수는 쉼표로 끊는다', async () => {
     respond({ ...base, jamEarned: 12345.9 })
     await sync()
-    expect(mocks.toast).toHaveBeenCalledWith('이번에 12,345 JAM을 받았어요', 'success')
+    expect(mocks.toast).toHaveBeenCalledWith('12,345 JAM을 받았어요', 'success')
   })
 })
 

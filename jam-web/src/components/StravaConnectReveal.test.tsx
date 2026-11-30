@@ -1,15 +1,15 @@
 /**
- * 처음 연동 직후 도착 화면 — 되읽기 응답의 잼 합계가 오버레이 헤더 한 줄로 간다 (티켓 20261026_1029)
+ * 처음 연동 직후 도착 화면 — 되읽기 응답의 잼 합계가 오버레이의 JAM 카드 숫자(`jamEarned`)로 간다 (티켓 20261026_1029, 20261130_1423)
  *
  * 저장소에 jsdom이 없어(vitest.config.ts `environment: 'node'`) 훅(`useState`·`useRef`·`useEffect`·`useCallback`)을 칸 배열로 바꿔
  * 컴포넌트 함수를 직접 부른다(`onboarding-logout.test.tsx`와 같은 방식). 효과는 모아 두었다가 손으로 돌리고, `setState`는 칸을 갱신한다.
  * 효과가 끝난 뒤 컴포넌트를 한 번 더 불러 돌려받은 `BadgeRevealOverlay` 요소의 props를 읽는다. 오버레이·토스트·라우터·분석은 가짜다.
- * 오버레이가 실제로 그리는 헤더 한 줄과 라이브 리전은 `BadgeRevealOverlay.summary.test.tsx`가, 문구 접기는
+ * 오버레이가 실제로 그리는 JAM 카드와 라이브 리전은 `BadgeRevealOverlay.summary.test.tsx`가, 문구 접기는
  * `lib/strava/__tests__/sync-result.test.ts`가 고정한다.
  *
- * 확인하는 것: ① 배지가 있고 잼이 있으면 `summaryMessage`가 «이번에 잼 {n}만큼 받았어요»(천 단위 쉼표)로 간다 ② 잼이 0이거나 응답에 없으면
- * 없다(헤더 없음) ③ `resultMessage`·`emptyMessage`는 넘기지 않는다 ④ 되읽기 전에는 줄이 없고 줄은 열림과 같은 갱신에 정해진다
- * ⑤ 배지 0개는 잼이 있어도 줄 없이 연동 성공 토스트만 낸다 ⑥ 되읽기 실패는 줄 없이 닫힌 채로 돌아간다.
+ * 확인하는 것: ① 배지가 있고 잼이 있으면 `jamEarned`가 합계 숫자로 간다 ② 잼이 0이거나 응답에 없으면
+ * 0이다(JAM 카드 없음) ③ `resultMessage`·`emptyMessage`는 넘기지 않는다 ④ 되읽기 전에는 합계가 0이고 합계는 열림과 같은 갱신에 정해진다
+ * ⑤ 배지 0개는 잼이 있어도 JAM 카드 없이 연동 성공 토스트만 낸다 ⑥ 되읽기 실패는 JAM 카드 없이 닫힌 채로 돌아간다.
  *
  * 실행: cd jam-web && npx vitest run src/components/StravaConnectReveal.test.tsx
  */
@@ -76,12 +76,11 @@ type OverlayProps = {
   loading: boolean
   items: unknown[]
   moreCount: number
-  summaryMessage?: string
+  jamEarned?: number
   resultMessage?: string
   emptyMessage?: string
 }
 
-const JAM_LINE = '이번에 1,240 JAM을 받았어요'
 const BADGE = { id: 'b1', name: '들꽃', description: '길가에서 만났어요', imageUrl: null, rarity: 'common' as const }
 
 /** 컴포넌트를 한 번 그려 `BadgeRevealOverlay` 요소의 props를 읽는다. 바깥은 Suspense 껍데기라 안쪽 컴포넌트를 꺼내 부른다 */
@@ -129,25 +128,25 @@ afterEach(() => {
 })
 
 describe('StravaConnectReveal — JAM 합계 한 줄', () => {
-  it('배지가 있고 JAM이 있으면 summaryMessage에 «이번에 {n} JAM을 받았어요»가 천 단위 쉼표로 간다', async () => {
+  it('배지가 있고 JAM이 있으면 오버레이에 합계 숫자(jamEarned)가 넘어간다', async () => {
     respond({ earnedBadges: [BADGE], earnedBadgesMore: 0, isFirstBadgeEver: false, jamEarned: 1240 })
 
     const props = await openAndSettle()
 
     expect(props.open).toBe(true)
     expect(props.items).toEqual([BADGE])
-    expect(props.summaryMessage).toBe(JAM_LINE)
+    expect(props.jamEarned).toBe(1240)
   })
 
-  it('처음 연동의 큰 합계도 쉼표로 접는다', async () => {
+  it('처음 연동의 큰 합계도 그대로 넘어간다', async () => {
     respond({ earnedBadges: [BADGE], earnedBadgesMore: 0, jamEarned: 12340 })
 
     const props = await openAndSettle()
 
-    expect(props.summaryMessage).toBe('이번에 12,340 JAM을 받았어요')
+    expect(props.jamEarned).toBe(12340)
   })
 
-  it('오버레이에는 summaryMessage만 넘기고 resultMessage·emptyMessage는 넘기지 않는다', async () => {
+  it('오버레이에는 jamEarned만 넘기고 resultMessage·emptyMessage는 넘기지 않는다', async () => {
     respond({ earnedBadges: [BADGE], earnedBadgesMore: 0, jamEarned: 1240 })
 
     const props = await openAndSettle()
@@ -156,13 +155,13 @@ describe('StravaConnectReveal — JAM 합계 한 줄', () => {
     expect(props.emptyMessage).toBeUndefined()
   })
 
-  it('JAM 합계가 0이면 줄이 없다', async () => {
+  it('JAM 합계가 0이면 JAM 카드가 없다(0)', async () => {
     respond({ earnedBadges: [BADGE], earnedBadgesMore: 0, jamEarned: 0 })
 
     const props = await openAndSettle()
 
     expect(props.open).toBe(true)
-    expect(props.summaryMessage).toBeUndefined()
+    expect(props.jamEarned).toBe(0)
   })
 
   it('응답에 jamEarned가 없으면(옛 응답) 줄이 없고 지금 화면 그대로다', async () => {
@@ -172,7 +171,7 @@ describe('StravaConnectReveal — JAM 합계 한 줄', () => {
 
     expect(props.open).toBe(true)
     expect(props.moreCount).toBe(3)
-    expect(props.summaryMessage).toBeUndefined()
+    expect(props.jamEarned).toBe(0)
     expect(mocks.trackEvent).toHaveBeenCalledWith('first_badge_earned')
   })
 
@@ -184,12 +183,12 @@ describe('StravaConnectReveal — JAM 합계 한 줄', () => {
     const loading = render()
     expect(loading.loading).toBe(true)
     expect(loading.open).toBe(true)
-    expect(loading.summaryMessage).toBeUndefined()
+    expect(loading.jamEarned).toBe(0)
 
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    // 열림(phase)과 줄(summaryMessage)이 한 이음 안에서 연달아 정해지고, 줄이 먼저다 — 헤더만 늦게 붙는 어긋남이 없다
-    const summaryAt = hooks.setLog.findIndex(([, value]) => value === JAM_LINE)
+    // 열림(phase)과 합계(jamEarned)가 한 이음 안에서 연달아 정해지고, 합계가 먼저다 — JAM 카드만 늦게 붙는 어긋남이 없다
+    const summaryAt = hooks.setLog.findIndex(([, value]) => value === 1240)
     const openAt = hooks.setLog.findIndex(([, value]) => value === 'open')
     expect(summaryAt).toBeGreaterThanOrEqual(0)
     expect(openAt).toBeGreaterThan(summaryAt)
@@ -203,7 +202,7 @@ describe('StravaConnectReveal — JAM 줄을 쓰지 않는 갈래', () => {
     const props = await openAndSettle()
 
     expect(props.open).toBe(false)
-    expect(props.summaryMessage).toBeUndefined()
+    expect(props.jamEarned).toBe(0)
     expect(mocks.toast).toHaveBeenCalledTimes(1)
     expect(mocks.toast).toHaveBeenCalledWith(d.profile.stravaConnectSuccessToast, 'success')
   })
@@ -214,7 +213,7 @@ describe('StravaConnectReveal — JAM 줄을 쓰지 않는 갈래', () => {
     const props = await openAndSettle()
 
     expect(props.open).toBe(false)
-    expect(props.summaryMessage).toBeUndefined()
+    expect(props.jamEarned).toBe(0)
     expect(mocks.toast).not.toHaveBeenCalled()
   })
 
@@ -226,6 +225,6 @@ describe('StravaConnectReveal — JAM 줄을 쓰지 않는 갈래', () => {
 
     expect(globalThis.fetch).not.toHaveBeenCalled()
     expect(props.open).toBe(false)
-    expect(props.summaryMessage).toBeUndefined()
+    expect(props.jamEarned).toBe(0)
   })
 })

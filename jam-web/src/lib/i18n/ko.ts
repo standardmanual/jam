@@ -264,7 +264,7 @@ export const ko = {
     syncButton: '동기화',
     syncDone: '동기화 완료',
     /** 이번 동기화로 받은 잼의 합계 한 줄(티켓 20261025_2050). `{n}`은 toLocaleString('ko-KR') 문자열. 합계가 0이면 이 줄을 그리지 않는다 */
-    syncJamEarned: '이번에 {n} JAM을 받았어요',
+    syncJamEarned: '{n} JAM을 받았어요',
     syncFailed: 'Strava 동기화에 실패했어요. 잠시 후 다시 시도해 주세요.',
 
     // 유저 검색

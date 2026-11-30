@@ -8,6 +8,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { pushTabBarHidden } from '@/lib/uiOverlay'
 import { d, t } from '@/lib/i18n'
 import { pointify } from '@/lib/i18n/tPoint'
+import { foldJamEarned, jamEarnedMessage } from '@/lib/strava/sync-result'
 
 /**
  * 배지 획득 연출 오버레이 — MODULAR `patterns/BadgeRevealCarousel`의 서비스 호출부 래퍼 (20260823_008).
@@ -102,11 +103,11 @@ interface Props {
    */
   resultMessage?: string
   /**
-   * 카드 위에 얹는 요약 한 줄(티켓 20261025_2050). 동기화 결과의 «이번에 잼 {n}만큼 받았어요»처럼 배지 개수 공지를 대신하지 않고 보태는 문장이다.
-   * `resultMessage`와 같은 헤더 패널에 그린다. 라이브 리전은 «배지 {count}개를 획득했어요. {요약}» 순서로 읽는다.
-   * `resultMessage`도 함께 주면 `resultMessage`가 이긴다(요약은 그리지도 읽지도 않는다). 지정하지 않으면 기존 화면 그대로다.
+   * 이번 동기화로 받은 JAM 합계(티켓 20261130_1423, 이전 «요약 한 줄 `summaryMessage`»를 대체한다). 양수면 캐러셀의 맨 마지막에 JAM 카드를 한 장 더 붙인다
+   * (오렌지 원 안 숫자, 아래에 «{n} JAM을 받았어요»). 위쪽 흰 알림 바는 더 쓰지 않는다. 라이브 리전은 «배지 {count}개를 획득했어요. {문장}» 순서로 읽는다.
+   * `resultMessage`도 함께 주면 `resultMessage`가 이긴다(JAM 카드는 그리지도 읽지도 않는다). 없거나 0이면 카드가 없다.
    */
-  summaryMessage?: string
+  jamEarned?: number
 }
 
 /** 캐러셀 오버레이(zIndex 60)와 같은 층에 두는 대기 화면 */
@@ -124,7 +125,7 @@ export default function BadgeRevealOverlay({
   onClose,
   emptyMessage,
   resultMessage,
-  summaryMessage,
+  jamEarned,
 }: Props) {
   const router = useRouter()
   // 항목 배열의 정체성을 유지한다 — 잠긴 개체를 가린 문구로 바꾸는 변환이 렌더마다 새 배열을 만들지 않게 한다.
@@ -153,12 +154,19 @@ export default function BadgeRevealOverlay({
      중에 파생시킨다(이미 떠 있는 노드의 내용이 바뀌는 것이므로 별도 커밋이 필요 없다). */
   const revealing = open && !loading
   const cardCount = items.length + moreCount
-  const countAnnouncement = summaryMessage
-    ? t(d.badgeReveal.openedWithSummary, { count: cardCount, summary: summaryMessage })
+  // JAM 카드 — `resultMessage`가 있으면 그리지 않는다. 문장은 `jamEarnedMessage`가 만든다(토스트와 같은 문구).
+  const jamAmount = resultMessage ? 0 : foldJamEarned(jamEarned)
+  const jamMessage = jamAmount > 0 ? jamEarnedMessage(jamAmount) : undefined
+  const jamCard = useMemo(
+    () => (jamAmount > 0 && jamMessage ? { value: jamAmount.toLocaleString('ko-KR'), message: jamMessage } : undefined),
+    [jamAmount, jamMessage]
+  )
+  const countAnnouncement = jamCard
+    ? t(d.badgeReveal.openedWithSummary, { count: cardCount, summary: jamCard.message })
     : t(d.badgeReveal.opened, { count: cardCount })
   const announcement = revealing && cardCount > 0 ? (resultMessage ?? countAnnouncement) : ''
-  // 헤더 패널은 resultMessage가 쓰는 마크업 하나를 같이 쓴다
-  const headerMessage = resultMessage ?? summaryMessage
+  // 헤더 패널은 resultMessage만 그린다(JAM은 캐러셀 마지막 카드로 옮겼다)
+  const headerMessage = resultMessage
   const showEmptyState = revealing && cardCount === 0 && Boolean(emptyMessage)
 
   function handleMoreClick() {
@@ -229,6 +237,7 @@ export default function BadgeRevealOverlay({
         open={revealing && !showEmptyState}
         items={carouselItems}
         moreCount={moreCount}
+        jam={jamCard}
         onMoreClick={handleMoreClick}
         onClose={onClose}
         ariaLabel={d.badgeReveal.ariaLabel}

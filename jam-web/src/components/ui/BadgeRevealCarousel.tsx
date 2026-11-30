@@ -4,6 +4,7 @@ import { BadgeLevelChip } from '@/components/ui/BadgeLevelChip';
 import { IconButton } from './IconButton';
 import Button from './Button';
 import { LockedTile } from '@/components/ui/LockedTile';
+import { LOGO_GLYPHS } from '@/components/ui/CategorySticker';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Rarity } from '@/components/ui/RarityBadge';
 import { useReducedMotion } from '@/lib/motion';
@@ -56,6 +57,12 @@ export interface BadgeRevealCarouselProps {
   items?: BadgeRevealItem[];
   /** 마지막 "전체 보기" 카드에 표시할 잔여 개수. 0이면 카드 미표시 */
   moreCount?: number;
+  /**
+   * 받은 JAM 카드(티켓 20261130_1423). 주면 모든 카드 뒤, 맨 마지막에 한 장이 더 붙는다.
+   * 오렌지 원 안에 `value`(검정 굵은 숫자)와 JAM 로고 캡슐, 그 아래에 `message`(획득 안내 문장)를 그린다.
+   * 문장은 만들지 않는다 — 호출부가 `value`와 `message`를 문자열로 넘긴다. 생략하면 카드가 없다.
+   */
+  jam?: { value: string; message: string };
   /** "전체 보기" CTA 클릭 — 이동 경로는 호출부 책임 */
   onMoreClick?: () => void;
   /** 닫기 버튼·Escape */
@@ -185,9 +192,10 @@ export interface BadgeRevealCarouselProps {
  * 레이아웃 메모
  *   중앙 카드 폭 기본 292px ≈ 서비스 컬럼(430px)의 68%(344px 대비로는 85%). 이웃 카드는
  *   화면 밖으로 잘려도 된다.
- *   닫기 버튼은 카드 DOM 안이 아니라 **스테이지 기준 절대 위치**에 둔다 — 카드가 preserve-3d
- *   안에서 rotateY/scale 변환을 받기 때문에, 카드 안에 넣으면 버튼도 함께 기울고 축소돼
- *   터치 타겟이 뒤틀린다.
+ *   닫기 버튼은 **카드마다 카드 안 오른쪽 위**에 있다(티켓 20261130_1423). 예전에는 스테이지 기준 한 개를
+ *   카드 밖에 고정했는데, 카드를 넘겨도 버튼이 제자리에 남아 카드와 따로 보였다. 이웃 카드의 버튼은 카드와 함께
+ *   기울고 줄어들지만 `aria-hidden`·`pointer-events: none`이라 눌리거나 포커스되지 않고, 중앙 카드는 변환이 없다.
+ *   `jam`을 주면 맨 마지막에 «이번에 받은 JAM» 카드가 한 장 더 붙는다(오렌지 원·숫자·JAM 캡슐, 아래에 안내 문장).
  */
 
 /** 칩 줄 높이 — 칩 규격(ListRowChip과 같은 md: 12px 글자 줄높이 16px + 세로 패딩 2px×2 = 20px). 칩 크기를 바꾸면 같이 바꾼다. */
@@ -224,10 +232,10 @@ const SR_ONLY_STYLE: CSSProperties = {
   border: 0,
 };
 
-/** 렌더 목록의 카드 한 장 — 배지 카드(`badge`) 또는 마지막 «전체 보기» 카드(`more`) */
+/** 렌더 목록의 카드 한 장 — 배지 카드(`badge`), «전체 보기» 카드(`more`), 맨 마지막 JAM 카드(`jam`) */
 interface RenderCard {
   key: string;
-  kind: 'badge' | 'more';
+  kind: 'badge' | 'more' | 'jam';
   item?: BadgeRevealItem;
   foldedCount?: number;
 }
@@ -269,6 +277,7 @@ export function BadgeRevealCarousel({
   open,
   items = [],
   moreCount = 0,
+  jam,
   onMoreClick,
   onClose,
   cardWidth = 292,
@@ -303,7 +312,6 @@ export function BadgeRevealCarousel({
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const closeSlotRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef(0);
   const draggingRef = useRef(false);
   const velocitySamplesRef = useRef<{ t: number; x: number }[]>([]);
@@ -316,10 +324,11 @@ export function BadgeRevealCarousel({
 
   const height = cardHeight ?? Math.round(cardWidth * 1.34);
   const hasSlots = header != null || footer != null;
+  const hasJam = jam != null;
   const selectedSet = useMemo(() => new Set<string | undefined>(selectedIds), [selectedIds]);
 
   /**
-   * 렌더할 카드 목록 — 배지 N장 + (잔여가 있으면) 전체 보기 카드 1장.
+   * 렌더할 카드 목록 — 배지 N장 + (잔여가 있으면) 전체 보기 카드 1장 + (`jam`이 있으면) 맨 뒤 JAM 카드 1장.
    * 같은 배지(`id`)가 여러 번 들어오면 첫 등장 자리에서 한 장으로 접고, 접힌 수는
    * `earnCount`에 반영한다 — 이미 기록된 회차가 더 크면 그쪽이 사실이라 그대로 둔다.
    */
@@ -339,8 +348,9 @@ export function BadgeRevealCarousel({
       list.push({ key: `badge-${id ?? i}`, kind: 'badge', item, foldedCount: 1 });
     });
     if (moreCount > 0) list.push({ key: 'more', kind: 'more' });
+    if (hasJam) list.push({ key: 'jam', kind: 'jam' });
     return list;
-  }, [items, moreCount]);
+  }, [items, moreCount, hasJam]);
 
   const count = cards.length;
   const canFlick = count > 1;
@@ -382,7 +392,8 @@ export function BadgeRevealCarousel({
   useEffect(() => {
     if (!open) return;
     const prevFocused = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
-    closeSlotRef.current?.querySelector('button')?.focus();
+    // 닫기 버튼은 카드마다 있다 — 처음 포커스는 중앙 카드의 닫기 버튼으로 간다.
+    stageRef.current?.querySelector<HTMLElement>('[aria-hidden="false"] [data-reveal-close] button')?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -497,14 +508,16 @@ export function BadgeRevealCarousel({
     closeDisabledRef.current = closeDisabled;
   });
 
-  /* 선택 모드에서 토글에 포커스가 있는 채로 카드를 넘기면 포커스가 aria-hidden 카드에 남는다 —
-     새 중앙 카드의 토글로 옮긴다. 토글에 포커스가 없었다면 건드리지 않는다. */
+  /* 닫기 버튼이나(선택 모드에서는) 토글에 포커스가 있는 채로 카드를 넘기면 포커스가 aria-hidden 카드에 남는다 —
+     새 중앙 카드의 같은 종류 버튼으로 옮긴다. 그 버튼들에 포커스가 없었다면 건드리지 않는다. */
   useEffect(() => {
-    if (!selectable) return;
     const focused = document.activeElement;
-    if (!focused || !focused.hasAttribute?.('data-select-toggle')) return;
-    if (!focused.closest('[aria-hidden="true"]')) return;
-    stageRef.current?.querySelector<HTMLElement>('[aria-hidden="false"] [data-select-toggle]')?.focus();
+    if (!focused || !focused.closest('[aria-hidden="true"]')) return;
+    const onCloseButton = focused.closest('[data-reveal-close]') != null;
+    const onToggle = selectable && focused.hasAttribute?.('data-select-toggle');
+    if (!onCloseButton && !onToggle) return;
+    const selector = onCloseButton ? '[aria-hidden="false"] [data-reveal-close] button' : '[aria-hidden="false"] [data-select-toggle]';
+    stageRef.current?.querySelector<HTMLElement>(selector)?.focus();
   }, [active, selectable]);
 
   if (!open) return null;
@@ -582,6 +595,7 @@ export function BadgeRevealCarousel({
           </>
         )}
         {center?.kind === 'more' && resolveMoreMessage(moreMessage, moreCount)}
+        {center?.kind === 'jam' && jam?.message}
       </div>
 
       {header != null && (
@@ -663,28 +677,22 @@ export function BadgeRevealCarousel({
               {kind === 'more' && (
                 <MoreCard count={moreCount} label={moreLabel} message={moreMessage} onClick={onMoreClick} />
               )}
+              {kind === 'jam' && jam && <JamCard value={jam.value} message={jam.message} cardWidth={cardWidth} />}
+              {/* 닫기 — 카드마다 자기 버튼이 카드 안 오른쪽 위에 있어 카드와 함께 움직인다(티켓 20261130_1423).
+                  이웃 카드는 aria-hidden·pointer-events none이라 눌리지도 포커스되지도 않는다. */}
+              <div data-reveal-close="" style={{ position: 'absolute', top: 4, right: 4, zIndex: 2 }}>
+                <IconButton
+                  icon="close"
+                  label={closeLabel}
+                  surface="light"
+                  disabled={closeDisabled}
+                  tabIndex={isCenter ? 0 : -1}
+                  onClick={closeDisabled ? undefined : onClose}
+                />
+              </div>
             </div>
           );
         })}
-
-        {/* 닫기 — 카드 DOM 밖(스테이지 기준 절대 위치). 3D 변환의 영향을 받지 않는다. */}
-        <div
-          ref={closeSlotRef}
-          style={{
-            position: 'absolute',
-            top: `calc(50% - ${height / 2}px + 4px)`,
-            left: `calc(50% + ${cardWidth / 2 - 48}px)`,
-            zIndex: 20,
-          }}
-        >
-          <IconButton
-            icon="close"
-            label={closeLabel}
-            surface="light"
-            disabled={closeDisabled}
-            onClick={closeDisabled ? undefined : onClose}
-          />
-        </div>
       </div>
       </MiddleRegion>
 
@@ -843,6 +851,106 @@ function BadgeCard({ item, foldedCount = 1, cardWidth, selectable = false }: { i
         }}
       >
         {item?.description}
+      </p>
+    </div>
+  );
+}
+
+/** JAM 로고 원본 크기(ChapterGaugeCard와 같은 글리프) */
+const LOGO_VIEWBOX_W = 2610;
+const LOGO_VIEWBOX_H = 865;
+const LOGO_KEYS = ['J', 'a', 'm'] as const;
+/** JAM 카드 — 로고 캡슐 안 워드마크 폭(px) */
+const JAM_WORDMARK_WIDTH_PX = 48;
+/** JAM 카드 — 숫자 글자 크기 상한 = 원 지름 × 이 비율(3자리일 때 지름 170px 기준 약 56px) */
+const JAM_NUMBER_SIZE_RATIO = 0.33;
+/** JAM 카드 — 숫자가 차지할 수 있는 폭 = 원 지름 × 이 비율. 굵은 숫자 글자 하나의 폭은 글자 크기의 약 0.62배로 어림한다 */
+const JAM_NUMBER_MAX_WIDTH_RATIO = 0.8;
+const JAM_NUMBER_CHAR_WIDTH_EM = 0.62;
+
+/**
+ * 맨 마지막 JAM 카드 — 오렌지 원 안에 검정 굵은 숫자와 JAM 로고 캡슐, 그 아래에 획득 안내 문장.
+ * 오렌지는 챕터 게이지 채움과 같은 `--capsule-fill`, 숫자·캡슐 면은 `--capsule-track`이다. 숫자가 길어지면(4자리 이상) 원 안에 들어가게 글자를 줄인다.
+ * 숫자와 문장은 캐러셀의 라이브 리전이 문장으로 읽으므로 카드 안은 aria-hidden이다.
+ */
+function JamCard({ value, message, cardWidth }: { value: string; message: string; cardWidth: number }) {
+  const circle = Math.round(cardWidth * IMAGE_SIZE_RATIO);
+  const numberSize = Math.floor(
+    Math.min(circle * JAM_NUMBER_SIZE_RATIO, (circle * JAM_NUMBER_MAX_WIDTH_RATIO) / (Math.max(value.length, 1) * JAM_NUMBER_CHAR_WIDTH_EM))
+  );
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        width: '100%',
+        height: '100%',
+        boxSizing: 'border-box',
+        padding: 'var(--spacing-24)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 'var(--spacing-24)',
+        animation: 'ds-badge-reveal-in 220ms var(--ease-out) both',
+      }}
+    >
+      <div
+        style={{
+          flex: '0 0 auto',
+          width: circle,
+          height: circle,
+          borderRadius: 'var(--radius-full)',
+          background: 'var(--capsule-fill)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 'var(--spacing-12)',
+        }}
+      >
+        <span
+          className="font-black leading-none tabular-nums"
+          style={{ fontSize: numberSize, color: 'var(--capsule-track)', whiteSpace: 'nowrap' }}
+        >
+          {value}
+        </span>
+        <span
+          style={{
+            display: 'flex',
+            padding: 'var(--spacing-4) var(--spacing-16)',
+            borderRadius: 'var(--radius-full)',
+            background: 'var(--capsule-track)',
+            color: 'var(--snow)',
+          }}
+        >
+          <svg
+            focusable="false"
+            width={JAM_WORDMARK_WIDTH_PX}
+            height={(JAM_WORDMARK_WIDTH_PX * LOGO_VIEWBOX_H) / LOGO_VIEWBOX_W}
+            viewBox={`0 0 ${LOGO_VIEWBOX_W} ${LOGO_VIEWBOX_H}`}
+            fill="currentColor"
+            style={{ display: 'block' }}
+          >
+            {LOGO_KEYS.map((k) => (
+              <path key={k} d={LOGO_GLYPHS[k].d} fillRule={LOGO_GLYPHS[k].evenodd ? 'evenodd' : undefined} />
+            ))}
+          </svg>
+        </span>
+      </div>
+
+      <p
+        className="font-bold leading-snug"
+        style={{
+          margin: 0,
+          width: '100%',
+          flexShrink: 0,
+          textAlign: 'center',
+          fontSize: 'var(--text-xl)',
+          color: 'var(--foreground)',
+          wordBreak: 'keep-all',
+        }}
+      >
+        {message}
       </p>
     </div>
   );

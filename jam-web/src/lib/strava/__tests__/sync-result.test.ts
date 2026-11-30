@@ -40,8 +40,8 @@ describe('foldJamEarned — 응답 값을 화면에 쓸 값으로 접는다', ()
 
 describe('jamEarnedMessage — JAM 한 줄', () => {
   it('합계를 쉼표 형식으로 넣은 한 줄을 돌려준다', () => {
-    expect(jamEarnedMessage(1240)).toBe('이번에 1,240 JAM을 받았어요')
-    expect(jamEarnedMessage(90)).toBe('이번에 90 JAM을 받았어요')
+    expect(jamEarnedMessage(1240)).toBe('1,240 JAM을 받았어요')
+    expect(jamEarnedMessage(90)).toBe('90 JAM을 받았어요')
   })
 
   it('합계가 0이거나 없거나 이상한 값이면 줄 자체가 없다', () => {
@@ -64,19 +64,19 @@ describe('jamEarnedMessage — JAM 한 줄', () => {
 })
 
 describe('resolveSyncResult — 결과 갈래', () => {
-  const JAM = '이번에 1,240 JAM을 받았어요'
+  const JAM = '1,240 JAM을 받았어요'
 
-  it('(a) 배지가 있고 JAM이 있으면 연출에 헤더 한 줄을 얹는다', () => {
-    expect(resolveSyncResult({ badgeCount: 3, pickedFirst: false, jamEarned: 1240 })).toEqual({ kind: 'reveal', summaryMessage: JAM })
+  it('(a) 배지가 있고 JAM이 있으면 연출에 JAM 카드를 붙인다(합계 숫자)', () => {
+    expect(resolveSyncResult({ badgeCount: 3, pickedFirst: false, jamEarned: 1240 })).toEqual({ kind: 'reveal', jamEarned: 1240 })
   })
 
   it('(a) 고르기를 먼저 보여 준 뒤에도 배지가 있으면 연출이다', () => {
-    expect(resolveSyncResult({ badgeCount: 1, pickedFirst: true, jamEarned: 1240 })).toEqual({ kind: 'reveal', summaryMessage: JAM })
+    expect(resolveSyncResult({ badgeCount: 1, pickedFirst: true, jamEarned: 1240 })).toEqual({ kind: 'reveal', jamEarned: 1240 })
   })
 
-  it("(a') 배지가 있고 JAM이 없으면 헤더 없는 연출이다(지금 그대로)", () => {
+  it("(a') 배지가 있고 JAM이 없으면 JAM 카드 없는 연출이다(합계 0)", () => {
     for (const jamEarned of [undefined, 0, Number.NaN, -1, '9']) {
-      expect(resolveSyncResult({ badgeCount: 2, pickedFirst: false, jamEarned })).toEqual({ kind: 'reveal', summaryMessage: undefined })
+      expect(resolveSyncResult({ badgeCount: 2, pickedFirst: false, jamEarned })).toEqual({ kind: 'reveal', jamEarned: 0 })
     }
   })
 

@@ -70,6 +70,26 @@ export const TwentyWithMoreCard: Story = {
   },
 };
 
+/** 동기화로 JAM도 받았을 때 — 배지 카드 뒤 맨 마지막에 JAM 카드가 붙는다(오렌지 원 안 숫자, 아래에 안내 문장). 카드마다 자기 닫기 버튼이 있다 */
+export const WithJamCard: Story = {
+  name: 'JAM 카드 — 맨 마지막(배지 3개 + JAM)',
+  args: {
+    open: true,
+    items: makeItems(3),
+    jam: { value: '138', message: t(d.today.syncJamEarned, { n: '138' }) },
+  },
+};
+
+/** JAM 합계가 4자리 이상일 때 — 숫자가 원 안에 들어가도록 글자가 줄어든다 */
+export const JamCardLongNumber: Story = {
+  name: 'JAM 카드 — 숫자 5자리(4,938)',
+  args: {
+    open: true,
+    items: makeItems(2),
+    jam: { value: '4,938', message: t(d.today.syncJamEarned, { n: '4,938' }) },
+  },
+};
+
 /** 배지 획득 연출에서 배지 이미지가 없을 때 */
 export const NoImage: Story = {
   name: '엣지 — 이미지 없음',
