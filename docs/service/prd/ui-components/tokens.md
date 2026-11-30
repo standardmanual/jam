@@ -110,8 +110,8 @@ code:
 | `--text-lg--line-height` | `calc(1.75 / 1.125)` | 〃 | `text-lg` | 0 | 61 | 0 | 39 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-xl` | `1.25rem` | 〃 | `text-xl` | 2 | 20 | 0 | 21 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-xl--line-height` | `calc(1.75 / 1.25)` | 〃 | `text-xl` | 1 | 20 | 0 | 20 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--text-2xl` | `1.5rem` | 〃 | `text-2xl` | 3 | 91 | 0 | 87 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--text-2xl--line-height` | `calc(2 / 1.5)` | 〃 | `text-2xl` | 1 | 91 | 0 | 85 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-2xl` | `1.5rem` | 〃 | `text-2xl` | 3 | 92 | 0 | 88 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-2xl--line-height` | `calc(2 / 1.5)` | 〃 | `text-2xl` | 1 | 92 | 0 | 86 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--leading-loose` | `1.6` | 〃 | `leading-loose` | 0 | 2 | 0 | 1 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--leading-reading` | `1.75` | 〃 | `leading-reading` | 0 | 13 | 0 | 5 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--spacing` | `0.25rem` | 〃 | `p-4·gap-2 등 간격 클래스 전부` | 0 | 5762 | 0 | 461 | 0 | — |
@@ -133,8 +133,8 @@ code:
 | `--container-5xl` | `64rem` | 〃 | `max-w-5xl` | 0 | 0 | 0 | 0 | 0 | — |
 | `--container-6xl` | `72rem` | 〃 | `max-w-6xl` | 0 | 1 | 0 | 1 | 0 | — |
 | `--container-7xl` | `80rem` | 〃 | `max-w-7xl` | 0 | 0 | 0 | 0 | 0 | — |
-| `--text-3xl` | `1.875rem` | 〃 | `text-3xl` | 1 | 35 | 0 | 34 | 0 | — |
-| `--text-3xl--line-height` | `calc(2.25 / 1.875)` | 〃 | `text-3xl` | 1 | 35 | 0 | 34 | 0 | — |
+| `--text-3xl` | `1.875rem` | 〃 | `text-3xl` | 1 | 34 | 0 | 33 | 0 | — |
+| `--text-3xl--line-height` | `calc(2.25 / 1.875)` | 〃 | `text-3xl` | 1 | 34 | 0 | 33 | 0 | — |
 | `--text-4xl` | `2.25rem` | 〃 | `text-4xl` | 0 | 2 | 0 | 2 | 0 | — |
 | `--text-4xl--line-height` | `calc(2.5 / 2.25)` | 〃 | `text-4xl` | 0 | 2 | 0 | 2 | 0 | — |
 | `--text-5xl` | `3rem` | 〃 | `text-5xl` | 0 | 2 | 0 | 2 | 0 | — |

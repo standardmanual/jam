@@ -2,7 +2,7 @@
  * 홈 인사말과 유저 검색창의 자리 (티켓 20261128_1700)
  *
  * 서버 페이지와 프로필 클라이언트는 의존이 많아 렌더하지 않고 소스 구조로 고정한다. 고정하는 것:
- * - 홈 인사말은 두 줄이다(첫 줄 «{이름}님», 둘째 줄 «오늘도 좋은 하루예요») + 글자 크기 눈금 `text-3xl`.
+ * - 홈 인사말은 두 줄이다(첫 줄 «{이름}님», 둘째 줄 «오늘도 좋은 하루예요») + 글자 크기 눈금 `text-2xl`.
  * - 홈에는 `/search` 링크와 검색 아이콘이 없다.
  * - 프로필의 팔로워·팔로잉 목록 첫 줄 위에 검색창(`UserSearchBar`, 제출하면 `/search?q=`로 이동)이 있고, 내 프로필(isOwnProfile)에서만 그린다. 빈 목록에도 있다.
  *
@@ -25,8 +25,8 @@ describe('홈 인사말', () => {
     expect(d.todayStatus.greetingBody).toBe('오늘도 좋은 하루예요')
   })
 
-  it('두 줄을 block 요소로 그리고 글자 크기는 text-3xl이다', () => {
-    expect(home).toMatch(/<p className="text-3xl font-bold">/)
+  it('두 줄을 block 요소로 그리고 글자 크기는 text-2xl이다', () => {
+    expect(home).toMatch(/<p className="text-2xl font-bold">/)
     expect(home).toMatch(/block truncate[^>]*>\{t\(d\.todayStatus\.greetingName/)
     expect(home).toMatch(/<span className="block">\{d\.todayStatus\.greetingBody\}<\/span>/)
   })

@@ -115,9 +115,9 @@ export default async function HomePage() {
           정지는 홈의 다른 모든 것보다 먼저 읽혀야 해서 인사말 줄 위, 컨테이너의 첫 자식이다. */}
       {suspension && <SuspensionBanner reason={suspension.reason} suspendedAt={suspension.suspendedAt} />}
 
-      {/* 인사말 두 줄 (티켓 20261128_0900) — 첫 줄 «{이름}님», 둘째 줄 «오늘도 좋은 하루예요», 글자 크기는 이전 text-base의 2배 눈금(text-3xl).
+      {/* 인사말 두 줄 (티켓 20261128_0900) — 첫 줄 «{이름}님», 둘째 줄 «오늘도 좋은 하루예요», 글자 크기는 text-2xl(24px)이다(처음 text-base의 2배 눈금 text-3xl이었다가 사용자 지시로 한 단계 줄였다, 티켓 20261130_1355).
           검색 아이콘은 내 프로필의 팔로워·팔로잉 목록 위로 옮겼다. 검색 폼(UserSearchBar)은 `/search` 페이지에서 계속 쓰인다. */}
-      <p className="text-3xl font-bold">
+      <p className="text-2xl font-bold">
         <span className="block truncate">{t(d.todayStatus.greetingName, { name: displayName })}</span>
         <span className="block">{d.todayStatus.greetingBody}</span>
       </p>
