@@ -1,1 +1,126 @@
-{ "version": 1, "images": {} }
+{
+  "version": 1,
+  "images": {
+    "today": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "today-full": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "badges-activity": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "badgesTab.activity": {
+          "x": 57,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        },
+        "badgesTab.collection": {
+          "x": 412,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        },
+        "badgesTab.checkin": {
+          "x": 767,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        }
+      }
+    },
+    "badges-collection": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "badgesTab.activity": {
+          "x": 57,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        },
+        "badgesTab.collection": {
+          "x": 412,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        },
+        "badgesTab.checkin": {
+          "x": 767,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        }
+      }
+    },
+    "badges-checkin": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "badgesTab.activity": {
+          "x": 57,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        },
+        "badgesTab.collection": {
+          "x": 412,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        },
+        "badgesTab.checkin": {
+          "x": 767,
+          "y": 225,
+          "w": 346,
+          "h": 132
+        }
+      }
+    },
+    "missions": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "missions-full": {
+      "width": 1170,
+      "height": 5896,
+      "targets": {}
+    },
+    "inventory-empty": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "inventoryEmptySlot": {
+          "x": 780,
+          "y": 1556,
+          "w": 342,
+          "h": 521
+        }
+      }
+    },
+    "inventory-filled": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "profile": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "profileTribeLine": {
+          "x": 48,
+          "y": 728,
+          "w": 1074,
+          "h": 60
+        }
+      }
+    }
+  }
+}
