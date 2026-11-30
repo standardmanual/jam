@@ -62,7 +62,7 @@ const MISSION_SCROLL_MS = 600
 /** 인벤토리 판 */
 const INVENTORY_EMPTY_INDEX = 1
 const INVENTORY_CELLS = 9
-const INVENTORY_FILLED = 6
+const INVENTORY_FILLED = INVENTORY_CELLS - 1 // 격자에 보이는 채운 칸 수와 같게: 빈 칸 하나가 채워지면 9/9로 완성된다
 const BADGE_FLY_FROM = { x: 90, y: 110 }
 const BADGE_FLY_MS = 700
 const BADGE_FLY_SIZE = 72
