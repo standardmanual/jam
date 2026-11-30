@@ -2,8 +2,9 @@
 id: "20261130_1557"
 category: Infra
 priority: P2
-status: OPEN
+status: CLOSED
 created: 2026-11-30
+closed: 2026-11-30
 ---
 
 # [Infra] 프로덕션·staging Vercel 환경에 `GITHUB_READ_TOKEN`을 등록한다
@@ -39,4 +40,4 @@ created: 2026-11-30
 ### 테스트 결과
 - [x] `vercel env ls production`에 두 프로젝트 모두 `GITHUB_READ_TOKEN`(Secret, Production)이 보였다(2026-11-30 17:17 KST 확인).
 - [x] 등록 뒤 재배포가 모두 Ready가 됐다. `jam`은 `jam-qndoqsu2y`(`dpl_47gmLz865ek6Ns4gHNeyjnZaDvBS`)이고 `j-a-m.app`이 실제로 이 배포를 서빙한다(`deploy-gate.mjs served` 일치). `jam-stage`는 `jam-stage-qdd596mp9`(`dpl_CAB9QoeQgRrWWmNnJ9ZJaAqrcD7e`)이고 `stage.j-a-m.app`에 연결돼 있다. 두 배포 모두 환경변수 등록 시각 뒤에 만들어졌다.
-- [ ] 상황판을 연속으로 열어도 「한도 초과」 안내가 뜨지 않는지는 사용자가 관리자 계정으로 확인한다. 에이전트의 브라우저에는 관리자 로그인이 없고, staging 자동 로그인 계정은 어드민을 열 수 없다(DEV_PROCESS_GUARDRAILS 패턴 13).
+- [x] 사용자가 관리자 계정으로 상황판을 여러 번 열어 「한도 초과」 안내 없이 정상으로 보이는 것을 확인했다(2026-11-30). 에이전트의 브라우저에는 관리자 로그인이 없고, staging 자동 로그인 계정은 어드민을 열 수 없다(DEV_PROCESS_GUARDRAILS 패턴 13).
