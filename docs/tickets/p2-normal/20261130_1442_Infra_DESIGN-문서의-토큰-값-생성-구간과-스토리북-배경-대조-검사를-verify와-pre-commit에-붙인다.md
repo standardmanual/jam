@@ -2,8 +2,9 @@
 id: "20261130_1442"
 category: Infra
 priority: P2
-status: OPEN
+status: CLOSED
 created: 2026-11-30
+closed: 2026-11-30
 parent: "20261130_1441"
 ---
 
@@ -77,19 +78,39 @@ parent: "20261130_1441"
 - 사용자 승인: 2026-11-30 — «디자인시스템과 토큰 그리고 스토리북, 관련문서가 업데이트가 안된거 같은데. 이유를 알려주고 업데이트가 제대로 되도록 워크플로우를 개선해»(검사 장치 추가와 스토리 이름·설명 정리. 토큰 값·정본 컴포넌트 변경은 없음)
 
 ---
-## 완료 기록 *(작업 완료 후 작성)*
+## 완료 기록
 
 ### 구현 내용 요약
 
+`scripts/check-design-doc.mjs`를 새로 만들었다. DESIGN.md 끝 생성 구간에 핵심 토큰 25개의 최종 값 표를 쓰고, 손으로 쓴 부분의 hex 값·없는 토큰 이름과 스토리북 배경 불일치·없는 배경 이름을 거절한다. verify 21단계와 pre-commit에 붙이고, 계약 검사의 낡은 표현 범위를 DESIGN.md·DS 폴더·스토리북 설정까지 넓혔다. 낡은 스토리 이름·설명 4개 파일을 정리했다. 토큰 값과 정본 컴포넌트 코드는 바뀌지 않았다.
+
 ### 변경된 파일
 ```
--
+scripts/check-design-doc.mjs (새 파일)
+scripts/check-design-doc.test.mjs (새 파일)
+scripts/verify.sh
+.githooks/pre-commit
+docs/agents/contract.json
+docs/service/prd/ui-components/README.md
+jam-web/DESIGN.md
+jam-web/src/components/ui/ListRow.stories.tsx, Button.stories.tsx, LabelChip.stories.tsx
+jam-web/src/components/today/ArticleView.stories.tsx
 ```
 
 ### 테스트 결과
-- [ ]
+- [x] 설치본 워크트리(`npm ci`)에서 staging + 리뷰 브랜치를 합쳐 `scripts/verify.sh` 21단계 전체 통과 (카리나, 머지 전)
+- [x] 머지 뒤 staging에서 `check-design-doc --check`·`check-contract`·`gen-token-catalog --check` 통과, `node --test scripts/check-design-doc.test.mjs` 7건 통과
+- [x] 게이트 리뷰(민지) PASS. 되돌림 시험: 스토리북 배경을 다른 값으로 바꾸면 종료 코드 1 (아현·민지 확인)
+
+### 배포 정보
+- 배포일: 미배포 (staging 로컬 머지 `0f64df68c`, push는 사용자 요청 때)
+- 환경: staging
+- 커밋: 2f330d5ba (머지 0f64df68c)
 
 ### 주요 의사결정 / 핵심 메모
+- 리뷰 브랜치 범위: bef7c49ea..2f330d5ba, 11개 파일. 채원②는 실행되지 않았다(유형 `infra`).
+- tokenUsage(출력 토큰): jam-developer 20,844, gate 2,749. Workflow 전체 111,447 토큰, 약 20분.
 
 ### 잔여 이슈
--
+- 범위 밖 발견물: 스토리북 배경 대조의 정규식 읽기 → 티켓 20261130_1505 (P3)
+- 컴포넌트 주석의 «크림 바탕 위 대비» 근거 문장은 상위 티켓 20261130_1441 잔여 이슈에 남아 있다.
