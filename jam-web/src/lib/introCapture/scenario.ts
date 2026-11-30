@@ -2,15 +2,17 @@
  * /intro 캡처용 시나리오 덧붙임 (티켓 20261130_2329 C-1)
  *
  * 내보낸 컨텐츠 위에 덧붙이는 예시는 «푸드트럭 네 번 만나기» 미션과 «푸드트럭이 떴다!» 홈 피드 카드뿐이다.
+ * 보상은 포인트만이다(사용자 결정 2026-12-01 «레드 배경 카드는 없도록해» — 배지 보상 행은 레드 면이라 두지 않는다).
+ * 홈 피드 카드는 실제 «미션 소개»(mission_spotlight) 카드처럼 지역 칩 없이 표지·제목·설명만 둔다.
  * DB에 넣지 않는다. 브랜드 이름은 쓰지 않는다(«파트너 브랜드»).
  */
 import type { MissionRow } from '@/types/database'
 import type { TodayCardWithHref } from '@/lib/today/cards'
-import { pickContentImage, type IntroContent } from './content'
+import { pickTextFreeImage, type IntroContent } from './content'
 
 export const SCENARIO_MISSION_ID = 'intro-capture-food-truck'
 export const SCENARIO_BRAND_NAME = '파트너 브랜드'
-export const SCENARIO_FEED_TITLE = '푸드트럭이 떴다!\n이번 주는 광화문광장'
+export const SCENARIO_FEED_TITLE = '푸드트럭이 떴다! 이번 주는 광화문광장'
 
 const DAY_MS = 86_400_000
 
@@ -42,7 +44,7 @@ export function buildScenarioMission(content: IntroContent, now: Date = new Date
     starts_at: SCENARIO_NOW,
     ends_at: SCENARIO_ENDS_AT,
     max_completions: null,
-    image_url: pickContentImage(content),
+    image_url: pickTextFreeImage(content),
     gated_badge_id: null,
     gate_axis: null,
     gate_stage: null,
@@ -65,7 +67,7 @@ export function buildScenarioFeedCard(mission: MissionRow): TodayCardWithHref {
     badge_ids: [],
     mission_id: mission.id,
     item_book_id: null,
-    region_label: '광화문광장',
+    region_label: null,
     body_markdown: null,
     target_href: null,
     exposure_tags: [],
@@ -78,7 +80,7 @@ export function buildScenarioFeedCard(mission: MissionRow): TodayCardWithHref {
     ranking_mode_id: null,
     content_type_id: null,
     image_source: null,
-    description: '푸드트럭을 네 번 만나면 보상을 받아요.',
+    description: '푸드트럭을 네 번 만나면 300P를 획득해요.',
     feed_type: 'hero_box',
     feed_seed: 7,
     resolved_href: `/missions/${mission.id}`,

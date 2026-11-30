@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { EXPORT_QUERIES } from '../../../../scripts/intro-capture/export-content.mjs'
-import { introContent } from '../content'
+import { introContent, pickTextFreeImage } from '../content'
 import { buildMissionProps, buildTodayProps } from '../buildProps'
 import { buildScenarioFeedCard, buildScenarioMission, SCENARIO_BRAND_NAME } from '../scenario'
 import { DEMO_DISPLAY_NAME } from '../demoUser'
@@ -71,10 +71,35 @@ describe('화면 props 조립', () => {
     expect(new Date(mission.ends_at as string) > now).toBe(true)
   })
 
+  it('미션 보상은 포인트만이다: 배지 보상 행(레드 면)이 없다', () => {
+    const props = buildMissionProps(introContent)
+    expect(props.rewardBadges).toEqual([])
+    expect(props.lockedRewardRarities).toEqual([])
+    expect(props.mission.reward_badge_ids).toEqual([])
+    expect(props.mission.reward_points).toBeGreaterThan(0)
+    const card = buildTodayProps(introContent).cards[0]
+    expect(card.resolved_mission?.reward_badge_count).toBe(0)
+    expect(card.resolved_badges).toEqual([])
+  })
+
+  it('표지는 글자 없는 컨텐츠 이미지이고 홈 피드 카드와 같다', () => {
+    const image = pickTextFreeImage(introContent)
+    expect(image).toContain('909a1d32-461b-4b7d-ba83-3cb9ab203cee')
+    expect(buildMissionProps(introContent).mission.image_url).toBe(image)
+    expect(buildTodayProps(introContent).cards[0].cover_image_url).toBe(image)
+  })
+
+  it('홈 피드 카드 문구는 고정 용어를 쓰고 지역 칩이 없다', () => {
+    const card = buildTodayProps(introContent).cards[0]
+    expect(card.description).toContain('획득')
+    expect(card.description).not.toContain('받')
+    expect(card.region_label).toBeNull()
+  })
+
   it('투데이: 푸드트럭 홈 피드 카드가 한 장 들어 있다', () => {
     const props = buildTodayProps(introContent)
     expect(props.cards).toHaveLength(1)
-    expect(props.cards[0].title).toBe('푸드트럭이 떴다!\n이번 주는 광화문광장')
+    expect(props.cards[0].title).toBe('푸드트럭이 떴다! 이번 주는 광화문광장')
     expect(buildScenarioFeedCard(buildScenarioMission(introContent)).resolved_href).toContain('/missions/')
     expect(props.chapter?.ok).toBe(true)
   })

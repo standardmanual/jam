@@ -9,7 +9,7 @@
     {
       "id": "mission-pressed",
       "screen": "mission",
-      "steps": [{ "click": "button:has-text('참가하기')", "waitFor": "button:has-text('참가 확정')" }]
+      "steps": [{ "click": "button:has-text('참가하기')", "waitFor": "button:has-text('참가 확정')", "scrollAboveTabBar": "button:has-text('참가 확정')" }]
     }
   ]
 }

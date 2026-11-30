@@ -15,10 +15,10 @@ import { readFileSync } from 'node:fs'
 
 const DICT_PATH = 'docs/service/writing/SLOP_DICTIONARY.md'
 
-// 검사에서 빼는 컨텐츠 데이터 파일(정확한 경로만): 짝짓기 데이터 하나와 그 원천인 짝짓기 표 문서, 7-6의 백업 표·트라이브별 컨텐츠 마이그레이션.
+// 검사에서 빼는 컨텐츠 데이터 파일(정확한 경로만): /intro 캡처용으로 프로덕션 컨텐츠를 그대로 내보낸 content.json(티켓 20261130_2329, 프로덕션에 이미 있는 문구라 새로 쓴 글이 아니다), 짝짓기 데이터 하나와 그 원천인 짝짓기 표 문서, 7-6의 백업 표·트라이브별 컨텐츠 마이그레이션.
 // 짝짓기 표 문서는 실제 배지 이름을 옮겨 적은 표라서 같은 줄의 이름 하나만 고쳐도 옛 배지 이름이 걸린다(티켓 20261116_1250, 사용자 결정).
 const CONTENT_DATA_FILE =
-  /^(jam-web\/scripts\/jam2-content\/pairing\.json|docs\/service\/content\/ITEMBOOK_REPLACEMENT_MAP\.md|jam-web\/supabase\/migrations\/\d+_(content_overwrite_backup|tribe_content_[a-z0-9_]+)\.sql)$/
+  /^(jam-web\/scripts\/jam2-content\/pairing\.json|jam-web\/src\/lib\/introCapture\/content\.json|docs\/service\/content\/ITEMBOOK_REPLACEMENT_MAP\.md|jam-web\/supabase\/migrations\/\d+_(content_overwrite_backup|tribe_content_[a-z0-9_]+)\.sql)$/
 
 // 금칙 패턴의 `~`는 «아무 글자»다. 앞·끝의 `~`는 떼어 내고(그 앞뒤에 무엇이 오든 맞는다), 중간의 `~`는 한 글자 이상이 오는 자리로 둔다
 // (티켓 20261126_2224: 예전에는 끝의 `~`만 지워서 앞·중간에 `~`가 든 패턴이 글자 그대로만 맞아 아무 줄도 잡지 못했다).

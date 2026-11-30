@@ -9,6 +9,8 @@
  *
  * - 숨은 경로 /dev-sample/intro-capture/{screen}을 연다. 화면 상태 중 컴포넌트 안 상태(눌림)는 targets.json의 steps(클릭)로 만든다.
  * - /api/** 요청은 모두 끊고, 한 건이라도 나가거나 콘솔 오류가 있으면 실패로 끝낸다(동작 막기의 이중 방어).
+ * - Next.js 개발 표시(왼쪽 아래 «N» 원)는 찍기 전에 숨긴다(next.config는 바꾸지 않는다).
+ * - 눌림 단계에 scrollAboveTabBar가 있으면 waitFor 요소가 하단 탭바 위로 다 보이게 스크롤하고, 가려지면 실패로 끝낸다.
  * - reducedMotion=reduce, 웹폰트 로드와 네트워크 안정 뒤에 찍는다.
  */
 import fs from 'node:fs'
@@ -26,6 +28,25 @@ function parseArgs(argv) {
     else if (argv[i] === '--only') out.only = new Set(argv[++i].split(','))
   }
   return out
+}
+
+// Next.js 개발 표시 요소(nextjs-portal 등)를 숨기는 CSS. 개발 서버에서만 생기고 프로덕션 빌드에는 없다.
+const HIDE_DEV_INDICATOR_CSS = `
+  nextjs-portal, [data-nextjs-toast], [data-nextjs-dev-tools-button], [data-next-badge-root], #__next-build-watcher { display: none !important; }
+`
+
+/** selector(Playwright 문법) 요소의 아래면이 하단 탭바(.jam-tabbar) 위쪽에 margin만큼 떨어지게 스크롤한다. 끝내 가려지면 오류를 던진다. */
+async function scrollAboveTabBar(page, selector, margin = 16) {
+  const el = page.locator(selector).first()
+  const barTop = async () => (await page.locator('.jam-tabbar').first().boundingBox()).y
+  const elBottom = async () => {
+    const box = await el.boundingBox()
+    return box.y + box.height
+  }
+  const overlap = (await elBottom()) - ((await barTop()) - margin)
+  if (overlap > 0) await page.evaluate((dy) => window.scrollBy(0, dy), overlap)
+  await page.waitForTimeout(300)
+  if ((await elBottom()) > (await barTop())) throw new Error(`${selector} 요소가 하단 탭바에 가려졌어요`)
 }
 
 async function main() {
@@ -61,10 +82,12 @@ async function main() {
       const apiBefore = blockedApi.length
 
       await page.goto(`${args.base}/dev-sample/intro-capture/${target.screen}`, { waitUntil: 'networkidle' })
+      await page.addStyleTag({ content: HIDE_DEV_INDICATOR_CSS })
       await page.evaluate(() => document.fonts.ready)
       for (const step of target.steps ?? []) {
         await page.click(step.click)
         if (step.waitFor) await page.waitForSelector(step.waitFor)
+        if (step.scrollAboveTabBar) await scrollAboveTabBar(page, step.scrollAboveTabBar)
       }
       // 진입 연출이 끝나고 정착한 화면을 잡는다.
       await page.waitForLoadState('networkidle')

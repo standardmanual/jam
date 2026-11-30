@@ -70,20 +70,17 @@ export interface IntroContent {
 
 export const introContent = raw as IntroContent
 
-/** 시나리오 미션에 배정할 이미지 한 장: 미션 대표 → 홈 피드 커버 → 배지 그림 순. 없으면 null */
-export function pickContentImage(content: IntroContent): string | null {
-  return (
-    content.missions.find((m) => m.image_url)?.image_url ??
-    content.todayCards.find((c) => c.cover_image_url)?.cover_image_url ??
-    content.badges.find((b) => b.image_url)?.image_url ??
-    null
-  )
-}
+/**
+ * 글자가 없는 표지로 눈으로 확인한 컨텐츠 이미지(내보낸 홈 피드 카드 표지의 파일 id, 티켓 20261130_2329 재작업).
+ * 앞선 것이 우선이다. 첫째는 파랑·보라 그라데이션, 둘째는 초록 곡선이다(레드 면 이미지는 쓰지 않는다).
+ */
+export const TEXT_FREE_IMAGE_IDS = ['909a1d32-461b-4b7d-ba83-3cb9ab203cee', 'ee3b5bed-aa07-48eb-b354-af501ba59770'] as const
 
-/** 등급이 있고 그림이 있는 배지 최대 `count`개(보상 카드용) */
-export function pickRewardBadges(content: IntroContent, count = 2) {
-  return content.badges
-    .filter((b): b is ExportedBadge & { rarity: BadgeRarity } => b.rarity !== null && !!b.image_url)
-    .slice(0, count)
-    .map((b) => ({ id: b.id, name: b.name, image_url: b.image_url, rarity: b.rarity }))
+/** 시나리오 미션 표지: 글자 없는 컨텐츠 이미지(`TEXT_FREE_IMAGE_IDS`) 중 내보낸 컨텐츠에 있는 첫 장. 없으면 null */
+export function pickTextFreeImage(content: IntroContent): string | null {
+  for (const id of TEXT_FREE_IMAGE_IDS) {
+    const url = content.todayCards.find((c) => c.cover_image_url?.includes(id))?.cover_image_url
+    if (url) return url
+  }
+  return null
 }

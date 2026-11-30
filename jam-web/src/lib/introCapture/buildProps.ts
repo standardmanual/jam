@@ -9,7 +9,7 @@ import type ChapterGaugeSection from '@/components/chapter/ChapterGaugeSection'
 import type TodayStatusStrip from '@/app/(main)/TodayStatusStrip'
 import type TodayCardStack from '@/app/(main)/TodayCardStack'
 import type MissionDetailClient from '@/app/(main)/missions/[id]/MissionDetailClient'
-import { pickRewardBadges, type IntroContent } from './content'
+import type { IntroContent } from './content'
 import { buildDemoChapter, DEMO_DISPLAY_NAME, DEMO_LEFT_STATUS, DEMO_RIGHT_STATUS } from './demoUser'
 import { buildScenarioFeedCard, buildScenarioMission } from './scenario'
 
@@ -37,7 +37,7 @@ export function buildMissionProps(content: IntroContent): ComponentProps<typeof 
     isParticipating: false,
     isCompleted: false,
     progressValue: 0,
-    rewardBadges: pickRewardBadges(content, 2),
+    rewardBadges: [],
     lockedRewardRarities: [],
     pendingRewards: [],
     nightNotice: false,

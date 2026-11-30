@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { ToastProvider } from '@/components/ui/Toast'
 import { TabBarStatic } from '@/components/ui/TabBar'
+import Footer from '@/components/ui/Footer'
 import { TopNavDataProvider, type TopNavData } from '@/lib/topNavData'
 import { MAIN_PAGE_BACKGROUND } from '@/lib/pageBackground'
 
@@ -58,6 +59,8 @@ export default function CaptureShell({
         >
           <main className="flex-1 overflow-y-auto" style={MAIN_PAGE_BACKGROUND}>
             <div className="min-h-dvh">{children}</div>
+            {/* 실제 (main) 레이아웃과 같다: 하단 여백은 따로 두지 않고 푸터가 콘텐츠 아래를 채워, 끝까지 스크롤하면 탭바가 푸터 위에 겹친다 */}
+            <Footer />
           </main>
           <div className="fixed inset-x-0 bottom-[var(--tabbar-bottom)] z-40 flex justify-center">
             <TabBarStatic activeHref={activeHref} />
