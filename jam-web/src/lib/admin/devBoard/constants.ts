@@ -22,15 +22,11 @@ export const GITHUB_TOKEN_ENV = 'GITHUB_READ_TOKEN'
  */
 export const PROD_DEPLOY_ENVIRONMENT = 'Production – jam'
 
-/** 읽기 결과를 모듈 안에 기억하는 시간(밀리초). */
-export const READ_MEMORY_MS = 60_000
 /** GitHub 요청 한 번의 제한 시간(밀리초). */
 export const GITHUB_TIMEOUT_MS = 10_000
 
 /** 「배포됨」 칸에 세는 기간(일). `closed` 기준, KST 날짜로 센다. */
 export const DEPLOYED_WINDOW_DAYS = 14
-/** 보드 칸마다 담는 카드 수 상한. 전체 개수는 따로 준다. */
-export const BOARD_COLUMN_LIMIT = 30
 
 /** JAM 2.0 상위 티켓. 묶음 티켓은 이 티켓의 하위다. */
 export const JAM2_ROOT_ID = '20261016_2335'

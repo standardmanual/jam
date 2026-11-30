@@ -42,7 +42,7 @@ export interface BoardCard {
 }
 
 export interface BoardColumn {
-  /** 정렬을 마친 카드, 최대 `BOARD_COLUMN_LIMIT`장 */
+  /** 정렬을 마친 카드 전부 */
   cards: BoardCard[]
   /** 상한과 상관없는 전체 개수 */
   total: number

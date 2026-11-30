@@ -6,14 +6,12 @@
  *
  * - 돌려주는 값은 항상 `ReadResult`다. 던지지 않는다. 404는 `missing`, 403·429에서 남은 한도 헤더가 0이면 `rate_limited`, 그 밖 실패는 `error`.
  * - 응답 본문과 토큰은 로그와 반환값에 싣지 않는다(성공했을 때 필요한 값만 꺼낸다).
- * - 같은 요청(주소)은 `READ_MEMORY_MS` 동안 기억하고, 동시에 오는 같은 요청은 하나로 합친다.
- *   일시 오류(`error`)는 기억하지 않아 다음 요청이 다시 시도한다.
+ * - 조회마다 새로 읽는다. 진행 중인 같은 요청(주소)만 하나로 합치고, 끝나면 결과를 남기지 않는다.
  *   Next 데이터 캐시는 항목 2MB 상한 때문에 쓰지 않는다(색인이 750KB를 넘어 늘어난다). 그래서 `cache: 'no-store'`로 부른다.
  */
 import {
   GITHUB_REPO,
   GITHUB_TIMEOUT_MS,
-  READ_MEMORY_MS,
 } from './constants'
 import type { SourceState } from './types'
 
@@ -47,9 +45,6 @@ export interface GithubReader {
 export interface GithubReaderOptions {
   fetch: typeof fetch
   token?: string | null
-  /** 시험용 시계. 기본은 `Date.now` */
-  now?: () => number
-  memoryMs?: number
 }
 
 const API_ROOT = 'https://api.github.com'
@@ -65,10 +60,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function createGithubReader({
   fetch: fetchImpl,
   token,
-  now = Date.now,
-  memoryMs = READ_MEMORY_MS,
 }: GithubReaderOptions): GithubReader {
-  const memory = new Map<string, { expiresAt: number; promise: Promise<ReadResult<unknown>> }>()
+  const inflight = new Map<string, Promise<ReadResult<unknown>>>()
 
   function headers(accept: string): Record<string, string> {
     const result: Record<string, string> = { Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' }
@@ -101,14 +94,12 @@ export function createGithubReader({
   }
 
   function remembered<T>(url: string, run: () => Promise<ReadResult<T>>): Promise<ReadResult<T>> {
-    const found = memory.get(url)
-    if (found && found.expiresAt > now()) return found.promise as Promise<ReadResult<T>>
-    const promise = run()
-    memory.set(url, { expiresAt: now() + memoryMs, promise })
-    void promise.then((result) => {
-      // 일시 오류는 기억하지 않는다. 그 사이 다른 요청이 새로 기억을 만들었으면 건드리지 않는다.
-      if (result.state === 'error' && memory.get(url)?.promise === promise) memory.delete(url)
+    const found = inflight.get(url)
+    if (found) return found as Promise<ReadResult<T>>
+    const promise = run().finally(() => {
+      if (inflight.get(url) === promise) inflight.delete(url)
     })
+    inflight.set(url, promise)
     return promise
   }
 
