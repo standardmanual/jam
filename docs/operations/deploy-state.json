@@ -4,6 +4,6 @@
     "동결을 걸거나 풀기로 결정하면 그때 고친다. /jam-ship 1단계에서 이 값이 현재 결정과 맞는지 확인한다. frozen은 true 또는 false여야 하고, reason과 nextDeploy는 화면에 그대로 보이는 한 줄 글이다(reason은 동결일 때만 보인다)."
   ],
   "frozen": false,
-  "reason": "",
+  "reason": "JAM 2.0 출시(2026-11-30)로 2026-10-15 동결 결정이 끝남",
   "nextDeploy": "staging 확인 뒤 요청할 때 /jam-ship으로"
 }
