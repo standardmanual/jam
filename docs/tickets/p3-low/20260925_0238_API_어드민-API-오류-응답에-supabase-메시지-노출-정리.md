@@ -2,9 +2,9 @@
 id: "20260925_0238"
 category: API
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-09-25
-closed:
+closed: 2026-11-30
 parent: "20260924_2154"
 specs:
   - "docs/service/prd/asset-generator/PRD.md"
@@ -100,3 +100,8 @@ specs:
 - `drop-policy/route.ts:65-70`은 주석에 「운영자가 원인을 특정하게 노출한다」는 의도가 적혀 있어 의도된 예외로 보인다. 정리할 때 유지할지 정한다.
 - 이번 정리에서 새로 넣은 `console.error(…, error)`가 오류 객체 전체를 남겨 Postgrest `details`에 행 값(예: 유니크 위반의 `Key (col)=(값)`)이 실릴 수 있다(`[참고]`, 확신도 낮음). 로그 열람 권한 범위만 인지해 둔다.
 
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: asset-generator/presets 라우트에 error.message 응답이 더는 없고 shader-lab 라우트는 삭제되어 있다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

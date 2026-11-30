@@ -2,9 +2,9 @@
 id: "20260926_1223"
 category: Infra
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-09-26
-closed:
+closed: 2026-11-30
 parent: "20260926_1202"
 specs: []
 ---
@@ -58,3 +58,9 @@ specs: []
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: stop-conditions.md 25~28행에 줄 수를 git diff --numstat의 추가+삭제 합으로 세며 신규 테스트도 센다고 이미 명시되어 있다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

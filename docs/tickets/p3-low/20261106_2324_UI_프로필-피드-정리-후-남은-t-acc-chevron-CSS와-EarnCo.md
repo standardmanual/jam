@@ -2,8 +2,9 @@
 id: "20261106_2324"
 category: UI
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-11-06
+closed: 2026-11-30
 parent: "20261106_1750"
 ---
 
@@ -27,3 +28,9 @@ parent: "20261106_1750"
 ## 완료 기록 *(작업 완료 후 작성)*
 
 ### 구현 내용 요약
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: src에 t-acc-chevron 규칙이 없고(FeedSection.test.tsx가 부재만 검증) EarnCountBadge도 src에서 찾을 수 없다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

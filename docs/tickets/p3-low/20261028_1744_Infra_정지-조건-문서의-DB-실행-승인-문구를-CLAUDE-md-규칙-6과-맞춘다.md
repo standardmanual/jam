@@ -2,9 +2,9 @@
 id: "20261028_1744"
 category: Infra
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-10-28
-closed:
+closed: 2026-11-30
 ---
 
 # [Infra] 정지 조건 문서의 DB 실행 승인 문구를 CLAUDE.md 규칙 6과 맞춘다
@@ -42,3 +42,9 @@ closed:
 - DB 변경 실행의 승인 규칙이 한 문서에만 있고 나머지 두 문서는 그 문서를 가리킨다.
 - 세 문서를 읽은 사람이 같은 행동(실행 전에 무엇을 하는지)을 말할 수 있다.
 - 계약 검사와 문서 검사가 통과한다.
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: .claude/skills/jam-work/references/stop-conditions.md 4번 행이 이미 «DB 변경 실행은 사용자 승인 대신 메인 …»으로 CLAUDE.md 규칙 6과 맞춰져 있다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

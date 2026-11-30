@@ -2,8 +2,9 @@
 id: "20261022_1025"
 category: UI
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-10-22
+closed: 2026-11-30
 parent: "20261021_1249"
 ---
 
@@ -35,3 +36,9 @@ parent: "20261021_1249"
 ## 진행 기록
 
 ## 잔여 이슈
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 폐기: 정책·기능이 바뀌어 전제가 사라졌다 (확신도 보통)
+- 근거: NotificationsClient.tsx와 FeedSection.tsx에서 w-10 h-10 rounded-2xl 같은 클래스 중복이 더는 없고 RowIcon은 ListRowCard의 leadShape로 그려진다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

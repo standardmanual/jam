@@ -2,9 +2,9 @@
 id: "20261116_0207"
 category: Infra
 priority: P2
-status: OPEN
+status: CLOSED
 created: 2026-11-16
-closed:
+closed: 2026-11-30
 ---
 
 # [Infra] 이 PC의 전체 vitest가 컴포넌트 시험 47개 파일에서 Invalid hook call로 실패한다
@@ -64,3 +64,9 @@ closed:
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: 메인 트리에서 `.tsx` 컴포넌트 시험(`src/components/ui` 40개 파일 포함)과 전체 vitest 1115개 파일이 Invalid hook call 없이 통과해 현상이 재현되지 않는다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

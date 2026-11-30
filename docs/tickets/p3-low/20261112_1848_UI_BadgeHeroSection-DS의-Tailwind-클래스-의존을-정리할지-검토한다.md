@@ -2,8 +2,9 @@
 id: "20261112_1848"
 category: UI
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-11-12
+closed: 2026-11-30
 parent: "20261112_1818"
 ---
 
@@ -23,3 +24,9 @@ parent: "20261112_1818"
 ## 완료 조건
 
 - 업로드본에서의 모양을 확인하고, 유지 또는 인라인 전환 중 하나로 결정해 기록한다. 전환하면 서비스 렌더 결과가 같고 관련 시험이 통과한다.
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 폐기: 정책·기능이 바뀌어 전제가 사라졌다 (확신도 보통)
+- 근거: BadgeHeroSection이 design-system/components 아래 .jsx가 아니라 src/components/ui로 옮겨져 DS .jsx 업로드 기준의 Tailwind 의존 검토 전제가 사라졌다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

@@ -2,8 +2,9 @@
 id: "20261023_1817"
 category: Service
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-10-23
+closed: 2026-11-30
 ---
 
 # [Service] 컬렉션 목록 읽기 조건이 loadRollData와 따로 적혀 있어 트라이브 규칙을 넓힐 때 같이 고쳐야 한다
@@ -33,3 +34,9 @@ created: 2026-10-23
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 폐기: 정책·기능이 바뀌어 전제가 사라졌다 (확신도 높음)
+- 근거: 컬렉션 목록 읽기 조건은 `tierUpCollections.ts`가 순수 함수로 바뀌어 `listServiceIssueCandidates`를 그대로 부르므로 따로 적힌 조건이 없다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

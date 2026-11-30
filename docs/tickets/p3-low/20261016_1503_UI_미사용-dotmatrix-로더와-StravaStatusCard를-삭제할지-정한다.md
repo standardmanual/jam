@@ -2,8 +2,9 @@
 id: "20261016_1503"
 category: UI
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-10-16
+closed: 2026-11-30
 parent: "20261015_2134"
 ---
 
@@ -37,3 +38,9 @@ parent: "20261015_2134"
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: `dotmatrix-loader.css`·`dotmatrix-core.tsx`·`StravaStatusCard.tsx`가 모두 삭제돼 있다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

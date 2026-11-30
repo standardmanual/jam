@@ -2,9 +2,9 @@
 id: "20260926_1356"
 category: BadgeEngine
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-09-26
-closed:
+closed: 2026-11-30
 related:
   - "20260926_1344"
   - "20260926_1245"
@@ -49,3 +49,9 @@ related:
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 보통)
+- 근거: computeBookCompletion 호출부 대부분이 filledByBook을 넘기도록 바뀌었고 남은 호출(notifications/batch/collections.ts, today/cards.ts)은 분모만 쓰는 것으로 보인다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

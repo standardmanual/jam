@@ -2,8 +2,9 @@
 id: "20261114_1533"
 category: UI
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-11-14
+closed: 2026-11-30
 ---
 
 # [UI] 홈 캡슐 게이지가 ProgressBar 캡슐 모양 위에서 돌게 합친다
@@ -22,3 +23,9 @@ created: 2026-11-14
 
 ## 완료 기록
 (작업 후 작성)
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 폐기: 정책·기능이 바뀌어 전제가 사라졌다 (확신도 높음)
+- 근거: 홈은 `ChapterGaugeSection`을 쓰고 `src/app/(main)/page.tsx`가 `CapsuleWidget`을 더 이상 렌더하지 않아(캡슐 폐지) «홈 캡슐 게이지와 ProgressBar 통합»의 전제가 사라졌다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

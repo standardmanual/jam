@@ -2,8 +2,9 @@
 id: 20260908_0556
 category: Service
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-09-08
+closed: 2026-11-30
 ---
 
 # [Service] 실기기 확인 — NavigationLoader 수정 후 컬렉션 장착·팔로우 버튼
@@ -35,3 +36,9 @@ created: 2026-09-08
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 폐기: 정책·기능이 바뀌어 전제가 사라졌다 (확신도 보통)
+- 근거: 검증 전용 티켓이며 NavigationLoader는 이후 오랜 staging 운영과 JAM 2.0 개편을 거쳐 현행 코드(src/components/NavigationLoader.tsx)가 달라져 일회성 확인의 의미가 없다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

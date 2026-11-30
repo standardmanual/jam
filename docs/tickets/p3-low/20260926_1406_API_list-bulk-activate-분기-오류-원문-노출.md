@@ -2,9 +2,9 @@
 id: "20260926_1406"
 category: API
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-09-26
-closed:
+closed: 2026-11-30
 specs: []
 ---
 
@@ -49,3 +49,9 @@ specs: []
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: bulk/server.ts의 updateByIdsAllOrNothing이 오류 시 고정 문장 UPDATE_ERROR_MESSAGE를 반환하도록 바뀌어 원문 노출이 사라졌다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

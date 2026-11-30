@@ -2,9 +2,9 @@
 id: "20261001_1419"
 category: Admin
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-10-01
-closed:
+closed: 2026-11-30
 ---
 
 # [Admin] 운영 결정 클라이언트의 실패 처리(postDecision·decisionFailureMessage)를 테스트한다
@@ -20,3 +20,9 @@ closed:
 ## 완료 조건
 
 - 네 가지 실패 경로의 문구가 테스트로 고정된다.
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 이미 완료: 요구 사항이 현재 코드·문서에 반영돼 있다 (확신도 높음)
+- 근거: opsboard __tests__/decisionClient.test.ts가 이미 있고 postDecision·decisionFailureMessage를 다루는 테스트가 들어 있다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).

@@ -2,8 +2,9 @@
 id: "20261016_1314"
 category: UI
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-10-16
+closed: 2026-11-30
 parent: "20261015_2133"
 ---
 
@@ -37,3 +38,9 @@ parent: "20261015_2133"
 
 ### 잔여 이슈
 -
+
+## 일괄 정리 기록 (2026-11-30)
+
+- 판정: 폐기: 정책·기능이 바뀌어 전제가 사라졌다 (확신도 높음)
+- 근거: `jam-web/design-system/components/`가 없어 `Checkbox.jsx` 자체가 존재하지 않는다.
+- 경위: JAM 2.0 출시 뒤 대기 티켓 548건을 현재 코드·PRD와 대조해 정리했다. 사용자가 이 판정 묶음을 CLOSED로 닫기로 결정했다(2026-11-30).
