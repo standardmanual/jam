@@ -15,9 +15,10 @@ import {
 import { EASE_IN, EXIT_MS } from './introConfig'
 import ControlsOverlay, { type ChapterNavItem } from './player/ControlsOverlay'
 import { useScenePlayer } from './player/useScenePlayer'
-import { OPEN_SCENES } from './scenes/openScenes'
+import { OPEN_SCENES, type SceneDefinition } from './scenes/openScenes'
+import { PHILOSOPHY_SCENES } from './scenes/philosophyScenes'
 
-const SCENES = OPEN_SCENES
+const SCENES: readonly SceneDefinition[] = [...OPEN_SCENES, ...PHILOSOPHY_SCENES]
 const CHAPTER_ORDER = ['open', 'philosophy', 'menu', 'scenario'] as const
 
 /**

@@ -142,7 +142,7 @@ function TodayPanel() {
   )
 }
 
-function BadgeThumb({ src, size }: { src: string; size: number }) {
+export function BadgeThumb({ src, size }: { src: string; size: number }) {
   return <Image src={src} alt="" width={size} height={size} unoptimized style={{ width: size, height: size, objectFit: 'contain' }} />
 }
 

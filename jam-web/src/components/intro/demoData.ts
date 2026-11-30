@@ -35,3 +35,17 @@ export const DEMO_REVEAL_ITEMS: BadgeRevealItem[] = d.intro.open.demoBadges.map(
 
 /** 마지막 JAM 카드 */
 export const DEMO_JAM = { value: '138', message: t(d.today.syncJamEarned, { n: '138' }) }
+
+/** 철학 마디 ④ 피드 행의 배지 그림(행 순서대로). 서비스 피드 행의 48px lead 자리에 쓴다 */
+export const DEMO_FEED_IMAGES = [
+  '/intro/badges/acorn-blue.webp',
+  '/intro/badges/leaf-green.webp',
+  '/intro/badges/glove-sky.webp',
+  '/intro/badges/straw-red.webp',
+] as const
+
+/** 철학 마디 ④ 피드 행(문구·등급은 ko.ts). 실제 계정 데이터가 아니다 */
+export const DEMO_FEED_ROWS = d.intro.philosophy.feedRows
+
+/** 철학 마디 ⑤ 트라이브 카드 5장(2026-11-30 서비스 실제 트라이브 이름·한 줄 소개) */
+export const DEMO_TRIBES = d.intro.philosophy.tribes
