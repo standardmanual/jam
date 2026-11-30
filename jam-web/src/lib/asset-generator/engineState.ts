@@ -13,6 +13,8 @@
  * 올린 파일(3D SVG·리본 업로드 스탬프·사용자 쉐입 원본)은 행에 넣지 않는다. 서버가 저장소에 올리고
  * 주소(`svgUrl`·`url`)만 담는다. 다시 저장할 때는 화면이 원문 파일을 다시 보낸다(불러올 때 받아 둔 Blob) —
  * 서버는 클라이언트가 보낸 주소를 호스트만 검사하고 업로드 결과로 항상 덮는다.
+ * 불러올 때 파일을 받지 못한 항목은 `keep: true`로 보낸다 — 덮어쓰기에서만 서버가 그 프리셋 행의 기존 주소를
+ * 옮겨 담고(클라이언트 주소는 여전히 받지 않는다), 저장되는 JSON에는 `keep`을 남기지 않는다(티켓 20261130_1701).
  */
 import { DEFAULT_LOGO3D_PARAMS, type Logo3DParams } from '@/lib/logo-3d/types';
 import { isAllowedAssetUrl, isStoredAssetUrl, getAllowedAssetHost } from './presetValidate';
@@ -58,6 +60,11 @@ export type Logo3DEngineState = {
   svgName?: string;
   /** 올린 SVG의 저장소 주소. 올린 파일이 없으면 없다. */
   svgUrl?: string;
+  /**
+   * 저장 요청에서만 쓴다(티켓 20261130_1701): 불러올 때 SVG를 받지 못한 채 저장하는 경우, 덮어쓰는 프리셋 행의
+   * 기존 `svgUrl`을 서버가 옮겨 담는다. 저장되는 JSON에는 남기지 않는다.
+   */
+  keep?: true;
 };
 
 export type EngineState = { mode: '3d'; version: typeof ENGINE_STATE_VERSION; state: Logo3DEngineState };
@@ -117,6 +124,8 @@ export type StudioCustomShape = {
   /** 원본 파일 확장자. 파일 주소(`url`)는 서버가 업로드 결과로 덮는다. */
   ext: StudioFileExt;
   url?: string;
+  /** 저장 요청에서만 쓴다(티켓 20261130_1701): 덮어쓰는 행의 같은 키 `url`을 서버가 옮겨 담는다. 저장 JSON에는 남기지 않는다. */
+  keep?: true;
 };
 
 export type StudioRibbonState = {
@@ -136,7 +145,7 @@ export type StudioRibbonState = {
   count: number;
   source:
     | { kind: 'letter'; letter: 'J' | 'A' | 'M' }
-    | { kind: 'upload'; fileName?: string; ext: StudioFileExt; url?: string };
+    | { kind: 'upload'; fileName?: string; ext: StudioFileExt; url?: string; keep?: true };
 };
 
 export type StudioState = {
@@ -181,6 +190,12 @@ function optionalStoredUrl(v: unknown, allowedHost: string | null): { ok: boolea
   if (v === undefined) return { ok: true };
   if (typeof v !== 'string' || !isStoredAssetUrl(v) || !isAllowedAssetUrl(v, allowedHost)) return { ok: false };
   return { ok: true, url: v };
+}
+
+/** `keep` 표시: 없으면 통과, `true`만 허용한다(티켓 20261130_1701). */
+function parseKeep(v: unknown): { ok: boolean; keep?: true } {
+  if (v === undefined) return { ok: true };
+  return v === true ? { ok: true, keep: true } : { ok: false };
 }
 
 /** 3D 설정(v1 `state`와 v2 `state.logo3d`가 같은 모양)을 검사한다. 위반이면 null. */
@@ -228,6 +243,9 @@ function parseLogo3dState(s: unknown, allowedHost: string | null): Logo3DEngineS
     if (typeof s.svgUrl !== 'string' || !isStoredAssetUrl(s.svgUrl) || !isAllowedAssetUrl(s.svgUrl, allowedHost)) return null;
     state.svgUrl = s.svgUrl;
   }
+  const keep = parseKeep(s.keep);
+  if (!keep.ok) return null;
+  if (keep.keep) state.keep = true;
   return state;
 }
 
@@ -316,6 +334,9 @@ function parseRibbonState(s: unknown, allowedHost: string | null): StudioRibbonS
     const url = optionalStoredUrl(src.url, allowedHost);
     if (!url.ok) return null;
     if (url.url) upload.url = url.url;
+    const keep = parseKeep(src.keep);
+    if (!keep.ok) return null;
+    if (keep.keep) upload.keep = true;
     source = upload;
   } else {
     return null;
@@ -352,8 +373,17 @@ function parseStudioState(s: unknown, allowedHost: string | null): StudioState |
     if (c.ext !== 'png' && c.ext !== 'svg') return null;
     const url = optionalStoredUrl(c.url, allowedHost);
     if (!url.ok) return null;
+    const keep = parseKeep(c.keep);
+    if (!keep.ok) return null;
     seen.add(c.key);
-    customShapes.push({ key: c.key, name: c.name, width: c.width, ext: c.ext, ...(url.url ? { url: url.url } : {}) });
+    customShapes.push({
+      key: c.key,
+      name: c.name,
+      width: c.width,
+      ext: c.ext,
+      ...(url.url ? { url: url.url } : {}),
+      ...(keep.keep ? { keep: true as const } : {}),
+    });
   }
   const shape = parseShapeState(s.shape);
   const ribbon = parseRibbonState(s.ribbon, allowedHost);

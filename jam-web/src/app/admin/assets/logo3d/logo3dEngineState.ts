@@ -15,12 +15,17 @@ import {
 import type { Logo3DSceneState } from './logo3dConfig'
 
 /** 불러온 v1 프리셋에서 되살릴 3D 모드 설정. */
-export type LoadedEngine = { mode: '3d'; scene: Logo3DSceneState }
+export type LoadedEngine = {
+  mode: '3d'
+  scene: Logo3DSceneState
+  /** 올린 SVG를 받지 못했을 때만 있다(티켓 20261130_1701). 저장 때 기존 파일을 «유지»하는 데 쓴다. */
+  keepSvg?: { name: string }
+}
 
 export const ENGINE_STATE_IGNORED_WARNING =
   '3D 설정을 불러오지 못했어요. 저장된 설정을 읽을 수 없어서 비율과 레이어만 불러왔어요. 3D 설정을 맞춘 뒤 다시 저장해 주세요.'
 export const ENGINE_SVG_LOAD_WARNING =
-  '올린 SVG를 불러오지 못했어요. 저장소에서 파일을 받지 못해 기본 로고로 보여드려요. SVG를 다시 올린 뒤 저장해 주세요.'
+  '올린 SVG를 불러오지 못했어요. 저장소에서 파일을 받지 못해 화면에는 기본 로고로 보여드려요. SVG를 새로 올리지 않고 수정으로 연 프리셋을 변경 저장하면 기존 SVG가 그대로 남아요.'
 
 /** 3D 모드 설정을 저장 형식으로 만든다. SVG 원문과 주소는 담지 않는다(이름만 — 원문은 서버가 파일로 올린다). */
 export function buildEngineState(scene: Logo3DSceneState): EngineState {
@@ -94,15 +99,17 @@ export async function resolveEngineLoad(
 
   let svgText = '';
   let warning: string | null = null;
+  let keepSvg: { name: string } | undefined;
   const svgUrl = checked.value.state.svgUrl;
   if (svgUrl) {
     try {
       svgText = await fetchText(svgUrl);
     } catch {
       warning = ENGINE_SVG_LOAD_WARNING;
+      keepSvg = { name: checked.value.state.svgName ?? '' };
     }
   }
-  return { engine: { mode: '3d', scene: sceneFromEngineState(checked.value.state, svgText) }, warning };
+  return { engine: { mode: '3d', scene: sceneFromEngineState(checked.value.state, svgText), ...(keepSvg ? { keepSvg } : {}) }, warning };
 }
 
 async function defaultFetchText(url: string): Promise<string> {

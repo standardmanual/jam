@@ -49,7 +49,7 @@ import {
   type Logo3DSceneState,
 } from './logo3d/logo3dConfig'
 import { DEFAULT_LOGO_SVG_LABEL } from './logo3d/logo3dDefaultSvg'
-import { buildStudioEngineState, type AnyLoadedEngine, type LoadedStudio } from './studioPresetState'
+import { buildStudioEngineState, extOfBlob, type AnyLoadedEngine, type LoadedStudio, type StudioKeep } from './studioPresetState'
 import { useLogo3DOutline } from './logo3d/useLogo3DOutline'
 import ShapeStudioPanel from './ShapeStudioPanel'
 import ShapeStudioViewport, { type ShapeStudioViewportHandle } from './ShapeStudioViewport'
@@ -251,6 +251,8 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   // 리본 업로드 스탬프 원본. 프리셋 저장 때 다시 보낸다.
   const ribbonUploadRef = useRef<{ blob: Blob; fileName: string | null } | null>(null)
   const customPresetsRef = useRef<GlyphPreset[]>(customPresets)
+  /** 불러올 때 파일을 받지 못해 화면에 없는 항목. 사용자가 바꾸지 않은 채 저장하면 서버가 기존 파일을 유지한다(티켓 20261130_1701). */
+  const keepRef = useRef<StudioKeep | null>(null)
   const uploadedRibbonUrlRef = useRef<string | null>(null)
   const imageLayerUrlsRef = useRef<Set<string>>(new Set())
 
@@ -357,6 +359,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
       uploadedRibbonUrlRef.current = null
     }
     ribbonUploadRef.current = null
+    keepRef.current = null
     setUploadedRibbonFileName(null)
     viewportRef.current?.resetMotionTime()
     toast('처음 설정으로 돌아왔어요.')
@@ -616,6 +619,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
 
   const handleSelectRibbonLetter = useCallback((letter: LetterKey) => {
     ribbonUploadRef.current = null
+    if (keepRef.current) keepRef.current = { ...keepRef.current, ribbonUpload: null }
     setUploadedRibbonFileName(null)
     setRibbonLayer((prev) => ({ ...prev, source: { kind: 'letter', letter } }))
   }, [])
@@ -625,6 +629,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
     const url = URL.createObjectURL(file)
     uploadedRibbonUrlRef.current = url
     ribbonUploadRef.current = { blob: file, fileName: file.name }
+    if (keepRef.current) keepRef.current = { ...keepRef.current, ribbonUpload: null }
     setUploadedRibbonFileName(file.name)
     setRibbonLayer((prev) => ({ ...prev, source: { kind: 'upload', assetUrl: url } }))
   }, [])
@@ -677,6 +682,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
       randOn,
       exportSize,
       videoSize,
+      keep: keepRef.current,
     })
 
   /** v2 프리셋의 제작 탭 값을 화면에 적용한다. 사용자 쉐입은 원본에서 마스크를 다시 만든다. */
@@ -684,7 +690,9 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
     const nextCustom: GlyphPreset[] = []
     const nextGlyphs: Record<string, GlyphDefinition> = { ...BUILTIN_GLYPHS }
     const nextSources: Record<string, Blob> = {}
-    let maxIndex = 0
+    // 받지 못한 쉐입의 번호도 센다 — 새 쉐입이 «유지» 항목과 같은 키를 쓰지 않게 한다.
+    const maxIndex = Math.max(0, ...loaded.customShapes.map((c) => Number(c.key.replace('custom', '')) || 0))
+    const keep: StudioKeep = { ...loaded.keep, shapes: [...loaded.keep.shapes] }
     for (const c of loaded.customShapes) {
       if (!c.file) continue
       try {
@@ -692,11 +700,12 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
         nextCustom.push({ id: `glyph-${c.key}`, name: c.name, glyph: c.key, width: c.width })
         nextGlyphs[c.key] = { box: [0, 0, iw, ih], mask }
         nextSources[c.key] = c.file
-        maxIndex = Math.max(maxIndex, Number(c.key.replace('custom', '')) || 0)
       } catch {
+        keep.shapes.push({ key: c.key, name: c.name, width: c.width, ext: extOfBlob(c.file, c.name) })
         toast(`"${c.name}" 쉐입을 불러오지 못했어요. 원본 파일을 읽지 못해 건너뛰었어요. 쉐입을 다시 추가해 주세요.`)
       }
     }
+    keepRef.current = keep
     customCountRef.current = Math.max(customCountRef.current, maxIndex)
     customSourcesRef.current = nextSources
     customPresetsRef.current = nextCustom
@@ -749,6 +758,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
         await applyLoadedStudio(engine, newStageRatio)
       } else {
         // v1: 3D 설정이 든 프리셋이면 모드를 3D로 바꾸고 값을 되살린다. 설정이 없으면 모드·3D 값은 그대로 둔다.
+        keepRef.current = engine?.keepSvg ? { shapes: [], ribbonUpload: null, svg: engine.keepSvg } : null
         if (engine) {
           setEngineMode(engine.mode)
           setLogo3d(engine.scene)
