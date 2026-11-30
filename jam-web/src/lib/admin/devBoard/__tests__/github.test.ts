@@ -86,17 +86,13 @@ describe('실패 상태', () => {
 })
 
 describe('기억과 합치기', () => {
-  it('같은 요청은 60초 안에 한 번만 부르고 지나면 다시 부른다', async () => {
-    let time = 1_000
+  it('끝난 요청은 다음 조회에서 다시 부른다', async () => {
     const { fetch, calls } = fakeFetch(() => reply(200, 'x'))
-    const reader = createGithubReader({ fetch, now: () => time })
+    const reader = createGithubReader({ fetch })
     await reader.readFile('a.md', 'staging')
     await reader.readFile('a.md', 'staging')
-    expect(calls).toHaveLength(1)
-    await reader.readFile('a.md', 'main')
     expect(calls).toHaveLength(2)
-    time += 60_001
-    await reader.readFile('a.md', 'staging')
+    await reader.readFile('a.md', 'main')
     expect(calls).toHaveLength(3)
   })
 
@@ -108,12 +104,12 @@ describe('기억과 합치기', () => {
     expect(results[0]).toEqual(results[1])
   })
 
-  it('missing은 기억하지만 일시 오류(error)는 기억하지 않는다', async () => {
+  it('missing·error 모두 끝나면 남기지 않아 다음 조회에서 다시 부른다', async () => {
     const missing = fakeFetch(() => reply(404, ''))
     const missingReader = createGithubReader({ fetch: missing.fetch })
     await missingReader.readFile('a.md', 'main')
     await missingReader.readFile('a.md', 'main')
-    expect(missing.calls).toHaveLength(1)
+    expect(missing.calls).toHaveLength(2)
 
     let fail = true
     const flaky = fakeFetch(() => (fail ? reply(500, '') : reply(200, 'ok')))

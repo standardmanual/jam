@@ -1,7 +1,7 @@
 /**
  * 개발 항목 보드 네 칸 (티켓 20261026_2028 3회차, PRD admin-boards §8)
  *
- * 대기·진행·staging 반영·배포됨. 칸 머리에 전체 개수, 담은 카드보다 전체가 많으면 칸 아래에 「이 밖에 N건 더 있어요」.
+ * 대기·진행·staging 반영·배포됨. 칸 머리에 전체 개수, 카드는 전부 담고 칸 안에서 세로로 스크롤한다.
  * - 「배포됨」은 `estimatedDeployed`가 참이면 머리에 「추정」과 한 줄을 붙인다.
  * - 닫은 날짜가 없어 칸에 넣지 못한 완료 티켓이 있으면(`undatedClosed`) 「staging 반영」·「배포됨」 칸 아래에 알린다.
  * - 좁은 화면에서는 한 줄씩 쌓이고, 넓어지면 둘 → 넷이다.
@@ -30,7 +30,6 @@ function ColumnView({
   estimated: boolean
   undatedClosed: number
 }) {
-  const more = column.total - column.cards.length
   const showEstimate = columnKey === 'deployed' && estimated
   const showUndated = (columnKey === 'staged' || columnKey === 'deployed') && undatedClosed > 0
   return (
@@ -55,17 +54,12 @@ function ColumnView({
         {column.cards.length === 0 ? (
           <p className="text-xs text-muted-foreground break-keep wrap-break-word">이 칸은 비어 있어요</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="max-h-[70vh] space-y-2 overflow-y-auto">
             {column.cards.map((card) => (
               <BoardCardItem key={card.id + (card.path ?? '')} card={card} />
             ))}
           </ul>
         )}
-        {more > 0 ? (
-          <p data-more="" className="text-xs text-muted-foreground break-keep wrap-break-word">
-            이 밖에 {more.toLocaleString('en-US')}건 더 있어요
-          </p>
-        ) : null}
         {showUndated ? (
           <p data-undated="" className="text-xs text-amber-700 text-balance break-keep wrap-break-word">
             <span aria-hidden="true">▲ </span>

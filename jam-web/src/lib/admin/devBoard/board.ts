@@ -10,13 +10,13 @@
  *     마지막 배포 날짜도 모르면 「배포됨」을 정할 수 없어 모두 「staging 반영」이다.
  *     `closed`가 빈 `CLOSED` 티켓은 배포 전후를 알 수 없어 어느 칸에도 넣지 않고 `undatedClosed`로 센다(티켓 3회차 보강).
  * - 「배포됨」은 `closed`가 최근 `DEPLOYED_WINDOW_DAYS`일(오늘 KST 날짜에서 14일 전 날짜 포함) 안인 것만 센다.
- * - 카드는 우선순위(P0→P3, 모르면 맨 뒤), 같으면 id 큰 것(최근), 같으면 경로순이다. 칸마다 `BOARD_COLUMN_LIMIT`장까지 담고 전체 개수를 따로 준다.
+ * - 카드는 우선순위(P0→P3, 모르면 맨 뒤), 같으면 id 큰 것(최근), 같으면 경로순이다. 칸마다 전체를 담고 전체 개수(`total`)도 준다.
  * - 개발 요청은 「대기」 칸 맨 앞에 요청 카드로 합친다(번호 큰 것 먼저, 상한은 요청 카드를 포함해 센다).
  *
  * main 색인의 항목은 같은 경로를 먼저 찾고, 경로가 달라졌으면 그 id의 항목이 하나뿐일 때만 같은 티켓으로 본다
  * (같은 id를 가진 옛 티켓이 있어서 id만으로는 정할 수 없다).
  */
-import { BOARD_COLUMN_LIMIT, DEPLOYED_WINDOW_DAYS, type Jam2Bundle } from './constants'
+import { DEPLOYED_WINDOW_DAYS, type Jam2Bundle } from './constants'
 import { kstDateOf } from './deploy'
 import { descendantsOf } from './ticketIndex'
 import type {
@@ -179,7 +179,7 @@ export function buildColumns(
   buckets.waiting = [...requestCards, ...buckets.waiting]
 
   const column = (key: BoardColumnKey) => ({
-    cards: buckets[key].slice(0, BOARD_COLUMN_LIMIT),
+    cards: buckets[key],
     total: buckets[key].length,
   })
   return {

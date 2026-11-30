@@ -2,7 +2,7 @@
  * 개발·배포 상황판 화면 부품 (티켓 20261026_2028 3회차) — 서버 렌더(`renderToStaticMarkup`)로 그린 모양을 고정한다. 지키는 것:
  * - 배포 현황 네 장: 상태 글자 네 가지(기호 포함), 동결이면 사유, 앞선 커밋 수·못 읽음, 마지막 배포(KST·커밋 7자리·상태·main 커밋으로 대신한 표시), 다음 배포 일정
  * - 묶음 막대: `x`·`width`가 `%` 속성이고 합이 100, 하위 티켓이 없으면 막대 없이 「하위 티켓 없음」
- * - 보드 네 칸: 칸 머리 전체 개수, 요청 카드(「요청 N번」·출처), 「이 밖에 N건 더 있어요」, 「배포됨」의 추정 한 줄, 날짜 없음 한 줄
+ * - 보드 네 칸: 칸 머리 전체 개수, 요청 카드(「요청 N번」·출처), 칸 안 스크롤, 「배포됨」의 추정 한 줄, 날짜 없음 한 줄
  * - 출처 글자는 `origin`이 있을 때만, 티켓 링크는 인코딩된 `blob/staging` 주소에 `target="_blank"`·`rel`
  * - 읽기 안내 줄은 문제가 있을 때만 그려지고, 어디에도 인라인 `style`이 없다
  */
@@ -201,11 +201,14 @@ describe('BoardColumns', () => {
     expect(markup).toContain('rel="noopener noreferrer"')
   })
 
-  it('담은 카드보다 전체가 많으면 칸 아래에 「이 밖에 N건 더 있어요」를 쓴다', () => {
-    const markup = html(<BoardColumns columns={columns({ waiting: { cards: [ticket('a'), ticket('b')], total: 1432 } })} estimatedDeployed={false} undatedClosed={0} />)
-    expect(textOf(markup)).toContain('이 밖에 1,430건 더 있어요')
-    const none = html(<BoardColumns columns={columns({ waiting: { cards: [ticket('a')], total: 1 } })} estimatedDeployed={false} undatedClosed={0} />)
-    expect(none).not.toContain('data-more')
+  it('31장 이상인 칸도 카드를 전부 그리고 「더 있어요」 문구를 쓰지 않는다', () => {
+    const cards = Array.from({ length: 35 }, (_, i) => ticket(`t${i}`))
+    const markup = html(<BoardColumns columns={columns({ waiting: { cards, total: 35 } })} estimatedDeployed={false} undatedClosed={0} />)
+    const waiting = markup.split('data-column="waiting"')[1].split('data-column="')[0]
+    expect(waiting.match(/<li/g)).toHaveLength(35)
+    expect(markup).not.toContain('data-more')
+    expect(textOf(markup)).not.toContain('더 있어요')
+    expect(markup).toContain('overflow-y-auto')
   })
 
   it('추정이면 「배포됨」 머리에만 「추정」과 한 줄이 붙는다', () => {

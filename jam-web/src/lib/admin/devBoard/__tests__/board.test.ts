@@ -10,7 +10,6 @@
  */
 import { describe, it, expect } from 'vitest'
 import { buildColumns, classifyTicket } from '../board'
-import { BOARD_COLUMN_LIMIT } from '../constants'
 import { entry } from './fixtures'
 
 // KST 2026-10-27 12:00. 14일 창은 2026-10-13부터다.
@@ -131,14 +130,14 @@ describe('buildColumns', () => {
     ])
   })
 
-  it('칸마다 30장까지만 담고 전체 개수는 따로 준다', () => {
+  it('칸마다 전체를 담고 전체 개수도 준다', () => {
     const staging = Array.from({ length: 45 }, (_, i) => entry({ id: `20261001_${String(i).padStart(4, '0')}` }))
     const { columns: columns } = buildColumns(staging, [], base)
-    expect(columns.waiting.cards).toHaveLength(BOARD_COLUMN_LIMIT)
+    expect(columns.waiting.cards).toHaveLength(45)
     expect(columns.waiting.total).toBe(45)
   })
 
-  it('개발 요청은 대기 맨 앞에 요청 카드로 합치고 상한에 함께 센다', () => {
+  it('개발 요청은 대기 맨 앞에 요청 카드로 합치고 함께 센다', () => {
     const { columns: columns } = buildColumns([entry({ id: 'p0', priority: 'P0' })], [], {
       ...base,
       requests: [
@@ -156,7 +155,7 @@ describe('buildColumns', () => {
       [],
       { ...base, requests: Array.from({ length: 5 }, (_, i) => ({ no: i + 1, title: 'r', origin: 'other' as const })) }
     )
-    expect(many.waiting.cards).toHaveLength(BOARD_COLUMN_LIMIT)
+    expect(many.waiting.cards).toHaveLength(45)
     expect(many.waiting.total).toBe(45)
     expect(many.waiting.cards.slice(0, 5).every((c) => c.kind === 'request')).toBe(true)
   })
