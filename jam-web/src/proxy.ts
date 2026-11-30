@@ -59,6 +59,7 @@ export async function proxy(request: NextRequest) {
   // (개인정보 보호법 제30조제2항, 티켓 20260929_1400). 두 페이지는 인증 호출이 없는 `(legal)` 그룹이다.
   // '/probability'(확률 안내)도 같은 `(legal)` 그룹이고 로그인하지 않은 사람도 읽을 수 있어야 해서 공개한다
   // (운영 로직 18.3절, 티켓 20261021_1250).
+  // '/intro'(서비스 소개 인터랙티브 페이지, 티켓 20261130_1518)는 로그인 없이 열린다. 인증·DB·Strava 호출이 없는 표시 전용 페이지다.
   const publicPaths = [
     '/login',
     '/auth/callback',
@@ -70,6 +71,7 @@ export async function proxy(request: NextRequest) {
     '/privacy',
     '/location-terms',
     '/probability',
+    '/intro',
   ]
   const isPublicPath = publicPaths.some((p) => pathname === p || pathname.startsWith(p + '/'))
 
