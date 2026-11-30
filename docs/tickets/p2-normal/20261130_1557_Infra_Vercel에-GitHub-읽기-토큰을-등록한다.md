@@ -28,11 +28,15 @@ created: 2026-11-30
 ## 완료 기록 *(작업 완료 후 작성)*
 
 ### 구현 내용 요약
+- 사용자가 GitHub fine-grained 읽기 토큰을 만들어 Vercel `jam`·`jam-stage` 두 프로젝트의 Production 환경변수 `GITHUB_READ_TOKEN`(Sensitive)으로 등록하고 재배포했다(2026-11-30). 토큰 값은 에이전트가 다루지 않았다.
+- 카리나가 등록과 재배포 결과를 확인했다(아래 테스트 결과).
 
 ### 변경된 파일
 ```
--
+- (코드 변경 없음, Vercel 환경변수만 등록)
 ```
 
 ### 테스트 결과
-- [ ]
+- [x] `vercel env ls production`에 두 프로젝트 모두 `GITHUB_READ_TOKEN`(Secret, Production)이 보였다(2026-11-30 17:17 KST 확인).
+- [x] 등록 뒤 재배포가 모두 Ready가 됐다. `jam`은 `jam-qndoqsu2y`(`dpl_47gmLz865ek6Ns4gHNeyjnZaDvBS`)이고 `j-a-m.app`이 실제로 이 배포를 서빙한다(`deploy-gate.mjs served` 일치). `jam-stage`는 `jam-stage-qdd596mp9`(`dpl_CAB9QoeQgRrWWmNnJ9ZJaAqrcD7e`)이고 `stage.j-a-m.app`에 연결돼 있다. 두 배포 모두 환경변수 등록 시각 뒤에 만들어졌다.
+- [ ] 상황판을 연속으로 열어도 「한도 초과」 안내가 뜨지 않는지는 사용자가 관리자 계정으로 확인한다. 에이전트의 브라우저에는 관리자 로그인이 없고, staging 자동 로그인 계정은 어드민을 열 수 없다(DEV_PROCESS_GUARDRAILS 패턴 13).
