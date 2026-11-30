@@ -68,6 +68,7 @@ import {
   seg,
   SHAPE_PRESETS,
   VIDEO_SEC,
+  withPrimitiveField,
   type AnyShapePreset,
   type BackgroundMode,
   type CanvasRatio,
@@ -478,7 +479,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   const handleChangeRatio = useCallback(
     (ratio: CanvasRatio) => {
       remember(stateRef.current)
-      setState((prev) => ({ ...cloneState(prev), ratio }))
+      setState((prev) => withPrimitiveField(prev, 'ratio', ratio))
     },
     [remember]
   )
@@ -547,7 +548,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
       commitHistory: boolean
     ) => {
       if (commitHistory) remember(stateRef.current)
-      setState((prev) => ({ ...cloneState(prev), [key]: value }))
+      setState((prev) => withPrimitiveField(prev, key, value))
     },
     [remember]
   )
@@ -555,7 +556,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   const handleToggleMetaball = useCallback(
     (checked: boolean) => {
       remember(stateRef.current)
-      setState((prev) => ({ ...cloneState(prev), metaball: checked }))
+      setState((prev) => withPrimitiveField(prev, 'metaball', checked))
     },
     [remember]
   )
@@ -563,7 +564,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   const handleToggleAnimate = useCallback(
     (checked: boolean) => {
       remember(stateRef.current)
-      setState((prev) => ({ ...cloneState(prev), animate: checked }))
+      setState((prev) => withPrimitiveField(prev, 'animate', checked))
     },
     [remember]
   )
@@ -600,7 +601,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   const handleChangeBgMode = useCallback(
     (bgMode: BackgroundMode) => {
       remember(stateRef.current)
-      setState((prev) => ({ ...cloneState(prev), bgMode }))
+      setState((prev) => withPrimitiveField(prev, 'bgMode', bgMode))
     },
     [remember]
   )
@@ -608,7 +609,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   const handleUpdateBgColor = useCallback(
     (key: 'bgA' | 'bgB', color: string, commitHistory: boolean) => {
       if (commitHistory) remember(stateRef.current)
-      setState((prev) => ({ ...cloneState(prev), [key]: color }))
+      setState((prev) => withPrimitiveField(prev, key, color))
     },
     [remember]
   )
