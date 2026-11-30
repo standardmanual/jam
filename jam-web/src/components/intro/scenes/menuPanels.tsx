@@ -349,18 +349,18 @@ export function CheckinPanel({ height, reduced = false, pressedIndex, cardUp, ca
         {card === 'limited' ? (
           <LimitedPoiCard pressed={pickupPressed} reduced={reduced} />
         ) : (
-        <PoiCard
-          poi={DEMO_MENU_POIS[pressedIndex ?? 1]}
-          isActive
-          drops={DEMO_MENU_DROPS}
-          loading={false}
-          showInventory={false}
-          inventoryLoading={false}
-          pendingDropItem={null}
-          dropping={false}
-          dropGridItems={[]}
-          onClose={noop}
-        />
+          <PoiCard
+            poi={DEMO_MENU_POIS[pressedIndex ?? 1]}
+            isActive
+            drops={DEMO_MENU_DROPS}
+            loading={false}
+            showInventory={false}
+            inventoryLoading={false}
+            pendingDropItem={null}
+            dropping={false}
+            dropGridItems={[]}
+            onClose={noop}
+          />
         )}
       </div>
     </PanelFrame>

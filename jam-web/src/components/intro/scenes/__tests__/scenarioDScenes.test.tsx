@@ -72,4 +72,9 @@ describe('SCENARIO_D_SCENES', () => {
     expect(html(0, 1000, false)).toContain('var(--foreground-on-page)')
     expect(html(3, 0, true)).toContain('var(--foreground-on-page)')
   })
+
+  it('움직임 줄이기에서 보이지 않을 판(피드·투데이)을 DOM에 남기지 않는다', () => {
+    expect(html(0, 0, true)).not.toContain(d.intro.scenarioD.feedTitle)
+    expect(html(1, 0, true)).not.toContain(d.today.syncButton)
+  })
 })

@@ -93,12 +93,15 @@ export const SCENARIO_FEED_CARD_WIDTH = 280
 /** 중경 카메라 안에서 판을 더 당기는 배율(⑬ 피드 카드·⑮ 장소 카드). 카메라 배율과 곱해진다 */
 export const SCENARIO_ZOOM = 1.15
 /** ⑮ 소식 판: 판 배율(무대 px / 판 px)·판 높이(판 px)·행 높이(판 px). 판 오른쪽에 게이지 카드가 들어갈 폭을 남긴다 */
-export const SCENARIO_NEWS_SCALE = 0.7
-export const SCENARIO_NEWS_PANEL_HEIGHT = 420
+export const SCENARIO_NEWS_SCALE = 1
+export const SCENARIO_NEWS_PANEL_HEIGHT = 356
 export const SCENARIO_NEWS_ROW_HEIGHT = 72
 export const SCENARIO_NEWS_LEFT = 16
 /** ⑮ 소식 판 오른쪽 게이지 카드 자리(무대 px) */
-export const SCENARIO_GAUGE_BOX = { left: 332, width: 292 }
+export const SCENARIO_GAUGE_BOX = { left: 478, width: 330 }
+/** ⑬ 미션 상세 판: 중경 카메라 안에서 판을 당기는 배율. 판 안 14px 글자가 화면 기준 12px 이상이 되도록 정했다(0.82 × 1.1 × 14 ≈ 12.6px). 판 높이는 당긴 만큼 줄여 무대 안에 들인다 */
+export const SCENARIO_MISSION_ZOOM = 1.1
+export const SCENARIO_MISSION_PANEL_HEIGHT = Math.floor(MENU_MID_PANEL_HEIGHT / SCENARIO_MISSION_ZOOM)
 /** 누름 기법: 대상이 눌리는 배율과 시간(ms) */
 export const SCENARIO_PRESS_SCALE = 0.96
 export const SCENARIO_PRESS_MS = 120

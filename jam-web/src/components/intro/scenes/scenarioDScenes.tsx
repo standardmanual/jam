@@ -11,6 +11,8 @@ import {
   MENU_TEXT_BOX,
   SCENARIO_BIG_LEFT,
   SCENARIO_GAUGE_BOX,
+  SCENARIO_MISSION_PANEL_HEIGHT,
+  SCENARIO_MISSION_ZOOM,
   SCENARIO_NEWS_LEFT,
   SCENARIO_NEWS_PANEL_HEIGHT,
   SCENARIO_NEWS_SCALE,
@@ -118,7 +120,8 @@ const S13_JOIN_DOT_OUT_AT = 10600
 /** 판 좌표: 스크롤 뒤 피드 카드 가운데 / «참가» 단추 가운데 */
 const FEED_CARD_CENTER: Point = { x: 215, y: 196 }
 const FEED_ZOOM_TARGET: Point = { x: 250, y: STAGE_HEIGHT / 2 }
-const JOIN_POINT: Point = { x: 215, y: MENU_MID_PANEL_HEIGHT - 40 }
+/** «참가» 글자를 가리지 않도록 단추 가운데에서 오른쪽으로 비껴 누른다 */
+const JOIN_POINT: Point = { x: 215 + 110, y: SCENARIO_MISSION_PANEL_HEIGHT - 40 }
 
 export function ScenarioScene13({ t: time, reduced }: SceneProps) {
   const feedOn = !reduced && time >= S13_TEXT_OUT_AT
@@ -133,6 +136,7 @@ export function ScenarioScene13({ t: time, reduced }: SceneProps) {
       </BlurIn>
 
       <Camera distance="mid" reduced={reduced}>
+        {!reduced && (
         <Rise risen={feedOn} gone={time >= S13_MISSION_AT} reduced={reduced}>
           <div style={zoomStyle(zoomed, FEED_CARD_CENTER, FEED_ZOOM_TARGET, reduced)}>
             <FeedPanel height={MENU_MID_PANEL_HEIGHT} reduced={reduced} scrolled={zoomed} pressed={within(time, feedPressAt, PRESS_HOLD_MS)} />
@@ -147,10 +151,11 @@ export function ScenarioScene13({ t: time, reduced }: SceneProps) {
             />
           </div>
         </Rise>
-        <div style={{ position: 'absolute', left: 0, top: 0, width: '100%' }}>
+        )}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: '100%', transformOrigin: '0 0', transform: `scale(${SCENARIO_MISSION_ZOOM})` }}>
           <BlurIn show={missionOn} reduced={reduced}>
             <MissionDetailPanel
-              height={MENU_MID_PANEL_HEIGHT}
+              height={SCENARIO_MISSION_PANEL_HEIGHT}
               reduced={reduced}
               othersShown={reduced || time < S13_BLUR_OUT_AT}
               pressed={within(time, joinPressAt, PRESS_HOLD_MS)}
@@ -192,8 +197,9 @@ export function ScenarioScene14({ t: time, reduced }: SceneProps) {
         </span>
       </BlurIn>
 
+      {!reduced && (
       <Camera distance={time >= S14_NEAR_AT ? 'near' : 'mid'} reduced={reduced}>
-        <Rise risen={panelOn} gone={reduced || time >= S14_RESULT_AT} reduced={reduced}>
+        <Rise risen={panelOn} gone={time >= S14_RESULT_AT} reduced={reduced}>
           <TodayPanel
             mode="menu"
             height={MENU_MID_PANEL_HEIGHT}
@@ -212,6 +218,7 @@ export function ScenarioScene14({ t: time, reduced }: SceneProps) {
           />
         </Rise>
       </Camera>
+      )}
 
       {/* 결과: 획득 캐러셀. 가운데 «광화문광장» 체크인 배지, 좌우는 흐린 이웃 카드(판 안 표시 변형) */}
       <div style={{ position: 'absolute', ...CAROUSEL_BOX, left: (STAGE_WIDTH - CAROUSEL_BOX.width) / 2 }}>
