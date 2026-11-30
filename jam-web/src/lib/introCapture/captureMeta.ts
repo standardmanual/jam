@@ -12,6 +12,9 @@
 import raw from '../../../public/intro/captures/targets.meta.json'
 import { CAPTURE_BLANK_SIZE, CAPTURE_DEFAULT_TARGET } from '@/components/intro/introConfig'
 
+/** 사용자가 지도 화면을 직접 제공하는 id. `capture.mjs`가 만들지 않는다 */
+export const MAP_CAPTURE_IDS = ['map-pins', 'map-poi-limited', 'map-poi-piece-1', 'map-poi-piece-2-empty', 'map-poi-piece-2'] as const
+
 export const CAPTURE_IDS = [
   'today',
   'today-full',
@@ -25,6 +28,31 @@ export const CAPTURE_IDS = [
   'inventory-empty',
   'inventory-filled',
   'profile',
+  // 시나리오 D·B(티켓 20261201_0201 C-3)
+  'mission-default',
+  'mission-pressed',
+  'sync-running',
+  'sync-reveal',
+  'poi-limited',
+  'poi-piece-1',
+  'poi-piece-2-empty',
+  'poi-piece-2',
+  'news-1',
+  'news-2',
+  'news-3',
+  'news-4',
+  'gauge-start',
+  'gauge-full',
+  'gauge-next',
+  'gauge-risen',
+  'collection-6',
+  'collection-9',
+  // 지도 캡처 자리(예약). 파일·meta 항목은 사용자가 준다 — 같은 id로 들어오면 코드 수정 없이 지도 없는 장소 카드를 대신한다
+  'map-pins',
+  'map-poi-limited',
+  'map-poi-piece-1',
+  'map-poi-piece-2-empty',
+  'map-poi-piece-2',
 ] as const
 export type CaptureId = (typeof CAPTURE_IDS)[number]
 
@@ -35,6 +63,13 @@ export const CAPTURE_TARGET_NAMES = [
   'checkinMarker',
   'inventoryEmptySlot',
   'profileTribeLine',
+  'todayFeedCard',
+  'missionJoinButton',
+  'syncButton',
+  'poiPickupButton',
+  'poiPieceRow',
+  'chapterGauge',
+  'collectionGrid',
 ] as const
 export type CaptureTargetName = (typeof CAPTURE_TARGET_NAMES)[number]
 

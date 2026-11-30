@@ -6,7 +6,7 @@ import { TabBarStatic } from '@/components/ui/TabBar'
 import Footer from '@/components/ui/Footer'
 import { TopNavDataProvider, type TopNavData } from '@/lib/topNavData'
 import { MAIN_PAGE_BACKGROUND } from '@/lib/pageBackground'
-import { getActiveFixtures, resolveApiFixture, setActiveFixtures, type ApiFixtures } from './apiFixtures'
+import { getActiveFixtures, resolveApiFixture, setActiveFixtures, SYNC_PATH, type ApiFixtures } from './apiFixtures'
 
 /**
  * /intro 캡처 경로의 문맥 감싸기와 «동작 막기» (티켓 20261130_2329 C-1)
@@ -32,6 +32,8 @@ export function blockCaptureSideEffects(target: {
       const path = url.startsWith('http') ? new URL(url).pathname : url
       if (path.startsWith('/api/')) {
         const method = (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase()
+        // 동기화 «진행 중» 화면만: 요청을 보내지 않고 응답을 영영 주지 않는다(쓰기 요청이 나가지 않는다)
+        if (method === 'POST' && path.split('?')[0] === SYNC_PATH && getActiveFixtures()?.syncHang) return new Promise<Response>(() => {})
         const body = method === 'GET' ? resolveApiFixture(path.split('?')[0], getActiveFixtures()) : undefined
         if (body !== undefined) return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }))
         return Promise.reject(new Error('캡처 경로에서는 API 요청을 보내지 않아요'))

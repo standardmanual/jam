@@ -1,34 +1,79 @@
 {
-  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 3 },
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 3
+  },
   "outputDir": "public/intro/captures",
   "metaFile": "targets.meta.json",
   "format": "webp",
   "quality": 90,
-  "geolocation": { "latitude": 37.5716, "longitude": 126.9769 },
+  "geolocation": {
+    "latitude": 37.5716,
+    "longitude": 126.9769
+  },
   "targets": [
-    { "id": "today", "screen": "today", "steps": [] },
-    { "id": "today-full", "screen": "today", "fullPage": true },
-    { "id": "mission-default", "screen": "mission", "meta": false, "steps": [] },
+    {
+      "id": "today",
+      "screen": "today",
+      "steps": [],
+      "boxes": {
+        "todayFeedCard": "a[href='/missions/intro-capture-food-truck']",
+        "syncButton": "button:has-text('동기화') >> nth=0",
+        "chapterGauge": "[role='group']:has([data-chapter-fill])"
+      }
+    },
+    {
+      "id": "today-full",
+      "screen": "today",
+      "fullPage": true
+    },
+    {
+      "id": "mission-default",
+      "screen": "mission",
+      "steps": [],
+      "boxes": {
+        "missionJoinButton": "button:has-text('참가하기')"
+      }
+    },
     {
       "id": "mission-pressed",
       "screen": "mission",
-      "meta": false,
-      "steps": [{ "click": "button:has-text('참가하기')", "waitFor": "button:has-text('참가 확정')", "scrollAboveTabBar": "button:has-text('참가 확정')" }]
+      "steps": [
+        {
+          "click": "button:has-text('참가하기')",
+          "waitFor": "button:has-text('참가 확정')",
+          "scrollAboveTabBar": "button:has-text('참가 확정')"
+        }
+      ],
+      "boxes": {}
     },
     {
       "id": "badges-activity",
       "screen": "badges?tab=activity",
-      "boxes": { "badgesTab.activity": "[role='tab'] >> nth=0", "badgesTab.collection": "[role='tab'] >> nth=1", "badgesTab.checkin": "[role='tab'] >> nth=2" }
+      "boxes": {
+        "badgesTab.activity": "[role='tab'] >> nth=0",
+        "badgesTab.collection": "[role='tab'] >> nth=1",
+        "badgesTab.checkin": "[role='tab'] >> nth=2"
+      }
     },
     {
       "id": "badges-collection",
       "screen": "badges?tab=collection",
-      "boxes": { "badgesTab.activity": "[role='tab'] >> nth=0", "badgesTab.collection": "[role='tab'] >> nth=1", "badgesTab.checkin": "[role='tab'] >> nth=2" }
+      "boxes": {
+        "badgesTab.activity": "[role='tab'] >> nth=0",
+        "badgesTab.collection": "[role='tab'] >> nth=1",
+        "badgesTab.checkin": "[role='tab'] >> nth=2"
+      }
     },
     {
       "id": "badges-checkin",
       "screen": "badges?tab=checkin",
-      "boxes": { "badgesTab.activity": "[role='tab'] >> nth=0", "badgesTab.collection": "[role='tab'] >> nth=1", "badgesTab.checkin": "[role='tab'] >> nth=2" }
+      "boxes": {
+        "badgesTab.activity": "[role='tab'] >> nth=0",
+        "badgesTab.collection": "[role='tab'] >> nth=1",
+        "badgesTab.checkin": "[role='tab'] >> nth=2"
+      }
     },
     {
       "id": "checkin-map",
@@ -36,21 +81,156 @@
       "map": true,
       "waitFor": "[style*='border-radius:50%'][style*='map-drop-marker-active']",
       "settleMs": 2500,
-      "boxes": { "checkinMarker": "[style*='border-radius:50%'][style*='map-drop-marker-active'] >> nth=0" }
+      "boxes": {
+        "checkinMarker": "[style*='border-radius:50%'][style*='map-drop-marker-active'] >> nth=0"
+      }
     },
-    { "id": "checkin-card", "screen": "checkin?card=1", "map": true, "waitFor": "[role='dialog']", "settleMs": 2500 },
-    { "id": "missions", "screen": "missions" },
-    { "id": "missions-full", "screen": "missions", "fullPage": true },
+    {
+      "id": "checkin-card",
+      "screen": "checkin?card=1",
+      "map": true,
+      "waitFor": "[role='dialog']",
+      "settleMs": 2500
+    },
+    {
+      "id": "missions",
+      "screen": "missions"
+    },
+    {
+      "id": "missions-full",
+      "screen": "missions",
+      "fullPage": true
+    },
     {
       "id": "inventory-empty",
       "screen": "inventory",
-      "boxes": { "inventoryEmptySlot": ".grid.grid-cols-3 > *:nth-child(9)" }
+      "boxes": {
+        "inventoryEmptySlot": ".grid.grid-cols-3 > *:nth-child(9)"
+      }
     },
-    { "id": "inventory-filled", "screen": "inventory-filled" },
+    {
+      "id": "inventory-filled",
+      "screen": "inventory-filled"
+    },
     {
       "id": "profile",
       "screen": "profile",
-      "boxes": { "profileTribeLine": "[data-chapter-line='public']" }
+      "boxes": {
+        "profileTribeLine": "[data-chapter-line='public']"
+      }
+    },
+    {
+      "id": "sync-running",
+      "screen": "today?sync=1",
+      "steps": [
+        {
+          "click": "button:has-text('동기화') >> nth=0"
+        }
+      ],
+      "settleMs": 1500,
+      "boxes": {
+        "syncButton": "button:has-text('동기화') >> nth=0"
+      }
+    },
+    {
+      "id": "sync-reveal",
+      "screen": "reveal",
+      "settleMs": 1500
+    },
+    {
+      "id": "poi-limited",
+      "screen": "poi-card?v=limited",
+      "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",
+      "boxes": {
+        "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "poi-piece-1",
+      "screen": "poi-card?v=piece-1",
+      "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",
+      "boxes": {
+        "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "poi-piece-2-empty",
+      "screen": "poi-card?v=piece-2-empty",
+      "waitFor": "[data-capture='poi-card']",
+      "boxes": {
+        "poiPieceRow": "[data-capture='poi-card']"
+      }
+    },
+    {
+      "id": "poi-piece-2",
+      "screen": "poi-card?v=piece-2",
+      "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",
+      "boxes": {
+        "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "news-1",
+      "screen": "news?n=1"
+    },
+    {
+      "id": "news-2",
+      "screen": "news?n=2"
+    },
+    {
+      "id": "news-3",
+      "screen": "news?n=3"
+    },
+    {
+      "id": "news-4",
+      "screen": "news?n=4"
+    },
+    {
+      "id": "gauge-start",
+      "screen": "today?gauge=start",
+      "boxes": {
+        "chapterGauge": "[role='group']:has([data-chapter-fill])"
+      }
+    },
+    {
+      "id": "gauge-full",
+      "screen": "today?gauge=full",
+      "boxes": {
+        "chapterGauge": "[role='group']:has([data-chapter-fill])"
+      }
+    },
+    {
+      "id": "gauge-next",
+      "screen": "today?gauge=next",
+      "boxes": {
+        "chapterGauge": "[role='group']:has([data-chapter-fill])"
+      }
+    },
+    {
+      "id": "gauge-risen",
+      "screen": "today?gauge=risen",
+      "boxes": {
+        "chapterGauge": "[role='group']:has([data-chapter-fill])"
+      }
+    },
+    {
+      "id": "collection-6",
+      "screen": "collection?filled=6",
+      "fullPage": true,
+      "boxes": {
+        "collectionGrid": "[data-capture='collection-grid']"
+      }
+    },
+    {
+      "id": "collection-9",
+      "screen": "collection?filled=9",
+      "fullPage": true,
+      "boxes": {
+        "collectionGrid": "[data-capture='collection-grid']"
+      }
     }
   ]
 }

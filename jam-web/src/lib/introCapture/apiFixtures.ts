@@ -19,7 +19,12 @@ export interface ApiFixtures {
   poiDrops: { drops: PickupDrop[] }
   /** GET /api/inventory/items */
   inventoryItems: { items: never[] }
+  /** true면 동기화 알약을 눌러도 요청이 나가지 않고 «진행 중»에 머문다(응답이 영영 오지 않는다). 시나리오 D ⑭ 캡처용(티켓 20261201_0201) */
+  syncHang?: boolean
 }
+
+/** 동기화 진행 중 화면용: 네트워크로 나가는 요청은 없다 */
+export const SYNC_PATH = '/api/strava/sync'
 
 const IN_RANGE_COUNT = 3
 const NEARBY_COUNT = 8

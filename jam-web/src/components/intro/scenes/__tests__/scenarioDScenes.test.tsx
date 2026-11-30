@@ -1,11 +1,11 @@
 /**
- * 시나리오 D 마디 ⑬~⑯ (티켓 20261130_1926)
+ * 시나리오 D 마디 ⑬~⑯ (티켓 20261130_1926, 캡처 교체 20261201_0201)
+ * 캡처 파일·meta 항목이 없는 상태(빈 판 틀)에서도 장면이 깨지지 않는지 본다. 캡처가 있을 때는 scenarioScenes.captures.test.tsx.
  * 실행: cd jam-web && npx vitest run src/components/intro/scenes/__tests__/scenarioDScenes.test.tsx
  */
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { d } from '@/lib/i18n'
-import { DEMO_CHAPTER_NEXT, DEMO_CHECKIN_REVEAL_ITEMS, DEMO_FEED_CARD, DEMO_LIMITED_BADGE } from '../../demoData'
 import { SCENARIO_D_SCENES } from '../scenarioDScenes'
 
 const html = (i: number, t: number, reduced: boolean) => {
@@ -21,60 +21,35 @@ describe('SCENARIO_D_SCENES', () => {
     expect(new Set(SCENARIO_D_SCENES.map((s) => s.positionName))).toEqual(new Set([d.intro.scenarioD.positionName]))
   })
 
-  it.each([0, 1, 2, 3])('움직임 줄이기에서 마디 %i이 에러 없이 그려진다', (i) => {
+  it.each([0, 1, 2, 3])('캡처 없이도 움직임 줄이기·재생 중 여러 시각에 마디 %i이 에러 없이 그려진다', (i) => {
     expect(html(i, 0, true).length).toBeGreaterThan(0)
+    for (const t of [0, 1500, 3500, 5000, 6500, 8000, 10000, 11500]) expect(html(i, t, false).length).toBeGreaterThan(0)
   })
 
-  it.each([0, 1, 2, 3])('재생 중 여러 시각에 마디 %i이 에러 없이 그려진다', (i) => {
-    for (const t of [0, 1500, 3500, 5000, 6500, 8000, 10000]) {
-      expect(html(i, t, false).length).toBeGreaterThan(0)
-    }
+  it('지도·외부 주소 요청이 없고 판 틀(data-capture-panel)이 있다', () => {
+    for (let i = 0; i < 4; i++) expect(html(i, 7000, false)).not.toMatch(/naver|supabase|strava|https?:\/\//i)
+    expect(html(0, 7000, false)).toContain('data-capture-panel')
   })
 
-  it('⑬ 움직임 줄이기는 미션 상세(«참가»)이고 지도·API를 부르지 않는다', () => {
-    const out = html(0, 0, true)
-    expect(out).toContain(d.intro.scenarioD.mission.title)
-    expect(out).toContain(d.intro.scenarioD.mission.join)
-    expect(out).not.toMatch(/naver|supabase|strava/i)
+  it('⑬ 0~3초는 «푸드트럭이 떴다!» 큰 글자가 나온다', () => {
+    expect(html(0, 1500, false)).toContain('var(--foreground-on-page)')
+    expect(html(0, 1500, false)).toContain(d.intro.scenarioD.titleBig)
   })
 
-  it('⑬ 3~7초는 홈 피드 카드 글자를 그린다', () => {
-    expect(DEMO_FEED_CARD.title).toBe(d.intro.scenarioD.feedTitle)
-    expect(html(0, 4000, false)).toContain(d.intro.scenarioD.feedTitle)
-  })
-
-  it('⑭ 움직임 줄이기는 «광화문광장» 체크인 배지 캐러셀이다', () => {
-    expect(DEMO_CHECKIN_REVEAL_ITEMS[1].description).toBe(d.intro.scenarioD.checkinBadge.description)
-    expect(html(1, 0, true)).toContain(d.intro.scenarioD.checkinBadge.description)
-  })
-
-  it('⑮ 20~26초는 한정 배지와 «픽업»을 그리고 오른쪽 글자가 «그 자리에서만»이다', () => {
-    const out = html(2, 3000, false)
-    expect(out).toContain(DEMO_LIMITED_BADGE.name)
-    expect(out).toContain(d.intro.scenarioD.limitedBadge.pickup)
-    expect(out).toContain(d.intro.scenarioD.onlyThere)
-  })
-
-  it('⑮ 움직임 줄이기는 소식 4행이 모두 쌓이고 게이지가 «챕터 2»다', () => {
-    const out = html(2, 0, true)
-    for (const row of d.intro.scenarioD.newsRows) expect(out).toContain(row)
-    expect(DEMO_CHAPTER_NEXT.chapterNo).toBe(2)
-    expect(out).toContain(`>${DEMO_CHAPTER_NEXT.chapterNo}<`)
+  it('⑮ 0~6초는 «그 자리에서만», 6초부터는 소식·게이지 판 두 장이다', () => {
+    expect(html(2, 3000, false)).toContain(d.intro.scenarioD.onlyThere)
+    expect(html(2, 7000, false)).not.toContain(d.intro.scenarioD.onlyThere)
+    expect(html(2, 0, true).match(/data-capture-panel/g)).toHaveLength(2)
   })
 
   it('⑯ 움직임 줄이기는 «파트너 브랜드 혜택»이고 브랜드 이름이 없다', () => {
     const out = html(3, 0, true)
     expect(out).toContain(d.intro.scenarioD.meetPhrase)
     expect(out).toContain(d.intro.scenarioD.benefitWords[0])
+    expect(out).toContain('var(--foreground-on-page)')
   })
 
-  it('판 밖 큰 글자는 --foreground-on-page이다', () => {
-    expect(html(0, 1000, false)).toContain('var(--foreground-on-page)')
-    expect(html(3, 0, true)).toContain('var(--foreground-on-page)')
-  })
-
-  it('움직임 줄이기에서 보이지 않을 판(피드·투데이)을 DOM에 남기지 않는다', () => {
-    expect(html(0, 0, true)).not.toContain(d.intro.scenarioD.feedTitle)
-    expect(html(1, 0, true)).not.toContain(d.today.syncButton)
+  it('소식 문구는 쌓이는 순서의 진행 숫자다', () => {
+    expect(d.intro.scenarioD.newsRows).toEqual(['1/4 만났어요', '2/4 만났어요', '3/4 만났어요', '미션 완료'])
   })
 })

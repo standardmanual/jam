@@ -12,7 +12,13 @@ import type MissionDetailClient from '@/app/(main)/missions/[id]/MissionDetailCl
 import type BadgesClient from '@/app/(main)/badges/BadgesClient'
 import type MissionsListClient from '@/app/(main)/missions/MissionsListClient'
 import type ProfileClient from '@/app/(main)/profile/ProfileClient'
+import type NotificationsClient from '@/app/(main)/notifications/NotificationsClient'
+import type { BadgeSlot } from '@/app/(main)/collections/[id]/SlotGrid'
+import type { PickupDrop } from '@/app/(main)/drops/BadgeDetailSheet'
+import type { RevealBadge } from '@/components/BadgeRevealOverlay'
 import type { InventoryGridItem } from '@/components/inventory/InventoryGrid'
+import type { NotificationView } from '@/lib/notifications/message'
+import type { NearbyPoi } from '@/types/drops'
 import type { ActivityFeedRow, BadgeRarity, BadgeRow, ItemBookRow, MissionRow, UserActivityBadgeRow } from '@/types/database'
 import { pickTextFreeImages, type IntroContent } from './content'
 import {
@@ -197,5 +203,134 @@ export function buildProfileProps(content: IntroContent, now: Date = new Date())
     currentUserId: 'demo-viewer',
     pointBalance: null,
     publicChapter: { tribeName: content.tribes[0]?.name ?? null, chapterNo: DEMO_PROFILE_CHAPTER_NO },
+  }
+}
+
+// ── 시나리오 D·B 캡처 화면(티켓 20261201_0201 C-3) ───────────────────────────────
+// 서버 페이지가 DB를 읽어 넘기던 props를 내보낸 컨텐츠와 시나리오·데모 값으로 만든다. 레드 면(«Mystic» 등급·배지 보상 행)은 피한다.
+
+export type GaugeState = 'start' | 'full' | 'next' | 'risen'
+export const GAUGE_STATES: readonly GaugeState[] = ['start', 'full', 'next', 'risen']
+
+/** 챕터 게이지 값(가공). start→full→next는 시나리오 D 소식이 쌓이는 동안, start→risen은 시나리오 B 컬렉션 완성 뒤다 */
+export function buildGaugeChapter(state: GaugeState, tribeName: string | null): TodayScreenProps['chapter'] {
+  const filled = state === 'start' ? 420 : state === 'risen' ? 700 : 1000
+  const next = state === 'next'
+  const required = next ? 2000 : 1000
+  return {
+    ok: true,
+    chapterNo: next ? 2 : 1,
+    chapterJam: filled,
+    requiredJam: required,
+    nextChapterNo: next ? 3 : 2,
+    isLastChapter: false,
+    progress: Math.floor((filled / required) * 100) / 100,
+    tribeName,
+  }
+}
+
+export function buildGaugeTodayProps(content: IntroContent, state: GaugeState): TodayScreenProps {
+  return { ...buildTodayProps(content), chapter: buildGaugeChapter(state, content.tribes[0]?.name ?? null) }
+}
+
+/** 시나리오 D 소식(최신순). n개가 쌓인 상태: «1/4 만났어요» → … → «미션 완료». 어드민이 쓴 문장을 그대로 그리는 공지형 소식이다 */
+export function buildNewsItems(titles: readonly string[], n: number, now: Date = new Date()): NotificationView[] {
+  const me = { id: 'demo-user', username: 'demo_runner', displayName: '잼러너', avatarUrl: null }
+  const STEP_MS = 5 * 60_000
+  return titles
+    .slice(0, n)
+    .map(
+      (title, i): NotificationView => ({
+        id: `demo-news-${i}`,
+        type: 'announcement',
+        payload: { title },
+        actorCount: 0,
+        actor: null,
+        actor2: null,
+        me,
+        updatedAt: new Date(now.getTime() - (n - i) * STEP_MS).toISOString(),
+        warning: false,
+      }),
+    )
+    .reverse()
+}
+
+export type NewsScreenProps = ComponentProps<typeof NotificationsClient>
+
+export function buildNewsProps(titles: readonly string[], n: number, now: Date = new Date()): NewsScreenProps {
+  return { initialItems: buildNewsItems(titles, n, now), initialCursor: null, initialFailed: false, seenAtSnapshot: null }
+}
+
+export const COLLECTION_TOTAL = 9
+
+/** 시나리오 B 컬렉션 상세 값: 칸 9개 중 앞에서부터 filled칸이 채워진 상태 */
+export interface CollectionScreenProps {
+  name: string
+  imageUrl: string | null
+  slots: BadgeSlot[]
+  filled: number
+  total: number
+}
+
+export function buildCollectionProps(content: IntroContent, name: string, pieceNames: readonly string[], filled: number, now: Date = new Date()): CollectionScreenProps {
+  const pool = content.badges.filter((b) => b.type === 'item' && b.image_url && notMystic(b))
+  const slottedAt = new Date(now.getTime() - DAY_MS).toISOString()
+  const slots: BadgeSlot[] = Array.from({ length: COLLECTION_TOTAL }, (_, i) => {
+    const badge = pool[i % Math.max(1, pool.length)]
+    return {
+      badge: { id: `demo-piece-${i}`, name: pieceNames[i] ?? badge?.name ?? '', image_url: badge?.image_url ?? null, rarity: badge?.rarity ?? 'rare' },
+      candidates: [],
+      slot: i < filled ? { id: `demo-slot-${i}`, slotted_at: slottedAt, inventory_item_id: `demo-item-${i}` } : null,
+    }
+  })
+  return { name, imageUrl: content.itemBooks?.[0]?.image_url ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
+}
+
+/** 동기화로 받은 체크인 배지 연출 항목(시나리오 D ⑭). 이름·설명은 시나리오 값, 그림은 내보낸 체크인 배지 그림이다 */
+export function buildRevealItems(content: IntroContent, badge: { id: string; name: string; description: string }): RevealBadge[] {
+  const image = content.badges.find((b) => b.type === 'checkin' && b.image_url && notMystic(b))?.image_url ?? null
+  return [{ id: badge.id, name: badge.name, description: badge.description, imageUrl: image, rarity: 'common' }]
+}
+
+export interface PoiCardScreenProps {
+  poi: NearbyPoi
+  drops: PickupDrop[]
+}
+
+/** 장소 카드 화면 값. pieces가 비면 «드랍된 배지 없음» 상태다. 드랍한 이름은 가공한 데모 닉네임이다 */
+export function buildPoiCardProps(content: IntroContent, placeName: string, pieces: readonly { name: string }[], now: Date = new Date()): PoiCardScreenProps {
+  const fromContent = content.pois.find((p) => p.name === placeName)
+  const pool = content.badges.filter((b) => b.type === 'item' && b.rarity && notMystic(b) && b.image_url)
+  const droppedAt = new Date(now.getTime() - 3_600_000).toISOString()
+  return {
+    poi: {
+      id: fromContent?.id ?? 'demo-poi',
+      name: placeName,
+      latitude: fromContent?.latitude ?? 37.5716,
+      longitude: fromContent?.longitude ?? 126.9769,
+      availableDrops: pieces.length,
+      inDropRange: true,
+      poiTier: 1,
+      distance_meters: 24,
+      available_drops_count: pieces.length,
+      in_drop_range: true,
+      poi_tier: 1,
+    },
+    drops: pieces.map((piece, i): PickupDrop => {
+      const badge = pool[i % Math.max(1, pool.length)]
+      return {
+        id: `demo-piece-drop-${i}`,
+        badge_id: `demo-piece-badge-${i}`,
+        badge_name: piece.name,
+        badge_rarity: (badge?.rarity as string) ?? 'rare',
+        badge_image_url: badge?.image_url ?? null,
+        dropper_name: `잼러너${String.fromCharCode(65 + (i % 4))}`,
+        dropped_at: droppedAt,
+        serial: null,
+        serial_prefix: null,
+        serial_number: null,
+        expires_at: null,
+      }
+    }),
   }
 }

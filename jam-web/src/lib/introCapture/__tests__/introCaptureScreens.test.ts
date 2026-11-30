@@ -6,11 +6,24 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { introContent, pickTextFreeImages, type IntroContent } from '../content'
-import { buildBadgesProps, buildInventoryProps, buildMissionsListProps, buildProfileProps } from '../buildProps'
+import { d } from '@/lib/i18n'
+import {
+  buildBadgesProps,
+  buildCollectionProps,
+  buildGaugeChapter,
+  buildInventoryProps,
+  buildMissionsListProps,
+  buildNewsItems,
+  buildNewsProps,
+  buildPoiCardProps,
+  buildProfileProps,
+  buildRevealItems,
+} from '../buildProps'
 import { buildApiFixtures, resolveApiFixture, setActiveFixtures } from '../apiFixtures'
 import { blockCaptureSideEffects } from '../CaptureShell'
 import {
   CAPTURE_IDS,
+  MAP_CAPTURE_IDS,
   captureAspect,
   captureMeta,
   parseCaptureMeta,
@@ -219,6 +232,63 @@ describe('고정 응답과 동작 막기', () => {
   })
 })
 
+describe('시나리오 D·B 캡처 화면 props (티켓 20261201_0201)', () => {
+  const now = new Date('2026-12-01T12:00:00+09:00')
+
+  it('챕터 게이지: 시작 → 가득 → 챕터 2, 시작 → 상승', () => {
+    expect(buildGaugeChapter('start', null)).toMatchObject({ chapterNo: 1, chapterJam: 420, requiredJam: 1000 })
+    expect(buildGaugeChapter('full', null)).toMatchObject({ chapterNo: 1, chapterJam: 1000, requiredJam: 1000 })
+    expect(buildGaugeChapter('next', null)).toMatchObject({ chapterNo: 2 })
+    expect((buildGaugeChapter('risen', null) as { chapterJam: number }).chapterJam).toBeGreaterThan(420)
+  })
+
+  it('소식: n개가 쌓이고 최신이 위, 유저 정보가 없다', () => {
+    const rows = d.intro.scenarioD.newsRows
+    const items = buildNewsItems(rows, 3, now)
+    expect(items.map((i) => (i.payload as { title: string }).title)).toEqual([rows[2], rows[1], rows[0]])
+    expect(items[0].updatedAt > items[2].updatedAt).toBe(true)
+    expect(JSON.stringify(items)).not.toMatch(/email|avatar_url|user_id/)
+    expect(buildNewsProps(rows, 4, now).initialItems).toHaveLength(4)
+  })
+
+  it('컬렉션 상세: 9칸 중 filled칸이 채워지고 Mystic이 없다', () => {
+    const six = buildCollectionProps(introContent, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, 6, now)
+    expect(six.slots).toHaveLength(9)
+    expect(six.slots.filter((s) => s.slot).length).toBe(6)
+    expect(buildCollectionProps(introContent, 'x', [], 9, now).slots.every((s) => s.slot)).toBe(true)
+    for (const slot of six.slots) expect(slot.badge.rarity).not.toBe('mystic')
+  })
+
+  it('장소 카드: 조각 이름 그대로 드랍 목록이 되고 드랍한 이름은 데모 닉네임이다', () => {
+    const props = buildPoiCardProps(introContent, d.intro.scenarioB.places[1], [{ name: d.intro.scenarioB.pieces[6] }], now)
+    expect(props.poi.name).toBe('뚝섬미술관')
+    expect(props.drops.map((x) => x.badge_name)).toEqual([d.intro.scenarioB.pieces[6]])
+    for (const drop of props.drops) expect(drop.dropper_name).toMatch(/^잼러너[A-Z]$/)
+    expect(buildPoiCardProps(introContent, '빈 곳', [], now).drops).toEqual([])
+  })
+
+  it('획득 연출: «광화문광장» 체크인 배지 한 장이다', () => {
+    const items = buildRevealItems(introContent, d.intro.scenarioD.checkinBadge)
+    expect(items).toHaveLength(1)
+    expect(items[0].name).toBe('광화문광장')
+  })
+})
+
+describe('동기화 진행 중 화면의 동작 막기', () => {
+  it('syncHang이면 동기화 요청이 나가지 않고 응답이 오지 않으며, 아니면 거절한다', async () => {
+    const original = vi.fn()
+    const target = { fetch: original as unknown as typeof fetch, gtag: undefined as unknown, navigator: { sendBeacon: undefined as unknown } }
+    blockCaptureSideEffects(target)
+    setActiveFixtures({ ...buildApiFixtures(introContent), syncHang: true })
+    const pending = target.fetch('/api/strava/sync', { method: 'POST' })
+    expect(await Promise.race([pending.then(() => 'done'), new Promise((r) => setTimeout(() => r('pending'), 30))])).toBe('pending')
+    setActiveFixtures(buildApiFixtures(introContent))
+    await expect(target.fetch('/api/strava/sync', { method: 'POST' })).rejects.toThrow()
+    expect(original).not.toHaveBeenCalled()
+    setActiveFixtures(null)
+  })
+})
+
 describe('캡처 스크립트', () => {
   const source = fs.readFileSync(path.join(webRoot, 'scripts/intro-capture/capture.mjs'), 'utf8')
   const config = JSON.parse(fs.readFileSync(path.join(webRoot, 'scripts/intro-capture/targets.json'), 'utf8'))
@@ -228,14 +298,17 @@ describe('캡처 스크립트', () => {
     expect(source).toContain('--help')
   })
 
-  it('meta에 남기는 id는 모두 알려진 캡처 id이고 12장이 빠짐없이 있다', () => {
+  it('meta에 남기는 id는 모두 알려진 캡처 id이고, 지도 캡처 자리(사용자가 줌)만 빼고 빠짐없이 있다', () => {
     const recorded = config.targets.filter((t: { meta?: boolean }) => t.meta !== false).map((t: { id: string }) => t.id)
-    expect([...recorded].sort()).toEqual([...CAPTURE_IDS].sort())
+    const expected = (CAPTURE_IDS as readonly string[]).filter((id) => !(MAP_CAPTURE_IDS as readonly string[]).includes(id))
+    expect([...recorded].sort()).toEqual([...expected].sort())
   })
 
   it('요소 상자 이름은 알려진 대상 이름이다', () => {
     const names = new Set(config.targets.flatMap((t: { boxes?: Record<string, string> }) => Object.keys(t.boxes ?? {})))
-    expect([...names].sort()).toEqual(['badgesTab.activity', 'badgesTab.checkin', 'badgesTab.collection', 'checkinMarker', 'inventoryEmptySlot', 'profileTribeLine'])
+    expect([...names].sort()).toEqual(
+      ['badgesTab.activity', 'badgesTab.checkin', 'badgesTab.collection', 'chapterGauge', 'checkinMarker', 'collectionGrid', 'inventoryEmptySlot', 'missionJoinButton', 'poiPickupButton', 'poiPieceRow', 'profileTribeLine', 'syncButton', 'todayFeedCard'].sort(),
+    )
   })
 
   it('체크인 마커 선택자는 실제 마커 HTML(공백 없는 style 문자열)에 맞는다', () => {

@@ -1,18 +1,30 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { introContent } from '@/lib/introCapture/content'
+import { d } from '@/lib/i18n'
 import {
   buildBadgesProps,
+  buildCollectionProps,
+  buildGaugeTodayProps,
+  buildNewsProps,
+  buildPoiCardProps,
+  buildRevealItems,
+  GAUGE_STATES,
+  type GaugeState,
   buildInventoryProps,
   buildMissionProps,
   buildMissionsListProps,
   buildProfileProps,
   buildTodayProps,
 } from '@/lib/introCapture/buildProps'
+import { CaptureRevealOverlay } from '@/lib/introCapture/CaptureClientParts'
 import { buildApiFixtures } from '@/lib/introCapture/apiFixtures'
 import {
   BadgesCapture,
   CheckinCapture,
+  CollectionCapture,
+  NewsCapture,
+  PoiCardCapture,
   InventoryCapture,
   MissionCapture,
   MissionsCapture,
@@ -40,12 +52,44 @@ export default async function IntroCapturePage({
   searchParams,
 }: {
   params: Promise<{ screen: string }>
-  searchParams: Promise<{ tab?: string | string[]; card?: string | string[] }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   if (!isIntroCaptureOpen()) notFound()
   const { screen } = await params
-  const { tab, card } = await searchParams
-  if (screen === 'today') return <TodayCapture {...buildTodayProps(introContent)} />
+  const { tab, card, gauge, sync, v, n, filled } = await searchParams
+  if (screen === 'today') {
+    const state = GAUGE_STATES.find((g) => g === gauge)
+    const props = state ? buildGaugeTodayProps(introContent, state as GaugeState) : buildTodayProps(introContent)
+    // ?sync=1: 동기화 알약을 누르면 요청이 나가지 않고 «진행 중»에 머문다(시나리오 D ⑭)
+    const fixtures = sync === '1' ? { ...buildApiFixtures(introContent), syncHang: true } : null
+    return <TodayCapture {...props} fixtures={fixtures} />
+  }
+  // 동기화 결과: 체크인 배지 획득 연출이 투데이 위에 떠 있는 상태(시나리오 D ⑭)
+  if (screen === 'reveal') {
+    const items = buildRevealItems(introContent, d.intro.scenarioD.checkinBadge)
+    return <TodayCapture {...buildTodayProps(introContent)} overlay={<CaptureRevealOverlay items={items} />} />
+  }
+  if (screen === 'poi-card') {
+    const b = d.intro.scenarioB
+    const piece = (i: number) => ({ name: b.pieces[i] })
+    const variants: Record<string, { place: string; pieces: { name: string }[] }> = {
+      limited: { place: d.intro.scenarioD.checkinBadge.name, pieces: [{ name: d.intro.scenarioD.limitedBadge.name }] },
+      'piece-1': { place: b.places[0], pieces: [piece(0), piece(1), piece(2)] },
+      'piece-2-empty': { place: b.places[1], pieces: [piece(3)] },
+      'piece-2': { place: b.places[1], pieces: [piece(6), piece(3)] },
+    }
+    const variant = variants[typeof v === 'string' ? v : '']
+    if (!variant) notFound()
+    return <PoiCardCapture {...buildPoiCardProps(introContent, variant.place, variant.pieces)} />
+  }
+  if (screen === 'news') {
+    const count = Math.min(4, Math.max(1, Number(typeof n === 'string' ? n : 4) || 4))
+    return <NewsCapture {...buildNewsProps(d.intro.scenarioD.newsRows, count)} />
+  }
+  if (screen === 'collection') {
+    const count = Math.min(9, Math.max(0, Number(typeof filled === 'string' ? filled : 6) || 6))
+    return <CollectionCapture {...buildCollectionProps(introContent, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, count)} />
+  }
   if (screen === 'mission') return <MissionCapture {...buildMissionProps(introContent)} />
   if (screen === 'badges') return <BadgesCapture {...buildBadgesProps(introContent)} initialTab={typeof tab === 'string' ? tab : undefined} />
   if (screen === 'checkin') {

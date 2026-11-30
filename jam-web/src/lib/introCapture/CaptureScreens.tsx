@@ -4,7 +4,14 @@ import TodayGreeting from '@/app/(main)/TodayGreeting'
 import TodayStatusStrip from '@/app/(main)/TodayStatusStrip'
 import TodayCardStack from '@/app/(main)/TodayCardStack'
 import MissionDetailClient from '@/app/(main)/missions/[id]/MissionDetailClient'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import NotificationsClient from '@/app/(main)/notifications/NotificationsClient'
+import SlotGrid from '@/app/(main)/collections/[id]/SlotGrid'
+import CollectionTicketPhoto from '@/app/(main)/collections/[id]/CollectionTicketPhoto'
+import BadgeTicket, { TicketTone } from '@/app/(main)/badges/[id]/BadgeTicket'
+import { TicketTitleBoxesView } from '@/app/(main)/badges/[id]/TicketTitleBoxes'
+import { deriveCoverTicketColor } from '@/lib/badgeTicket/ticketColor'
+import { CapturePoiCard } from './CaptureClientParts'
 import BadgesClient from '@/app/(main)/badges/BadgesClient'
 import DropsClient from '@/app/(main)/drops/DropsClient'
 import MissionsListClient from '@/app/(main)/missions/MissionsListClient'
@@ -18,15 +25,24 @@ import { d } from '@/lib/i18n'
 import CaptureShell from './CaptureShell'
 import { DEMO_TOP_NAV } from './demoUser'
 import type { ApiFixtures } from './apiFixtures'
-import type { BadgesScreenProps, InventoryScreenProps, MissionsListScreenProps, ProfileScreenProps, TodayScreenProps } from './buildProps'
+import type {
+  BadgesScreenProps,
+  CollectionScreenProps,
+  InventoryScreenProps,
+  MissionsListScreenProps,
+  NewsScreenProps,
+  PoiCardScreenProps,
+  ProfileScreenProps,
+  TodayScreenProps,
+} from './buildProps'
 
 /**
  * 캡처 화면 두 가지. 서버 페이지가 하던 배치(`(main)/page.tsx` 100~147행)를 같은 클래스로 따른다.
  * 서버 컴포넌트다. 클라이언트 경계는 CaptureShell 하나이고, 동작 막기가 거기서 모듈 맨 위에 걸린다.
  */
-export function TodayCapture(props: TodayScreenProps) {
+export function TodayCapture({ fixtures = null, overlay = null, ...props }: TodayScreenProps & { fixtures?: ApiFixtures | null; overlay?: ReactNode }) {
   return (
-    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/">
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/" fixtures={fixtures}>
       <div className="min-h-full text-foreground">
         <TopNav logo syncStyle="pill" />
         <div className="px-4 pt-4 pb-6 flex flex-col gap-5">
@@ -38,6 +54,7 @@ export function TodayCapture(props: TodayScreenProps) {
           </div>
         </div>
       </div>
+      {overlay}
     </CaptureShell>
   )
 }
@@ -106,6 +123,71 @@ export function InventoryCapture({ items, usedSlots, maxSlots }: InventoryScreen
             <InventoryGrid items={items} mode="navigate" emptySlots={remainingSlots} fillScreen />
           )}
         </div>
+      </div>
+    </CaptureShell>
+  )
+}
+
+/** 소식(티켓 20261201_0201 C-3). 읽음 처리 요청은 CaptureShell이 거절하고 화면은 그 실패를 무시한다 */
+export function NewsCapture(props: NewsScreenProps) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/notifications">
+      <NotificationsClient {...props} />
+    </CaptureShell>
+  )
+}
+
+/** 장소 카드(지도 없는 배경). 지도 위 장소 카드는 사용자가 준 지도 캡처가 대신한다 */
+export function PoiCardCapture(props: PoiCardScreenProps) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/drops">
+      <CapturePoiCard {...props} />
+    </CaptureShell>
+  )
+}
+
+/** 컬렉션 상세. 서버 페이지(`(main)/collections/[id]/page.tsx`)의 티켓·진행·칸 배치를 같은 클래스로 따른다(DB를 읽는 부분만 props로 대신한다) */
+export function CollectionCapture({ name, imageUrl, slots, filled, total }: CollectionScreenProps) {
+  const completed = filled >= total
+  const ticketColor = deriveCoverTicketColor(undefined)
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/badges">
+      <div className="min-h-dvh text-foreground bg-background pb-6">
+        <TopNav title={name} backHref="/badges?tab=collection" />
+        <BadgeTicket
+          color={ticketColor}
+          kindLabel={d.itembooks.ticketKind}
+          dateText={null}
+          photo={<CollectionTicketPhoto name={name} imageUrl={imageUrl} />}
+          afterPhoto={
+            <>
+              <TicketTitleBoxesView name={name} />
+              <div className="relative z-10 px-4 pb-6">
+                {completed ? (
+                  <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-accent p-5 text-center">
+                    <p className="text-xl/normal font-bold break-keep wrap-break-word text-balance" style={{ color: 'var(--accent-foreground)' }}>
+                      {d.itembooks.completedTitle}
+                    </p>
+                    <p className="text-sm/normal break-keep wrap-break-word" style={{ color: 'var(--accent-foreground)', opacity: 0.7 }}>
+                      {d.itembooks.completedBody}
+                    </p>
+                  </div>
+                ) : (
+                  <ProgressCountBar percent={Math.round((filled / total) * 100)} current={filled} total={total} color="var(--capsule-fill)" />
+                )}
+              </div>
+            </>
+          }
+          body={
+            <div className="relative z-10 flex flex-col gap-5 px-4 pb-6">
+              <TicketTone tone="face" keepCards className="flex flex-col gap-3">
+                <div data-capture="collection-grid">
+                  <SlotGrid itemBookId="demo-collection" badgeSlots={slots} slotCount={filled} completed={completed} />
+                </div>
+              </TicketTone>
+            </div>
+          }
+        />
       </div>
     </CaptureShell>
   )
