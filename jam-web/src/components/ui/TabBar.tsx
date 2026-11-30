@@ -80,6 +80,64 @@ export function computeSlotLayout(
   return { widths, pillLeft, pillWidth: active, activePadding: (active - content) / 2 }
 }
 
+interface TabBarStaticProps {
+  /** 켜진 칸의 경로(`/`, `/badges`, `/drops`, `/missions`, `/inventory`). 없으면 모든 칸이 꺼진 채 보인다 */
+  activeHref?: string
+  /** 켜면 켜진 칸만 남기고 나머지 칸은 접히며 흐려진다. 기본 false(다섯 칸이 다 보인다) */
+  onlyActive?: boolean
+  className?: string
+}
+
+/**
+ * @summary 탭바 캡슐을 표시만 하는 변형이다. 링크·경로 판정·훅이 없고 화면에 고정되지 않아 부모 안에 놓인다.
+ *
+ * 티켓 20261130_1518(사용자 승인 2026-11-30). `/intro`가 검정 무대 위에서 탭바 모양을 보여 줄 때 쓴다. 칸은 `baseTabs`와 같은 아이콘이고,
+ * 눌려도 아무 일이 없다(`pointer-events: none`, 보조기술에도 숨긴다). 면은 불투명 `--surface`다. 반투명 흰 면과 blur는 검정 위에서 탁한 회색이 된다.
+ * 켜진 칸은 채운 아이콘·이름표·선택 필로 그리고, `onlyActive`가 켜지면 나머지 칸이 폭 0으로 접힌다.
+ */
+export function TabBarStatic({ activeHref, onlyActive = false, className }: TabBarStaticProps) {
+  return (
+    <nav
+      aria-hidden="true"
+      className={`jam-tabbar relative flex items-center justify-between px-1 rounded-full pointer-events-none select-none${className ? ` ${className}` : ''}`}
+      style={{
+        width: 'var(--floating-bar-width)',
+        maxWidth: 'var(--floating-bar-max-width)',
+        height: 'var(--tabbar-height)',
+      }}
+    >
+      <span aria-hidden="true" className="jam-tabbar-chrome" style={{ background: 'var(--surface)', backdropFilter: 'none' }} />
+      {baseTabs.map((tab) => {
+        const active = tab.href === activeHref
+        const folded = onlyActive && !active
+        return (
+          <span
+            key={tab.href}
+            className="relative flex items-center justify-center overflow-hidden"
+            style={{
+              flex: active ? '0 0 auto' : folded ? '0 0 0px' : '1 1 0%',
+              minWidth: folded ? 0 : MIN_TOUCH,
+              paddingInline: active ? 10 : 0,
+              opacity: folded ? 0 : 1,
+              background: active ? 'var(--tabbar-selection)' : undefined,
+              borderRadius: 'var(--radius-full)',
+              height: PILL_HEIGHT,
+              transition: 'flex-basis var(--tabs-dur) var(--tabs-ease), min-width var(--tabs-dur) var(--tabs-ease), opacity var(--tabs-dur) var(--tabs-ease)',
+            }}
+          >
+            <span className="jam-tabbar-icon" style={{ color: active ? 'var(--tabbar-icon-active)' : 'var(--tabbar-icon)' }}>
+              {active ? tab.iconFill : tab.iconLine}
+              {active && (
+                <span className="jam-tabbar-label shrink-0 whitespace-nowrap break-keep wrap-break-word">{tab.label}</span>
+              )}
+            </span>
+          </span>
+        )
+      })}
+    </nav>
+  )
+}
+
 /**
  * SuperHi Plus 바텀 탭바 (iOS 26 스타일 플로팅 캡슐, iOS HIG Tab Bar 패턴)
  *

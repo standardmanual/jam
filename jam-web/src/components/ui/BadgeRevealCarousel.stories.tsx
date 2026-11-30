@@ -80,6 +80,27 @@ export const WithJamCard: Story = {
   },
 };
 
+/** 판 안 표시 변형 — 화면 전체를 덮지 않고 부모 박스 안을 채운다. 배경 막·닫기 버튼·드래그 없이 호출부가 정한 카드 번호만 보인다(`/intro`). 마지막 카드가 JAM 카드다 */
+export const Contained: Story = {
+  name: '판 안 표시 — 카드 번호를 호출부가 정함(배지 3개 + JAM)',
+  parameters: { layout: 'padded' },
+  args: {
+    open: true,
+    contained: true,
+    index: 3,
+    cardWidth: 220,
+    items: makeItems(3),
+    jam: { value: '138', message: t(d.today.syncJamEarned, { n: '138' }) },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ position: 'relative', width: 360, height: 420, background: 'var(--background)', overflow: 'hidden' }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 /** JAM 합계가 4자리 이상일 때 — 숫자가 원 안에 들어가도록 글자가 줄어든다 */
 export const JamCardLongNumber: Story = {
   name: 'JAM 카드 — 숫자 5자리(4,938)',
