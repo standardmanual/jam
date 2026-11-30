@@ -1,12 +1,10 @@
 'use client'
 
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { d } from '@/lib/i18n'
 import { BadgeRevealCarousel } from '@/components/ui/BadgeRevealCarousel'
 import { Camera } from '../IntroStage'
 import {
-  CAMERA,
-  EASE_OUT,
   MENU_MID_PANEL_HEIGHT,
   MENU_TEXT_BOX,
   SCENARIO_BIG_LEFT,
@@ -22,11 +20,11 @@ import {
 } from '../introConfig'
 import { DEMO_CHAPTER, DEMO_CHAPTER_FULL, DEMO_CHAPTER_NEXT, DEMO_CHECKIN_REVEAL_CENTER, DEMO_CHECKIN_REVEAL_ITEMS } from '../demoData'
 import { BlurIn } from '../motion/BlurIn'
-import { TapDot } from '../motion/TapDot'
 import { TypeText } from '../motion/TypeText'
 import { WordSwap } from '../motion/WordSwap'
 import { CheckinPanel, FeedPanel, Gauge, MissionDetailPanel, NewsPanel, TodayPanel } from './menuPanels'
 import { CAROUSEL_BOX, type SceneDefinition, type SceneProps } from './openScenes'
+import { BIG_CLASS, DOT_START_Y, Dot, FILL, PRESS_HOLD_MS, Rise, bigText, within, zoomStyle, type Point } from './sceneKit'
 
 /**
  * 시나리오 D 마디 ⑬~⑯(티켓 20261130_1926). 시간축은 상위 티켓 20261130_1514 스토리보드 «D. 푸드트럭이 떴다!» 표다(⑬ 11초, ⑭ 9초, ⑮ 12초, ⑯ 6초).
@@ -34,76 +32,8 @@ import { CAROUSEL_BOX, type SceneDefinition, type SceneProps } from './openScene
  * 움직임 줄이기에서는 각 마디가 마지막 상태로 정지한다(⑬은 «참가» 눌림 직전의 미션 상세, ⑭는 획득 캐러셀, ⑮는 «미션 완료»+«챕터 2», ⑯은 «파트너 브랜드 혜택»).
  */
 
-const bigText: CSSProperties = { color: 'var(--foreground-on-page)', lineHeight: 1.3 }
-const FILL = { position: 'absolute', inset: 0 } as const
-const BIG_CLASS = 'flex flex-col justify-center text-2xl font-extrabold whitespace-nowrap break-keep'
 const BIG_LEFT_BOX: CSSProperties = { ...bigText, position: 'absolute', top: 0, bottom: 0, left: SCENARIO_BIG_LEFT }
-const PANEL_RISE_PX = 120
-const RISE_MS = 600
-const ZOOM_MS = 700
-const DOT_START_Y = 120
 
-interface Point {
-  x: number
-  y: number
-}
-
-/** 판이 아래에서 올라오고(risen) 흐려지며 빠진다(gone) */
-function Rise({ risen, gone, reduced, children }: { risen: boolean; gone: boolean; reduced: boolean; children: ReactNode }) {
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        width: '100%',
-        transform: `translateY(${risen ? 0 : PANEL_RISE_PX}px)`,
-        opacity: risen ? 1 : 0,
-        transition: reduced ? 'none' : `transform ${RISE_MS}ms ${EASE_OUT}, opacity ${RISE_MS}ms ${EASE_OUT}`,
-      }}
-    >
-      <BlurIn show={!gone} reduced={reduced}>
-        {children}
-      </BlurIn>
-    </div>
-  )
-}
-
-/** 중경 카메라 안에서 판을 더 당긴다: 판 좌표의 center가 무대 좌표 target에 오도록 옮기고 SCENARIO_ZOOM배 한다 */
-function zoomStyle(on: boolean, center: Point, target: Point, reduced: boolean): CSSProperties {
-  const k = on ? SCENARIO_ZOOM : 1
-  const tx = on ? (target.x - CAMERA.mid.x) / CAMERA.mid.scale - k * center.x : 0
-  const ty = on ? (target.y - CAMERA.mid.y) / CAMERA.mid.scale - k * center.y : 0
-  return {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: '100%',
-    transformOrigin: '0 0',
-    transform: `translate(${tx}px, ${ty}px) scale(${k})`,
-    transition: reduced ? 'none' : `transform ${ZOOM_MS}ms ${EASE_OUT}`,
-  }
-}
-
-interface DotProps {
-  time: number
-  start: number
-  end: number
-  from: Point
-  to: Point
-  moveMs: number
-  reduced: boolean
-}
-
-/** 손가락 점: start부터 end 전까지 보인다. 움직임 줄이기에서는 그리지 않는다 */
-function Dot({ time, start, end, from, to, moveMs, reduced }: DotProps) {
-  if (reduced) return null
-  return <TapDot elapsedMs={time >= start && time < end ? time - start : -1} from={from} to={to} moveMs={moveMs} reduced={reduced} />
-}
-
-/** 눌림 구간(ms) 안인가 */
-const within = (time: number, at: number, ms: number) => time >= at && time < at + ms
-const PRESS_HOLD_MS = 300
 
 // ── ⑬ 푸드트럭이 떴다! (0–11초) ─────────────────────────────────────────────
 const S13_TYPE_AT = 300

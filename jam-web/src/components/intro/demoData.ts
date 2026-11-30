@@ -147,3 +147,30 @@ export const DEMO_LIMITED_BADGE = {
   imageUrl: DEMO_SLOT_IMAGES[2],
   rarity: 'epic',
 } as const
+
+/**
+ * 시나리오 B 마디 ⑰~⑳ 데모 (티켓 20261130_2217). 실제 계정·장소 데이터가 아니고 DB·Strava·지도를 부르지 않는다.
+ */
+/** 조각 9개: 컬렉션 칸 순서. 그림은 메뉴 데모 배지 그림을 재사용한다 */
+export const DEMO_PIECES = d.intro.scenarioB.pieces.map((name, i) => ({
+  id: `piece-${i}`,
+  name,
+  imageUrl: DEMO_MENU_BADGES[i].imageUrl,
+  rarity: 'rare' as const,
+}))
+
+/** ⑰ 지도 핀 9곳(판 좌표, 왼쪽에서 오른쪽 순). 격자가 아니게 흩고, 이름표는 위·아래로 엇갈린다(side). place는 ko.ts places 번호 */
+export const DEMO_MAP_PINS = [
+  { place: 2, x: 140, y: 230, side: 'below' },
+  { place: 4, x: 340, y: 490, side: 'above' },
+  { place: 8, x: 560, y: 260, side: 'below' },
+  { place: 0, x: 760, y: 450, side: 'above' },
+  { place: 1, x: 990, y: 215, side: 'below' },
+  { place: 3, x: 1190, y: 505, side: 'above' },
+  { place: 5, x: 1410, y: 245, side: 'below' },
+  { place: 6, x: 1620, y: 470, side: 'above' },
+  { place: 7, x: 1840, y: 280, side: 'below' },
+] as const
+
+/** ⑲ 컬렉션을 완성한 뒤 챕터 게이지: 채움이 오른다 */
+export const DEMO_CHAPTER_RISEN = { ...DEMO_CHAPTER, filled: 700 } as const

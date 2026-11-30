@@ -2173,6 +2173,21 @@ export const ko = {
       meetPhrase: '네 번 모두 만나면,',
       benefitWords: ['파트너 브랜드 혜택'],
     },
+    scenarioB: {
+      positionName: '9조각',
+      scatterPhrase: '도시에 흩어진',
+      pieceWord: '9조각',
+      /** 지도 핀 9곳 이름(앞의 둘은 장소 카드에도 쓴다) */
+      places: ['서울숲 곤충식물원', '뚝섬미술관', '북서울꿈의숲', '응봉산', '낙산공원', '서울식물원', '노들섬', '선유도공원', '청계천'],
+      /** 조각 9개 이름(컬렉션 칸 순서) */
+      pieces: ['푸른 도토리', '하늘색 장갑', '초록 잎사귀', '빨간 나무통', '주황 도토리', '빨간 빨대', '붉은 나무통', '연둣빛 잎사귀', '붉은 빨대'],
+      pickup: '픽업',
+      onePerPlace: '장소마다 한 조각씩',
+      leavePhrase: '남는 건 두고,',
+      takeWords: ['필요한 건 가져와요'],
+      completeWords: ['완성하면 한정 아이템 배지', '가장 높은 등급이면 파트너 브랜드 혜택'],
+      collectionName: '서울 9조각',
+    },
   },
 } as const
 

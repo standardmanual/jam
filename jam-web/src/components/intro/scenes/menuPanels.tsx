@@ -29,6 +29,7 @@ import {
   MENU_NEAR_CENTER_X,
   MENU_TOPNAV_HEIGHT,
   PANEL_HEIGHT,
+  SCENARIO_B_COUNT_SCALE,
   SCENARIO_FEED_CARD_WIDTH,
   SCENARIO_GAUGE_ROW_HEIGHT,
   SCENARIO_NEWS_ROW_HEIGHT,
@@ -43,6 +44,7 @@ import {
   DEMO_MENU_COLLECTIONS,
   DEMO_MENU_DROPS,
   DEMO_MENU_POIS,
+  DEMO_PIECES,
 } from '../demoData'
 import { BlurIn } from '../motion/BlurIn'
 
@@ -101,7 +103,8 @@ interface PanelFrameProps {
   height: number
   /** 아래 탭바에서 켤 탭. 없으면 탭바를 그리지 않는다 */
   activeHref?: string
-  nav: { title?: string; logo?: ReactNode; centerSlot?: ReactNode }
+  /** 없으면 윗줄을 그리지 않는다(윗줄이 무대 밖에 걸린 가까운 장면용) */
+  nav?: { title?: string; logo?: ReactNode; centerSlot?: ReactNode }
   children: ReactNode
 }
 
@@ -109,7 +112,7 @@ interface PanelFrameProps {
 function PanelFrame({ height, activeHref, nav, children }: PanelFrameProps) {
   return (
     <div data-page-base="" aria-hidden="true" inert className="relative flex flex-col overflow-hidden rounded-2xl" style={frameStyle(height)}>
-      <TopNavBar showBack={false} {...nav} headerStyle={{ position: 'relative' }} />
+      {nav && <TopNavBar showBack={false} {...nav} headerStyle={{ position: 'relative' }} />}
       <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
       {activeHref && (
         <div className="flex shrink-0 justify-center px-4 py-2">
@@ -286,7 +289,7 @@ export function BadgePanel({ height, tab }: { height: number; tab: BadgeTabKey }
   )
 }
 
-function Marker({ x, y, filled, name }: { x: number; y: number; filled: boolean; name: string }) {
+function Marker({ x, y, filled, name, showLabel = true }: { x: number; y: number; filled: boolean; name: string; showLabel?: boolean }) {
   return (
     <>
       <span
@@ -303,12 +306,14 @@ function Marker({ x, y, filled, name }: { x: number; y: number; filled: boolean;
       >
         <span className="flex" dangerouslySetInnerHTML={{ __html: dropMarkerGlyphSvg({ filled, size: MARKER_GLYPH_SIZE }) }} />
       </span>
-      <span
-        className="absolute text-xs font-bold text-foreground whitespace-nowrap break-keep"
-        style={{ left: x, top: y + MARKER_SIZE / 2 + MARKER_LABEL_GAP, transform: 'translateX(-50%)' }}
-      >
-        {name}
-      </span>
+      {showLabel && (
+        <span
+          className="absolute text-xs font-bold text-foreground whitespace-nowrap break-keep"
+          style={{ left: x, top: y + MARKER_SIZE / 2 + MARKER_LABEL_GAP, transform: 'translateX(-50%)' }}
+        >
+          {name}
+        </span>
+      )}
     </>
   )
 }
@@ -320,23 +325,43 @@ interface CheckinPanelProps {
   pressedIndex: number | null
   /** 장소 카드가 올라왔는가 */
   cardUp: boolean
-  /** 장소 카드 내용: poi = 드랍 목록(메뉴 ⑨), limited = 푸드트럭 한정 아이템 배지 한 장과 «픽업»(시나리오 D ⑮) */
-  card?: 'poi' | 'limited'
-  /** limited 카드의 «픽업» 눌림 */
+  /** 장소 카드 내용: poi = 드랍 목록(메뉴 ⑨), limited = 푸드트럭 한정 아이템 배지 한 장과 «픽업»(시나리오 D ⑮), piece = 조각 한 줄과 «픽업»(시나리오 B ⑱⑲), none = 카드 없음 */
+  card?: 'poi' | 'limited' | 'piece' | 'none'
+  /** limited·piece 카드의 «픽업» 눌림 */
   pickupPressed?: boolean
+  /** piece 카드 내용. 조각 줄은 pieceShown일 때만 보인다(자리는 늘 잡는다) */
+  piece?: { placeName: string; pieceIndex: number; pieceShown: boolean }
+  /** 핀 목록(판 좌표). 없으면 메뉴 마디의 4곳 */
+  pins?: readonly { x: number; y: number; name: string }[]
+  /** 핀 아래 이름표를 판 안에 그리는가. 원경(시나리오 B ⑰)은 판 밖 무대 레이어가 맡아 끈다 */
+  pinLabels?: boolean
+  /** 모든 핀을 채운 색으로 그린다(⑰ 조각이 있는 장소 9곳) */
+  allFilled?: boolean
 }
 
 /** 체크인 판: 지도 없이 서비스 바탕 위 마커와 장소 카드만 둔다 */
-export function CheckinPanel({ height, reduced = false, pressedIndex, cardUp, card = 'poi', pickupPressed = false }: CheckinPanelProps) {
+export function CheckinPanel({
+  height,
+  reduced = false,
+  pressedIndex,
+  cardUp,
+  card = 'poi',
+  pickupPressed = false,
+  piece,
+  pins,
+  pinLabels = true,
+  allFilled = false,
+}: CheckinPanelProps) {
+  const pinList = pins ?? CHECKIN_MARKERS.map((point, i) => ({ ...point, name: DEMO_MENU_POIS[i].name }))
   return (
     <PanelFrame height={height} activeHref="/drops" nav={{ title: d.nav.drops }}>
       {/* 판 좌표 기준으로 놓기 위해 윗줄 높이만큼 올려 그린다 */}
       <div className="absolute left-0" style={{ top: -MENU_TOPNAV_HEIGHT, width: '100%', height }}>
-        {CHECKIN_MARKERS.map((point, i) => (
-          <Marker key={DEMO_MENU_POIS[i].id} x={point.x} y={point.y} filled={pressedIndex === i} name={DEMO_MENU_POIS[i].name} />
+        {pinList.map((point, i) => (
+          <Marker key={`${point.name}-${i}`} x={point.x} y={point.y} filled={allFilled || pressedIndex === i} name={point.name} showLabel={pinLabels} />
         ))}
       </div>
-      <div
+      {card !== 'none' && <div
         className="absolute left-0 right-0"
         style={{
           top: POI_CARD_TOP - MENU_TOPNAV_HEIGHT,
@@ -348,6 +373,8 @@ export function CheckinPanel({ height, reduced = false, pressedIndex, cardUp, ca
       >
         {card === 'limited' ? (
           <LimitedPoiCard pressed={pickupPressed} reduced={reduced} />
+        ) : card === 'piece' && piece ? (
+          <PiecePoiCard {...piece} pressed={pickupPressed} reduced={reduced} />
         ) : (
           <PoiCard
             poi={DEMO_MENU_POIS[pressedIndex ?? 1]}
@@ -362,7 +389,7 @@ export function CheckinPanel({ height, reduced = false, pressedIndex, cardUp, ca
             onClose={noop}
           />
         )}
-      </div>
+      </div>}
     </PanelFrame>
   )
 }
@@ -608,3 +635,81 @@ export function NewsPanel({ height, shownCount, reduced = false }: NewsPanelProp
   )
 }
 const NEWS_SHIFT_MS = 500
+
+// ── 시나리오 B(티켓 20261130_2217) 판 ───────────────────────────────────────
+
+/** ⑱⑲ 장소 카드: 장소 이름 아래 조각 한 줄(BadgeThumb·RarityBadge)과 «픽업» 단추. 조각이 아직 없으면 줄 자리만 비워 둔다 */
+function PiecePoiCard({
+  placeName,
+  pieceIndex,
+  pieceShown,
+  pressed,
+  reduced,
+}: {
+  placeName: string
+  pieceIndex: number
+  pieceShown: boolean
+  pressed: boolean
+  reduced: boolean
+}) {
+  const piece = DEMO_PIECES[pieceIndex]
+  return (
+    <Card className="flex flex-col gap-3">
+      <p className="m-0 text-lg font-bold break-keep">{placeName}</p>
+      <div style={{ height: LIMITED_ROW_HEIGHT }}>
+        <BlurIn show={pieceShown} reduced={reduced}>
+          <ListRow
+            tone="flat"
+            lead={<BadgeThumb src={piece.imageUrl} size={48} />}
+            title={piece.name}
+            chips={<RarityBadge rarity={piece.rarity} size="row" />}
+            trail={
+              <Button size="sm" tabIndex={-1} aria-hidden="true" style={{ pointerEvents: 'none', ...pressStyle(pressed, reduced) }}>
+                {d.intro.scenarioB.pickup}
+              </Button>
+            }
+          />
+        </BlurIn>
+      </div>
+    </Card>
+  )
+}
+
+const DETAIL_PAD = 16
+const DETAIL_GAP = 8
+const DETAIL_CELLS = 9
+
+interface CollectionDetailPanelProps {
+  height: number
+  /** 채운 칸 수. 위 진행 숫자와 늘 같다 */
+  filledCount: number
+  reduced?: boolean
+}
+
+/**
+ * 컬렉션 상세 판(시나리오 B ⑱⑲): 위쪽 ProgressCountBar, 아래 3×3 칸. 앞에서부터 filledCount칸이 조각으로 차고 나머지는 점선 칸이다.
+ * 가까운 장면이라 윗줄·탭바는 그리지 않는다. 칸 이름은 비워(글자 없음) 3줄이 무대 높이에 들어오게 한다.
+ * 진행 숫자(12px)는 판 배율에서 작아지므로 SCENARIO_B_COUNT_SCALE만큼 키워 그린다.
+ */
+export function CollectionDetailPanel({ height, filledCount, reduced = false }: CollectionDetailPanelProps) {
+  const slotBadge = DEMO_PIECES[0]
+  return (
+    <PanelFrame height={height}>
+      <div style={{ padding: `12px ${DETAIL_PAD}px` }}>
+        <div style={{ width: `${100 / SCENARIO_B_COUNT_SCALE}%`, transform: `scale(${SCENARIO_B_COUNT_SCALE})`, transformOrigin: '0 0', height: 16 * SCENARIO_B_COUNT_SCALE }}>
+          <ProgressCountBar percent={(filledCount / DETAIL_CELLS) * 100} current={filledCount} total={DETAIL_CELLS} color="var(--capsule-fill)" />
+        </div>
+        <div className="mt-3 grid grid-cols-3" style={{ gap: DETAIL_GAP }}>
+          {DEMO_PIECES.map((piece, i) => (
+            <div key={piece.id} className="relative">
+              <BadgeGridCard imageUrl={slotBadge.imageUrl} rarity={null} undiscovered />
+              <BlurIn show={i < filledCount} reduced={reduced} className="absolute inset-0">
+                <BadgeGridCard imageUrl={piece.imageUrl} rarity={null} earned className="h-full" />
+              </BlurIn>
+            </div>
+          ))}
+        </div>
+      </div>
+    </PanelFrame>
+  )
+}

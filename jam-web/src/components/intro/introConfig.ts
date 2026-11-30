@@ -105,3 +105,34 @@ export const SCENARIO_MISSION_PANEL_HEIGHT = Math.floor(MENU_MID_PANEL_HEIGHT / 
 /** 누름 기법: 대상이 눌리는 배율과 시간(ms) */
 export const SCENARIO_PRESS_SCALE = 0.96
 export const SCENARIO_PRESS_MS = 120
+
+/**
+ * 시나리오 B 마디 ⑰~⑳ 무대 값 (티켓 20261130_2217).
+ */
+/** ⑰ 지도 판 폭(판 px). 핀 9곳이 흩어지고 원경에서 가로로 패닝하려면 서비스 열 폭보다 넓어야 한다 */
+export const SCENARIO_B_MAP_WIDTH = 2000
+/** ⑰ 패닝 시간(ms)과 곡선(ease-in-out 계열). 이동량은 ⑥과 같은 방식으로 첫 끝·마지막 끝이 무대 여백에 닿게 정한다 */
+export const SCENARIO_B_PAN_MS = 4800
+export const SCENARIO_B_PAN_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)'
+export const SCENARIO_B_PAN_FROM_X = (MENU_FAR_MARGIN - CAMERA.far.x) / CAMERA.far.scale
+export const SCENARIO_B_PAN_TO_X = (STAGE_WIDTH - MENU_FAR_MARGIN - CAMERA.far.x) / CAMERA.far.scale - SCENARIO_B_MAP_WIDTH
+/** ⑰ 원경 핀 이름표 글자 크기(무대 px, Tailwind text-sm = 14) / 핀 반지름(판 px)·핀과 이름표 사이(무대 px) */
+export const SCENARIO_B_LABEL_FONT = 14
+export const SCENARIO_B_LABEL_LINE = 19
+export const SCENARIO_B_PIN_RADIUS = 20
+export const SCENARIO_B_LABEL_GAP = 3
+/** ⑱⑲ 장소 카드 장면: 중경 카메라 안에서 판을 당기는 배율. 판 안 12px 글자가 화면 기준 12px 이상이 되게 정했다(0.82 × 1.25 × 12 = 12.3px) */
+export const SCENARIO_B_CARD_ZOOM = 1.25
+/** ⑱⑲ 장소 카드 장면에서 카드 가운데가 놓이는 무대 좌표 / 큰 글자 자리(무대 px). 판 오른쪽 끝(약 411)에서 띄운다 */
+export const SCENARIO_B_CARD_TARGET = { x: 190, y: STAGE_HEIGHT / 2 }
+export const SCENARIO_B_TEXT_BOX = { left: 420, width: 212 }
+/** ⑱⑲ 컬렉션 상세 판: 판 폭(판 px)·무대 위치(무대 px)·배율(0.82 × 1.1 ≈ 0.902)·판 높이(판 px, 무대 아래 끝까지) */
+export const SCENARIO_B_DETAIL_WIDTH = 300
+export const SCENARIO_B_DETAIL_LEFT = 16
+export const SCENARIO_B_DETAIL_TOP = 10
+export const SCENARIO_B_DETAIL_SCALE = CAMERA.mid.scale * SCENARIO_MISSION_ZOOM
+export const SCENARIO_B_DETAIL_HEIGHT = Math.floor((STAGE_HEIGHT - SCENARIO_B_DETAIL_TOP) / SCENARIO_B_DETAIL_SCALE)
+/** 상세 판 안 진행 숫자(ProgressCountBar) 확대 배율. 숫자가 12px라 판 배율 0.902에서는 작아져 이만큼 키운다(12 × 1.25 × 0.902 = 13.5px) */
+export const SCENARIO_B_COUNT_SCALE = 1.25
+/** ⑲ 완성 카드 자리(무대 px). 카드 글자(12px 칩)가 배율 1에서 읽히도록 판 배율 없이 놓는다 */
+export const SCENARIO_B_COMPLETE_BOX = { left: 300, width: 170 }
