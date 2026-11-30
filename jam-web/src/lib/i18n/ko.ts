@@ -2101,7 +2101,7 @@ export const ko = {
         { id: 'feed-1', text: '하루님이 배지를 획득했어요', rarity: 'rare' },
         { id: 'feed-2', text: '서아님이 미션을 완료했어요', rarity: null },
         { id: 'feed-3', text: '민님이 배지를 획득했어요', rarity: 'epic' },
-        { id: 'feed-4', text: '도윤님이 아이템을 주웠어요', rarity: null },
+        { id: 'feed-4', text: '도윤님이 아이템 배지를 픽업했어요', rarity: null },
       ],
       tribes: [
         { id: 'tribe-1', name: '한입만 연구회', tagline: '미식 · 남은 재료로 차린 시끄러운 식탁' },
