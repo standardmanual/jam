@@ -13,7 +13,13 @@ import {
   type StageRatio,
 } from '@/lib/asset-generator'
 import { isStoredAssetUrl, validatePresetLayers } from '@/lib/asset-generator/presetValidate'
-import { ENGINE_SVG_FILE_NAME, parseEngineStateInput, type EngineState } from '@/lib/asset-generator/engineState'
+import {
+  ENGINE_SVG_FILE_NAME,
+  RIBBON_SOURCE_FILE_BASE,
+  SHAPE_SOURCE_FILE_PREFIX,
+  parseEngineStateInput,
+  type AnyEngineState,
+} from '@/lib/asset-generator/engineState'
 import type { Json } from '@/types/database.generated'
 
 /**
@@ -36,6 +42,12 @@ import type { Json } from '@/types/database.generated'
  * 칸에 저장하고, 없으면 null로 비운다(덮어쓸 때도 마찬가지 — 지금 모드의 설정만 남긴다). 3D의 올린 SVG는
  * 폼 파일 필드 `engineSvg`로 받아 `asset-generator/presets/{presetId}/engine-3d.svg`에 올리고
  * `state.svgUrl`에 그 주소만 담는다(행에 큰 문자열을 넣지 않는다). 파일이 없으면 svgUrl·svgName을 뺀다.
+ *
+ * 제작 탭 전체 값(티켓 20261130_1530): v2 `mode: 'studio'`면 3D SVG는 `state.logo3d`에, 리본 업로드 스탬프는 `ribbonSource`
+ * 파일 필드로 `ribbon-source.{png|svg}`에, 사용자 쉐입 원본은 `shapeSource_{글리프 키}` 필드로 `shape-{키}.{png|svg}`에 올리고
+ * 각 주소(`url`)만 담는다. 클라이언트가 보낸 주소는 항상 버리고 업로드 결과로 덮는다 — 파일이 없으면 주소 없이 저장한다
+ * (화면은 다시 저장할 때 원문 파일을 항상 다시 보낸다). 덮어쓸 때 더는 쓰지 않는 저장소 파일(예: 지운 사용자 쉐입)은 남는다 —
+ * 프리셋 삭제 API가 폴더 전체를 지우므로 따로 정리하지 않는다.
  */
 
 const MAX_NAME_LENGTH = 60
@@ -132,19 +144,36 @@ export async function POST(req: NextRequest) {
 
   // 모드별 설정값도 파일을 쓰기 전에 검증한다. 필드가 없으면 설정 없음(null).
   const engineStateRaw = form.get('engineState')
-  let engineState: EngineState | null = null
+  let engineState: AnyEngineState | null = null
   if (typeof engineStateRaw === 'string' && engineStateRaw.trim() !== '') {
     const parsedEngine = parseEngineStateInput(engineStateRaw)
     if (!parsedEngine.ok) return NextResponse.json({ error: parsedEngine.message }, { status: 400 })
     engineState = parsedEngine.value
   }
-  const engineSvgRaw = form.get('engineSvg')
-  const engineSvg = engineState && engineSvgRaw instanceof File && engineSvgRaw.size > 0 ? engineSvgRaw : null
-  if (engineSvg && engineSvg.size > MAX_APPLY_IMAGE_BYTES) {
-    return NextResponse.json(
-      { error: `올린 SVG가 너무 큽니다(${(engineSvg.size / 1024 / 1024).toFixed(1)}MB). 5MB 이하만 저장할 수 있습니다.` },
-      { status: 400 }
-    )
+  const optionalFile = (field: string): File | null => {
+    const v = form.get(field)
+    return engineState && v instanceof File && v.size > 0 ? v : null
+  }
+  const engineSvg = optionalFile('engineSvg')
+  const ribbonSource = optionalFile('ribbonSource')
+  const shapeSources: { key: string; file: File }[] =
+    engineState?.mode === 'studio'
+      ? engineState.state.customShapes.flatMap((c) => {
+          const file = optionalFile(`shapeSource_${c.key}`)
+          return file ? [{ key: c.key, file }] : []
+        })
+      : []
+  for (const file of [engineSvg, ribbonSource, ...shapeSources.map((x) => x.file)]) {
+    if (file && file.size > MAX_APPLY_IMAGE_BYTES) {
+      return NextResponse.json(
+        { error: `올린 파일이 너무 큽니다(${(file.size / 1024 / 1024).toFixed(1)}MB). 5MB 이하만 저장할 수 있습니다.` },
+        { status: 400 }
+      )
+    }
+  }
+  // 경로에 들어가는 글리프 키도 업로드 전에 검사한다.
+  if (shapeSources.some((x) => !isSafePresetPathSegment(x.key))) {
+    return NextResponse.json({ error: '쉐입 키 형식이 올바르지 않습니다.' }, { status: 400 })
   }
 
   // 이미지 레이어의 id도 경로에 들어간다. 업로드 전에 전부 검사해 일부만 올라가는 일을 막는다.
@@ -199,28 +228,71 @@ export async function POST(req: NextRequest) {
     assetUrlByLayerId[overlayLayer.id] = publicUrl
   }
 
-  // 올린 SVG는 파일로 올리고 주소만 state에 담는다. 클라이언트가 보낸 svgUrl은 항상 버린다.
-  let engineStateToSave: EngineState | null = null
-  if (engineState) {
-    const state: EngineState['state'] = { ...engineState.state }
+  // 올린 파일은 저장소에 올리고 주소만 state에 담는다. 클라이언트가 보낸 주소는 항상 버린다.
+  const uploadEngineFile = async (fileName: string, file: File, contentType: string): Promise<string | null> => {
+    const path = `asset-generator/presets/${presetId}/${fileName}`
+    const { error: uploadError } = await supabase.storage
+      .from(APPLY_GENERATED_IMAGE_BUCKET)
+      .upload(path, Buffer.from(await file.arrayBuffer()), { contentType, upsert: true })
+    if (uploadError) {
+      console.error('[presets 설정 파일 업로드 오류]', uploadError)
+      return null
+    }
+    return supabase.storage.from(APPLY_GENERATED_IMAGE_BUCKET).getPublicUrl(path).data.publicUrl
+  }
+  const uploadFailed = () => NextResponse.json({ error: UPLOAD_ERROR_MESSAGE }, { status: 500 })
+  const contentTypeOf = (file: File, ext: string) => (ext === 'svg' ? 'image/svg+xml' : file.type || 'image/png')
+
+  let engineStateToSave: AnyEngineState | null = null
+  if (engineState?.mode === '3d') {
+    const state = { ...engineState.state }
     delete state.svgUrl
     delete state.svgName
-    engineStateToSave = { ...engineState, state }
     if (engineSvg) {
-      const svgPath = `asset-generator/presets/${presetId}/${ENGINE_SVG_FILE_NAME}`
-      const { error: svgUploadErr } = await supabase.storage
-        .from(APPLY_GENERATED_IMAGE_BUCKET)
-        .upload(svgPath, Buffer.from(await engineSvg.arrayBuffer()), { contentType: 'image/svg+xml', upsert: true })
-      if (svgUploadErr) {
-        console.error('[presets 3D SVG 업로드 오류]', svgUploadErr)
-        return NextResponse.json({ error: UPLOAD_ERROR_MESSAGE }, { status: 500 })
-      }
-      const {
-        data: { publicUrl: svgUrl },
-      } = supabase.storage.from(APPLY_GENERATED_IMAGE_BUCKET).getPublicUrl(svgPath)
-      state.svgUrl = svgUrl
+      const url = await uploadEngineFile(ENGINE_SVG_FILE_NAME, engineSvg, 'image/svg+xml')
+      if (!url) return uploadFailed()
+      state.svgUrl = url
       if (engineState.state.svgName) state.svgName = engineState.state.svgName
     }
+    engineStateToSave = { ...engineState, state }
+  } else if (engineState?.mode === 'studio') {
+    const src = engineState.state
+    const logo3d = { ...src.logo3d }
+    delete logo3d.svgUrl
+    delete logo3d.svgName
+    if (engineSvg) {
+      const url = await uploadEngineFile(ENGINE_SVG_FILE_NAME, engineSvg, 'image/svg+xml')
+      if (!url) return uploadFailed()
+      logo3d.svgUrl = url
+      if (src.logo3d.svgName) logo3d.svgName = src.logo3d.svgName
+    }
+
+    let ribbonState = src.ribbon
+    if (ribbonState.source.kind === 'upload') {
+      const upload = { ...ribbonState.source }
+      delete upload.url
+      if (ribbonSource) {
+        const url = await uploadEngineFile(`${RIBBON_SOURCE_FILE_BASE}.${upload.ext}`, ribbonSource, contentTypeOf(ribbonSource, upload.ext))
+        if (!url) return uploadFailed()
+        upload.url = url
+      }
+      ribbonState = { ...ribbonState, source: upload }
+    }
+
+    const customShapes = []
+    for (const c of src.customShapes) {
+      const { url: _dropped, ...rest } = c
+      void _dropped
+      const found = shapeSources.find((x) => x.key === c.key)
+      if (found) {
+        const url = await uploadEngineFile(`${SHAPE_SOURCE_FILE_PREFIX}${c.key}.${c.ext}`, found.file, contentTypeOf(found.file, c.ext))
+        if (!url) return uploadFailed()
+        customShapes.push({ ...rest, url })
+      } else {
+        customShapes.push(rest)
+      }
+    }
+    engineStateToSave = { ...engineState, state: { ...src, logo3d, ribbon: ribbonState, customShapes } }
   }
   const engineStateJson = engineStateToSave as unknown as Json | null
 

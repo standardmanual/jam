@@ -10,10 +10,11 @@ import {
   ENGINE_STATE_VERSION,
   validateEngineState,
   type EngineState,
+  type Logo3DEngineState,
 } from '@/lib/asset-generator/engineState'
 import type { Logo3DSceneState } from './logo3dConfig'
 
-/** 불러온 프리셋에서 되살릴 3D 모드 설정. */
+/** 불러온 v1 프리셋에서 되살릴 3D 모드 설정. */
 export type LoadedEngine = { mode: '3d'; scene: Logo3DSceneState }
 
 export const ENGINE_STATE_IGNORED_WARNING =
@@ -23,26 +24,27 @@ export const ENGINE_SVG_LOAD_WARNING =
 
 /** 3D 모드 설정을 저장 형식으로 만든다. SVG 원문과 주소는 담지 않는다(이름만 — 원문은 서버가 파일로 올린다). */
 export function buildEngineState(scene: Logo3DSceneState): EngineState {
+  return { mode: '3d', version: ENGINE_STATE_VERSION, state: buildLogo3dState(scene) }
+}
+
+/** v1 `state`와 v2 `state.logo3d`가 같이 쓰는 3D 부분 변환. */
+export function buildLogo3dState(scene: Logo3DSceneState): Logo3DEngineState {
   const hasSvg = scene.svgText.trim() !== ''
   return {
-    mode: '3d',
-    version: ENGINE_STATE_VERSION,
-    state: {
-      source: scene.source,
-      fontFamily: scene.fontFamily,
-      fontWeight: scene.fontWeight,
-      text: scene.text,
-      params: { ...scene.params },
-      paletteId: scene.paletteId,
-      frameColor: scene.frameColor,
-      tileColor: scene.tileColor,
-      rotX: scene.rotX,
-      rotY: scene.rotY,
-      rotZ: scene.rotZ,
-      zoom: scene.zoom,
-      view: scene.view,
-      ...(hasSvg && scene.svgName ? { svgName: scene.svgName } : {}),
-    },
+    source: scene.source,
+    fontFamily: scene.fontFamily,
+    fontWeight: scene.fontWeight,
+    text: scene.text,
+    params: { ...scene.params },
+    paletteId: scene.paletteId,
+    frameColor: scene.frameColor,
+    tileColor: scene.tileColor,
+    rotX: scene.rotX,
+    rotY: scene.rotY,
+    rotZ: scene.rotZ,
+    zoom: scene.zoom,
+    view: scene.view,
+    ...(hasSvg && scene.svgName ? { svgName: scene.svgName } : {}),
   }
 }
 
@@ -52,8 +54,7 @@ export function engineSvgOf(scene: Logo3DSceneState): { text: string; name: stri
 }
 
 /** 검증을 통과한 상태와 SVG 원문(없으면 빈 문자열)으로 화면 상태를 되살린다. */
-function sceneFromEngineState(engine: EngineState, svgText: string): Logo3DSceneState {
-  const s = engine.state
+export function sceneFromEngineState(s: Logo3DEngineState, svgText: string): Logo3DSceneState {
   return {
     source: s.source,
     fontFamily: s.fontFamily,
@@ -88,6 +89,8 @@ export async function resolveEngineLoad(
   if (raw === null || raw === undefined) return { engine: null, warning: null };
   const checked = validateEngineState(raw);
   if (!checked.ok) return { engine: null, warning: ENGINE_STATE_IGNORED_WARNING };
+  // v2(studio)는 `studioPresetState.resolveStudioLoad`가 맡는다 — 여기서는 3D 값만 되살린다.
+  if (checked.value.mode !== '3d') return { engine: null, warning: null };
 
   let svgText = '';
   let warning: string | null = null;
@@ -99,7 +102,7 @@ export async function resolveEngineLoad(
       warning = ENGINE_SVG_LOAD_WARNING;
     }
   }
-  return { engine: { mode: '3d', scene: sceneFromEngineState(checked.value, svgText) }, warning };
+  return { engine: { mode: '3d', scene: sceneFromEngineState(checked.value.state, svgText) }, warning };
 }
 
 async function defaultFetchText(url: string): Promise<string> {
