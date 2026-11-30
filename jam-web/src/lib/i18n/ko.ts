@@ -2148,6 +2148,31 @@ export const ko = {
         { id: 'mission-4', title: '도토리 모으기', rarity: 'rare', points: 200, current: 4, total: 6 },
       ],
     },
+    /** 시나리오 D 마디 ⑬~⑯(티켓 20261130_1926). 판 안 데모 문구는 서비스 고정 용어(획득·드랍·픽업·체크인)를 쓴다 */
+    scenarioD: {
+      positionName: '푸드트럭',
+      titleBig: '푸드트럭이 떴다!',
+      feedTitle: '푸드트럭이 떴다! 이번 주는 광화문광장',
+      mission: {
+        title: '푸드트럭 네 번 만나기',
+        points: 400,
+        current: 0,
+        total: 4,
+        rows: [
+          { id: 'row-1', text: '푸드트럭은 오늘 하루만 광화문광장에 와요' },
+          { id: 'row-2', text: '광화문광장에서 체크인하면 한 번 만나요' },
+        ],
+        join: '참가',
+      },
+      passPhrase: '광화문광장을',
+      passWords: ['지나서 달리면'],
+      checkinBadge: { id: 'checkin-badge', name: '광화문광장', description: '체크인 배지 획득' },
+      onlyThere: '그 자리에서만',
+      limitedBadge: { name: '푸드트럭 도토리', caption: '푸드트럭 한정', pickup: '픽업' },
+      newsRows: ['1/4 만났어요', '2/4 만났어요', '3/4 만났어요', '미션 완료'],
+      meetPhrase: '네 번 모두 만나면,',
+      benefitWords: ['파트너 브랜드 혜택'],
+    },
   },
 } as const
 

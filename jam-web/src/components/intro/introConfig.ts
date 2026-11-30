@@ -80,3 +80,28 @@ export const MENU_TEXT_BOX = { left: 412, width: 220 }
 /** ⑫ 프로필 판: 근경에서 무대 밖으로 나가지 않는 높이, 근경에서 무대 가운데가 놓이는 판 좌표 x */
 export const MENU_PROFILE_PANEL_HEIGHT = 200
 export const MENU_NEAR_CENTER_X = (STAGE_WIDTH / 2 - CAMERA.near.x) / CAMERA.near.scale
+
+/**
+ * 시나리오 D 마디 ⑬~⑯ 무대 값 (티켓 20261130_1926). 판 좌표(판 폭 430)와 무대 px를 섞어 쓰는 값은 단위를 적어 둔다.
+ */
+/** 큰 글자 왼쪽 자리(무대 px). 무대 가운데보다 왼쪽에 둔다 */
+export const SCENARIO_BIG_LEFT = 48
+/** ⑬ 투데이 판: 챕터 게이지 줄 높이(판 px, 게이지 카드 128 + 위아래 여백 32). 피드 카드가 이 높이만큼 아래에서 시작한다 */
+export const SCENARIO_GAUGE_ROW_HEIGHT = 160
+/** ⑬ 홈 피드 카드 폭(판 px). 카드는 정사각형이고 글자 크기는 카드 폭에 비례한다 */
+export const SCENARIO_FEED_CARD_WIDTH = 280
+/** 중경 카메라 안에서 판을 더 당기는 배율(⑬ 피드 카드·⑮ 장소 카드). 카메라 배율과 곱해진다 */
+export const SCENARIO_ZOOM = 1.15
+/** ⑮ 소식 판: 판 배율(무대 px / 판 px)·판 높이(판 px)·행 높이(판 px). 판 오른쪽에 게이지 카드가 들어갈 폭을 남긴다 */
+export const SCENARIO_NEWS_SCALE = 1
+export const SCENARIO_NEWS_PANEL_HEIGHT = 356
+export const SCENARIO_NEWS_ROW_HEIGHT = 72
+export const SCENARIO_NEWS_LEFT = 16
+/** ⑮ 소식 판 오른쪽 게이지 카드 자리(무대 px) */
+export const SCENARIO_GAUGE_BOX = { left: 478, width: 330 }
+/** ⑬ 미션 상세 판: 중경 카메라 안에서 판을 당기는 배율. 판 안 14px 글자가 화면 기준 12px 이상이 되도록 정했다(0.82 × 1.1 × 14 ≈ 12.6px). 판 높이는 당긴 만큼 줄여 무대 안에 들인다 */
+export const SCENARIO_MISSION_ZOOM = 1.1
+export const SCENARIO_MISSION_PANEL_HEIGHT = Math.floor(MENU_MID_PANEL_HEIGHT / SCENARIO_MISSION_ZOOM)
+/** 누름 기법: 대상이 눌리는 배율과 시간(ms) */
+export const SCENARIO_PRESS_SCALE = 0.96
+export const SCENARIO_PRESS_MS = 120

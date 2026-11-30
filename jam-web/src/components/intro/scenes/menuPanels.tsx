@@ -22,8 +22,28 @@ import { TopNavBar } from '@/components/ui/TopNavBar'
 import ChapterLine from '@/components/chapter/ChapterLine'
 import { PoiCard } from '@/components/PoiCarouselModal'
 import { dropMarkerGlyphSvg } from '@/components/map/dropMarkerGlyph'
-import { EASE_OUT, MENU_NEAR_CENTER_X, MENU_TOPNAV_HEIGHT, PANEL_HEIGHT } from '../introConfig'
-import { DEMO_CHAPTER, DEMO_MENU_BADGES, DEMO_MENU_COLLECTIONS, DEMO_MENU_DROPS, DEMO_MENU_POIS } from '../demoData'
+import { Card } from '@/components/ui/Card'
+import FeedTextBoxCard from '@/components/today/feed/FeedTextBoxCard'
+import {
+  EASE_OUT,
+  MENU_NEAR_CENTER_X,
+  MENU_TOPNAV_HEIGHT,
+  PANEL_HEIGHT,
+  SCENARIO_FEED_CARD_WIDTH,
+  SCENARIO_GAUGE_ROW_HEIGHT,
+  SCENARIO_NEWS_ROW_HEIGHT,
+  SCENARIO_PRESS_MS,
+  SCENARIO_PRESS_SCALE,
+} from '../introConfig'
+import {
+  DEMO_CHAPTER,
+  DEMO_FEED_CARD,
+  DEMO_LIMITED_BADGE,
+  DEMO_MENU_BADGES,
+  DEMO_MENU_COLLECTIONS,
+  DEMO_MENU_DROPS,
+  DEMO_MENU_POIS,
+} from '../demoData'
 import { BlurIn } from '../motion/BlurIn'
 
 /**
@@ -100,9 +120,25 @@ function PanelFrame({ height, activeHref, nav, children }: PanelFrameProps) {
   )
 }
 
-export function SyncPill() {
+/** 눌림 한 번: 대상이 줄었다가 돌아온다(시간은 introConfig) */
+function pressStyle(pressed: boolean, reduced = false): CSSProperties {
+  return {
+    transform: `scale(${pressed ? SCENARIO_PRESS_SCALE : 1})`,
+    transition: reduced ? 'none' : `transform ${SCENARIO_PRESS_MS}ms ${EASE_OUT}`,
+  }
+}
+
+interface SyncPillProps {
+  /** 동기화가 진행 중인가(버튼 안 진행 표시) */
+  loading?: boolean
+  /** 눌리는 순간 */
+  pressed?: boolean
+  reduced?: boolean
+}
+
+export function SyncPill({ loading = false, pressed = false, reduced = false }: SyncPillProps) {
   return (
-    <Button size="sm" tabIndex={-1} aria-hidden="true" style={{ pointerEvents: 'none', minHeight: 36 }}>
+    <Button size="sm" tabIndex={-1} aria-hidden="true" loading={loading} style={{ pointerEvents: 'none', minHeight: 36, ...pressStyle(pressed, reduced) }}>
       {d.today.syncButton}
     </Button>
   )
@@ -112,21 +148,26 @@ export function BadgeThumb({ src, size }: { src: string; size: number }) {
   return <Image src={src} alt="" width={size} height={size} unoptimized style={{ width: size, height: size, objectFit: 'contain' }} />
 }
 
-const logoNav = {
-  logo: <span aria-hidden="true" className="jam-logo-mark block h-6 bg-foreground-on-page" />,
-  centerSlot: <SyncPill />,
+const logoMark = <span aria-hidden="true" className="jam-logo-mark block h-6 bg-foreground-on-page" />
+
+interface GaugeValue {
+  tribeName: string
+  chapterNo: number
+  filled: number
+  required: number
 }
 
-function Gauge() {
-  const label = t(d.chapterGauge.ariaLabel, { chapterNo: DEMO_CHAPTER.chapterNo, tribeName: DEMO_CHAPTER.tribeName })
-  const trackLabel = t(d.chapterGauge.trackAriaLabel, { filled: DEMO_CHAPTER.filled, required: DEMO_CHAPTER.required })
+/** 챕터 게이지 카드(정본 ChapterGaugeCard) 래퍼. 값을 넘기지 않으면 오픈·메뉴 마디의 기본 값이다 */
+export function Gauge({ value = DEMO_CHAPTER }: { value?: GaugeValue }) {
+  const label = t(d.chapterGauge.ariaLabel, { chapterNo: value.chapterNo, tribeName: value.tribeName })
+  const trackLabel = t(d.chapterGauge.trackAriaLabel, { filled: value.filled, required: value.required })
   return (
     <ChapterGaugeCard
-      tribeName={DEMO_CHAPTER.tribeName}
-      chapterNo={DEMO_CHAPTER.chapterNo}
+      tribeName={value.tribeName}
+      chapterNo={value.chapterNo}
       chapterLabel={d.chapterGauge.label}
-      filled={DEMO_CHAPTER.filled}
-      required={DEMO_CHAPTER.required}
+      filled={value.filled}
+      required={value.required}
       ariaLabel={label}
       trackAriaLabel={trackLabel}
     />
@@ -142,13 +183,26 @@ interface TodayPanelProps {
   statusShown?: boolean
   /** 오늘 현황이 위로 밀렸는가 */
   scrolled?: boolean
+  /** 윗줄 동기화 알약: 눌리는 순간·진행 중(시나리오 D ⑭) */
+  syncPressed?: boolean
+  syncLoading?: boolean
 }
 
 /** 투데이 판. 오픈 ②와 메뉴 ⑥⑦이 같이 쓴다 */
-export function TodayPanel({ height = PANEL_HEIGHT, mode = 'open', reduced = false, gaugeShown = true, statusShown = true, scrolled = false }: TodayPanelProps) {
+export function TodayPanel({
+  height = PANEL_HEIGHT,
+  mode = 'open',
+  reduced = false,
+  gaugeShown = true,
+  statusShown = true,
+  scrolled = false,
+  syncPressed = false,
+  syncLoading = false,
+}: TodayPanelProps) {
+  const nav = { logo: logoMark, centerSlot: <SyncPill pressed={syncPressed} loading={syncLoading} reduced={reduced} /> }
   if (mode === 'open') {
     return (
-      <PanelFrame height={height} nav={logoNav}>
+      <PanelFrame height={height} nav={nav}>
         <p className="m-0 p-4 text-xl font-extrabold break-keep" style={{ color: 'var(--foreground-on-page)' }}>
           {d.intro.open.greeting}
         </p>
@@ -159,7 +213,7 @@ export function TodayPanel({ height = PANEL_HEIGHT, mode = 'open', reduced = fal
     )
   }
   return (
-    <PanelFrame height={height} activeHref="/" nav={logoNav}>
+    <PanelFrame height={height} activeHref="/" nav={nav}>
       <div className="flex h-full flex-col">
         <BlurIn show={gaugeShown} reduced={reduced} className="shrink-0 p-4">
           <Gauge />
@@ -266,10 +320,14 @@ interface CheckinPanelProps {
   pressedIndex: number | null
   /** 장소 카드가 올라왔는가 */
   cardUp: boolean
+  /** 장소 카드 내용: poi = 드랍 목록(메뉴 ⑨), limited = 푸드트럭 한정 아이템 배지 한 장과 «픽업»(시나리오 D ⑮) */
+  card?: 'poi' | 'limited'
+  /** limited 카드의 «픽업» 눌림 */
+  pickupPressed?: boolean
 }
 
 /** 체크인 판: 지도 없이 서비스 바탕 위 마커와 장소 카드만 둔다 */
-export function CheckinPanel({ height, reduced = false, pressedIndex, cardUp }: CheckinPanelProps) {
+export function CheckinPanel({ height, reduced = false, pressedIndex, cardUp, card = 'poi', pickupPressed = false }: CheckinPanelProps) {
   return (
     <PanelFrame height={height} activeHref="/drops" nav={{ title: d.nav.drops }}>
       {/* 판 좌표 기준으로 놓기 위해 윗줄 높이만큼 올려 그린다 */}
@@ -288,20 +346,49 @@ export function CheckinPanel({ height, reduced = false, pressedIndex, cardUp }: 
           transition: reduced ? 'none' : `transform ${POI_CARD_RISE_MS}ms ${EASE_OUT}`,
         }}
       >
-        <PoiCard
-          poi={DEMO_MENU_POIS[pressedIndex ?? 1]}
-          isActive
-          drops={DEMO_MENU_DROPS}
-          loading={false}
-          showInventory={false}
-          inventoryLoading={false}
-          pendingDropItem={null}
-          dropping={false}
-          dropGridItems={[]}
-          onClose={noop}
-        />
+        {card === 'limited' ? (
+          <LimitedPoiCard pressed={pickupPressed} reduced={reduced} />
+        ) : (
+          <PoiCard
+            poi={DEMO_MENU_POIS[pressedIndex ?? 1]}
+            isActive
+            drops={DEMO_MENU_DROPS}
+            loading={false}
+            showInventory={false}
+            inventoryLoading={false}
+            pendingDropItem={null}
+            dropping={false}
+            dropGridItems={[]}
+            onClose={noop}
+          />
+        )}
       </div>
     </PanelFrame>
+  )
+}
+
+/** ⑮ 장소 카드: 장소 이름 아래 푸드트럭 한정 아이템 배지 한 줄(BadgeThumb·RarityBadge)과 «픽업» 단추 */
+const LIMITED_ROW_HEIGHT = 64
+function LimitedPoiCard({ pressed, reduced }: { pressed: boolean; reduced: boolean }) {
+  const limited = d.intro.scenarioD.limitedBadge
+  return (
+    <Card className="flex flex-col gap-3">
+      <p className="m-0 text-lg font-bold break-keep">{d.intro.menu.pois[0].name}</p>
+      <div style={{ height: LIMITED_ROW_HEIGHT }}>
+        <ListRow
+          tone="flat"
+          lead={<BadgeThumb src={DEMO_LIMITED_BADGE.imageUrl} size={48} />}
+          title={DEMO_LIMITED_BADGE.name}
+          chips={<RarityBadge rarity={DEMO_LIMITED_BADGE.rarity} size="row" />}
+          meta={limited.caption}
+          trail={
+            <Button size="sm" tabIndex={-1} aria-hidden="true" style={{ pointerEvents: 'none', ...pressStyle(pressed, reduced) }}>
+              {limited.pickup}
+            </Button>
+          }
+        />
+      </div>
+    </Card>
   )
 }
 
@@ -417,3 +504,107 @@ export function ProfilePanel({ height }: { height: number }) {
     </PanelFrame>
   )
 }
+
+// ── 시나리오 D(티켓 20261130_1926) 판 ───────────────────────────────────────
+
+interface FeedPanelProps {
+  height: number
+  reduced?: boolean
+  /** 게이지 줄이 위로 밀려 피드 카드가 판 안 윗부분에 온다 */
+  scrolled: boolean
+  /** 피드 카드 눌림 */
+  pressed: boolean
+}
+
+/** 홈 피드 카드가 얹힌 투데이 판: 챕터 게이지 줄 아래에 정사각 텍스트 박스 카드(FeedTextBoxCard) */
+export function FeedPanel({ height, reduced = false, scrolled, pressed }: FeedPanelProps) {
+  return (
+    <PanelFrame height={height} activeHref="/" nav={{ logo: logoMark, centerSlot: <SyncPill /> }}>
+      <div
+        style={{
+          transform: `translateY(${scrolled ? -SCENARIO_GAUGE_ROW_HEIGHT : 0}px)`,
+          transition: reduced ? 'none' : `transform ${FEED_SCROLL_MS}ms ${EASE_OUT}`,
+        }}
+      >
+        <div className="p-4" style={{ height: SCENARIO_GAUGE_ROW_HEIGHT }}>
+          <Gauge />
+        </div>
+        <div style={{ width: SCENARIO_FEED_CARD_WIDTH, margin: '0 auto', ...pressStyle(pressed, reduced) }}>
+          <FeedTextBoxCard view={DEMO_FEED_CARD} />
+        </div>
+      </div>
+    </PanelFrame>
+  )
+}
+const FEED_SCROLL_MS = 600
+
+interface MissionDetailPanelProps {
+  height: number
+  /** «참가» 말고 나머지(카드·설명)가 보이는가. false면 BlurIn으로 흐려진다 */
+  othersShown: boolean
+  /** «참가» 눌림 */
+  pressed: boolean
+  reduced?: boolean
+}
+
+/** 미션 상세 판: Card(제목·보상·진행 0/4) · 설명 ListRow 2줄 · 아래 «참가» 단추. 진행은 판에서 올리지 않는다 */
+export function MissionDetailPanel({ height, othersShown, pressed, reduced = false }: MissionDetailPanelProps) {
+  const mission = d.intro.scenarioD.mission
+  return (
+    <PanelFrame height={height} nav={{ title: d.nav.missions }}>
+      <div className="flex h-full flex-col p-4" style={{ gap: 'var(--gap-card-detail)' }}>
+        <BlurIn show={othersShown} reduced={reduced} className="flex flex-col" style={{ gap: 'var(--gap-card-detail)' }}>
+          <Card className="flex flex-col gap-3">
+            <p className="m-0 text-xl font-extrabold break-keep">{mission.title}</p>
+            <PointText value={mission.points} unit={d.points.unitSuffix} layout="inline" />
+            <ProgressBar as="span" current={mission.current} total={mission.total} />
+          </Card>
+          <div className="flex flex-col">
+            {mission.rows.map((row, i) => (
+              <ListRow key={row.id} tone="flat" separator={i < mission.rows.length - 1} title={row.text} titleVariant="regular" />
+            ))}
+          </div>
+        </BlurIn>
+        <div className="mt-auto" style={pressStyle(pressed, reduced)}>
+          <Button fullWidth tabIndex={-1} aria-hidden="true" style={{ pointerEvents: 'none' }}>
+            {mission.join}
+          </Button>
+        </div>
+      </div>
+    </PanelFrame>
+  )
+}
+
+interface NewsPanelProps {
+  height: number
+  /** 쌓인 행 수(0~4). 가장 새 행이 맨 위다 */
+  shownCount: number
+  reduced?: boolean
+}
+
+/** 소식 판: ListRow 행이 위에서 아래로 쌓인다. 새 행은 맨 위에 흐려지며 나오고 이전 행은 한 칸 아래로 밀린다(transform만 쓴다) */
+export function NewsPanel({ height, shownCount, reduced = false }: NewsPanelProps) {
+  const rows = d.intro.scenarioD.newsRows
+  return (
+    <PanelFrame height={height} nav={{ title: d.notifications.title }}>
+      <div className="relative" style={{ height: rows.length * SCENARIO_NEWS_ROW_HEIGHT }}>
+        {rows.map((text, k) => (
+          <div
+            key={text}
+            className="absolute left-0 right-0 top-0 px-4"
+            style={{
+              height: SCENARIO_NEWS_ROW_HEIGHT,
+              transform: `translateY(${Math.max(0, shownCount - 1 - k) * SCENARIO_NEWS_ROW_HEIGHT}px)`,
+              transition: reduced ? 'none' : `transform ${NEWS_SHIFT_MS}ms ${EASE_OUT}`,
+            }}
+          >
+            <BlurIn show={k < shownCount} reduced={reduced}>
+              <ListRow tone="flat" separator lead={<BadgeThumb src={DEMO_LIMITED_BADGE.imageUrl} size={48} />} title={text} />
+            </BlurIn>
+          </div>
+        ))}
+      </div>
+    </PanelFrame>
+  )
+}
+const NEWS_SHIFT_MS = 500

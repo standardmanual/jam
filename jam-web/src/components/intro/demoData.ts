@@ -1,5 +1,7 @@
 import { d, t } from '@/lib/i18n'
 import type { BadgeRevealItem } from '@/components/ui/BadgeRevealCarousel'
+import type { FeedCardView } from '@/lib/today/cardView'
+import { resolveFeedLook } from '@/lib/today/feedLook'
 
 /**
  * /intro 데모 데이터 (티켓 20261130_1518). 실제 계정 데이터가 아니고 DB·Strava를 부르지 않는다.
@@ -103,3 +105,45 @@ export const DEMO_MENU_POIS = d.intro.menu.pois.map((poi) => ({
   in_drop_range: true,
   poi_tier: 1,
 }))
+
+/**
+ * 시나리오 D 마디 ⑬~⑯ 데모 (티켓 20261130_1926). 실제 계정·장소 데이터가 아니고 DB·Strava·지도를 부르지 않는다.
+ */
+/** ⑬ 홈 피드 카드. 해석 함수가 색을 정한다(같은 입력은 늘 같은 색). 사진 없이 색 면 박스만 쓴다 */
+export const DEMO_FEED_CARD: FeedCardView = {
+  resource: 'mission',
+  title: d.intro.scenarioD.feedTitle,
+  feedType: 'text_box',
+  imageUrl: null,
+  look: resolveFeedLook({
+    card: { id: 'intro-food-truck', feed_type: 'text_box' },
+    feedType: 'text_box',
+    valueSource: null,
+    now: new Date('2026-11-30T12:00:00+09:00'),
+  }),
+}
+
+/** ⑮ 챕터 게이지: 소식이 «미션 완료»가 된 뒤 가득 찬 모습 → 챕터 2 */
+export const DEMO_CHAPTER_FULL = { ...DEMO_CHAPTER, filled: DEMO_CHAPTER.required } as const
+export const DEMO_CHAPTER_NEXT = { ...DEMO_CHAPTER, chapterNo: 2, filled: DEMO_CHAPTER.required, required: 2000 } as const
+
+/** ⑭ 획득 캐러셀: 가운데 «광화문광장» 체크인 배지, 좌우는 흐린 이웃 카드 */
+export const DEMO_CHECKIN_REVEAL_ITEMS: BadgeRevealItem[] = [
+  DEMO_REVEAL_ITEMS[0],
+  {
+    id: d.intro.scenarioD.checkinBadge.id,
+    name: d.intro.scenarioD.checkinBadge.name,
+    description: d.intro.scenarioD.checkinBadge.description,
+    imageUrl: DEMO_SLOT_IMAGES[1],
+    rarity: 'common',
+  },
+  DEMO_REVEAL_ITEMS[2],
+]
+export const DEMO_CHECKIN_REVEAL_CENTER = 1
+
+/** ⑮ 푸드트럭 한정 아이템 배지(그림은 기존 로컬 6장 중 하나) */
+export const DEMO_LIMITED_BADGE = {
+  name: d.intro.scenarioD.limitedBadge.name,
+  imageUrl: DEMO_SLOT_IMAGES[2],
+  rarity: 'epic',
+} as const
