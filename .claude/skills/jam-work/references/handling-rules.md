@@ -70,6 +70,7 @@
 | 메인 폴더 인덱스에 다른 세션이 스테이징한 파일이 있어 `git merge --no-ff`가 «Your local changes ... would be overwritten by merge»로 거부됨 | 남의 스테이징을 풀거나 stash하지 않는다. `git worktree add -b tmp/merge-<슬러그> .claude/worktrees/merge-<슬러그> HEAD`로 임시 워크트리를 만들어 거기서 `git merge --no-ff <브랜치> -m ...`을 하고, 메인 폴더에서 `git merge --ff-only tmp/merge-<슬러그>`로 반영한 뒤 워크트리와 임시 브랜치를 지운다. 병합 커밋이 그대로 남고 남의 스테이징은 그대로다. 관련 시험은 반영 뒤 메인 폴더에서 돌린다(임시 워크트리에는 `node_modules`가 없다) | 티켓 20261022_1137(2026-10-22, 병합 커밋 9f6c4ae99) |
 | 메인 폴더에서 파일을 고친 뒤 커밋까지 다른 작업을 끼움 | 미커밋 편집이 커밋 전에 작업 폴더에서 사라진 적이 있다(생성 타입에 표 블록 24줄을 넣은 편집, 원인은 확인하지 못했다). 고친 직후 같은 명령 안에서 커밋하고, 커밋 뒤 `git show HEAD --stat`나 `grep`으로 반영을 확인한다. 사라졌으면 같은 편집을 다시 넣어 따로 커밋한다 | 티켓 20261022_1137(2026-10-22, 커밋 da363a3e4) |
 | 시안·프로토타입에 서비스 부품(칩·카드 면 등)을 옮김 | 토큰 이름에서 색을 추정하지 않는다. 그 컴포넌트가 실제로 쓰는 값을 소스나 실렌더(`getComputedStyle`)로 확인해 쓴다. 예: `jam-web/src/components/ui/RarityBadge.tsx`의 Common 칩 면은 기본이 `--default-soft`·`--foreground`이고 토큰 `--rarity-common`은 `tone='common'`일 때만 쓴다. 토큰 이름과 실제 값이 다를 수 있으면 시안 단계에서 사용자에게 알린다 | 티켓 20261125_1649(2026-11-25, Common 칩을 토큰 색으로 그려 결정을 다시 물음) |
+| 기본 토큰(바탕·글자·행동 색·강조색)이나 `page-base.css`를 바꾸는 티켓을 만듦 | 「관련 파일」에 `docs/service/prd/ui-components/README.md` 「UI 규칙」 절의 «토큰 변경 때 함께 고칠 곳» 목록을 그대로 옮긴다. 토큰 파일만 고치고 닫지 않는다. 바탕 변경 때 `jam-web/DESIGN.md`가 빠져 다른 세션이 옛 밝은 바탕 서술을 현재 디자인으로 읽었다 | 티켓 20261130_1441 |
 
 ## 아현 (개발)
 
