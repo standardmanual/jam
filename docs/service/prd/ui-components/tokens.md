@@ -68,7 +68,7 @@ code:
 | `--radius-md` | `0.375rem` | 〃 | `rounded-md` | 0 | 93 | 0 | 57 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-lg` | `0.5rem` | 〃 | `rounded-lg` | 2 | 154 | 0 | 84 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-xl` | `0.75rem` | 〃 | `rounded-xl` | 4 | 158 | 0 | 46 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--radius-2xl` | `1rem` | 〃 | `rounded-2xl` | 15 | 115 | 0 | 79 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--radius-2xl` | `1rem` | 〃 | `rounded-2xl` | 15 | 116 | 0 | 79 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-3xl` | `1.5rem` | 〃 | `rounded-3xl` | 0 | 1 | 0 | 1 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-4xl` | `2rem` | 〃 | `rounded-4xl` | 0 | 0 | 0 | 0 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-full` | `9999px` | 〃 | — | 22 | 0 | 0 | 12 | 0 | — |
@@ -509,7 +509,7 @@ code:
 | `--radius-md` | `calc(var(--radius) * 0.8)` | `calc(0.25rem * 0.8)` | `rounded-md` | 0 | 93 | 0 | 57 | 1 | — |
 | `--radius-lg` | `var(--radius)` | `0.25rem` | `rounded-lg` | 2 | 154 | 0 | 84 | 1 | — |
 | `--radius-xl` | `calc(var(--radius) * 1.4)` | `calc(0.25rem * 1.4)` | `rounded-xl` | 4 | 158 | 0 | 46 | 1 | — |
-| `--radius-2xl` | `calc(var(--radius) * 1.8)` | `calc(0.25rem * 1.8)` | `rounded-2xl` | 15 | 115 | 0 | 79 | 1 | — |
+| `--radius-2xl` | `calc(var(--radius) * 1.8)` | `calc(0.25rem * 1.8)` | `rounded-2xl` | 15 | 116 | 0 | 79 | 1 | — |
 | `--radius-3xl` | `calc(var(--radius) * 2.2)` | `calc(0.25rem * 2.2)` | `rounded-3xl` | 0 | 1 | 0 | 1 | 1 | — |
 | `--radius-4xl` | `calc(var(--radius) * 2.6)` | `calc(0.25rem * 2.6)` | `rounded-4xl` | 0 | 0 | 0 | 0 | 1 | — |
 

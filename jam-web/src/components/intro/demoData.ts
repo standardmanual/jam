@@ -47,5 +47,14 @@ export const DEMO_FEED_IMAGES = [
 /** 철학 마디 ④ 피드 행(문구·등급은 ko.ts). 실제 계정 데이터가 아니다 */
 export const DEMO_FEED_ROWS = d.intro.philosophy.feedRows
 
+/** 철학 마디 ⑤ 트라이브 카드 그림(트라이브 순서대로). 각 트라이브 소속 아이템 배지 그림을 256px webp로 줄여 로컬에 둔 파일이다 */
+const DEMO_TRIBE_IMAGES = [
+  '/intro/badges/tribes/tribe-1.webp',
+  '/intro/badges/tribes/tribe-2.webp',
+  '/intro/badges/tribes/tribe-3.webp',
+  '/intro/badges/tribes/tribe-4.webp',
+  '/intro/badges/tribes/tribe-5.webp',
+] as const
+
 /** 철학 마디 ⑤ 트라이브 카드 5장(2026-11-30 서비스 실제 트라이브 이름·한 줄 소개) */
-export const DEMO_TRIBES = d.intro.philosophy.tribes
+export const DEMO_TRIBES = d.intro.philosophy.tribes.map((tribe, i) => ({ ...tribe, imageSrc: DEMO_TRIBE_IMAGES[i] }))

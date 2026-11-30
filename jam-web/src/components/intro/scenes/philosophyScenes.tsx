@@ -1,6 +1,7 @@
 'use client'
 
 import type { CSSProperties } from 'react'
+import Image from 'next/image'
 import { d } from '@/lib/i18n'
 import Button from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -180,12 +181,13 @@ const S5_SWAP_AT = 1600
 const S5_SWAP_MS = 600
 const S5_LIT_FADE_MS = 300
 const S5_DIM = 0.35
-const S5_CARD_W = 120
-const S5_CARD_H = 184
-const S5_GAP = 6
-const S5_TOP = 162
+const S5_CARD_W = 122
+const S5_CARD_H = 200
+const S5_GAP = 4
+const S5_TOP = 152
 const S5_FAN_DEG = 12
-const S5_CARD_PAD = 12
+const S5_CARD_PAD = 8
+const S5_IMAGE = 48
 const S5_TEXT_TOP = 20
 const S5_NAME_TOP = 74
 
@@ -236,8 +238,9 @@ export function PhilosophyScene5({ t: time, reduced }: SceneProps) {
               }}
             >
               <Card className="flex flex-col gap-1 overflow-hidden" style={{ height: '100%', padding: S5_CARD_PAD }}>
+                <Image src={tribe.imageSrc} alt="" width={S5_IMAGE} height={S5_IMAGE} unoptimized className="rounded-2xl object-cover shrink-0" style={{ width: S5_IMAGE, height: S5_IMAGE }} />
                 <span className="block text-base font-bold break-keep wrap-break-word">{tribe.name}</span>
-                <span className="block text-sm text-muted text-balance break-keep wrap-break-word line-clamp-5">{tribe.tagline}</span>
+                <span className="block text-sm text-muted text-balance break-keep wrap-break-word line-clamp-4">{tribe.tagline}</span>
               </Card>
             </div>
           )
