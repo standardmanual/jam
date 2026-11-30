@@ -103,6 +103,78 @@ describe('buildStudioEngineState', () => {
   })
 })
 
+describe('«유지» 항목(티켓 20261130_1701)', () => {
+  const failAll = { fetchText: async () => { throw new Error('404') }, fetchBlob: async () => { throw new Error('404') } }
+
+  it('받지 못한 쉐입·리본 스탬프·3D SVG를 keep으로 기록한다', async () => {
+    const { engineState } = buildStudioEngineState(makeSnapshot())
+    const { engine } = await resolveStudioLoad(asStored(engineState), failAll)
+    const loaded = engine as LoadedStudio
+    expect(loaded.keep.shapes).toEqual([{ key: 'custom1', name: '별', width: 380, ext: 'png' }])
+    expect(loaded.keep.ribbonUpload).toEqual({ ext: 'svg', fileName: 'stamp.svg' })
+    expect(loaded.keep.svg).toEqual({ name: 'logo.svg' })
+  })
+
+  it('모두 받았으면 keep은 비어 있다', async () => {
+    const { engineState } = buildStudioEngineState(makeSnapshot())
+    const { engine } = await resolveStudioLoad(asStored(engineState), fetchers)
+    expect((engine as LoadedStudio).keep).toEqual({ shapes: [], ribbonUpload: null, svg: null })
+  })
+
+  it('바꾸지 않고 다시 저장하면 keep: true 항목으로 담고 파일은 보내지 않는다', async () => {
+    const { engineState } = buildStudioEngineState(makeSnapshot())
+    const { engine } = await resolveStudioLoad(asStored(engineState), failAll)
+    const loaded = engine as LoadedStudio
+    const { engineState: out, files } = buildStudioEngineState(
+      makeSnapshot({
+        customPresets: [],
+        customSources: {},
+        ribbonLayer: loaded.ribbon,
+        ribbonUpload: null,
+        logo3d: loaded.logo3d,
+        keep: loaded.keep,
+      })
+    )
+    expect(out.state.customShapes).toEqual([{ key: 'custom1', name: '별', width: 380, ext: 'png', keep: true }])
+    expect(out.state.ribbon.source).toEqual({ kind: 'upload', ext: 'svg', fileName: 'stamp.svg', keep: true })
+    expect(out.state.logo3d.keep).toBe(true)
+    expect(out.state.logo3d.svgName).toBe('logo.svg')
+    expect(files.shapeSources).toEqual({})
+    expect(files.ribbonSource).toBeUndefined()
+    expect(files.engineSvg).toBeUndefined()
+  })
+
+  it('사용자가 스탬프를 고르거나 새 SVG를 올리면 바꾼 값이 저장된다', () => {
+    const keep = { shapes: [], ribbonUpload: { ext: 'svg' as const, fileName: 'stamp.svg' }, svg: { name: 'old.svg' } }
+    // 스탬프를 글자로 바꾸면 page가 keep.ribbonUpload를 비운다.
+    const letter = buildStudioEngineState(
+      makeSnapshot({
+        ribbonLayer: { ...INITIAL_RIBBON_LAYER, source: { kind: 'letter', letter: 'A' } },
+        keep: { ...keep, ribbonUpload: null },
+      })
+    )
+    expect(letter.engineState.state.ribbon.source).toEqual({ kind: 'letter', letter: 'A' })
+    // 새 SVG를 올렸으면 keep을 쓰지 않는다.
+    const svg = buildStudioEngineState(makeSnapshot({ keep }))
+    expect(svg.engineState.state.logo3d).not.toHaveProperty('keep')
+    expect(svg.files.engineSvg).toBeDefined()
+  })
+
+  it('받지 못한 쉐입도 6개 상한에 함께 세고 번호가 작은 것부터 뺀다', () => {
+    const kept = [1, 2, 3, 4, 5].map((n) => ({ key: `custom${n}`, name: `k${n}`, width: 380, ext: 'png' as const }))
+    const fresh: GlyphPreset = { id: 'glyph-custom6', name: '새것', glyph: 'custom6', width: 380 }
+    const extra: GlyphPreset = { id: 'glyph-custom7', name: '또', glyph: 'custom7', width: 380 }
+    const { engineState } = buildStudioEngineState(
+      makeSnapshot({
+        customPresets: [fresh, extra],
+        customSources: { custom6: new Blob(['a'], { type: 'image/png' }), custom7: new Blob(['b'], { type: 'image/png' }) },
+        keep: { shapes: kept, ribbonUpload: null, svg: null },
+      })
+    )
+    expect(engineState.state.customShapes.map((c) => c.key)).toEqual(['custom2', 'custom3', 'custom4', 'custom5', 'custom6', 'custom7'])
+  })
+})
+
 describe('resolveStudioLoad', () => {
   it('저장한 값이 왕복으로 그대로 돌아온다', async () => {
     const { engineState } = buildStudioEngineState(makeSnapshot())

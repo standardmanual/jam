@@ -18,6 +18,7 @@ import {
   RIBBON_SOURCE_FILE_BASE,
   SHAPE_SOURCE_FILE_PREFIX,
   parseEngineStateInput,
+  validateEngineState,
   type AnyEngineState,
 } from '@/lib/asset-generator/engineState'
 import type { Json } from '@/types/database.generated'
@@ -186,13 +187,30 @@ export async function POST(req: NextRequest) {
 
   // 덮어쓰기는 대상이 있는지 먼저 확인한다 — 없는 id면 404이고, 업로드(upsert)보다 앞서야
   // 스토리지에 파일이 남지 않는다(티켓 20260926_0201).
+  // `keep` 항목이 옮겨 올 기존 설정(덮어쓰기에서만). 행의 값은 검증을 다시 거쳐 알려진 필드와 허용 호스트의 주소만 쓴다.
+  let priorEngine: AnyEngineState | null = null
   if (existingId) {
-    const { data: existing, error: findErr } = await supabase.from('asset_presets').select('id').eq('id', existingId).maybeSingle()
+    const { data: existing, error: findErr } = await supabase
+      .from('asset_presets')
+      .select('id, engine_state')
+      .eq('id', existingId)
+      .maybeSingle()
     if (findErr) {
       console.error('[presets 저장 대상 조회 오류]', findErr)
       return NextResponse.json({ error: FIND_ERROR_MESSAGE }, { status: 500 })
     }
     if (!existing) return NextResponse.json({ error: '프리셋을 찾을 수 없습니다.' }, { status: 404 })
+    const prior = existing.engine_state == null ? null : validateEngineState(existing.engine_state)
+    priorEngine = prior?.ok ? prior.value : null
+  }
+  const priorLogo3d = priorEngine ? (priorEngine.mode === '3d' ? priorEngine.state : priorEngine.state.logo3d) : null
+  const priorStudio = priorEngine?.mode === 'studio' ? priorEngine.state : null
+  /** 3D SVG를 못 받은 채 저장하는 경우: 새 파일이 없으면 기존 행의 주소·이름을 옮긴다. */
+  const keepPriorSvg = (target: { svgUrl?: string; svgName?: string }, requested: { keep?: true; svgName?: string }) => {
+    if (!requested.keep || engineSvg || !priorLogo3d?.svgUrl) return
+    target.svgUrl = priorLogo3d.svgUrl
+    const name = requested.svgName ?? priorLogo3d.svgName
+    if (name) target.svgName = name
   }
 
   const assetUrlByLayerId: Record<string, string> = {}
@@ -248,46 +266,69 @@ export async function POST(req: NextRequest) {
     const state = { ...engineState.state }
     delete state.svgUrl
     delete state.svgName
+    delete state.keep
     if (engineSvg) {
       const url = await uploadEngineFile(ENGINE_SVG_FILE_NAME, engineSvg, 'image/svg+xml')
       if (!url) return uploadFailed()
       state.svgUrl = url
       if (engineState.state.svgName) state.svgName = engineState.state.svgName
     }
+    keepPriorSvg(state, engineState.state)
     engineStateToSave = { ...engineState, state }
   } else if (engineState?.mode === 'studio') {
     const src = engineState.state
     const logo3d = { ...src.logo3d }
     delete logo3d.svgUrl
     delete logo3d.svgName
+    delete logo3d.keep
     if (engineSvg) {
       const url = await uploadEngineFile(ENGINE_SVG_FILE_NAME, engineSvg, 'image/svg+xml')
       if (!url) return uploadFailed()
       logo3d.svgUrl = url
       if (src.logo3d.svgName) logo3d.svgName = src.logo3d.svgName
     }
+    keepPriorSvg(logo3d, src.logo3d)
 
     let ribbonState = src.ribbon
     if (ribbonState.source.kind === 'upload') {
       const upload = { ...ribbonState.source }
+      const wantsKeep = upload.keep === true
       delete upload.url
+      delete upload.keep
+      const priorSource = priorStudio?.ribbon.source
+      let revertToLetter = false
       if (ribbonSource) {
         const url = await uploadEngineFile(`${RIBBON_SOURCE_FILE_BASE}.${upload.ext}`, ribbonSource, contentTypeOf(ribbonSource, upload.ext))
         if (!url) return uploadFailed()
         upload.url = url
+      } else if (wantsKeep) {
+        if (priorSource?.kind === 'upload' && priorSource.url) {
+          upload.url = priorSource.url
+          upload.ext = priorSource.ext
+          if (!upload.fileName && priorSource.fileName) upload.fileName = priorSource.fileName
+        } else {
+          revertToLetter = true // 옮길 주소가 없으면 지금처럼 글자 J로 둔다
+        }
       }
-      ribbonState = { ...ribbonState, source: upload }
+      ribbonState = {
+        ...ribbonState,
+        source: revertToLetter ? { kind: 'letter', letter: 'J' } : upload,
+      }
     }
 
     const customShapes = []
     for (const c of src.customShapes) {
-      const { url: _dropped, ...rest } = c
+      const { url: _dropped, keep: wantsKeep, ...rest } = c
       void _dropped
       const found = shapeSources.find((x) => x.key === c.key)
       if (found) {
         const url = await uploadEngineFile(`${SHAPE_SOURCE_FILE_PREFIX}${c.key}.${c.ext}`, found.file, contentTypeOf(found.file, c.ext))
         if (!url) return uploadFailed()
         customShapes.push({ ...rest, url })
+      } else if (wantsKeep) {
+        // 덮어쓰는 행에 같은 키의 주소가 있을 때만 옮긴다. 없으면 목록에서 뺀다.
+        const prior = priorStudio?.customShapes.find((x) => x.key === c.key)
+        if (prior?.url) customShapes.push({ ...rest, ext: prior.ext, url: prior.url })
       } else {
         customShapes.push(rest)
       }

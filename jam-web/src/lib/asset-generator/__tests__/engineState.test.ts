@@ -229,3 +229,29 @@ describe('validateEngineState — v2 studio', () => {
     expect(validateEngineState(makeRaw(), HOST).ok).toBe(true)
   })
 })
+
+describe('validateEngineState — keep 표시(티켓 20261130_1701)', () => {
+  it('쉐입·리본 업로드·3D의 keep: true를 허용하고 결과에 담는다', () => {
+    const raw = makeStudioRaw((s) => {
+      s.customShapes[0].keep = true
+      s.ribbon.source = { kind: 'upload', ext: 'png', keep: true }
+      s.logo3d.keep = true
+    })
+    const res = validateEngineState(raw, HOST)
+    expect(res.ok).toBe(true)
+    if (res.ok && res.value.mode === 'studio') {
+      expect(res.value.state.customShapes[0].keep).toBe(true)
+      const src = res.value.state.ribbon.source
+      expect(src.kind === 'upload' && src.keep).toBe(true)
+      expect(res.value.state.logo3d.keep).toBe(true)
+    }
+  })
+
+  it.each([
+    ['쉐입', (s: Loose) => (s.customShapes[0].keep = 'yes')],
+    ['리본', (s: Loose) => (s.ribbon.source = { kind: 'upload', ext: 'png', keep: false })],
+    ['3D', (s: Loose) => (s.logo3d.keep = 1)],
+  ])('%s의 keep이 true가 아니면 거절한다', (_label, patch) => {
+    expect(validateEngineState(makeStudioRaw(patch), HOST).ok).toBe(false)
+  })
+})

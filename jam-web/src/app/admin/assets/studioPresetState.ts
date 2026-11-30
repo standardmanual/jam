@@ -10,6 +10,7 @@
  * 파일 보존 방식: 불러올 때 받아 둔 원문(Blob)을 화면이 기억하고, 다시 저장할 때 항상 다시 보낸다(서버는 주소를 덮어쓴다).
  */
 import {
+  MAX_STUDIO_CUSTOM_SHAPES,
   STUDIO_ENGINE_STATE_VERSION,
   STUDIO_RAND_KEYS,
   validateEngineState,
@@ -29,9 +30,20 @@ import {
 } from './shapeStudioConfig'
 
 export const SHAPE_SOURCE_LOAD_WARNING =
-  '사용자 쉐입을 불러오지 못했어요. 저장소에서 원본 파일을 받지 못해 기본 쉐입으로 두었어요. 쉐입을 다시 추가한 뒤 저장해 주세요.'
+  '사용자 쉐입을 불러오지 못했어요. 저장소에서 원본 파일을 받지 못해 화면에는 기본 쉐입으로 두었어요. 수정으로 연 프리셋을 변경 저장해도 기존 쉐입 파일은 그대로 남아요.'
 export const RIBBON_SOURCE_LOAD_WARNING =
-  '리본 업로드 스탬프를 불러오지 못했어요. 저장소에서 파일을 받지 못해 글자 스탬프로 두었어요. 파일을 다시 올린 뒤 저장해 주세요.'
+  '리본 업로드 스탬프를 불러오지 못했어요. 저장소에서 파일을 받지 못해 화면에는 글자 스탬프로 두었어요. 스탬프를 바꾸지 않고 수정으로 연 프리셋을 변경 저장하면 기존 파일이 그대로 남아요.'
+
+/**
+ * 불러올 때 파일을 받지 못해 화면에 없는 항목(티켓 20261130_1701). 사용자가 바꾸지 않은 채 저장하면
+ * `keep: true`로 보내고, 서버가 덮어쓰는 프리셋 행의 기존 저장소 주소를 옮겨 담는다.
+ */
+export type StudioKeep = {
+  shapes: { key: string; name: string; width: number; ext: StudioFileExt }[]
+  ribbonUpload: { ext: StudioFileExt; fileName: string | null } | null
+  /** 올린 3D SVG의 이름(없으면 빈 문자열). */
+  svg: { name: string } | null
+}
 
 /** 저장할 때 화면에서 모아 오는 값. 파일 Blob은 호출부가 채운다. */
 export type StudioSnapshot = {
@@ -47,6 +59,8 @@ export type StudioSnapshot = {
   randOn: RandomToggleState
   exportSize: number
   videoSize: number
+  /** 불러올 때 받지 못한 항목. 사용자가 바꾼 항목은 호출부가 비운다(쉐입·3D는 여기서 한 번 더 걸러낸다). */
+  keep?: StudioKeep | null
 }
 
 export type StudioSaveFiles = {
@@ -69,7 +83,7 @@ export function buildStudioEngineState(snap: StudioSnapshot): { engineState: Stu
   delete shape.ratio
   delete shape.version
 
-  const customShapes = snap.customPresets
+  const present = snap.customPresets
     .filter((p) => snap.customSources[p.glyph])
     .map((p) => ({
       key: p.glyph,
@@ -77,13 +91,23 @@ export function buildStudioEngineState(snap: StudioSnapshot): { engineState: Stu
       width: p.width,
       ext: extOfBlob(snap.customSources[p.glyph], p.name),
     }))
+  const keep = snap.keep ?? null
+  // 받지 못한 쉐입도 상한(6개)에 함께 센다. 넘치면 번호가 작은(오래된) 것부터 뺀다.
+  const keptShapes = (keep?.shapes ?? [])
+    .filter((k) => !present.some((p) => p.key === k.key))
+    .map((k) => ({ ...k, keep: true as const }))
+  const keyNo = (key: string) => Number(key.replace('custom', '')) || 0
+  const customShapes = [...keptShapes, ...present].sort((a, b) => keyNo(a.key) - keyNo(b.key)).slice(-MAX_STUDIO_CUSTOM_SHAPES)
   const shapeSources: Record<string, Blob> = {}
-  for (const c of customShapes) shapeSources[c.key] = snap.customSources[c.key]
+  for (const c of customShapes) if (snap.customSources[c.key]) shapeSources[c.key] = snap.customSources[c.key]
 
   const r = snap.ribbonLayer
   const upload = r.source.kind === 'upload' ? snap.ribbonUpload : null
-  const ribbonSource: StudioEngineState['state']['ribbon']['source'] =
-    r.source.kind === 'letter'
+  // 받지 못해 글자 J로 둔 업로드 스탬프는 사용자가 다른 스탬프를 고르지 않은 동안(호출부가 keep을 비운다) «유지»한다.
+  const keptRibbon = keep?.ribbonUpload && !upload ? keep.ribbonUpload : null
+  const ribbonSource: StudioEngineState['state']['ribbon']['source'] = keptRibbon
+    ? { kind: 'upload', ext: keptRibbon.ext, ...(keptRibbon.fileName ? { fileName: keptRibbon.fileName } : {}), keep: true }
+    : r.source.kind === 'letter'
       ? { kind: 'letter', letter: r.source.letter }
       : upload
         ? { kind: 'upload', ext: extOfBlob(upload.blob, upload.fileName), ...(upload.fileName ? { fileName: upload.fileName } : {}) }
@@ -92,6 +116,12 @@ export function buildStudioEngineState(snap: StudioSnapshot): { engineState: Stu
   const files: StudioSaveFiles = { shapeSources }
   const svg = engineSvgOf(snap.logo3d)
   if (svg) files.engineSvg = new Blob([svg.text], { type: 'image/svg+xml' })
+  const logo3d = buildLogo3dState(snap.logo3d)
+  if (!svg && keep?.svg) {
+    // 새 SVG를 올리지 않았으면 기존 파일을 유지한다.
+    logo3d.keep = true
+    if (keep.svg.name) logo3d.svgName = keep.svg.name
+  }
   if (r.source.kind === 'upload' && upload) files.ribbonSource = upload.blob
 
   const randOn = {} as StudioEngineState['state']['randOn']
@@ -121,7 +151,7 @@ export function buildStudioEngineState(snap: StudioSnapshot): { engineState: Stu
         count: r.count,
         source: ribbonSource,
       },
-      logo3d: buildLogo3dState(snap.logo3d),
+      logo3d,
       randOn,
       exportSize: snap.exportSize,
       videoSize: snap.videoSize,
@@ -144,6 +174,8 @@ export type LoadedStudio = {
   randOn: RandomToggleState
   exportSize: number
   videoSize: number
+  /** 받지 못해 화면에 없는 항목(저장 때 «유지»로 보낸다). */
+  keep: StudioKeep
 }
 
 export type AnyLoadedEngine = LoadedEngine | LoadedStudio
@@ -183,12 +215,14 @@ export async function resolveStudioLoad(
   const s = checked.value.state
   const warnings: string[] = []
 
+  const keep: StudioKeep = { shapes: [], ribbonUpload: null, svg: null }
   let svgText = ''
   if (s.logo3d.svgUrl) {
     try {
       svgText = await fetchers.fetchText(s.logo3d.svgUrl)
     } catch {
       warnings.push(ENGINE_SVG_LOAD_WARNING)
+      keep.svg = { name: s.logo3d.svgName ?? '' }
     }
   }
 
@@ -207,6 +241,7 @@ export async function resolveStudioLoad(
       warnings.push(SHAPE_SOURCE_LOAD_WARNING)
       shapeWarned = true
     }
+    if (!file) keep.shapes.push({ key: c.key, name: c.name, width: c.width, ext: c.ext })
     customShapes.push({ key: c.key, name: c.name, width: c.width, file })
   }
 
@@ -239,9 +274,11 @@ export async function resolveStudioLoad(
       source = { kind: 'upload', assetUrl: '' } // 호출부가 Blob으로 주소를 만들어 채운다
     } catch {
       warnings.push(RIBBON_SOURCE_LOAD_WARNING)
+      keep.ribbonUpload = { ext: r.source.ext, fileName: r.source.fileName ?? null }
     }
   } else {
     warnings.push(RIBBON_SOURCE_LOAD_WARNING)
+    keep.ribbonUpload = { ext: r.source.ext, fileName: r.source.fileName ?? null }
   }
 
   const ribbon: RibbonLayerConfig = {
@@ -275,6 +312,7 @@ export async function resolveStudioLoad(
       randOn: { ...s.randOn },
       exportSize: s.exportSize,
       videoSize: s.videoSize,
+      keep,
     },
     warning: warnings.length ? warnings.join(' ') : null,
   }

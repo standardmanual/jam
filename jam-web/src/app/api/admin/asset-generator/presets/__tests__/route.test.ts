@@ -1033,4 +1033,119 @@ describe('POST — 제작 탭 전체 값 v2 studio(티켓 20261130_1530)', () =>
     expect(res.status).toBe(400)
     expect(uploadMock).not.toHaveBeenCalled()
   })
+
+  describe('«유지» 항목(티켓 20261130_1701)', () => {
+    const OLD = (name: string) => `https://${STORAGE_HOST}/images/asset-generator/presets/existing-id/${name}`
+    const priorRow = () => {
+      const prior = makeStudio((s) => {
+        s.customShapes = [{ key: 'custom1', name: '별', width: 380, ext: 'svg', url: OLD('shape-custom1.svg') }]
+        s.ribbon.source = { kind: 'upload', ext: 'png', fileName: 'old-stamp.png', url: OLD('ribbon-source.png') }
+        s.logo3d.source = 'svg'
+        s.logo3d.svgName = 'old.svg'
+        s.logo3d.svgUrl = OLD('engine-3d.svg')
+      })
+      return prior
+    }
+    const useRow = (engineState: unknown) => {
+      presetsBuilder = makeQueryBuilder({
+        data: { id: 'existing-id', engine_state: engineState, name: '프리셋', stage_ratio: '1:1', created_at: 't1', updated_at: 't2' },
+        error: null,
+      })
+      fromMock.mockImplementation(() => presetsBuilder)
+    }
+    const keepRequest = (id: string | null) => {
+      const form = baseForm()
+      if (id) form.append('id', id)
+      form.append(
+        'engineState',
+        JSON.stringify(
+          makeStudio((s) => {
+            s.customShapes = [{ key: 'custom1', name: '별', width: 380, ext: 'png', keep: true }]
+            s.ribbon.source = { kind: 'upload', ext: 'png', fileName: 'old-stamp.png', keep: true }
+            s.logo3d.source = 'svg'
+            s.logo3d.svgName = 'old.svg'
+            s.logo3d.keep = true
+          })
+        )
+      )
+      return form
+    }
+    const saved = () => (presetsBuilder.updatePayload as { engine_state: { state: Loose } }).engine_state.state
+
+    it('덮어쓰기에서 그 행의 기존 주소를 옮기고 keep은 남기지 않는다', async () => {
+      useRow(priorRow())
+      const res = await POST(postReq(keepRequest('existing-id')))
+      expect(res.status).toBe(200)
+      expect(uploadMock).not.toHaveBeenCalled()
+      const s = saved()
+      expect(s.customShapes).toEqual([{ key: 'custom1', name: '별', width: 380, ext: 'svg', url: OLD('shape-custom1.svg') }])
+      expect(s.ribbon.source).toEqual({ kind: 'upload', ext: 'png', fileName: 'old-stamp.png', url: OLD('ribbon-source.png') })
+      expect(s.logo3d.svgUrl).toBe(OLD('engine-3d.svg'))
+      expect(s.logo3d.svgName).toBe('old.svg')
+      expect(JSON.stringify(presetsBuilder.updatePayload)).not.toContain('keep')
+    })
+
+    it('새 저장(id 없음)에서는 keep을 무시한다 — 주소를 만들지 않는다', async () => {
+      const res = await POST(postReq(keepRequest(null)))
+      expect(res.status).toBe(200)
+      const state = (presetsBuilder.insertPayload as { engine_state: { state: Loose } }).engine_state.state
+      expect(state.customShapes).toEqual([])
+      expect(state.ribbon.source).toEqual({ kind: 'letter', letter: 'J' })
+      expect(state.logo3d).not.toHaveProperty('svgUrl')
+      expect(JSON.stringify(presetsBuilder.insertPayload)).not.toContain('keep')
+    })
+
+    it('행에 옮길 주소가 없으면 지금처럼 뺀다(쉐입 제외·리본 글자 J·3D SVG 없음)', async () => {
+      useRow(null)
+      const res = await POST(postReq(keepRequest('existing-id')))
+      expect(res.status).toBe(200)
+      const s = saved()
+      expect(s.customShapes).toEqual([])
+      expect(s.ribbon.source).toEqual({ kind: 'letter', letter: 'J' })
+      expect(s.logo3d).not.toHaveProperty('svgUrl')
+    })
+
+    it('같은 요청에 파일이 있으면 파일이 우선한다', async () => {
+      useRow(priorRow())
+      const form = keepRequest('existing-id')
+      form.append('shapeSource_custom1', new File(['png'], 'star.png', { type: 'image/png' }))
+      form.append('ribbonSource', new File(['png'], 'stamp.png', { type: 'image/png' }))
+      form.append('engineSvg', new File(['<svg></svg>'], 'new.svg', { type: 'image/svg+xml' }))
+      const res = await POST(postReq(form))
+      expect(res.status).toBe(200)
+      expect(uploadMock).toHaveBeenCalledTimes(3)
+      const s = saved()
+      expect(s.customShapes[0].url).toMatch(/shape-custom1\.png$/)
+      expect(s.ribbon.source.url).toMatch(/ribbon-source\.png$/)
+      expect(s.logo3d.svgUrl).toMatch(/engine-3d\.svg$/)
+    })
+
+    it('v1 3D 행의 SVG 주소도 옮긴다', async () => {
+      const v1 = { mode: '3d', version: 1, state: { ...(priorRow().state.logo3d as Loose) } }
+      useRow(v1)
+      const form = keepRequest('existing-id')
+      const res = await POST(postReq(form))
+      expect(res.status).toBe(200)
+      expect(saved().logo3d.svgUrl).toBe(OLD('engine-3d.svg'))
+    })
+
+    it('keep에 true가 아닌 값이 오면 400이다', async () => {
+      const form = baseForm()
+      form.append('engineState', JSON.stringify(makeStudio((s) => (s.customShapes[0].keep = 'yes'))))
+      const res = await POST(postReq(form))
+      expect(res.status).toBe(400)
+    })
+
+    it('클라이언트가 keep과 함께 보낸 주소는 저장하지 않는다', async () => {
+      useRow(priorRow())
+      const form = baseForm()
+      form.append('id', 'existing-id')
+      form.append(
+        'engineState',
+        JSON.stringify(makeStudio((s) => (s.customShapes = [{ key: 'custom1', name: '별', width: 380, ext: 'png', keep: true, url: `https://${STORAGE_HOST}/images/evil.png` }]))),
+      )
+      await POST(postReq(form))
+      expect(saved().customShapes[0].url).toBe(OLD('shape-custom1.svg'))
+    })
+  })
 })
