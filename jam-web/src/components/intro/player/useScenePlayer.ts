@@ -19,8 +19,8 @@ export interface SceneMeta {
   durationMs: number
 }
 
-interface Options {
-  scenes: readonly SceneMeta[]
+interface Options<T extends SceneMeta> {
+  scenes: readonly T[]
   /** 꺼져 있으면 시간이 멈추고 입력도 받지 않는다(가로 유도 화면이 떠 있을 때) */
   active: boolean
   /** 움직임 줄이기: 시간이 흐르지 않고 각 장면은 마지막 상태로 멈춘다. 마디 이동은 된다 */
@@ -31,7 +31,7 @@ interface Options {
  * 마디 목록·현재 마디·마디 안 경과 시간·재생/일시정지·이동을 한 곳에서 관리한다(티켓 20261130_1518).
  * 경과 시간은 이 훅만 센다. 장면은 `elapsedMs`를 받아 그 시각의 모습만 그린다.
  */
-export function useScenePlayer({ scenes, active, reduced }: Options) {
+export function useScenePlayer<T extends SceneMeta>({ scenes, active, reduced }: Options<T>) {
   const [index, setIndex] = useState(0)
   const [elapsedMs, setElapsedMs] = useState(0)
   const [userPaused, setUserPaused] = useState(false)

@@ -115,7 +115,7 @@ function TodayPanel() {
     <div
       data-page-base=""
       className="overflow-hidden rounded-2xl"
-      style={{ width: '100%', height: PANEL_HEIGHT, background: 'var(--background)', ['--topnav-safe-top' as string]: '0px' }}
+      style={{ width: '100%', height: PANEL_HEIGHT, background: 'var(--background)', '--topnav-safe-top': '0px' } as CSSProperties}
     >
       <TopNavBar
         showBack={false}

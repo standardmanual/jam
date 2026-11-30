@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { CSSProperties } from 'react'
 import { d } from '@/lib/i18n'
 import Button from '@/components/ui/Button'
 import { EASE_OUT, PORTRAIT_HINT_MS } from './introConfig'
@@ -58,7 +59,7 @@ export async function requestLandscapeFullscreen(): Promise<void> {
   }
 }
 
-const FULL_SCREEN: React.CSSProperties = {
+const FULL_SCREEN: CSSProperties = {
   position: 'fixed',
   top: 0,
   left: 0,
