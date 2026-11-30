@@ -1,21 +1,21 @@
 'use client'
 
 import type { ComponentType, CSSProperties } from 'react'
-import Image from 'next/image'
-import { d, t } from '@/lib/i18n'
-import Button from '@/components/ui/Button'
-import ChapterGaugeCard from '@/components/ui/ChapterGaugeCard'
+import { d } from '@/lib/i18n'
 import { TabBarStatic } from '@/components/ui/TabBar'
-import { TopNavBar } from '@/components/ui/TopNavBar'
 import { BadgeRevealCarousel } from '@/components/ui/BadgeRevealCarousel'
 import { Camera } from '../IntroStage'
 import { EASE_OUT, PANEL_HEIGHT } from '../introConfig'
-import { DEMO_CHAPTER, DEMO_JAM, DEMO_REVEAL_ITEMS, DEMO_SLOT_IMAGES } from '../demoData'
+import { DEMO_JAM, DEMO_REVEAL_ITEMS, DEMO_SLOT_IMAGES } from '../demoData'
 import { BlurIn } from '../motion/BlurIn'
 import { ImageSlot } from '../motion/ImageSlot'
 import { TapDot } from '../motion/TapDot'
 import { TypeText } from '../motion/TypeText'
 import { WordSwap } from '../motion/WordSwap'
+import { BadgeThumb, SyncPill, TodayPanel } from './menuPanels'
+
+/** 철학 마디가 가져다 쓰던 이름을 그대로 둔다(정의는 menuPanels) */
+export { BadgeThumb }
 
 /**
  * 오픈 마디 ①②(티켓 20261130_1518). 시간축은 상위 티켓 20261130_1514 스토리보드 «오픈 (14초)» 표다.
@@ -38,14 +38,6 @@ const TABBAR_ZOOM = 1.5
 const TABBAR_ACTIVE_OFFSET = 151 // 탭바 가운데에서 투데이 칸 가운데까지 거리(무대 px). 확대할 때 이만큼 옮겨 투데이가 가운데에 오게 한다
 
 const bigText: CSSProperties = { color: 'var(--foreground-on-page)', lineHeight: 1.3 }
-
-function SyncPill() {
-  return (
-    <Button size="sm" tabIndex={-1} aria-hidden="true" style={{ pointerEvents: 'none', minHeight: 36 }}>
-      {d.today.syncButton}
-    </Button>
-  )
-}
 
 export function OpenScene1({ t: time, reduced }: SceneProps) {
   const shifted = time >= AFTER_PHRASE_AT
@@ -108,43 +100,6 @@ const CARD_STEP_MS = 800
 const PILL_POINT = { x: 322, y: 28 } // 판 좌표(430px 폭 기준) 동기화 알약 가운데
 const DOT_START = { x: 330, y: 220 }
 const CAROUSEL_BOX = { left: 24, top: 10, width: 352, height: 340 } // 중경에서 판이 차지하는 무대 영역
-
-function TodayPanel() {
-  const label = t(d.chapterGauge.ariaLabel, { chapterNo: DEMO_CHAPTER.chapterNo, tribeName: DEMO_CHAPTER.tribeName })
-  const trackLabel = t(d.chapterGauge.trackAriaLabel, { filled: DEMO_CHAPTER.filled, required: DEMO_CHAPTER.required })
-  return (
-    <div
-      data-page-base=""
-      className="overflow-hidden rounded-2xl"
-      style={{ width: '100%', height: PANEL_HEIGHT, background: 'var(--background)', '--topnav-safe-top': '0px' } as CSSProperties}
-    >
-      <TopNavBar
-        showBack={false}
-        logo={<span aria-hidden="true" className="jam-logo-mark block h-6 bg-foreground-on-page" />}
-        centerSlot={<SyncPill />}
-        headerStyle={{ position: 'relative' }}
-      />
-      <p className="m-0 p-4 text-xl font-extrabold break-keep" style={{ color: 'var(--foreground-on-page)' }}>
-        {d.intro.open.greeting}
-      </p>
-      <div className="p-4">
-        <ChapterGaugeCard
-          tribeName={DEMO_CHAPTER.tribeName}
-          chapterNo={DEMO_CHAPTER.chapterNo}
-          chapterLabel={d.chapterGauge.label}
-          filled={DEMO_CHAPTER.filled}
-          required={DEMO_CHAPTER.required}
-          ariaLabel={label}
-          trackAriaLabel={trackLabel}
-        />
-      </div>
-    </div>
-  )
-}
-
-export function BadgeThumb({ src, size }: { src: string; size: number }) {
-  return <Image src={src} alt="" width={size} height={size} unoptimized style={{ width: size, height: size, objectFit: 'contain' }} />
-}
 
 export function OpenScene2({ t: time, reduced }: SceneProps) {
   const risen = time >= PANEL_RISE_AT

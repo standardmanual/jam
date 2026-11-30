@@ -2111,6 +2111,43 @@ export const ko = {
         { id: 'tribe-5', name: '혼자들', tagline: '내향인 · 필요한 말만 적는 빨래방 단골들' },
       ],
     },
+    /** 메뉴 마디 ⑥~⑫(티켓 20261130_1843). 판 안 데모 문구는 서비스 고정 용어를 쓴다. 탭 이름은 `d.nav`를 그대로 쓴다 */
+    menu: {
+      todayBig: '오늘의 나를 한눈에',
+      badgeBigWords: ['움직임', '물건', '장소'],
+      badgeBigSeparator: ' · ',
+      checkinBigLines: ['가까운 장소에 두고,', '가져와요'],
+      missionBigLines: ['기간 안에 목표를', '채우는 도전'],
+      inventoryBig: '모으고, 꽂고, 섞어요',
+      profileBig: '나의 이야기가 쌓이는 곳',
+      profileName: '러너',
+      statusLabel: '오늘 현황',
+      statusRows: [
+        { id: 'status-1', text: '배지를 획득했어요', rarity: 'rare' },
+        { id: 'status-2', text: '광화문광장에서 체크인했어요', rarity: null },
+        { id: 'status-3', text: '미션을 완료했어요', rarity: null },
+        { id: 'status-4', text: '아이템 배지를 픽업했어요', rarity: 'epic' },
+        { id: 'status-5', text: '남산에서 체크인했어요', rarity: null },
+      ],
+      badgeNames: ['푸른 도토리', '초록 잎사귀', '주황 도토리', '하늘색 장갑', '빨간 나무통', '빨간 빨대'],
+      collections: [
+        { id: 'book-1', name: '숲속 도감', collected: 5, total: 8 },
+        { id: 'book-2', name: '가을 도감', collected: 3, total: 6 },
+        { id: 'book-3', name: '장비 도감', collected: 2, total: 5 },
+      ],
+      pois: [
+        { id: 'poi-1', name: '광화문광장', distance: 120 },
+        { id: 'poi-2', name: '남산', distance: 240 },
+        { id: 'poi-3', name: '북악산', distance: 310 },
+        { id: 'poi-4', name: '뚝섬미술관', distance: 420 },
+      ],
+      missions: [
+        { id: 'mission-1', title: '가을 숲 달리기', rarity: 'rare', points: 300, current: 3, total: 5 },
+        { id: 'mission-2', title: '남산 정상 도전', rarity: 'epic', points: 500, current: 1, total: 4 },
+        { id: 'mission-3', title: '이번 주 체크인 3곳', rarity: 'common', points: 150, current: 2, total: 3 },
+        { id: 'mission-4', title: '도토리 모으기', rarity: 'rare', points: 200, current: 4, total: 6 },
+      ],
+    },
   },
 } as const
 

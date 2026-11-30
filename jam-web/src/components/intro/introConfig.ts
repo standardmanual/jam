@@ -52,3 +52,31 @@ export const LEAVE_MS = 200
 /** 전환 곡선. 등장은 감속, 퇴장은 가속이라 등장보다 빠르게 빠진다. 디자인시스템의 감속 곡선과 같은 값이지만 기본값 층을 직접 참조할 수 없어 숫자로 둔다 */
 export const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)'
 export const EASE_IN = 'cubic-bezier(0.4, 0, 1, 1)'
+
+/**
+ * 메뉴 마디 ⑥~⑫ 무대 값 (티켓 20261130_1843). 판 높이는 «판이 무대 아래 끝까지 오는 높이»를 카메라 값에서 계산한다.
+ */
+/** 판 폭. 서비스 열 폭 토큰(--app-max-width)과 같은 값이다 */
+export const MENU_PANEL_WIDTH = 430
+/** 원경 ⑥에서 판과 판 사이 간격(판 좌표) */
+export const MENU_PANEL_GAP = 60
+/** 원경 ⑥ 판 위쪽 이름표 띠 높이(무대 px). 판은 이만큼 내려 놓는다 */
+export const MENU_FAR_TOP = 44
+/** 원경 ⑥ 패닝이 시작·끝날 때 첫 판의 왼쪽 끝·마지막 판의 오른쪽 끝이 무대 가장자리에서 떨어진 거리(무대 px) */
+export const MENU_FAR_MARGIN = 20
+export const MENU_PANEL_COUNT = 5
+/** 원경 ⑥ 판 높이 / 중경 ⑦~⑪ 판 높이(둘 다 무대 아래 끝에 맞춘다) */
+export const MENU_FAR_PANEL_HEIGHT = Math.floor((STAGE_HEIGHT - MENU_FAR_TOP) / CAMERA.far.scale)
+export const MENU_MID_PANEL_HEIGHT = Math.floor((STAGE_HEIGHT - CAMERA.mid.y) / CAMERA.mid.scale)
+/** 패닝 이동량(판 좌표). 시작은 첫 판이 왼쪽 여백에, 끝은 마지막 판이 오른쪽 여백에 닿는다 */
+export const MENU_PAN_FROM_X = (MENU_FAR_MARGIN - CAMERA.far.x) / CAMERA.far.scale
+export const MENU_PAN_TO_X =
+  (STAGE_WIDTH - MENU_FAR_MARGIN - CAMERA.far.x) / CAMERA.far.scale -
+  ((MENU_PANEL_COUNT - 1) * (MENU_PANEL_WIDTH + MENU_PANEL_GAP) + MENU_PANEL_WIDTH)
+/** 판 윗줄(TopNavBar) 높이. --topnav-height 토큰과 같은 값이다 */
+export const MENU_TOPNAV_HEIGHT = 56
+/** ⑦~⑪ 큰 글자 자리(판 오른쪽 열, 무대 px). 판 오른쪽 끝(약 377)에서 판 폭의 1/10쯤 띄운다 */
+export const MENU_TEXT_BOX = { left: 412, width: 220 }
+/** ⑫ 프로필 판: 근경에서 무대 밖으로 나가지 않는 높이, 근경에서 무대 가운데가 놓이는 판 좌표 x */
+export const MENU_PROFILE_PANEL_HEIGHT = 200
+export const MENU_NEAR_CENTER_X = (STAGE_WIDTH / 2 - CAMERA.near.x) / CAMERA.near.scale
