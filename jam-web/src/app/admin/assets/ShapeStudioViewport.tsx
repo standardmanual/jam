@@ -642,15 +642,20 @@ const ShapeStudioViewport = forwardRef<ShapeStudioViewportHandle, ShapeStudioVie
       wrap.style.width = `${Math.round(w)}px`
       wrap.style.height = `${Math.round(h)}px`
 
+      // 크기가 그대로면 width·height를 다시 대입하지 않는다(대입만으로 백킹 스토어가 새로 할당되고 내용이 지워진다).
+      let nextW: number
+      let nextH: number
       if (engineModeRef.current === 'ribbon') {
         const { width: rw, height: rh } = resolveStageSize(stateRef.current.ratio)
-        canvas.width = rw
-        canvas.height = rh
+        nextW = rw
+        nextH = rh
       } else {
         const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2)
-        canvas.width = Math.round(w * dpr)
-        canvas.height = Math.round(h * dpr)
+        nextW = Math.round(w * dpr)
+        nextH = Math.round(h * dpr)
       }
+      if (canvas.width !== nextW) canvas.width = nextW
+      if (canvas.height !== nextH) canvas.height = nextH
       setCanvasMeta(
         `PREVIEW · ${engineModeRef.current === 'shape' ? 'Shape' : 'Ribbon'} · ${stateRef.current.ratio} · ${Math.round(w)} × ${Math.round(h)}`
       )
@@ -742,9 +747,14 @@ const ShapeStudioViewport = forwardRef<ShapeStudioViewportHandle, ShapeStudioVie
       if (glyphTexKeyRef.current && !(glyphTexKeyRef.current in glyphsMap)) {
         glyphTexKeyRef.current = null
       }
-      resizeStage()
       requestDraw()
-    }, [engineMode, state, ribbonLayer, overlayLayers, glyphsMap, ribbonStamp, resizeStage, requestDraw])
+    }, [engineMode, state, ribbonLayer, overlayLayers, glyphsMap, ribbonStamp, requestDraw])
+
+    // 캔버스 크기는 모드·비율이 바뀔 때만 다시 맞춘다. 슬라이더·색 변경은 위 효과의 그리기만 부른다(티켓 20261130_1736).
+    // 컨테이너 크기 변화는 위의 ResizeObserver가 맡는다.
+    useEffect(() => {
+      resizeStage()
+    }, [engineMode, state.ratio, resizeStage])
 
     useImperativeHandle(
       ref,

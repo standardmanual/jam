@@ -15,6 +15,7 @@ import {
   randomizeState,
   SHAPE_PRESETS,
   validatePresetState,
+  withPrimitiveField,
 } from '../shapeStudioConfig'
 
 describe('shapeStudioConfig', () => {
@@ -150,5 +151,36 @@ describe('parseEngineModeParam (티켓 20261103_1738)', () => {
     expect(parseEngineModeParam('')).toBe('shape')
     expect(parseEngineModeParam('3D')).toBe('shape')
     expect(parseEngineModeParam('video')).toBe('shape')
+  })
+})
+
+describe('withPrimitiveField (티켓 20261130_1736)', () => {
+  it('이전 상태를 바꾸지 않고 한 키만 바꾼 새 상태를 돌려준다', () => {
+    const prev = cloneState(INITIAL_STATE)
+    const snapshot = cloneState(prev)
+    const next = withPrimitiveField(prev, 'warp', 77)
+    expect(next).not.toBe(prev)
+    expect(next.warp).toBe(77)
+    expect(prev).toEqual(snapshot)
+    expect({ ...next, warp: prev.warp }).toEqual(prev)
+  })
+
+  it('문자열·불리언 필드도 같은 방식으로 바꾼다', () => {
+    const prev = cloneState(INITIAL_STATE)
+    expect(withPrimitiveField(prev, 'bgA', '#123456').bgA).toBe('#123456')
+    expect(withPrimitiveField(prev, 'metaball', !prev.metaball).metaball).toBe(!prev.metaball)
+    expect(withPrimitiveField(prev, 'ratio', '9:16').ratio).toBe('9:16')
+  })
+
+  it('세그먼트·색 배열은 같은 참조를 공유하므로, 배열 안을 고치는 쪽은 cloneState로 복제해 고친다', () => {
+    const prev = cloneState(INITIAL_STATE)
+    const next = withPrimitiveField(prev, 'soft', 10)
+    expect(next.segments).toBe(prev.segments)
+    expect(next.colors).toBe(prev.colors)
+    const edited = cloneState(next)
+    edited.segments[0].h += 1
+    edited.colors[0] = '#000000'
+    expect(next.segments[0].h).toBe(prev.segments[0].h)
+    expect(next.colors[0]).toBe(prev.colors[0])
   })
 })

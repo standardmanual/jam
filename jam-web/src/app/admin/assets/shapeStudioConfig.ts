@@ -142,6 +142,20 @@ export function cloneState<T>(x: T): T {
   return JSON.parse(JSON.stringify(x)) as T
 }
 
+/**
+ * 원시 값(숫자·불리언·문자열) 필드 하나만 바꾼 새 상태를 돌려준다(티켓 20261130_1736).
+ * 슬라이더는 한 번 끄는 동안 입력이 수십 번 오므로 매번 JSON 복제를 하지 않고 얕게 복사한다.
+ * 이전 상태 객체는 바꾸지 않고, `segments`·`colors` 배열은 같은 참조를 공유한다 —
+ * 그 배열 안을 고치는 핸들러는 반드시 `cloneState`로 복제한 뒤 고쳐야 한다.
+ */
+export function withPrimitiveField<K extends keyof ShapeStudioState>(
+  prev: ShapeStudioState,
+  key: K,
+  value: ShapeStudioState[K]
+): ShapeStudioState {
+  return { ...prev, [key]: value }
+}
+
 export const SHAPE_PRESETS: ShapePreset[] = [
   {
     id: 'hourglass',
