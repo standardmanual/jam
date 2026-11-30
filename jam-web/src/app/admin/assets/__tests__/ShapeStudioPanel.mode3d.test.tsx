@@ -81,10 +81,10 @@ describe('에셋 패널 3D 모드', () => {
     expect(html).toContain('3D (입체 로고)')
   })
 
-  it('3D 모드의 섹션 순서는 Mode → Preset → Canvas → Input → Thickness → Color → View → Background → Overlay Layers → Export다', () => {
+  it('3D 모드의 섹션 순서는 Preset → Mode → Canvas → Input → Thickness → Color → View → Background → Overlay Layers → Export다', () => {
     expect(sectionTitles(render('3d'))).toEqual([
-      'Mode',
       'Preset',
+      'Mode',
       'Canvas',
       'Input',
       'Thickness',

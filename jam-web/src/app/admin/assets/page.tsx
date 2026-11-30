@@ -49,7 +49,7 @@ import {
   type Logo3DSceneState,
 } from './logo3d/logo3dConfig'
 import { DEFAULT_LOGO_SVG_LABEL } from './logo3d/logo3dDefaultSvg'
-import type { LoadedEngine } from './logo3d/logo3dEngineState'
+import { buildStudioEngineState, type AnyLoadedEngine, type LoadedStudio } from './studioPresetState'
 import { useLogo3DOutline } from './logo3d/useLogo3DOutline'
 import ShapeStudioPanel from './ShapeStudioPanel'
 import ShapeStudioViewport, { type ShapeStudioViewportHandle } from './ShapeStudioViewport'
@@ -81,7 +81,7 @@ import {
   type StudioEngineMode,
 } from './shapeStudioConfig'
 
-function loadImageFile(file: File): Promise<HTMLImageElement> {
+function loadImageFile(file: Blob): Promise<HTMLImageElement> {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
@@ -95,6 +95,81 @@ function loadImageFile(file: File): Promise<HTMLImageElement> {
     }
     img.src = url
   })
+}
+
+/**
+ * 사용자 쉐입 원본(PNG·SVG)에서 글리프 마스크를 만든다. 쉐입 추가와 프리셋 불러오기가 같은 코드를 쓴다(티켓 20261130_1530).
+ * 윤곽을 찾지 못하면 안내 문구와 함께 던진다.
+ */
+async function buildShapeMask(file: Blob): Promise<{ iw: number; ih: number; mask: Uint8Array }> {
+  const img = await loadImageFile(file)
+  let iw = img.naturalWidth || 0
+  let ih = img.naturalHeight || 0
+  if (!iw || !ih) {
+    iw = 300
+    ih = 300
+  }
+  const sc = (0.8 * GT) / Math.max(iw, ih)
+  const dw = Math.max(2, Math.round(iw * sc))
+  const dh = Math.max(2, Math.round(ih * sc))
+
+  const tc = document.createElement('canvas')
+  tc.width = dw
+  tc.height = dh
+  const tx = tc.getContext('2d', { willReadFrequently: true })
+  if (!tx) throw new Error('캔버스를 초기화할 수 없어요.')
+  tx.drawImage(img, 0, 0, dw, dh)
+  const tp = tx.getImageData(0, 0, dw, dh).data
+  let transparent = 0
+  for (let i = 0; i < dw * dh; i++) {
+    if (tp[i * 4 + 3] < 250) transparent++
+  }
+  const useAlpha = transparent > dw * dh * 0.01
+  const ci = [0, dw - 1, (dh - 1) * dw, dw * dh - 1].map((i) => [
+    tp[i * 4],
+    tp[i * 4 + 1],
+    tp[i * 4 + 2],
+  ])
+  const bg = [0, 1, 2].map((k) => ci.reduce((acc, x) => acc + x[k], 0) / 4)
+
+  const c = document.createElement('canvas')
+  c.width = GT
+  c.height = GT
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw new Error('캔버스를 초기화할 수 없어요.')
+  ctx.drawImage(img, Math.round((GT - dw) / 2), Math.round((GT - dh) / 2), dw, dh)
+  const px = ctx.getImageData(0, 0, GT, GT).data
+  const n = GT * GT
+  const mask = new Uint8Array(n)
+  let count = 0
+  for (let i = 0; i < n; i++) {
+    const al = px[i * 4 + 3]
+    if (al <= 127) continue
+    if (useAlpha) {
+      mask[i] = 1
+      count++
+    } else {
+      const d =
+        Math.abs(px[i * 4] - bg[0]) +
+        Math.abs(px[i * 4 + 1] - bg[1]) +
+        Math.abs(px[i * 4 + 2] - bg[2])
+      if (d > 90) {
+        mask[i] = 1
+        count++
+      }
+    }
+  }
+  if (count < n * 0.003) {
+    throw new Error(
+      '쉐입 윤곽을 찾지 못했어요. 배경이 투명하거나 단색인 이미지를 사용해 주세요.'
+    )
+  }
+  if (count > n * 0.9) {
+    throw new Error(
+      '이미지 전체가 쉐입으로 인식됐어요. 배경이 투명하거나 단색인 이미지를 사용해 주세요.'
+    )
+  }
+  return { iw, ih, mask }
 }
 
 function applyRandomRibbon(
@@ -171,6 +246,10 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   const logo3dViewportRef = useRef<Logo3DViewportHandle | null>(null)
   const shapeFileInputRef = useRef<HTMLInputElement | null>(null)
   const customCountRef = useRef(0)
+  // 사용자 쉐입 원본 파일(글리프 키별). 프리셋 저장 때 다시 보낸다(티켓 20261130_1530).
+  const customSourcesRef = useRef<Record<string, Blob>>({})
+  // 리본 업로드 스탬프 원본. 프리셋 저장 때 다시 보낸다.
+  const ribbonUploadRef = useRef<{ blob: Blob; fileName: string | null } | null>(null)
   const customPresetsRef = useRef<GlyphPreset[]>(customPresets)
   const uploadedRibbonUrlRef = useRef<string | null>(null)
   const imageLayerUrlsRef = useRef<Set<string>>(new Set())
@@ -277,6 +356,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
       URL.revokeObjectURL(uploadedRibbonUrlRef.current)
       uploadedRibbonUrlRef.current = null
     }
+    ribbonUploadRef.current = null
     setUploadedRibbonFileName(null)
     viewportRef.current?.resetMotionTime()
     toast('처음 설정으로 돌아왔어요.')
@@ -340,73 +420,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
         if (file.size > 8 * 1024 * 1024) {
           throw new Error('8MB 이하의 파일을 선택해 주세요.')
         }
-        const img = await loadImageFile(file)
-        let iw = img.naturalWidth || 0
-        let ih = img.naturalHeight || 0
-        if (!iw || !ih) {
-          iw = 300
-          ih = 300
-        }
-        const sc = (0.8 * GT) / Math.max(iw, ih)
-        const dw = Math.max(2, Math.round(iw * sc))
-        const dh = Math.max(2, Math.round(ih * sc))
-
-        const tc = document.createElement('canvas')
-        tc.width = dw
-        tc.height = dh
-        const tx = tc.getContext('2d', { willReadFrequently: true })
-        if (!tx) throw new Error('캔버스를 초기화할 수 없어요.')
-        tx.drawImage(img, 0, 0, dw, dh)
-        const tp = tx.getImageData(0, 0, dw, dh).data
-        let transparent = 0
-        for (let i = 0; i < dw * dh; i++) {
-          if (tp[i * 4 + 3] < 250) transparent++
-        }
-        const useAlpha = transparent > dw * dh * 0.01
-        const ci = [0, dw - 1, (dh - 1) * dw, dw * dh - 1].map((i) => [
-          tp[i * 4],
-          tp[i * 4 + 1],
-          tp[i * 4 + 2],
-        ])
-        const bg = [0, 1, 2].map((k) => ci.reduce((acc, x) => acc + x[k], 0) / 4)
-
-        const c = document.createElement('canvas')
-        c.width = GT
-        c.height = GT
-        const ctx = c.getContext('2d', { willReadFrequently: true })
-        if (!ctx) throw new Error('캔버스를 초기화할 수 없어요.')
-        ctx.drawImage(img, Math.round((GT - dw) / 2), Math.round((GT - dh) / 2), dw, dh)
-        const px = ctx.getImageData(0, 0, GT, GT).data
-        const n = GT * GT
-        const mask = new Uint8Array(n)
-        let count = 0
-        for (let i = 0; i < n; i++) {
-          const al = px[i * 4 + 3]
-          if (al <= 127) continue
-          if (useAlpha) {
-            mask[i] = 1
-            count++
-          } else {
-            const d =
-              Math.abs(px[i * 4] - bg[0]) +
-              Math.abs(px[i * 4 + 1] - bg[1]) +
-              Math.abs(px[i * 4 + 2] - bg[2])
-            if (d > 90) {
-              mask[i] = 1
-              count++
-            }
-          }
-        }
-        if (count < n * 0.003) {
-          throw new Error(
-            '쉐입 윤곽을 찾지 못했어요. 배경이 투명하거나 단색인 이미지를 사용해 주세요.'
-          )
-        }
-        if (count > n * 0.9) {
-          throw new Error(
-            '이미지 전체가 쉐입으로 인식됐어요. 배경이 투명하거나 단색인 이미지를 사용해 주세요.'
-          )
-        }
+        const { iw, ih, mask } = await buildShapeMask(file)
 
         customCountRef.current += 1
         const key = `custom${customCountRef.current}`
@@ -419,6 +433,8 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
 
         const nextCustomPresets = [...customPresetsRef.current, preset]
         const removedPreset = nextCustomPresets.length > 6 ? nextCustomPresets.shift() : undefined
+        customSourcesRef.current = { ...customSourcesRef.current, [key]: file }
+        if (removedPreset) delete customSourcesRef.current[removedPreset.glyph]
         customPresetsRef.current = nextCustomPresets
         setCustomPresets(nextCustomPresets)
         setGlyphsMap((prev) => {
@@ -599,6 +615,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
   }, [])
 
   const handleSelectRibbonLetter = useCallback((letter: LetterKey) => {
+    ribbonUploadRef.current = null
     setUploadedRibbonFileName(null)
     setRibbonLayer((prev) => ({ ...prev, source: { kind: 'letter', letter } }))
   }, [])
@@ -607,6 +624,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
     if (uploadedRibbonUrlRef.current) URL.revokeObjectURL(uploadedRibbonUrlRef.current)
     const url = URL.createObjectURL(file)
     uploadedRibbonUrlRef.current = url
+    ribbonUploadRef.current = { blob: file, fileName: file.name }
     setUploadedRibbonFileName(file.name)
     setRibbonLayer((prev) => ({ ...prev, source: { kind: 'upload', assetUrl: url } }))
   }, [])
@@ -646,15 +664,97 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
     setOverlayLayers((prev) => moveImageLayer(prev, id, direction))
   }, [])
 
-  const handleLoadPreset = useCallback(
-    (newStageRatio: StageRatio, newLayers: OverlayLayerConfig[], engine: LoadedEngine | null) => {
-      remember(stateRef.current)
-      // 3D 설정이 든 프리셋이면 모드를 3D로 바꾸고 값을 되살린다. 설정이 없으면 모드·3D 값은 그대로 둔다.
-      if (engine) {
-        setEngineMode(engine.mode)
-        setLogo3d(engine.scene)
+  /** 제작 탭 전체 값을 저장 형식과 파일로 모은다(`PresetPanel`이 저장 직전에 부른다). */
+  const getStudioSave = async () =>
+    buildStudioEngineState({
+      engineMode,
+      shape: state,
+      customPresets,
+      customSources: customSourcesRef.current,
+      ribbonLayer,
+      ribbonUpload: ribbonLayer.source.kind === 'upload' ? ribbonUploadRef.current : null,
+      logo3d,
+      randOn,
+      exportSize,
+      videoSize,
+    })
+
+  /** v2 프리셋의 제작 탭 값을 화면에 적용한다. 사용자 쉐입은 원본에서 마스크를 다시 만든다. */
+  const applyLoadedStudio = useCallback(async (loaded: LoadedStudio, newStageRatio: StageRatio) => {
+    const nextCustom: GlyphPreset[] = []
+    const nextGlyphs: Record<string, GlyphDefinition> = { ...BUILTIN_GLYPHS }
+    const nextSources: Record<string, Blob> = {}
+    let maxIndex = 0
+    for (const c of loaded.customShapes) {
+      if (!c.file) continue
+      try {
+        const { iw, ih, mask } = await buildShapeMask(c.file)
+        nextCustom.push({ id: `glyph-${c.key}`, name: c.name, glyph: c.key, width: c.width })
+        nextGlyphs[c.key] = { box: [0, 0, iw, ih], mask }
+        nextSources[c.key] = c.file
+        maxIndex = Math.max(maxIndex, Number(c.key.replace('custom', '')) || 0)
+      } catch {
+        toast(`"${c.name}" 쉐입을 불러오지 못했어요. 원본 파일을 읽지 못해 건너뛰었어요. 쉐입을 다시 추가해 주세요.`)
       }
-      setState((prev) => ({ ...cloneState(prev), ratio: newStageRatio }))
+    }
+    customCountRef.current = Math.max(customCountRef.current, maxIndex)
+    customSourcesRef.current = nextSources
+    customPresetsRef.current = nextCustom
+    setCustomPresets(nextCustom)
+    setGlyphsMap(nextGlyphs)
+
+    const shape = cloneState(loaded.shape) as Omit<ShapeStudioState, 'ratio'>
+    if (shape.glyph && shape.glyph.startsWith('custom') && !nextGlyphs[shape.glyph]) {
+      // 마스크를 만들지 못한 쉐입을 가리키지 않게 기본 쉐입으로 되돌린다.
+      const base = cloneState(INITIAL_STATE)
+      Object.assign(shape, {
+        shape: base.shape,
+        glyph: base.glyph,
+        segments: base.segments,
+        width: base.width,
+        overlap: base.overlap,
+        metaball: base.metaball,
+        merge: base.merge,
+        soft: base.soft,
+      })
+    }
+    setState({ ...shape, version: 2, ratio: newStageRatio })
+
+    if (uploadedRibbonUrlRef.current) {
+      URL.revokeObjectURL(uploadedRibbonUrlRef.current)
+      uploadedRibbonUrlRef.current = null
+    }
+    if (loaded.ribbon.source.kind === 'upload' && loaded.ribbonUpload) {
+      const url = URL.createObjectURL(loaded.ribbonUpload.blob)
+      uploadedRibbonUrlRef.current = url
+      ribbonUploadRef.current = loaded.ribbonUpload
+      setUploadedRibbonFileName(loaded.ribbonUpload.fileName)
+      setRibbonLayer({ ...loaded.ribbon, source: { kind: 'upload', assetUrl: url } })
+    } else {
+      ribbonUploadRef.current = null
+      setUploadedRibbonFileName(null)
+      setRibbonLayer(loaded.ribbon)
+    }
+    setLogo3d(loaded.logo3d)
+    setRandOn({ ...loaded.randOn })
+    setExportSize(loaded.exportSize)
+    setVideoSize(loaded.videoSize)
+    setEngineMode(loaded.engineMode)
+  }, [])
+
+  const handleLoadPreset = useCallback(
+    async (newStageRatio: StageRatio, newLayers: OverlayLayerConfig[], engine: AnyLoadedEngine | null) => {
+      remember(stateRef.current)
+      if (engine?.mode === 'studio') {
+        await applyLoadedStudio(engine, newStageRatio)
+      } else {
+        // v1: 3D 설정이 든 프리셋이면 모드를 3D로 바꾸고 값을 되살린다. 설정이 없으면 모드·3D 값은 그대로 둔다.
+        if (engine) {
+          setEngineMode(engine.mode)
+          setLogo3d(engine.scene)
+        }
+        setState((prev) => ({ ...cloneState(prev), ratio: newStageRatio }))
+      }
       setOverlayLayers((prev) => {
         prev.forEach((l) => {
           if (l.type === 'image' && imageLayerUrlsRef.current.has(l.assetUrl)) {
@@ -666,7 +766,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
       })
       setSelectedOverlayLayerId(null)
     },
-    [remember]
+    [remember, applyLoadedStudio]
   )
 
   const handleImageLayerChange = useCallback((id: string, patch: Partial<ImageLayerConfig>) => {
@@ -927,6 +1027,7 @@ function AssetsStudio({ initialEngineMode }: { initialEngineMode: StudioEngineMo
           onImageLayerChange={handleImageLayerChange}
           onTextLayerChange={handleTextLayerChange}
           onReplaceImageLayerAsset={handleReplaceImageLayerAsset}
+          getStudioSave={getStudioSave}
           onLoadPreset={handleLoadPreset}
           onChangeExportSize={setExportSize}
           onExportPng={handleExportPng}

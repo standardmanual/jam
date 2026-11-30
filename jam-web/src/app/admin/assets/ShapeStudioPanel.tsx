@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { IconArrowsShuffle, IconRefresh, IconUpload } from '@tabler/icons-react'
 import { Badge } from '@/components/admin/ui/badge'
 import { Button } from '@/components/admin/ui/button'
@@ -21,7 +21,6 @@ import {
   type LetterKey,
   type OverlayLayerConfig,
   type RibbonLayerConfig,
-  type StageRatio,
   type TextLayerConfig,
 } from '@/lib/asset-generator'
 import ApplyTab from '@/app/admin/asset-generator/ApplyTab'
@@ -51,7 +50,6 @@ import {
   Logo3DViewSection,
 } from './logo3d/Logo3DSections'
 import type { Logo3DPalette, Logo3DSceneState } from './logo3d/logo3dConfig'
-import type { LoadedEngine } from './logo3d/logo3dEngineState'
 import type { Logo3DParams } from '@/lib/logo-3d/types'
 import {
   COLOR_LABELS,
@@ -156,7 +154,8 @@ interface ShapeStudioPanelProps {
   onImageLayerChange: (id: string, patch: Partial<ImageLayerConfig>) => void
   onTextLayerChange: (id: string, patch: Partial<TextLayerConfig>) => void
   onReplaceImageLayerAsset: (id: string, file: File) => void
-  onLoadPreset: (stageRatio: StageRatio, layers: OverlayLayerConfig[], engine: LoadedEngine | null) => void
+  getStudioSave: ComponentProps<typeof PresetPanel>['getStudioSave']
+  onLoadPreset: ComponentProps<typeof PresetPanel>['onLoadPreset']
   onChangeExportSize: (size: number) => void
   onExportPng: () => void
   onChangeVideoSize: (size: number) => void
@@ -309,6 +308,7 @@ export default function ShapeStudioPanel({
   onImageLayerChange,
   onTextLayerChange,
   onReplaceImageLayerAsset,
+  getStudioSave,
   onLoadPreset,
   onChangeExportSize,
   onExportPng,
@@ -464,6 +464,22 @@ export default function ShapeStudioPanel({
         </section>
       ) : (
         <fieldset disabled={exportBusy} className="contents">
+          {/* Preset (서버 DB 저장 · 불러오기 · 수정) — 모든 모드를 아우르므로 제작 탭 맨 위 */}
+          <section className="border-t border-[#e0e4df] px-5 py-4">
+            <div className="mb-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
+              <span>Preset</span>
+              <span className="text-[10px] font-normal text-[#7f8582]">
+                제작 탭 전체 저장 · 불러오기
+              </span>
+            </div>
+            <PresetPanel
+              stageRatio={state.ratio}
+              overlayLayers={overlayLayers}
+              getStudioSave={getStudioSave}
+              onLoadPreset={onLoadPreset}
+            />
+          </section>
+
           {/* 0. Engine Mode */}
           <section className="border-t border-[#e0e4df] px-5 py-4">
             <div className="mb-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
@@ -488,22 +504,6 @@ export default function ShapeStudioPanel({
                 </Button>
               ))}
             </div>
-          </section>
-
-          {/* 1. Preset (서버 DB 저장 · 불러오기) */}
-          <section className="border-t border-[#e0e4df] px-5 py-4">
-            <div className="mb-3 flex items-center justify-between gap-2 text-[11px] font-semibold">
-              <span>Preset</span>
-              <span className="text-[10px] font-normal text-[#7f8582]">
-                서버 프리셋 저장 · 불러오기
-              </span>
-            </div>
-            <PresetPanel
-              stageRatio={state.ratio}
-              overlayLayers={overlayLayers}
-              engineScene={engineMode === '3d' ? logo3d.state : null}
-              onLoadPreset={onLoadPreset}
-            />
           </section>
 
           {/* 2. Canvas 비율 */}
