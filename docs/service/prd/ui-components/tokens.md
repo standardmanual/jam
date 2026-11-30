@@ -163,8 +163,8 @@ code:
 | `--animate-spin` | `spin 1s linear infinite` | 〃 | `animate-spin` | 0 | 13 | 0 | 9 | 0 | — |
 | `--animate-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | 〃 | `animate-pulse` | 0 | 4 | 0 | 4 | 0 | — |
 | `--aspect-video` | `16 / 9` | 〃 | `aspect-video` | 0 | 2 | 0 | 1 | 0 | — |
-| `--default-transition-duration` | `150ms` | 〃 | `transition · transition-*` | 0 | 296 | 0 | 131 | 0 | — |
-| `--default-transition-timing-function` | `cubic-bezier(0.4, 0, 0.2, 1)` | 〃 | `transition · transition-*` | 0 | 296 | 0 | 131 | 0 | — |
+| `--default-transition-duration` | `150ms` | 〃 | `transition · transition-*` | 0 | 297 | 0 | 131 | 0 | — |
+| `--default-transition-timing-function` | `cubic-bezier(0.4, 0, 0.2, 1)` | 〃 | `transition · transition-*` | 0 | 297 | 0 | 131 | 0 | — |
 | `--default-font-family` | `var(--font-geist-sans)` | 〃 | — | 0 | 0 | 0 | 0 | 0 | Tailwind 기본 스타일이 읽음 |
 | `--default-mono-font-family` | `var(--font-geist-mono)` | 〃 | — | 0 | 0 | 0 | 0 | 0 | Tailwind 기본 스타일이 읽음 |
 
@@ -183,7 +183,7 @@ code:
 | `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 6 | 0 | 0 | 3 | 2 | — |
 | `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 75 | 602 | 4 | 221 | 6 | — |
 | `--muted` | `var(--base-neutral-500)` | `#737373` | `*-muted` | 39 | 246 | 2 | 143 | 2 | — |
-| `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | `*-foreground-on-page` | 15 | 4 | 0 | 8 | 1 | — |
+| `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | `*-foreground-on-page` | 16 | 4 | 0 | 9 | 1 | — |
 | `--muted-on-page` | `var(--muted-on-inverse)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-page` | 5 | 0 | 0 | 4 | 1 | — |
 | `--border-on-page` | `var(--base-neutral-700)` | `#404040` | `*-border-on-page` | 3 | 0 | 0 | 2 | 1 | — |
 | `--foreground-on-surface` | `var(--base-neutral-900)` | `#171717` | `*-foreground-on-surface` | 4 | 0 | 0 | 3 | 1 | — |
@@ -342,8 +342,8 @@ code:
 | `--reveal-dur` | `var(--duration-slow)` | `400ms` | — | 4 | 0 | 1 | 2 | 0 | — |
 | `--reveal-blur` | `2px` | 〃 | — | 2 | 0 | 0 | 1 | 0 | — |
 | `--reveal-ease` | `var(--ease-in-out)` | `ease-in-out` | — | 4 | 0 | 0 | 1 | 0 | — |
-| `--tabs-dur` | `300ms` | 〃 | — | 9 | 0 | 0 | 2 | 0 | — |
-| `--tabs-ease` | `var(--ease-smooth-out)` | `cubic-bezier(0.22, 1, 0.36, 1)` | — | 9 | 0 | 0 | 2 | 0 | — |
+| `--tabs-dur` | `300ms` | 〃 | — | 10 | 0 | 0 | 2 | 0 | — |
+| `--tabs-ease` | `var(--ease-smooth-out)` | `cubic-bezier(0.22, 1, 0.36, 1)` | — | 10 | 0 | 0 | 2 | 0 | — |
 | `--tabs-text-muted` | `var(--muted)` | `#737373` | — | 1 | 0 | 2 | 2 | 0 | — |
 | `--tabs-text-active` | `var(--snow)` | `#fcfcfc` | — | 2 | 0 | 2 | 2 | 0 | — |
 | `--tabs-bar-bg` | `var(--default)` | `#e5e5e5` | — | 1 | 0 | 2 | 2 | 0 | — |

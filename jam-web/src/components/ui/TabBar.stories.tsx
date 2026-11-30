@@ -55,7 +55,7 @@ export const Static: Story = {
   ),
 };
 
-/** 표시 전용 변형: 켜진 칸만 남기고 나머지는 접힌다 */
+/** 표시 전용 변형: 칸 폭은 그대로 두고 캡슐 면·나머지 칸이 투명해지며, 켜진 칸은 바탕 위 글자색이 된다 */
 export const StaticOnlyActive: Story = {
   name: '표시 전용: 켜진 칸만 남김',
   render: () => (

@@ -134,7 +134,8 @@ export function TabBarStatic({ activeHref, onlyActive = false, className }: TabB
               transition: 'opacity var(--tabs-dur) var(--tabs-ease)',
             }}
           >
-            <span className="jam-tabbar-icon" style={{ color: active ? 'var(--tabbar-icon-active)' : 'var(--tabbar-icon)' }}>
+            {/* onlyActive면 캡슐 면이 사라져 켜진 칸이 바탕 위에 놓이므로 바탕 위 글자색으로 바꾼다(이름표는 이 색을 상속) */}
+            <span className="jam-tabbar-icon" style={{ color: active ? (onlyActive ? 'var(--foreground-on-page)' : 'var(--tabbar-icon-active)') : 'var(--tabbar-icon)', transition: 'color var(--tabs-dur) var(--tabs-ease)' }}>
               {active ? tab.iconFill : tab.iconLine}
               {active && (
                 <span className="jam-tabbar-label shrink-0 whitespace-nowrap break-keep wrap-break-word">{tab.label}</span>
