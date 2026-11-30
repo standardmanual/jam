@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { INTRO_CAPTURE_PATH, isIntroCaptureOpen } from '@/lib/introCapture/access'
 import { hasAdminAccess, isOpsInboxTokenRequest, isValidAdminReadToken } from '@/lib/admin/auth'
 
 export async function proxy(request: NextRequest) {
@@ -72,6 +73,8 @@ export async function proxy(request: NextRequest) {
     '/location-terms',
     '/probability',
     '/intro',
+    // '/dev-sample/intro-capture'(티켓 20261130_2329)는 /intro 캡처용 숨은 경로다. 데이터를 읽거나 쓰지 않는다. 프로덕션에서는 목록에 넣지 않고 페이지도 404다.
+    ...(isIntroCaptureOpen() ? [INTRO_CAPTURE_PATH] : []),
   ]
   const isPublicPath = publicPaths.some((p) => pathname === p || pathname.startsWith(p + '/'))
 

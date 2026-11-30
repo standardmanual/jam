@@ -5,6 +5,7 @@ related:
   - "20261130_1514"
   - "20261130_1518"
   - "20261130_1843"
+  - "20261130_2329"
 code:
   - "jam-web/src/app/intro/page.tsx"
   - "jam-web/src/components/intro/IntroPlayer.tsx"
@@ -13,6 +14,8 @@ code:
   - "jam-web/src/components/intro/scenes/menuPanels.tsx"
   - "jam-web/src/components/intro/player/sceneNavigation.ts"
   - "jam-web/src/proxy.ts"
+  - "jam-web/scripts/intro-capture/capture.mjs"
+  - "jam-web/src/lib/introCapture/buildProps.ts"
 ---
 
 # /intro 서비스 소개 인터랙티브 페이지 PRD
@@ -135,6 +138,16 @@ code:
 
 판 안 글자 12px 규칙: ⑱⑲ 장소 카드는 중경 0.82 × 줌 1.25(`SCENARIO_B_CARD_ZOOM`) = 1.025배로 정착해 12px 글자가 12.3px이다. 컬렉션 상세는 0.902배이고 칸 이름을 비워 글자를 진행 숫자만 남기며, 숫자는 1.25배 키워 13.5px이다. 완성 카드는 배율 1이다. 진행 숫자와 채운 칸 수는 늘 같다. 완성은 카드 면 변화(정본 `completed`)·초록 진행 바·게이지 상승으로만 보이고 초록 면은 없다. 움직임 줄이기: ⑰은 «9조각»+지도 판, ⑱은 6/9 상세, ⑲는 9/9+완성 카드+게이지 상승 뒤, ⑳은 마지막 문구로 정지하고 손가락 점·커서는 그리지 않는다.
 장면 정의는 `components/intro/scenes/scenarioBScenes.tsx`, 시나리오 D와 같이 쓰는 장면 부품은 `sceneKit.tsx`, 새 판 확장은 `menuPanels.tsx`, 문구는 `ko.ts`의 `intro.scenarioB`다.
+
+## 5-6. 캡처 기반 (티켓 20261130_2329 C-1)
+
+판 조립 방식 대신 실제 서비스 화면 캡처를 쓰기 위한 기반이다. 이미지는 `public/intro/captures/`에 webp로 커밋한다.
+
+- 컨텐츠 내보내기: `jam-web/scripts/intro-capture/export-content.mjs`가 프로덕션 컨텐츠(배지·장소·트라이브·미션·홈 피드 카드, 화면에 필요한 열만)를 SELECT로만 읽어 `jam-web/src/lib/introCapture/content.json`에 쓴다. 유저 이름·사진·기록은 내보내지 않고 데모 값(`demoUser.ts`)을 쓴다. 시나리오 덧붙임(«푸드트럭 네 번 만나기» 미션, «푸드트럭이 떴다!» 홈 피드 카드, 브랜드 이름 «파트너 브랜드»)은 `scenario.ts`다.
+- 숨은 경로: `/dev-sample/intro-capture/{today|mission}`(로그인 레이아웃 밖, noindex, 메뉴·홈 링크 없음). 실제 화면 컴포넌트에 서버 페이지가 넘기던 props를 데이터로 만들어 넘긴다. 프로덕션 배포(VERCEL_ENV=production)에서는 404이고 `proxy.ts` 공개 경로에도 넣지 않는다.
+- 동작 막기: `CaptureShell`이 `/api/` fetch를 거절하고 gtag·sendBeacon을 빈 함수로 바꾼다. 캡처 스크립트도 `/api/**`를 끊고 한 건이라도 나가면 실패로 알린다.
+- 상태 고르기: 화면은 주소(`today`, `mission`)로, 미션 «참가» 눌림은 컴포넌트 안 상태라 `targets.json`의 `steps`(클릭)로 고른다.
+- 캡처 절차: ① 메인 작업 폴더에서 `node jam-web/scripts/intro-capture/export-content.mjs` ② `jam-web`에서 `npm run dev` ③ `node jam-web/scripts/intro-capture/capture.mjs`(폭 390·배율 3·reducedMotion).
 
 ## 6. 정본 변형
 

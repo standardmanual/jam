@@ -1,0 +1,15 @@
+{
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 3 },
+  "outputDir": "public/intro/captures",
+  "format": "webp",
+  "quality": 90,
+  "targets": [
+    { "id": "today", "screen": "today", "steps": [] },
+    { "id": "mission-default", "screen": "mission", "steps": [] },
+    {
+      "id": "mission-pressed",
+      "screen": "mission",
+      "steps": [{ "click": "button:has-text('참가하기')", "waitFor": "button:has-text('참가 확정')" }]
+    }
+  ]
+}
