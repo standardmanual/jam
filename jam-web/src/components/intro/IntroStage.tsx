@@ -35,7 +35,7 @@ export function Camera({ distance, children, moveMs = 700, reduced = false }: Ca
 interface IntroStageProps {
   /** 무대 좌표(640×360)로 그린 장면 */
   children: ReactNode
-  /** 화면 크기대로 그리는 조각(조작 장치·위치 표시) */
+  /** 화면 크기대로 그리는 조각(조작 장치·위치 표시). 무대 틀 바깥 전체 화면 레이어에 놓인다 */
   overlay?: ReactNode
   ariaLabel: string
   attachStage: (el: HTMLElement | null) => void
@@ -108,6 +108,18 @@ export default function IntroStage({ children, overlay, ariaLabel, attachStage, 
         >
           {children}
         </div>
+      </div>
+      {/* 조작 장치·위치 표시: 무대 축소(transform)와 16:9 틀 바깥, 실제 화면 기준 레이어다(글자·버튼 크기가 화면에 따라 줄지 않는다) */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 'env(safe-area-inset-left)',
+          right: 'env(safe-area-inset-right)',
+          pointerEvents: 'none',
+        }}
+      >
         {overlay}
       </div>
     </div>

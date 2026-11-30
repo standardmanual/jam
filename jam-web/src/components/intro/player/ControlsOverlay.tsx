@@ -1,3 +1,4 @@
+import type { SyntheticEvent } from 'react'
 import { d } from '@/lib/i18n'
 import Button from '@/components/ui/Button'
 import { EASE_OUT } from '../introConfig'
@@ -41,14 +42,16 @@ export default function ControlsOverlay({
   reduced,
 }: ControlsOverlayProps) {
   const fade = reduced ? 'none' : `opacity 250ms ${EASE_OUT}`
+  // 버튼을 누르는 포인터 이벤트가 무대 핸들러(탭 → 조작 장치 표시 타이머 갱신, 쓸기 판정)로 올라가지 않게 막는다
+  const stop = (e: SyntheticEvent) => e.stopPropagation()
   return (
     <>
       <p
         aria-hidden="true"
-        className="m-0 text-sm"
+        className="m-0 text-xs"
         style={{
           position: 'absolute',
-          top: 12,
+          top: 'calc(12px + env(safe-area-inset-top))',
           left: 0,
           right: 0,
           textAlign: 'center',
@@ -61,28 +64,30 @@ export default function ControlsOverlay({
         {positionLabel}
       </p>
       <div
+        onPointerDown={stop}
+        onPointerUp={stop}
         style={{
           position: 'absolute',
           left: 0,
           right: 0,
-          bottom: 12,
-          display: 'grid',
-          gridTemplateColumns: '1fr auto 1fr',
-          alignItems: 'end',
+          bottom: 'calc(12px + env(safe-area-inset-bottom))',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 8,
           paddingInline: 16,
           opacity: visible ? 1 : 0,
           transition: fade,
           pointerEvents: visible ? 'auto' : 'none',
         }}
       >
-        <span />
         <div role="group" aria-label={d.intro.controls.chapterNav} className="flex flex-wrap items-center justify-center gap-2">
           <Button
             variant="dim"
             size="sm"
             onClick={onTogglePlay}
             tabIndex={visible ? 0 : -1}
-            style={{ minHeight: MIN_TOUCH_PX }}
+            style={{ minHeight: MIN_TOUCH_PX, minWidth: MIN_TOUCH_PX }}
           >
             {playing ? d.intro.controls.pause : d.intro.controls.play}
           </Button>
@@ -95,13 +100,13 @@ export default function ControlsOverlay({
               aria-current={chapter.current ? 'true' : undefined}
               tabIndex={visible ? 0 : -1}
               onClick={() => onChapter(chapter.id)}
-              style={{ minHeight: MIN_TOUCH_PX }}
+              style={{ minHeight: MIN_TOUCH_PX, minWidth: MIN_TOUCH_PX }}
             >
               {chapter.label}
             </Button>
           ))}
         </div>
-        <span className="justify-self-end whitespace-nowrap text-sm" style={{ color: 'var(--muted-on-page)' }}>
+        <span className="whitespace-nowrap text-xs" style={{ color: 'var(--muted-on-page)' }}>
           {d.intro.controls.soundOff}
         </span>
       </div>
