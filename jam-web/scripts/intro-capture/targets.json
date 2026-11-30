@@ -1,15 +1,56 @@
 {
   "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 3 },
   "outputDir": "public/intro/captures",
+  "metaFile": "targets.meta.json",
   "format": "webp",
   "quality": 90,
+  "geolocation": { "latitude": 37.5716, "longitude": 126.9769 },
   "targets": [
     { "id": "today", "screen": "today", "steps": [] },
-    { "id": "mission-default", "screen": "mission", "steps": [] },
+    { "id": "today-full", "screen": "today", "fullPage": true },
+    { "id": "mission-default", "screen": "mission", "meta": false, "steps": [] },
     {
       "id": "mission-pressed",
       "screen": "mission",
+      "meta": false,
       "steps": [{ "click": "button:has-text('참가하기')", "waitFor": "button:has-text('참가 확정')", "scrollAboveTabBar": "button:has-text('참가 확정')" }]
+    },
+    {
+      "id": "badges-activity",
+      "screen": "badges?tab=activity",
+      "boxes": { "badgesTab.activity": "[role='tab'] >> nth=0", "badgesTab.collection": "[role='tab'] >> nth=1", "badgesTab.checkin": "[role='tab'] >> nth=2" }
+    },
+    {
+      "id": "badges-collection",
+      "screen": "badges?tab=collection",
+      "boxes": { "badgesTab.activity": "[role='tab'] >> nth=0", "badgesTab.collection": "[role='tab'] >> nth=1", "badgesTab.checkin": "[role='tab'] >> nth=2" }
+    },
+    {
+      "id": "badges-checkin",
+      "screen": "badges?tab=checkin",
+      "boxes": { "badgesTab.activity": "[role='tab'] >> nth=0", "badgesTab.collection": "[role='tab'] >> nth=1", "badgesTab.checkin": "[role='tab'] >> nth=2" }
+    },
+    {
+      "id": "checkin-map",
+      "screen": "checkin",
+      "map": true,
+      "waitFor": "[style*='border-radius: 50%'][style*='2px solid']",
+      "settleMs": 2500,
+      "boxes": { "checkinMarker": "[style*='border-radius: 50%'][style*='2px solid'] >> nth=0" }
+    },
+    { "id": "checkin-card", "screen": "checkin?card=1", "map": true, "waitFor": "[role='dialog']", "settleMs": 2500 },
+    { "id": "missions", "screen": "missions" },
+    { "id": "missions-full", "screen": "missions", "fullPage": true },
+    {
+      "id": "inventory-empty",
+      "screen": "inventory",
+      "boxes": { "inventoryEmptySlot": ".grid.grid-cols-3 > *:nth-child(9)" }
+    },
+    { "id": "inventory-filled", "screen": "inventory-filled" },
+    {
+      "id": "profile",
+      "screen": "profile",
+      "boxes": { "profileTribeLine": "[data-chapter-line='public']" }
     }
   ]
 }

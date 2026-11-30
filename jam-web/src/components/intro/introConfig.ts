@@ -136,3 +136,23 @@ export const SCENARIO_B_DETAIL_HEIGHT = Math.floor((STAGE_HEIGHT - SCENARIO_B_DE
 export const SCENARIO_B_COUNT_SCALE = 1.25
 /** ⑲ 완성 카드 자리(무대 px). 카드 글자(12px 칩)가 배율 1에서 읽히도록 판 배율 없이 놓는다 */
 export const SCENARIO_B_COMPLETE_BOX = { left: 300, width: 170 }
+
+/**
+ * 메뉴 마디 ⑥~⑫ 캡처 판 값 (티켓 20261201_0030 C-2). 숫자만 둔다 — 색·글자 값은 캡처 이미지가 가진다.
+ */
+/** 캡처 뷰포트 폭(CSS px). 캡처 이미지 한 장의 폭이고 `jam-web/scripts/intro-capture/targets.json`의 viewport와 같은 값이다 */
+export const CAPTURE_VIEWPORT_WIDTH = 390
+/** 캡처 파일이 없을 때 «빈 판 틀»이 따르는 이미지 크기(CSS px). 뷰포트와 같다 */
+export const CAPTURE_BLANK_SIZE = { width: 390, height: 844 }
+/** 캡처 파일·좌표가 없을 때 점·확대 중심이 놓이는 이미지 비율(판 가운데) */
+export const CAPTURE_DEFAULT_TARGET = { x: 0.5, y: 0.5 }
+/** 중경 ⑦~⑪에서 캡처 이미지를 판 안에서 더 당기는 배율. 실제 화면의 가장 작은 글자(12px: 배지 칩·탭바 라벨·인벤토리 n/n)가 가로 휴대폰에서 화면 기준 12px 이상이 되게 정했다(12 × 430/390 × 0.82 × 1.25 ≈ 13.6px) */
+export const MENU_CAPTURE_ZOOM = 1.25
+/** 실제 화면 안 가장 작은 글자 크기(CSS px). 시험이 12px 이상 기준을 계산할 때 쓴다 */
+export const CAPTURE_MIN_TEXT_PX = 12
+/** 확대 중심(대상 요소)이 판 창 안에서 놓일 위치 비율 */
+export const MENU_CAPTURE_ANCHOR = { x: 0.5, y: 0.4 }
+/** ⑦·⑩ 긴 캡처가 위로 넘어가는 시간(ms) */
+export const MENU_CAPTURE_SCROLL_MS = 1400
+/** ⑫ 근경 프로필 판에서 «트라이브 · 챕터 N» 줄이 놓일 창 안 위치 비율 */
+export const MENU_PROFILE_CAPTURE_ANCHOR = { x: 0.5, y: 0.45 }

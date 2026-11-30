@@ -1,16 +1,24 @@
 #!/usr/bin/env node
 /**
- * /intro 화면 캡처 (티켓 20261130_2329 C-1)
+ * /intro 화면 캡처 (티켓 20261130_2329 C-1, 20261201_0030 C-2)
  *
- * 실행(카리나): 먼저 jam-web에서 `npm run dev`로 개발 서버를 켠 뒤
- *   node jam-web/scripts/intro-capture/capture.mjs [--base http://localhost:3000] [--only today,mission-default]
- * 입력: scripts/intro-capture/targets.json (화면·단계 목록)
- * 출력: jam-web/public/intro/captures/{id}.webp (폭 390, 배율 3)
+ * 실행(카리나): 먼저 jam-web에서 `npm run dev`로 개발 서버를 켠 뒤, 다른 터미널의 jam-web에서
+ *   node scripts/intro-capture/capture.mjs --channel chrome [--base http://localhost:3000] [--only today,badges-activity]
+ *   (--channel: 설치된 브라우저로 돌린다. chrome·msedge. 생략하면 Playwright가 받은 chromium을 쓴다)
+ *   (--help: 이 도움말)
+ * 입력: scripts/intro-capture/targets.json (화면·단계·요소 상자 목록)
+ * 출력: jam-web/public/intro/captures/{id}.webp (폭 390, 배율 3)와 targets.meta.json(이미지 크기와 요소 상자, 이미지 픽셀 기준).
+ *       --only로 일부만 돌리면 meta는 그 id의 항목만 바꾸고 나머지는 그대로 둔다. 결과 파일을 커밋한다.
  *
  * - 숨은 경로 /dev-sample/intro-capture/{screen}을 연다. 화면 상태 중 컴포넌트 안 상태(눌림)는 targets.json의 steps(클릭)로 만든다.
  * - /api/** 요청은 모두 끊고, 한 건이라도 나가거나 콘솔 오류가 있으면 실패로 끝낸다(동작 막기의 이중 방어).
+ *   체크인 지도의 마커·장소는 화면 안에서 고정 응답(src/lib/introCapture/apiFixtures.ts)이 채우므로 네트워크로 나가지 않는다.
+ * - "map": true 대상은 네이버 지도 스크립트·타일 요청을 허용한다(캡처 때만). 브라우저 위치는 targets.json의 geolocation이다.
  * - Next.js 개발 표시(왼쪽 아래 «N» 원)는 찍기 전에 숨긴다(next.config는 바꾸지 않는다).
  * - 눌림 단계에 scrollAboveTabBar가 있으면 waitFor 요소가 하단 탭바 위로 다 보이게 스크롤하고, 가려지면 실패로 끝낸다.
+ * - "fullPage": true 대상은 화면 아래까지 이어진 긴 캡처를 찍는다(⑦ 투데이·⑩ 미션 목록의 위로 넘기는 연출용).
+ * - "boxes": { 대상이름: 선택자 }는 손가락 점·확대 중심이 놓일 요소의 경계 상자를 meta에 기록한다(손으로 좌표를 맞추지 않는다).
+ *   선택자에 맞는 요소가 없으면 실패로 끝낸다.
  * - reducedMotion=reduce, 웹폰트 로드와 네트워크 안정 뒤에 찍는다.
  */
 import fs from 'node:fs'
@@ -21,11 +29,19 @@ import { chromium } from 'playwright'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const webRoot = path.join(here, '..', '..')
 
+const HELP = `사용법: node scripts/intro-capture/capture.mjs --channel chrome [--base http://localhost:3000] [--only today,badges-activity]
+  --channel  설치된 브라우저로 돌린다(chrome, msedge). 생략하면 Playwright가 받은 chromium을 쓴다
+  --base     개발 서버 주소(기본 http://localhost:3000)
+  --only     쉼표로 이은 id만 캡처한다(targets.json의 id)
+  --help     이 도움말`
+
 function parseArgs(argv) {
-  const out = { base: 'http://localhost:3000', only: null }
+  const out = { base: 'http://localhost:3000', only: null, channel: null, help: false }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--base') out.base = argv[++i]
     else if (argv[i] === '--only') out.only = new Set(argv[++i].split(','))
+    else if (argv[i] === '--channel') out.channel = argv[++i]
+    else if (argv[i] === '--help' || argv[i] === '-h') out.help = true
   }
   return out
 }
@@ -49,21 +65,47 @@ async function scrollAboveTabBar(page, selector, margin = 16) {
   if ((await elBottom()) > (await barTop())) throw new Error(`${selector} 요소가 하단 탭바에 가려졌어요`)
 }
 
+/** 선택자별 요소 경계 상자를 이미지 픽셀(CSS px × 배율) 기준으로 잰다. fullPage면 문서 기준, 아니면 화면 기준이다. */
+async function measureBoxes(page, boxes, scale, fullPage) {
+  const out = {}
+  for (const [name, selector] of Object.entries(boxes ?? {})) {
+    const locator = page.locator(selector).first()
+    if ((await locator.count()) === 0) throw new Error(`${name}: 선택자에 맞는 요소가 없어요 (${selector})`)
+    const rect = await locator.evaluate((el, withScroll) => {
+      const r = el.getBoundingClientRect()
+      return { x: r.left + (withScroll ? window.scrollX : 0), y: r.top + (withScroll ? window.scrollY : 0), w: r.width, h: r.height }
+    }, fullPage)
+    out[name] = { x: Math.round(rect.x * scale), y: Math.round(rect.y * scale), w: Math.round(rect.w * scale), h: Math.round(rect.h * scale) }
+  }
+  return out
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2))
+  if (args.help) {
+    console.log(HELP)
+    return
+  }
   const config = JSON.parse(fs.readFileSync(path.join(here, 'targets.json'), 'utf8'))
   const outDir = path.join(webRoot, config.outputDir)
   fs.mkdirSync(outDir, { recursive: true })
+  const metaPath = path.join(outDir, config.metaFile)
+  const meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, 'utf8')) : { version: 1, images: {} }
+  meta.version = 1
+  meta.images ??= {}
+  const scale = config.viewport.deviceScaleFactor
 
-  const browser = await chromium.launch()
+  const browser = await chromium.launch(args.channel ? { channel: args.channel } : {})
   const failures = []
   try {
     const context = await browser.newContext({
       viewport: { width: config.viewport.width, height: config.viewport.height },
-      deviceScaleFactor: config.viewport.deviceScaleFactor,
+      deviceScaleFactor: scale,
       isMobile: true,
       hasTouch: true,
       reducedMotion: 'reduce',
+      geolocation: config.geolocation,
+      permissions: ['geolocation'],
     })
     const blockedApi = []
     await context.route('**/api/**', (route) => {
@@ -81,29 +123,37 @@ async function main() {
       page.on('pageerror', (err) => consoleErrors.push(String(err)))
       const apiBefore = blockedApi.length
 
-      await page.goto(`${args.base}/dev-sample/intro-capture/${target.screen}`, { waitUntil: 'networkidle' })
-      await page.addStyleTag({ content: HIDE_DEV_INDICATOR_CSS })
-      await page.evaluate(() => document.fonts.ready)
-      for (const step of target.steps ?? []) {
-        await page.click(step.click)
-        if (step.waitFor) await page.waitForSelector(step.waitFor)
-        if (step.scrollAboveTabBar) await scrollAboveTabBar(page, step.scrollAboveTabBar)
-      }
-      // 진입 연출이 끝나고 정착한 화면을 잡는다.
-      await page.waitForLoadState('networkidle')
-      await page.waitForTimeout(800)
+      try {
+        // 지도 화면은 타일 요청이 계속 오가 networkidle이 오지 않을 수 있어 load까지만 기다리고 waitFor·settleMs로 정착을 기다린다.
+        await page.goto(`${args.base}/dev-sample/intro-capture/${target.screen}`, { waitUntil: target.map ? 'load' : 'networkidle' })
+        await page.addStyleTag({ content: HIDE_DEV_INDICATOR_CSS })
+        await page.evaluate(() => document.fonts.ready)
+        if (target.waitFor) await page.waitForSelector(target.waitFor, { timeout: 30000 })
+        for (const step of target.steps ?? []) {
+          await page.click(step.click)
+          if (step.waitFor) await page.waitForSelector(step.waitFor)
+          if (step.scrollAboveTabBar) await scrollAboveTabBar(page, step.scrollAboveTabBar)
+        }
+        // 진입 연출이 끝나고 정착한 화면을 잡는다.
+        if (!target.map) await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(target.settleMs ?? 800)
 
-      const file = path.join(outDir, `${target.id}.${config.format}`)
-      if (config.format === 'webp') {
-        // Playwright는 webp 직접 저장을 못 해 png로 찍어 sharp로 바꾼다.
+        const fullPage = target.fullPage === true
+        const boxes = await measureBoxes(page, target.boxes, scale, fullPage)
+
+        const file = path.join(outDir, `${target.id}.${config.format}`)
         const sharp = (await import('sharp')).default
-        const png = await page.screenshot({ type: 'png' })
-        await sharp(png).webp({ quality: config.quality }).toFile(file)
-      } else {
-        await page.screenshot({ path: file, type: 'png' })
+        // Playwright는 webp 직접 저장을 못 해 png로 찍어 sharp로 바꾼다.
+        const png = await page.screenshot({ type: 'png', fullPage })
+        const info = await sharp(png).metadata()
+        if (config.format === 'webp') await sharp(png).webp({ quality: config.quality }).toFile(file)
+        else fs.writeFileSync(file, png)
+        const kb = Math.round(fs.statSync(file).size / 1024)
+        console.log(`저장: ${path.relative(webRoot, file)} (${kb}KB, ${info.width}x${info.height})`)
+        if (target.meta !== false) meta.images[target.id] = { width: info.width, height: info.height, targets: boxes }
+      } catch (err) {
+        failures.push(`${target.id}: ${err instanceof Error ? err.message : String(err)}`)
       }
-      const kb = Math.round(fs.statSync(file).size / 1024)
-      console.log(`저장: ${path.relative(webRoot, file)} (${kb}KB)`)
 
       const apiCalls = blockedApi.slice(apiBefore)
       if (apiCalls.length > 0) failures.push(`${target.id}: /api 요청 ${apiCalls.length}건 (${apiCalls.join(', ')})`)
@@ -114,6 +164,7 @@ async function main() {
     await browser.close()
   }
 
+  fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n')
   if (failures.length > 0) {
     console.error('캡처는 저장했지만 아래 문제가 있어요. 이미지를 쓰지 말고 원인을 확인해 주세요.')
     for (const f of failures) console.error(`- ${f}`)

@@ -5,9 +5,20 @@ import TodayStatusStrip from '@/app/(main)/TodayStatusStrip'
 import TodayCardStack from '@/app/(main)/TodayCardStack'
 import MissionDetailClient from '@/app/(main)/missions/[id]/MissionDetailClient'
 import type { ComponentProps } from 'react'
+import BadgesClient from '@/app/(main)/badges/BadgesClient'
+import DropsClient from '@/app/(main)/drops/DropsClient'
+import MissionsListClient from '@/app/(main)/missions/MissionsListClient'
+import ProfileClient from '@/app/(main)/profile/ProfileClient'
+import InventoryGrid from '@/components/inventory/InventoryGrid'
+import Button from '@/components/ui/Button'
+import ProgressCountBar from '@/components/ui/ProgressCountBar'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { MixingBowlIcon, ArrowDownIcon, ArrowUpIcon } from '@/components/ui/icons'
+import { d } from '@/lib/i18n'
 import CaptureShell from './CaptureShell'
 import { DEMO_TOP_NAV } from './demoUser'
-import type { TodayScreenProps } from './buildProps'
+import type { ApiFixtures } from './apiFixtures'
+import type { BadgesScreenProps, InventoryScreenProps, MissionsListScreenProps, ProfileScreenProps, TodayScreenProps } from './buildProps'
 
 /**
  * 캡처 화면 두 가지. 서버 페이지가 하던 배치(`(main)/page.tsx` 100~147행)를 같은 클래스로 따른다.
@@ -35,6 +46,76 @@ export function MissionCapture(props: ComponentProps<typeof MissionDetailClient>
   return (
     <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/missions">
       <MissionDetailClient {...props} />
+    </CaptureShell>
+  )
+}
+
+/** 배지(탭 3개). 탭은 주소의 ?tab=으로 고른다(실제 화면과 같다) */
+export function BadgesCapture({ initialTab, ...props }: BadgesScreenProps) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/badges">
+      <BadgesClient {...props} initialTab={initialTab} />
+    </CaptureShell>
+  )
+}
+
+/** 체크인(네이버 지도·마커·장소 카드). 지도 스크립트는 캡처 때만 불린다. 마커·장소는 고정 응답이 채운다 */
+export function CheckinCapture({ fixtures }: { fixtures: ApiFixtures }) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/drops" fixtures={fixtures}>
+      <DropsClient focusPoi={null} />
+    </CaptureShell>
+  )
+}
+
+export function MissionsCapture(props: MissionsListScreenProps) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/missions">
+      <MissionsListClient {...props} />
+    </CaptureShell>
+  )
+}
+
+/** 인벤토리. 서버 페이지(`(main)/inventory/page.tsx`)의 배치를 같은 클래스로 따른다(DB를 읽는 부분만 props로 대신한다) */
+export function InventoryCapture({ items, usedSlots, maxSlots }: InventoryScreenProps) {
+  const remainingSlots = Math.max(0, maxSlots - usedSlots)
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/inventory">
+      <div className="min-h-full text-foreground">
+        <TopNav logo logoText={d.inventory.title} />
+        <div className="px-4 pt-4 pb-6">
+          <div className="mb-5">
+            <h1 className="sr-only">{d.inventory.title}</h1>
+            <div className="flex gap-2">
+              <Button href="/combine" variant="dim" fullWidth className="bg-background-inverse! text-point-text! font-bold! flex-1 min-w-0 whitespace-nowrap">
+                <MixingBowlIcon className="w-5 h-5 shrink-0" />
+                {d.inventory.combineButton}
+              </Button>
+              <Button href="/combine?view=tier-up" variant="dim" fullWidth className="bg-background-inverse! text-point-text! font-bold! flex-1 min-w-0 whitespace-nowrap">
+                <ArrowUpIcon className="w-5 h-5 shrink-0" />
+                {d.combine.tierUp.title}
+              </Button>
+            </div>
+            <div className="mt-3">
+              <ProgressCountBar percent={Math.min(100, (usedSlots / maxSlots) * 100)} current={usedSlots} total={maxSlots} color="var(--capsule-fill)" />
+            </div>
+          </div>
+          {items.length === 0 ? (
+            <EmptyState icon={<ArrowDownIcon className="w-8 h-8" />} title={d.inventory.emptyTitle} description={d.inventory.emptyBody} />
+          ) : (
+            <InventoryGrid items={items} mode="navigate" emptySlots={remainingSlots} fillScreen />
+          )}
+        </div>
+      </div>
+    </CaptureShell>
+  )
+}
+
+/** 프로필(다른 유저 프로필 화면: «트라이브 · 챕터 N» 줄 포함) */
+export function ProfileCapture(props: ProfileScreenProps) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/profile">
+      <ProfileClient {...props} />
     </CaptureShell>
   )
 }

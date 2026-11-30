@@ -42,3 +42,16 @@ export const DEMO_RIGHT_STATUS: TodayRightStatus = {
   href: '/following',
   singleFriendName: null,
 }
+
+/** 데모 프로필(티켓 20261201_0030 C-2). 다른 유저 프로필 화면에서 «트라이브 · 챕터 N» 줄을 보이는 가공 값이다 */
+export const DEMO_PROFILE = { username: 'demo_runner', display_name: DEMO_DISPLAY_NAME, avatar_url: null }
+export const DEMO_PROFILE_CHAPTER_NO = 3
+export const DEMO_FOLLOWER_COUNT = 12
+export const DEMO_FOLLOWING_COUNT = 8
+
+/** 데모 인벤토리 슬롯: 칸 8개가 찬 상태(빈 칸 → 채움 캡처는 8 → 9) */
+export const DEMO_INVENTORY_MAX_SLOTS = 50
+export const DEMO_INVENTORY_USED = 8
+
+/** 데모 체크인 위치: 광화문광장 근처. 캡처 때 브라우저 위치와 고정 응답이 같은 값을 쓴다 */
+export const DEMO_LOCATION = { latitude: 37.5716, longitude: 126.9769 }

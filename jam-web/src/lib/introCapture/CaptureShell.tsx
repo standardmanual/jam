@@ -1,11 +1,12 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ToastProvider } from '@/components/ui/Toast'
 import { TabBarStatic } from '@/components/ui/TabBar'
 import Footer from '@/components/ui/Footer'
 import { TopNavDataProvider, type TopNavData } from '@/lib/topNavData'
 import { MAIN_PAGE_BACKGROUND } from '@/lib/pageBackground'
+import { getActiveFixtures, resolveApiFixture, setActiveFixtures, type ApiFixtures } from './apiFixtures'
 
 /**
  * /intro 캡처 경로의 문맥 감싸기와 «동작 막기» (티켓 20261130_2329 C-1)
@@ -14,7 +15,8 @@ import { MAIN_PAGE_BACKGROUND } from '@/lib/pageBackground'
  *
  * 동작 막기: 화면 안의 노출·클릭 기록, 미션 «참가» 요청, 분석 전송이 나가지 않게 이 파일이 불러와지는 순간 막는다.
  * 자식의 이펙트가 부모보다 먼저 돌기 때문에 컴포넌트 안이 아니라 모듈 맨 위에서 바꾼다.
- * - `/api/` 요청 fetch는 거절한다(다른 요청은 Next 자체 동작이라 그대로 둔다).
+ * - `/api/` 요청 fetch는 거절한다(다른 요청은 Next 자체 동작이라 그대로 둔다). 단 GET이고 고정 응답(`apiFixtures.ts`)이 있는 경로는
+ *   네트워크로 나가지 않고 브라우저 안에서 그 JSON을 돌려준다(체크인 지도 마커·장소 카드, 티켓 20261201_0030 C-2). 쓰기 요청은 언제나 거절이다.
  * - gtag·sendBeacon은 빈 함수다.
  * 이중 방어로 capture.mjs가 Playwright에서 `/api/**` 요청을 모두 끊고, 한 건이라도 나가면 실패로 알린다.
  */
@@ -28,7 +30,12 @@ export function blockCaptureSideEffects(target: {
     target.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
       const path = url.startsWith('http') ? new URL(url).pathname : url
-      if (path.startsWith('/api/')) return Promise.reject(new Error('캡처 경로에서는 API 요청을 보내지 않아요'))
+      if (path.startsWith('/api/')) {
+        const method = (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase()
+        const body = method === 'GET' ? resolveApiFixture(path.split('?')[0], getActiveFixtures()) : undefined
+        if (body !== undefined) return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+        return Promise.reject(new Error('캡처 경로에서는 API 요청을 보내지 않아요'))
+      }
       return originalFetch(input, init)
     }) as typeof fetch
   }
@@ -43,12 +50,19 @@ if (typeof window !== 'undefined') {
 export default function CaptureShell({
   topNav,
   activeHref,
+  fixtures = null,
   children,
 }: {
   topNav: TopNavData
   activeHref: string
+  /** 클라이언트 GET `/api`에 돌려줄 고정 응답. 자식의 이펙트보다 먼저 등록돼야 해 첫 렌더에서 한 번 넣는다 */
+  fixtures?: ApiFixtures | null
   children: ReactNode
 }) {
+  useState(() => {
+    setActiveFixtures(fixtures)
+    return null
+  })
   return (
     <ToastProvider>
       <TopNavDataProvider value={topNav}>
