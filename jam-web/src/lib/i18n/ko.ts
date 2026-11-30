@@ -2085,6 +2085,32 @@ export const ko = {
         { id: 'demo-3', name: '주황 도토리', description: '가을 숲에서 도토리를 찾았어요' },
       ],
     },
+    philosophy: {
+      bigNew: '새 운동 습관은',
+      bigNone: '필요 없어요',
+      bigTogether: '겨루지 않고, 함께 봐요',
+      bigTribes: '다섯 트라이브, 다섯 이야기',
+      strava: {
+        chip: 'Strava 동기화',
+        title: 'Strava를 연결해 주세요',
+        body: '운동 기록이 자동으로 배지가 돼요',
+        button: '연결하기',
+      },
+      people: { haru: '하루', min: '민' },
+      feedRows: [
+        { id: 'feed-1', text: '하루님이 배지를 획득했어요', rarity: 'rare' },
+        { id: 'feed-2', text: '서아님이 미션을 완료했어요', rarity: null },
+        { id: 'feed-3', text: '민님이 배지를 획득했어요', rarity: 'epic' },
+        { id: 'feed-4', text: '도윤님이 아이템 배지를 픽업했어요', rarity: null },
+      ],
+      tribes: [
+        { id: 'tribe-1', name: '한입만 연구회', tagline: '미식 · 남은 재료로 차린 시끄러운 식탁' },
+        { id: 'tribe-2', name: '찰칵단', tagline: '사진 · 흔들린 한 장도 그대로 두는 사람들' },
+        { id: 'tribe-3', name: '비사이드 레코즈', tagline: '음악 · 12명이면 꽉 차는 음반 가게 뒷방' },
+        { id: 'tribe-4', name: '소나무 잡화점', tagline: '물건 덕후 · 소나무 아래 100개의 유리 칸' },
+        { id: 'tribe-5', name: '혼자들', tagline: '내향인 · 필요한 말만 적는 빨래방 단골들' },
+      ],
+    },
   },
 } as const
 

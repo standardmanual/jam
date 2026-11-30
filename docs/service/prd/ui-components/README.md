@@ -29,7 +29,7 @@ code:
 스토리가 없는 정본 파일은 허용하지 않는다(`verify`의 `component-list` 단계와 pre-commit이 검사). 새 정본 컴포넌트는 같은 이름의 스토리 파일과 함께 들어와야 한다.
 
 <!-- BEGIN generated: component-list -->
-정본 컴포넌트 파일 50개 · 스토리 있음 50개 · 없음 0개
+정본 컴포넌트 파일 51개 · 스토리 있음 51개 · 없음 0개
 
 | 파일 | export | 설명 | 스토리 (제목·개수) |
 |---|---|---|---|
@@ -63,6 +63,7 @@ code:
 | `LoadMoreButton.tsx` | LoadMoreButton | 목록 끝에서 더 불러오는 전체 폭 버튼이다. 친구 피드·알림·포인트 내역에서 쓴다. | UI/Buttons/LoadMoreButton (3개) |
 | `LockedTile.tsx` | LockedTile | 잠긴 아이템 배지를 자물쇠 하나로 대신 보여 주는 정사각 타일이다. 잠긴 배지 상세·배지 격자·드랍 시트·미션 보상에서 쓴다. | UI/Cards/LockedTile (3개) |
 | `MixerSlot.tsx` | ActionCircle, MixerSlot | 믹스·등급 올리기에서 재료 배지를 담는 슬롯 카드다. 빈 칸·잠긴 칸·채운 칸 세 상태를 그린다. | UI/Patterns/MixerSlot (4개) |
+| `NameCursor.tsx` | NameCursor | 화살표와 이름 캡슐로 다른 사용자의 위치를 가리키는 표시 전용 이름표다. 서비스 소개 페이지(`/intro`)에서 쓴다. | UI/Display/NameCursor (2개) |
 | `NotificationBell.tsx` | NotificationBell | 읽지 않은 알림이 있으면 빨간 점이 뜨는 종 버튼이다. 상단 바 오른쪽에서 쓴다. | UI/Navigation/NotificationBell (2개) |
 | `PointText.tsx` | PointText | 포인트 값과 «포인트» 단위를 주황색 한 덩어리로 보여 준다. 미션·레시피 보상, 포인트 내역, 문장 속 포인트에서 쓴다. | UI/Patterns/PointText (3개) |
 | `PopInNumber.tsx` | PopInNumber | 숫자가 바뀔 때 각 자리가 블러와 함께 아래에서 들어오는 숫자 전환이다. 프로필의 팔로워 수와 챕터 게이지 카드의 모은 JAM에서 쓴다. | UI/Patterns/PopInNumber (2개) |
