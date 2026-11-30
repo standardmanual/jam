@@ -26,10 +26,13 @@
  * 유형으로 다시 필터링되고, 불러온 프리셋을 덮어쓰다 다른 유형으로 잘못 바꾸지 않도록
  * 활성 프리셋 선택이 풀린다.
  *
- * 모드별 설정값(티켓 20261103_1736): 3D 모드에서 저장하면 `engineState`(JSON)와 올린 SVG(`engineSvg` 파일)를
- * 함께 보내고, 불러올 때는 저장된 설정을 검증해 모드와 값을 되살린다(`resolveEngineLoad`). 깨진 설정은
- * 무시하고 비율·레이어만 불러오며 경고를 한 줄 보인다. 이 화면은 설정을 직접 만들지 않고 호출부가 넘긴
- * `engineScene`(지금 모드가 3D일 때만 값이 있다)을 저장 형식으로 바꿔 보낼 뿐이다.
+ * 제작 탭 전체 값(티켓 20261130_1530, 이전 20261103_1736): 호출부가 `getStudioSave`를 넘기면 저장 때 그 결과의
+ * `engineState`(JSON)와 올릴 파일(`engineSvg`·`ribbonSource`·`shapeSource_{키}`)을 함께 보내고, 불러올 때는
+ * 저장된 설정을 검증해 모드와 값을 되살린다(`resolveStudioLoad`). 깨진 설정은 무시하고 비율·레이어만 불러오며
+ * 경고를 한 줄 보인다. 이 화면은 설정을 직접 만들지 않는다. `getStudioSave`가 없는 옛 화면은 비율·레이어만 저장한다.
+ *
+ * 불러오기와 수정(티켓 20261130_1530): 「불러오기」는 값만 가져오고(편집 상태 해제) 저장하면 새 프리셋이 된다.
+ * 「수정」은 값을 가져오고 그 프리셋을 편집 상태(`editingPresetId`)로 열어, 저장하면 확인 창을 거쳐 덮어쓴다.
  */
 import { useEffect, useState } from 'react'
 import { IconTrash } from '@tabler/icons-react'
@@ -56,22 +59,33 @@ import {
   type PresetTargetType,
   type StageRatio,
 } from '@/lib/asset-generator'
+import type { StudioEngineState } from '@/lib/asset-generator/engineState'
 import {
-  buildEngineState,
-  engineSvgOf,
-  resolveEngineLoad,
-  type LoadedEngine,
-} from '@/app/admin/assets/logo3d/logo3dEngineState'
-import type { Logo3DSceneState } from '@/app/admin/assets/logo3d/logo3dConfig'
+  resolveStudioLoad,
+  type AnyLoadedEngine,
+  type StudioSaveFiles,
+} from '@/app/admin/assets/studioPresetState'
 
 const MAX_NAME_LENGTH = 60
 
 interface PresetPanelProps {
   stageRatio: StageRatio
   overlayLayers: OverlayLayerConfig[]
-  /** 지금 모드가 3D일 때의 3D 설정. 다른 모드면 null — 설정 없이 저장한다. */
-  engineScene?: Logo3DSceneState | null
-  onLoadPreset: (stageRatio: StageRatio, layers: OverlayLayerConfig[], engine: LoadedEngine | null) => void
+  /** 제작 탭 전체 값을 저장 형식과 파일로 모아 준다. 없으면(옛 화면) 비율·레이어만 저장한다. */
+  getStudioSave?: () => Promise<{ engineState: StudioEngineState; files: StudioSaveFiles }>
+  onLoadPreset: (
+    stageRatio: StageRatio,
+    layers: OverlayLayerConfig[],
+    engine: AnyLoadedEngine | null
+  ) => void | Promise<void>
+}
+
+function checkFileSize(blob: Blob) {
+  if (blob.size > MAX_APPLY_IMAGE_BYTES) {
+    throw new Error(
+      `올린 파일이 너무 커요(${(blob.size / 1024 / 1024).toFixed(1)}MB). ${MAX_APPLY_IMAGE_BYTES / 1024 / 1024}MB 이하만 저장할 수 있어요.`
+    )
+  }
 }
 
 async function buildSaveFormData(
@@ -80,7 +94,7 @@ async function buildSaveFormData(
   targetType: PresetTargetType,
   overlayLayers: OverlayLayerConfig[],
   presetId: string | null,
-  engineScene: Logo3DSceneState | null = null
+  studio: { engineState: StudioEngineState; files: StudioSaveFiles } | null = null
 ): Promise<FormData> {
   const form = new FormData()
   form.append('name', name)
@@ -103,24 +117,26 @@ async function buildSaveFormData(
 
   form.append('layers', JSON.stringify(overlayLayers))
 
-  if (engineScene) {
-    form.append('engineState', JSON.stringify(buildEngineState(engineScene)))
-    const svg = engineSvgOf(engineScene)
-    // 기본 로고(올린 파일 없음)는 저장하지 않는다. 올린 SVG만 파일로 보낸다.
-    if (svg) {
-      const blob = new Blob([svg.text], { type: 'image/svg+xml' })
-      if (blob.size > MAX_APPLY_IMAGE_BYTES) {
-        throw new Error(
-          `올린 SVG가 너무 커요(${(blob.size / 1024 / 1024).toFixed(1)}MB). ${MAX_APPLY_IMAGE_BYTES / 1024 / 1024}MB 이하만 저장할 수 있어요.`
-        )
-      }
-      form.append('engineSvg', blob, 'engine-3d.svg')
+  if (studio) {
+    form.append('engineState', JSON.stringify(studio.engineState))
+    const { files } = studio
+    if (files.engineSvg) {
+      checkFileSize(files.engineSvg)
+      form.append('engineSvg', files.engineSvg, 'engine-3d.svg')
+    }
+    if (files.ribbonSource) {
+      checkFileSize(files.ribbonSource)
+      form.append('ribbonSource', files.ribbonSource, 'ribbon-source')
+    }
+    for (const [key, blob] of Object.entries(files.shapeSources)) {
+      checkFileSize(blob)
+      form.append(`shapeSource_${key}`, blob, key)
     }
   }
   return form
 }
 
-export default function PresetPanel({ stageRatio, overlayLayers, engineScene = null, onLoadPreset }: PresetPanelProps) {
+export default function PresetPanel({ stageRatio, overlayLayers, getStudioSave, onLoadPreset }: PresetPanelProps) {
   // AlertDialog(Radix Portal)는 기본적으로 document.body에 렌더링되는데, shadcn 어드민 테마
   // 실값은 [data-admin-theme] 스코프 안에만 존재한다 — 포털 컨테이너를 그 스코프 노드로
   // 지정한다(ItemBookForm.tsx·ShaderLabSavePanel.tsx와 동일 패턴, 20260826_018).
@@ -132,13 +148,17 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
   const [error, setError] = useState<string | null>(null)
   // 불러오기는 됐지만 일부(3D 설정·올린 SVG)를 되살리지 못했을 때의 안내(오류가 아니라 경고).
   const [warning, setWarning] = useState<string | null>(null)
+  // 저장 성공 뒤 보이는 짧은 완료 문구.
+  const [notice, setNotice] = useState<string | null>(null)
   const [name, setName] = useState('')
   // 저장할 대상 유형이자 "현재 작업 중인 콘텐츠 유형"이기도 하다 — 불러오기 목록을 이 값으로
   // 필터링한다(티켓 20260925_1405). 기본값 'badge'는 지금 이 화면을 쓰는 유일한 제작 경로다.
   const [targetType, setTargetType] = useState<PresetTargetType>('badge')
-  const [activePresetId, setActivePresetId] = useState<string | null>(null)
+  // 수정으로 연 프리셋. 있으면 저장이 그 프리셋을 덮어쓴다(불러오기는 이 값을 비운다).
+  const [editingPresetId, setEditingPresetId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [loadingKind, setLoadingKind] = useState<'load' | 'edit'>('load')
   const [confirmOverwriteOpen, setConfirmOverwriteOpen] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -169,18 +189,20 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
   // 이름·레이어 구성은 그대로 둬 다른 유형으로 새로 저장하는 것도 가능하게 한다.
   function handleTargetTypeChange(value: PresetTargetType) {
     setTargetType(value)
-    setActivePresetId(null)
+    setEditingPresetId(null)
   }
 
   async function saveOrOverwrite(presetId: string | null) {
     setSaving(true)
     setError(null)
+    setNotice(null)
     try {
-      const form = await buildSaveFormData(name.trim(), stageRatio, targetType, overlayLayers, presetId, engineScene)
+      const studio = getStudioSave ? await getStudioSave() : null
+      const form = await buildSaveFormData(name.trim(), stageRatio, targetType, overlayLayers, presetId, studio)
       const res = await fetch('/api/admin/asset-generator/presets', { method: 'POST', body: form })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? '저장에 실패했어요.')
-      setActivePresetId(data.preset?.id ?? null)
+      setNotice(presetId ? '변경 사항을 저장했어요.' : '프리셋을 저장했어요.')
       await loadList(targetType)
     } catch (e) {
       setError(e instanceof Error ? e.message : '저장에 실패했어요.')
@@ -196,7 +218,7 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
       return
     }
     setError(null)
-    if (activePresetId) {
+    if (editingPresetId) {
       setConfirmOverwriteOpen(true)
       return
     }
@@ -205,21 +227,23 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
 
   async function handleConfirmOverwrite() {
     setConfirmOverwriteOpen(false)
-    if (activePresetId) await saveOrOverwrite(activePresetId)
+    if (editingPresetId) await saveOrOverwrite(editingPresetId)
   }
 
-  async function handleLoad(id: string) {
+  async function handleLoad(id: string, kind: 'load' | 'edit') {
     setLoadingId(id)
+    setLoadingKind(kind)
     setError(null)
     setWarning(null)
+    setNotice(null)
     try {
       const res = await fetch(`/api/admin/asset-generator/presets/${id}`)
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? '불러오기에 실패했어요.')
-      const resolved = await resolveEngineLoad(data.preset.engineState)
-      onLoadPreset(data.preset.stageRatio, data.preset.layers ?? [], resolved.engine)
+      const resolved = await resolveStudioLoad(data.preset.engineState)
+      await onLoadPreset(data.preset.stageRatio, data.preset.layers ?? [], resolved.engine)
       setWarning(resolved.warning)
-      setActivePresetId(data.preset.id)
+      setEditingPresetId(kind === 'edit' ? data.preset.id : null)
       setName(data.preset.name)
       setTargetType(data.preset.targetType)
     } catch (e) {
@@ -239,7 +263,7 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? '삭제에 실패했어요.')
       setPresets((prev) => prev.filter((p) => p.id !== id))
-      if (activePresetId === id) setActivePresetId(null)
+      if (editingPresetId === id) setEditingPresetId(null)
     } catch (e) {
       setError(e instanceof Error ? e.message : '삭제에 실패했어요.')
     } finally {
@@ -249,6 +273,7 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
   }
 
   const confirmDeleteTarget = presets.find((p) => p.id === confirmDeleteId) ?? null
+  const editingPreset = presets.find((p) => p.id === editingPresetId) ?? null
 
   return (
     <div className="flex flex-col gap-3">
@@ -265,6 +290,15 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
         </SelectContent>
       </Select>
 
+      {editingPresetId && (
+        <div className="flex items-center justify-between gap-2 rounded-md border border-primary bg-primary/5 px-2 py-1.5">
+          <span className="truncate text-xs text-foreground">‘{editingPreset?.name ?? name}’ 수정 중</span>
+          <Button type="button" size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setEditingPresetId(null)}>
+            수정 취소
+          </Button>
+        </div>
+      )}
+
       <div className="flex gap-2">
         <Input
           placeholder="프리셋 이름"
@@ -276,18 +310,19 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
           }}
         />
         <Button type="button" onClick={handleSaveClick} disabled={saving}>
-          {saving ? '저장 중…' : '저장'}
+          {saving ? '저장 중…' : editingPresetId ? '변경 저장' : '저장'}
         </Button>
       </div>
 
-      {engineScene && (
+      {getStudioSave && (
         <p className="break-keep wrap-break-word text-xs text-muted-foreground">
-          3D 모드에서 저장하면 폰트·두께·색·시점 같은 3D 설정도 함께 저장돼요.
+          모드·쉐입·리본·3D·배경·레이어·내보내기 설정을 모두 저장해요.
         </p>
       )}
 
       {error && <p className="break-keep wrap-break-word text-xs text-destructive">{error}</p>}
       {warning && <p className="break-keep wrap-break-word text-xs text-muted-foreground">{warning}</p>}
+      {notice && <p className="break-keep wrap-break-word text-xs text-muted-foreground">{notice}</p>}
 
       {loading ? (
         <p className="text-sm text-muted-foreground">불러오는 중…</p>
@@ -299,7 +334,7 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
             <li
               key={preset.id}
               className={`flex items-center justify-between gap-2 rounded-md border px-2 py-1.5 ${
-                activePresetId === preset.id ? 'border-primary bg-primary/5' : 'border-border'
+                editingPresetId === preset.id ? 'border-primary bg-primary/5' : 'border-border'
               }`}
             >
               <span className="truncate text-sm text-foreground">{preset.name}</span>
@@ -309,9 +344,18 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
                   size="sm"
                   variant="outline"
                   disabled={loadingId === preset.id}
-                  onClick={() => handleLoad(preset.id)}
+                  onClick={() => handleLoad(preset.id, 'load')}
                 >
-                  {loadingId === preset.id ? '불러오는 중…' : '불러오기'}
+                  {loadingId === preset.id && loadingKind === 'load' ? '불러오는 중…' : '불러오기'}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={loadingId === preset.id}
+                  onClick={() => handleLoad(preset.id, 'edit')}
+                >
+                  {loadingId === preset.id && loadingKind === 'edit' ? '여는 중…' : '수정'}
                 </Button>
                 <Button
                   type="button"
@@ -335,7 +379,7 @@ export default function PresetPanel({ stageRatio, overlayLayers, engineScene = n
           <AlertDialogHeader>
             <AlertDialogTitle>프리셋을 덮어쓸까요?</AlertDialogTitle>
             <AlertDialogDescription>
-              불러온 프리셋을 지금 구성으로 다시 저장해요. 이전 구성은 되돌릴 수 없어요.
+              수정 중인 프리셋을 지금 구성으로 다시 저장해요. 이전 구성은 되돌릴 수 없어요.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

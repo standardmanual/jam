@@ -65,7 +65,7 @@ code:
 | `--jam-chip-white` | `#FFFFFF` | 〃 | `*-jam-chip-white` | 0 | 0 | 1 | 1 | 1 | — |
 | `--radius-xs` | `0.125rem` | 〃 | `rounded-xs` | 0 | 0 | 0 | 0 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-sm` | `0.25rem` | 〃 | `rounded-sm` | 0 | 18 | 0 | 12 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--radius-md` | `0.375rem` | 〃 | `rounded-md` | 0 | 92 | 0 | 57 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--radius-md` | `0.375rem` | 〃 | `rounded-md` | 0 | 93 | 0 | 57 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-lg` | `0.5rem` | 〃 | `rounded-lg` | 2 | 154 | 0 | 84 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-xl` | `0.75rem` | 〃 | `rounded-xl` | 4 | 158 | 0 | 46 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--radius-2xl` | `1rem` | 〃 | `rounded-2xl` | 15 | 112 | 0 | 77 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
@@ -100,8 +100,8 @@ code:
 | `--scale-modal` | `0.96` | 〃 | — | 0 | 0 | 0 | 0 | 0 | — |
 | `--scale-compact` | `0.7` | 〃 | — | 5 | 0 | 0 | 1 | 0 | — |
 | `--font-family-base` | `"Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif` | 〃 | — | 15 | 0 | 0 | 12 | 1 | — |
-| `--text-xs` | `0.75rem` | 〃 | `text-xs` | 17 | 834 | 0 | 229 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--text-xs--line-height` | `calc(1 / 0.75)` | 〃 | `text-xs` | 11 | 834 | 0 | 225 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-xs` | `0.75rem` | 〃 | `text-xs` | 17 | 837 | 0 | 229 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
+| `--text-xs--line-height` | `calc(1 / 0.75)` | 〃 | `text-xs` | 11 | 837 | 0 | 225 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-sm` | `0.875rem` | 〃 | `text-sm` | 7 | 967 | 0 | 299 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-sm--line-height` | `calc(1.25 / 0.875)` | 〃 | `text-sm` | 4 | 967 | 0 | 298 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--text-base` | `1rem` | 〃 | `text-base` | 12 | 141 | 0 | 86 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
@@ -114,7 +114,7 @@ code:
 | `--text-2xl--line-height` | `calc(2 / 1.5)` | 〃 | `text-2xl` | 1 | 92 | 0 | 86 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--leading-loose` | `1.6` | 〃 | `leading-loose` | 0 | 2 | 0 | 1 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
 | `--leading-reading` | `1.75` | 〃 | `leading-reading` | 0 | 13 | 0 | 5 | 1 | jam-theme.css는 이름만 알리고 값은 이 정의를 가리킴 |
-| `--spacing` | `0.25rem` | 〃 | `p-4·gap-2 등 간격 클래스 전부` | 0 | 5762 | 0 | 461 | 0 | — |
+| `--spacing` | `0.25rem` | 〃 | `p-4·gap-2 등 간격 클래스 전부` | 0 | 5767 | 0 | 461 | 0 | — |
 | `--breakpoint-sm` | `40rem` | 〃 | `sm:` | 0 | 75 | 0 | 27 | 0 | — |
 | `--breakpoint-md` | `48rem` | 〃 | `md:` | 0 | 173 | 0 | 87 | 0 | — |
 | `--breakpoint-lg` | `64rem` | 〃 | `lg:` | 0 | 35 | 0 | 22 | 0 | — |
@@ -181,7 +181,7 @@ code:
 | `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 17 | 0 | 21 | 3 | — |
 | `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 19 | 13 | 0 | 20 | 2 | — |
 | `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 6 | 0 | 0 | 3 | 2 | — |
-| `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 75 | 602 | 4 | 221 | 6 | — |
+| `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 75 | 603 | 4 | 221 | 6 | — |
 | `--muted` | `var(--base-neutral-500)` | `#737373` | `*-muted` | 39 | 246 | 2 | 143 | 2 | — |
 | `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | `*-foreground-on-page` | 8 | 3 | 0 | 5 | 1 | — |
 | `--muted-on-page` | `var(--muted-on-inverse)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-page` | 2 | 0 | 0 | 2 | 1 | — |
@@ -481,16 +481,16 @@ code:
 | `--shadow` | `0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)` | 〃 | `shadow` | 0 | 2 | 0 | 1 | 0 | — |
 | `--radius` | `0.25rem` | 〃 | `rounded` | 0 | 80 | 0 | 45 | 6 | reference 정의(클래스 값만)와 별개로 globals.css에 변수 정의가 있음 |
 | `--background` | `oklch(1 0 0)` | 〃 | `*-background` | 11 | 76 | 0 | 51 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
-| `--foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-foreground` | 75 | 602 | 4 | 221 | 6 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-foreground` | 75 | 603 | 4 | 221 | 6 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--card` | `oklch(1 0 0)` | 〃 | `*-card` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--popover` | `oklch(1 0 0)` | 〃 | `*-popover` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--popover-foreground` | `oklch(0.147 0.004 49.25)` | 〃 | `*-popover-foreground` | 0 | 1 | 0 | 1 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
-| `--primary` | `oklch(0.216 0.006 56.043)` | 〃 | `*-primary` | 0 | 168 | 0 | 57 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--primary` | `oklch(0.216 0.006 56.043)` | 〃 | `*-primary` | 0 | 170 | 0 | 57 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--primary-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-primary-foreground` | 0 | 8 | 0 | 6 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--secondary` | `oklch(0.97 0.001 106.424)` | 〃 | `*-secondary` | 0 | 3 | 0 | 3 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--secondary-foreground` | `oklch(0.216 0.006 56.043)` | 〃 | `*-secondary-foreground` | 0 | 2 | 0 | 2 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--muted` | `oklch(0.97 0.001 106.424)` | 〃 | `*-muted` | 39 | 246 | 2 | 143 | 2 | 덮어쓰기 있음 ([data-admin-theme].dark) |
-| `--muted-foreground` | `oklch(0.553 0.013 58.071)` | 〃 | `*-muted-foreground` | 0 | 1012 | 0 | 251 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
+| `--muted-foreground` | `oklch(0.553 0.013 58.071)` | 〃 | `*-muted-foreground` | 0 | 1013 | 0 | 251 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--accent` | `oklch(0.216 0.006 56.043)` | 〃 | `*-accent` | 14 | 15 | 0 | 20 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--accent-foreground` | `oklch(0.985 0.001 106.423)` | 〃 | `*-accent-foreground` | 13 | 3 | 0 | 11 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--destructive` | `oklch(0.577 0.245 27.325)` | 〃 | `*-destructive` | 0 | 116 | 0 | 35 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
@@ -505,7 +505,7 @@ code:
 | `--sidebar-ring` | `oklch(0.709 0.01 56.259)` | 〃 | `*-sidebar-ring` | 0 | 7 | 0 | 2 | 1 | 덮어쓰기 있음 ([data-admin-theme].dark) |
 | `--radius-xs` | `4px` | 〃 | `rounded-xs` | 0 | 0 | 0 | 0 | 1 | — |
 | `--radius-sm` | `8px` | 〃 | `rounded-sm` | 0 | 18 | 0 | 12 | 1 | — |
-| `--radius-md` | `calc(var(--radius) * 0.8)` | `calc(0.25rem * 0.8)` | `rounded-md` | 0 | 92 | 0 | 57 | 1 | — |
+| `--radius-md` | `calc(var(--radius) * 0.8)` | `calc(0.25rem * 0.8)` | `rounded-md` | 0 | 93 | 0 | 57 | 1 | — |
 | `--radius-lg` | `var(--radius)` | `0.25rem` | `rounded-lg` | 2 | 154 | 0 | 84 | 1 | — |
 | `--radius-xl` | `calc(var(--radius) * 1.4)` | `calc(0.25rem * 1.4)` | `rounded-xl` | 4 | 158 | 0 | 46 | 1 | — |
 | `--radius-2xl` | `calc(var(--radius) * 1.8)` | `calc(0.25rem * 1.8)` | `rounded-2xl` | 15 | 112 | 0 | 77 | 1 | — |

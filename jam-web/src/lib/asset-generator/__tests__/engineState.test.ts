@@ -46,6 +46,7 @@ describe('validateEngineState', () => {
     if (res.ok) {
       expect(res.value.mode).toBe('3d')
       expect(res.value.state).not.toHaveProperty('extra')
+      if (res.value.mode !== '3d') throw new Error('v1이어야 한다')
       expect(res.value.state.params).toEqual(DEFAULT_LOGO3D_PARAMS)
     }
   })
@@ -97,5 +98,134 @@ describe('parseEngineStateInput', () => {
     const big = JSON.stringify(makeRaw({ text: 'x'.repeat(10) })) + ' '.repeat(MAX_ENGINE_STATE_BYTES)
     expect(parseEngineStateInput(big, HOST)).toEqual({ ok: false, message: ENGINE_STATE_TOO_LARGE_MESSAGE })
     expect(parseEngineStateInput(JSON.stringify(makeRaw()) + ' '.repeat(100), HOST).ok).toBe(true)
+  })
+})
+
+// ── v2 `studio`: 제작 탭 전체 값 (티켓 20261130_1530) ──
+type Loose = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any -- 사유: 테스트 픽스처를 자유롭게 고치기 위한 느슨한 타입
+
+function makeStudioRaw(patch: (state: Loose) => void = () => {}) {
+  const state: Loose = {
+    engineMode: 'shape',
+    shape: {
+      shape: 'tube',
+      glyph: null,
+      segments: [
+        { h: 120, rt: 40, rb: 40, w: 100 },
+        { h: 100, rt: 40, rb: 30, w: 100 },
+      ],
+      width: 300,
+      overlap: 10,
+      metaball: false,
+      merge: 30,
+      soft: 38,
+      scale: 100,
+      rotation: 0,
+      warp: 0,
+      grad: 'morning',
+      colors: ['#6938ef', '#f8667f', '#ff9446', '#6f8cff', '#1c4fe0', '#9db4ff'],
+      direction: 0,
+      flow: 50,
+      shift: 0,
+      contour: 20,
+      rim: 30,
+      bgMode: 'gradient',
+      bgA: '#3f78f2',
+      bgB: '#f8607f',
+      bgAngle: 135,
+      grain: 10,
+      animate: true,
+      speed: 50,
+      metal: 0,
+      vivid: 0,
+      seed: 3,
+    },
+    customShapes: [{ key: 'custom1', name: '별', width: 380, ext: 'png' }],
+    ribbon: {
+      sizePct: 22,
+      blurPct: 0,
+      rotationDeg: 0,
+      followPath: false,
+      direction: 'h',
+      backgroundColor: '#ff1a00',
+      startColor: '#ff1a00',
+      endColor: '#ff4dff',
+      linkStartToBackground: true,
+      irregularityPct: 35,
+      seed: 7,
+      speed: 1500,
+      gap: 14,
+      count: 260,
+      source: { kind: 'upload', ext: 'svg', fileName: 'stamp.svg' },
+    },
+    logo3d: makeRaw().state,
+    randOn: Object.fromEntries(
+      ['count', 'heights', 'radii', 'overlap', 'metaball', 'colors', 'size', 'rotation', 'warp', 'soft'].map((k) => [k, true])
+    ),
+    exportSize: 2048,
+    videoSize: 1080,
+  }
+  patch(state)
+  return { mode: 'studio', version: 2, state }
+}
+
+describe('validateEngineState — v2 studio', () => {
+  it('정상 값은 알려진 필드만 담아 통과한다', () => {
+    const raw = makeStudioRaw((s) => {
+      s.extra = 1
+      s.shape.extra = 1
+    })
+    const res = validateEngineState(raw, HOST)
+    expect(res.ok).toBe(true)
+    if (res.ok && res.value.mode === 'studio') {
+      expect(res.value.state).not.toHaveProperty('extra')
+      expect(res.value.state.shape).not.toHaveProperty('extra')
+      expect(res.value.state.customShapes[0]).toEqual({ key: 'custom1', name: '별', width: 380, ext: 'png' })
+    }
+  })
+
+  it('최대치(쉐입 6개·세그먼트 8개)도 크기 상한 안이다', () => {
+    const text = JSON.stringify(
+      makeStudioRaw((s) => {
+        s.shape.segments = Array.from({ length: 8 }, () => ({ h: 120, rt: 40, rb: 40, w: 100 }))
+        s.customShapes = Array.from({ length: 6 }, (_, i) => ({ key: `custom${i + 1}`, name: '가'.repeat(100), width: 380, ext: 'svg' }))
+      })
+    )
+    expect(new TextEncoder().encode(text).length).toBeLessThan(MAX_ENGINE_STATE_BYTES)
+    expect(parseEngineStateInput(text, HOST).ok).toBe(true)
+  })
+
+  it.each([
+    ['모드가 틀림', (s: Loose) => (s.engineMode = 'cube')],
+    ['색이 #rrggbb가 아님', (s: Loose) => (s.shape.bgA = 'red')],
+    ['그라데이션 색이 6개가 아님', (s: Loose) => (s.shape.colors = ['#000000'])],
+    ['수치가 유한수가 아님', (s: Loose) => (s.shape.grain = Number.NaN)],
+    ['세그먼트가 9개', (s: Loose) => (s.shape.segments = Array.from({ length: 9 }, () => ({ h: 1, rt: 1, rb: 1, w: 1 })))],
+    ['사용자 쉐입이 7개', (s: Loose) => (s.customShapes = Array.from({ length: 7 }, (_, i) => ({ key: `custom${i + 1}`, name: 'a', width: 1, ext: 'png' })))],
+    ['사용자 쉐입 키가 경로 문자', (s: Loose) => (s.customShapes[0].key = '../x')],
+    ['사용자 쉐입 확장자가 틀림', (s: Loose) => (s.customShapes[0].ext = 'gif')],
+    ['랜덤 체크 값이 빠짐', (s: Loose) => delete s.randOn.soft],
+    ['리본 방향이 틀림', (s: Loose) => (s.ribbon.direction = 'x')],
+    ['리본 글자가 틀림', (s: Loose) => (s.ribbon.source = { kind: 'letter', letter: 'Z' })],
+    ['리본 파일 주소가 외부 호스트', (s: Loose) => (s.ribbon.source.url = 'https://evil.com/a.svg')],
+    ['쉐입 파일 주소가 외부 호스트', (s: Loose) => (s.customShapes[0].url = 'https://evil.com/a.png')],
+    ['3D 값이 깨짐', (s: Loose) => (s.logo3d.zoom = 0)],
+  ])('깨진 값은 거절한다: %s', (_label, patch) => {
+    expect(validateEngineState(makeStudioRaw(patch), HOST)).toEqual({ ok: false, message: INVALID_ENGINE_STATE_MESSAGE })
+  })
+
+  it('저장소 주소는 허용 호스트일 때만 통과한다', () => {
+    const ok = makeStudioRaw((s) => {
+      s.customShapes[0].url = `https://${HOST}/images/asset-generator/presets/p/shape-custom1.png`
+    })
+    expect(validateEngineState(ok, HOST).ok).toBe(true)
+  })
+
+  it('v2가 아닌 studio 버전은 지원하지 않는다', () => {
+    expect(validateEngineState({ ...makeStudioRaw(), version: 1 }, HOST)).toEqual({ ok: false, message: ENGINE_STATE_UNSUPPORTED_MESSAGE })
+  })
+
+  it('v1 3D 형식은 그대로 통과한다(호환)', () => {
+    expect(validateEngineState(makeRaw(), HOST).ok).toBe(true)
   })
 })

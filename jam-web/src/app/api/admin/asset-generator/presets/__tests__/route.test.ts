@@ -890,13 +890,13 @@ describe('POST — 모드별 설정값 engineState(티켓 20261103_1736)', () =>
   it('JSON이 아니면 400이다', async () => {
     const form = baseForm()
     form.append('engineState', '{not json')
-    await expectRejected(form, '3D 설정')
+    await expectRejected(form, '제작 설정')
   })
 
   it('숫자가 유한수가 아니거나 알 수 없는 mode면 400이다', async () => {
     const bad = baseForm()
     bad.append('engineState', JSON.stringify(makeEngineState({ rotX: null })))
-    await expectRejected(bad, '3D 설정')
+    await expectRejected(bad, '제작 설정')
     const unknown = baseForm()
     unknown.append('engineState', JSON.stringify({ ...makeEngineState(), mode: 'cube' }))
     await expectRejected(unknown, '모드나 버전')
@@ -912,7 +912,7 @@ describe('POST — 모드별 설정값 engineState(티켓 20261103_1736)', () =>
   it('저장소가 아닌 svgUrl이 들어 있으면 400이다', async () => {
     const form = baseForm()
     form.append('engineState', JSON.stringify(makeEngineState({ svgUrl: 'https://evil.com/a.svg' })))
-    await expectRejected(form, '3D 설정')
+    await expectRejected(form, '제작 설정')
   })
 
   it('덮어쓸 때 engineState가 없으면 update payload의 engine_state를 null로 비운다', async () => {
@@ -933,5 +933,104 @@ describe('POST — 모드별 설정값 engineState(티켓 20261103_1736)', () =>
     const res = await POST(postReq(form))
     expect(res.status).toBe(200)
     expect((presetsBuilder.updatePayload as { engine_state: unknown }).engine_state).toBeNull()
+  })
+})
+
+describe('POST — 제작 탭 전체 값 v2 studio(티켓 20261130_1530)', () => {
+  const STORAGE_HOST = 'ceehnkzdbecxwzxrhhns.supabase.co'
+  type Loose = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any -- 사유: 테스트 픽스처를 자유롭게 고치기 위한 느슨한 타입
+
+  function makeStudio(patch: (state: Loose) => void = () => {}) {
+    const state: Loose = {
+      engineMode: 'ribbon',
+      shape: {
+        shape: 'tube', glyph: 'custom1',
+        segments: [{ h: 120, rt: 40, rb: 40, w: 100 }],
+        width: 300, overlap: 10, metaball: false, merge: 30, soft: 38, scale: 100, rotation: 0, warp: 0,
+        grad: 'morning', colors: ['#6938ef', '#f8667f', '#ff9446', '#6f8cff', '#1c4fe0', '#9db4ff'],
+        direction: 0, flow: 50, shift: 0, contour: 20, rim: 30, bgMode: 'gradient', bgA: '#3f78f2', bgB: '#f8607f',
+        bgAngle: 135, grain: 10, animate: true, speed: 50, metal: 0, vivid: 0, seed: 3,
+      },
+      customShapes: [{ key: 'custom1', name: '별', width: 380, ext: 'png', url: `https://${STORAGE_HOST}/images/old.png` }],
+      ribbon: {
+        sizePct: 22, blurPct: 0, rotationDeg: 0, followPath: false, direction: 'h',
+        backgroundColor: '#ff1a00', startColor: '#ff1a00', endColor: '#ff4dff', linkStartToBackground: true,
+        irregularityPct: 35, seed: 7, speed: 1500, gap: 14, count: 260,
+        source: { kind: 'upload', ext: 'svg', fileName: 'stamp.svg' },
+      },
+      logo3d: {
+        source: 'font', fontFamily: 'Poppins', fontWeight: 700, text: 'JAM',
+        params: { depth: 0.3, frameWidth: 0.03, frameFrontProtrusion: 0.016, frameBevelRadius: 0.0145, tileBevelRadius: 0.016, tileThickness: 0.036, cornerRadiusOuter: 0.05, cornerRadiusInner: 0.04, gap: 0.0012 },
+        paletteId: 'steel-sky', frameColor: '#9ba3ab', tileColor: '#7cc4f0', rotX: 14, rotY: 22, rotZ: 3, zoom: 100, view: 'perspective',
+      },
+      randOn: Object.fromEntries(['count', 'heights', 'radii', 'overlap', 'metaball', 'colors', 'size', 'rotation', 'warp', 'soft'].map((k) => [k, true])),
+      exportSize: 2048,
+      videoSize: 1080,
+    }
+    patch(state)
+    return { mode: 'studio', version: 2, state }
+  }
+
+  function baseForm() {
+    const form = new FormData()
+    form.append('name', '프리셋')
+    form.append('stageRatio', '1:1')
+    form.append('targetType', 'badge')
+    form.append('layers', '[]')
+    return form
+  }
+
+  beforeEach(() => {
+    presetsBuilder = makeQueryBuilder({
+      data: { id: 'new-preset-id', name: '프리셋', stage_ratio: '1:1', created_at: 't1', updated_at: 't1' },
+      error: null,
+    })
+    fromMock.mockImplementation(() => presetsBuilder)
+  })
+
+  it('업로드 파일을 각 경로에 올리고 주소만 담는다(클라이언트 주소는 덮는다)', async () => {
+    const form = baseForm()
+    form.append('engineState', JSON.stringify(makeStudio()))
+    form.append('ribbonSource', new File(['<svg></svg>'], 'stamp.svg', { type: 'image/svg+xml' }))
+    form.append('shapeSource_custom1', new File(['png'], 'star.png', { type: 'image/png' }))
+    const res = await POST(postReq(form))
+    expect(res.status).toBe(200)
+    const paths = uploadMock.mock.calls.map((c) => (c as unknown as [string])[0])
+    expect(paths).toHaveLength(2)
+    expect(paths.some((p) => /^asset-generator\/presets\/[^/]+\/ribbon-source\.svg$/.test(p))).toBe(true)
+    const shapePath = paths.find((p) => /\/shape-custom1\.png$/.test(p))!
+    const payload = presetsBuilder.insertPayload as { engine_state: { mode: string; state: Loose } }
+    expect(payload.engine_state.mode).toBe('studio')
+    expect(payload.engine_state.state.customShapes[0].url).toBe(`https://${STORAGE_HOST}/images/${shapePath}`)
+    expect(payload.engine_state.state.ribbon.source.url).toMatch(/ribbon-source\.svg$/)
+  })
+
+  it('파일이 없으면 주소 없이 저장하고 업로드하지 않는다', async () => {
+    const form = baseForm()
+    form.append('engineState', JSON.stringify(makeStudio()))
+    const res = await POST(postReq(form))
+    expect(res.status).toBe(200)
+    expect(uploadMock).not.toHaveBeenCalled()
+    const payload = presetsBuilder.insertPayload as { engine_state: { state: Loose } }
+    expect(payload.engine_state.state.customShapes[0]).not.toHaveProperty('url')
+    expect(payload.engine_state.state.ribbon.source).not.toHaveProperty('url')
+  })
+
+  it('깨진 v2 값은 400이고 파일을 올리지 않는다', async () => {
+    const form = baseForm()
+    form.append('engineState', JSON.stringify(makeStudio((s) => (s.shape.bgA = 'red'))))
+    form.append('shapeSource_custom1', new File(['png'], 'star.png', { type: 'image/png' }))
+    const res = await POST(postReq(form))
+    expect(res.status).toBe(400)
+    expect(uploadMock).not.toHaveBeenCalled()
+  })
+
+  it('5MB를 넘는 파일은 400이다', async () => {
+    const form = baseForm()
+    form.append('engineState', JSON.stringify(makeStudio()))
+    form.append('ribbonSource', new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.svg', { type: 'image/svg+xml' }))
+    const res = await POST(postReq(form))
+    expect(res.status).toBe(400)
+    expect(uploadMock).not.toHaveBeenCalled()
   })
 })
