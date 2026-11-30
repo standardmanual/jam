@@ -25,13 +25,15 @@ export function isStagingOrDevEnv(): boolean {
  */
 export const DEV_LOGIN_USER_ID = '00000000-0000-0000-0000-000000000001'
 export const DEV_LOGIN_USER_EMAIL = 'dev-tester@jam.local'
+/** 이 계정의 username 시드 값 — jam-web/supabase/seed_dev_test_user.sql과 같은 값 */
+export const DEV_LOGIN_USERNAME = 'dev.tester'
 
 /**
  * 스테이징 전용 테스트 계정 user_id 목록.
  * 새 테스트 계정이 생기면 이 배열에만 추가하면 된다 (하드코딩 위치 단일화).
  */
 export const TEST_ACCOUNT_USER_IDS: readonly string[] = [
-  // dev-login이 생성하는 고정 스테이징 테스트 유저 (2026-11-26 DB 확인: username 3332, 표시 이름 232)
+  // dev-login이 생성하는 고정 스테이징 테스트 유저 (2026-11-26 DB 확인: username dev.tester)
   DEV_LOGIN_USER_ID,
   // 알림(소식) 기능 QA용으로 수동 시드된 팔로잉/팔로워 상대 계정 3종
   // (username: jiwon.kim / minjun.park / sora.lee, 이메일 전부 @jam.local,

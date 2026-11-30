@@ -28,6 +28,7 @@ const state = vi.hoisted(() => ({
 }))
 const chapterEnsureMock = vi.hoisted(() => vi.fn<(client: unknown, userId: string) => Promise<void>>(async () => {}))
 vi.mock('@/lib/chapter/start', () => ({ ensureChapterStarted: (c: unknown, u: string) => chapterEnsureMock(c, u) }))
+const usernameMock = vi.hoisted(() => vi.fn<(client: unknown, userId: string) => Promise<string>>())
 const ensureMock = vi.hoisted(() => vi.fn<(client: unknown, userId: string) => Promise<string>>())
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -54,6 +55,9 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/tribe/dev-login-tribe', () => ({
   ensureDevLoginTribe: (client: unknown, userId: string) => ensureMock(client, userId),
 }))
+vi.mock('@/lib/env/dev-login-username', () => ({
+  ensureDevLoginUsername: (client: unknown, userId: string) => usernameMock(client, userId),
+}))
 
 import { GET } from '../route'
 import { DEV_LOGIN_USER_ID } from '@/lib/env/test-accounts'
@@ -68,6 +72,7 @@ beforeEach(() => {
   state.supabaseCalls = 0
   chapterEnsureMock.mockReset().mockResolvedValue(undefined)
   ensureMock.mockReset().mockResolvedValue('assigned')
+  usernameMock.mockReset().mockResolvedValue('assigned')
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubEnv('NODE_ENV', 'test')
   vi.stubEnv('STAGING_MODE', '')
@@ -111,6 +116,25 @@ describe('GET /api/dev-login — 허용 환경', () => {
     expect(ensureMock.mock.calls[0][1]).toBe(DEV_LOGIN_USER_ID)
     // 서비스 클라이언트(service_role)로 부른다
     expect(ensureMock.mock.calls[0][0]).toMatchObject(state.serviceClient)
+  })
+
+  it('로그인 성공 경로에서 테스트 계정의 username 채우기를 서비스 클라이언트로 부르고, skipped여도 /로 보낸다', async () => {
+    vi.stubEnv('STAGING_MODE', 'true')
+    usernameMock.mockResolvedValueOnce('skipped')
+
+    const res = await GET(request())
+
+    expect(location(res)).toBe(`${ORIGIN}/`)
+    expect(usernameMock).toHaveBeenCalledTimes(1)
+    expect(usernameMock.mock.calls[0][1]).toBe(DEV_LOGIN_USER_ID)
+    expect(usernameMock.mock.calls[0][0]).toMatchObject(state.serviceClient)
+  })
+
+  it('프로덕션 404에서는 username 채우기를 부르지 않는다', async () => {
+    const res = await GET(request())
+
+    expect(res.status).toBe(404)
+    expect(usernameMock).not.toHaveBeenCalled()
   })
 
   it('로컬 개발(NODE_ENV=development)에서도 같다', async () => {

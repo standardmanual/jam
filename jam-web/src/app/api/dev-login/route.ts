@@ -18,6 +18,7 @@ import {
 } from '@/lib/env/test-accounts'
 import { ensureChapterStarted } from '@/lib/chapter/start'
 import { ensureDevLoginTribe } from '@/lib/tribe/dev-login-tribe'
+import { ensureDevLoginUsername } from '@/lib/env/dev-login-username'
 
 // 고정 테스트 유저 — jam-web/supabase/seed_dev_test_user.sql과 동일한 값 사용
 // (프로덕션 공개 목록 제외 대상·staging 어드민 차단 대상 — jam-web/src/lib/env/test-accounts.ts가 단일 진실)
@@ -77,6 +78,10 @@ export async function GET(request: NextRequest) {
   //    이 계정의 tribe_id가 비어 있을 때만 활성 트라이브 하나를 지정한다(이미 있으면 그대로, 활성 트라이브가 없으면 지정 없이 계속).
   //    위의 환경 게이트(isStagingOrDevEnv) 안에서만 도달한다. 실패해도 로그인은 막지 않는다.
   await ensureDevLoginTribe(serviceClient, DEV_USER_ID)
+
+  // 4-2) 계정이 새로 만들어지면 username이 NULL이라 /profile이 /onboarding → / 로 튕긴다(티켓 20261130_1727).
+  //    이 계정의 username이 비어 있을 때만 시드 값을 채운다(이미 있으면 그대로). 환경 게이트 안에서만 도달하고 실패해도 로그인은 막지 않는다.
+  await ensureDevLoginUsername(serviceClient, DEV_USER_ID)
 
   // 5) 이 계정은 온보딩을 거치지 않아 챕터 1이 시작돼 있지 않을 수 있다. 챕터가 비어 있을 때만 시작한다
   //    (`ensureChapterStarted`는 멱등이다 — 티켓 20261115_2056, 이전의 퀘스트 행 upsert를 대체).
