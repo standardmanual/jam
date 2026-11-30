@@ -145,7 +145,7 @@ code:
 | `--font-weight-normal` | `400` | 〃 | `font-normal` | 0 | 46 | 0 | 22 | 0 | — |
 | `--font-weight-medium` | `500` | 〃 | `font-medium` | 0 | 388 | 0 | 152 | 0 | — |
 | `--font-weight-semibold` | `600` | 〃 | `font-semibold` | 0 | 211 | 0 | 105 | 0 | — |
-| `--font-weight-bold` | `700` | 〃 | `font-bold` | 0 | 299 | 0 | 167 | 0 | — |
+| `--font-weight-bold` | `700` | 〃 | `font-bold` | 0 | 301 | 0 | 168 | 0 | — |
 | `--font-weight-extrabold` | `800` | 〃 | `font-extrabold` | 0 | 7 | 0 | 2 | 0 | — |
 | `--font-weight-black` | `900` | 〃 | `font-black` | 0 | 11 | 0 | 8 | 0 | — |
 | `--tracking-tighter` | `-0.05em` | 〃 | `tracking-tighter` | 0 | 1 | 0 | 1 | 0 | — |
@@ -178,8 +178,8 @@ code:
 | `--card-bg` | `var(--base-white)` | `#ffffff` | `*-card-bg` | 13 | 12 | 0 | 20 | 2 | — |
 | `--btn-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-btn-secondary` | 5 | 5 | 0 | 4 | 1 | — |
 | `--btn-dark` | `var(--base-neutral-700)` | `#404040` | `*-btn-dark` | 0 | 2 | 0 | 2 | 1 | — |
-| `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 15 | 0 | 21 | 3 | — |
-| `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 19 | 15 | 0 | 21 | 2 | — |
+| `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 17 | 0 | 21 | 3 | — |
+| `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 19 | 13 | 0 | 20 | 2 | — |
 | `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 6 | 0 | 0 | 3 | 2 | — |
 | `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 75 | 602 | 4 | 221 | 6 | — |
 | `--muted` | `var(--base-neutral-500)` | `#737373` | `*-muted` | 39 | 246 | 2 | 143 | 2 | — |
@@ -213,7 +213,7 @@ code:
 | `--default` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default` | 5 | 1 | 0 | 2 | 2 | — |
 | `--default-soft` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default-soft` | 8 | 1 | 0 | 5 | 1 | — |
 | `--opacity-disabled` | `0.4` | 〃 | — | 2 | 0 | 0 | 2 | 0 | — |
-| `--point-text` | `var(--base-point-orange)` | `#ff4400` | `*-point-text` | 1 | 2 | 0 | 2 | 1 | — |
+| `--point-text` | `var(--base-point-orange)` | `#ff4400` | `*-point-text` | 1 | 4 | 0 | 3 | 1 | — |
 | `--field-radius` | `100px` | 〃 | — | 3 | 0 | 0 | 2 | 0 | — |
 | `--layout-card-padding` | `var(--spacing-24)` | `24px` | — | 3 | 0 | 0 | 3 | 0 | — |
 | `--layout-section-gap` | `var(--spacing-48)` | `48px` | — | 1 | 0 | 0 | 1 | 0 | — |

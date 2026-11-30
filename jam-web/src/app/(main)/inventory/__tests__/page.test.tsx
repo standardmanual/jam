@@ -228,7 +228,8 @@ describe('인벤토리 페이지 — 슬롯 사용량 표시', () => {
   it('가득 차지 않으면 반전 안내가 DOM에 없다', async () => {
     state.inventory = withUsed(49)
     const html = await render()
-    expect(html).not.toContain('bg-background-inverse')
+    // 상단 믹스·등급 UP 버튼도 `bg-background-inverse!` 면을 쓰므로(티켓 20261130_1508) 안내 상자만 가진 테두리 클래스로 가른다
+    expect(html).not.toContain('border-background-inverse')
     expect(html).not.toContain('href="/drops"')
   })
 })
