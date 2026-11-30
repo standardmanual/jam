@@ -1,7 +1,7 @@
 /**
  * 배지 연출 오버레이의 JAM 카드(`jamEarned`) — 맨 마지막 카드와 라이브 리전 (티켓 20261025_2050, 방식은 티켓 20261130_1423에서 바꿨다)
  *
- * 동기화로 배지를 받았을 때 «{n} JAM을 받았어요»를 위쪽 알림 바가 아니라 캐러셀의 맨 마지막 카드(오렌지 원 안 숫자 + 아래 문장)로 둔다.
+ * 동기화로 배지를 받았을 때 JAM 획득을 위쪽 알림 바가 아니라 캐러셀의 맨 마지막 카드(오렌지 원 안 숫자 + JAM 캡슐)로 둔다. 안내 문장(«{n} JAM을 받았어요»)은 화면에 그리지 않고 라이브 리전만 읽는다.
  * 배지 개수 공지를 대신하지 않고 뒤에 잇는다. `resultMessage`(캡슐 열기 결과)의 뜻은 바꾸지 않는다.
  *
  * 저장소에 jsdom이 없어(vitest `environment: 'node'`) 서버 렌더로 고정한다.
@@ -42,10 +42,11 @@ const render = ({ items = ITEMS, open = true, ...over }: RenderOptions = {}) =>
 const liveRegionText = (html: string) => /<div aria-live="polite" aria-atomic="true" class="sr-only">([^<]*)<\/div>/.exec(html)?.[1] ?? null
 
 describe('BadgeRevealOverlay jamEarned — 맨 마지막 JAM 카드', () => {
-  it('합계를 쉼표 숫자로 그리고 그 아래에 획득 안내 문장을 그린다', () => {
+  it('합계를 쉼표 숫자로 그리고, 아래 안내 문장은 화면에 그리지 않고 라이브 리전만 읽는다', () => {
     const html = render({ jamEarned: 1240 })
     expect(html).toContain('>1,240</span>')
-    expect(html).toContain(`>${SUMMARY}</p>`)
+    expect(html).not.toContain(`>${SUMMARY}</p>`)
+    expect(liveRegionText(html)).toBe(`배지 2개를 획득했어요. ${SUMMARY}`)
   })
 
   it('위쪽 흰 알림 바(헤더 패널)는 더 그리지 않는다', () => {
@@ -89,6 +90,20 @@ describe('BadgeRevealOverlay jamEarned — 맨 마지막 JAM 카드', () => {
     const html = render({ resultMessage: result, jamEarned: 1240 })
     expect(html).toContain(`>${result}</p>`)
     expect(html).not.toContain(SUMMARY)
+  })
+})
+
+describe('BadgeRevealOverlay — 카드 면은 블랙', () => {
+  it('모든 카드가 챕터 게이지 카드와 같은 블랙 면이고 흰 면(--surface)이 아니다', () => {
+    const html = render({ jamEarned: 1240, moreCount: 3 })
+    expect(html.match(/background:var\(--chapter-card-bg\)/g)?.length).toBe(4)
+    expect(html).not.toMatch(/aria-hidden="(?:true|false)" style="[^"]*background:var\(--surface\)/)
+  })
+
+  it('닫기 X는 어두운 면용(surface dark) 밝은 아이콘이다', () => {
+    const html = render()
+    const buttons = [...html.matchAll(/<button[^>]*aria-label="닫기"[^>]*>/g)].map((m) => m[0])
+    for (const button of buttons) expect(button).toContain('color:var(--snow)')
   })
 })
 

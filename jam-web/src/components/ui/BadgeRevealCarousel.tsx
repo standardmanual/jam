@@ -59,7 +59,7 @@ export interface BadgeRevealCarouselProps {
   moreCount?: number;
   /**
    * 받은 JAM 카드(티켓 20261130_1423). 주면 모든 카드 뒤, 맨 마지막에 한 장이 더 붙는다.
-   * 오렌지 원 안에 `value`(검정 굵은 숫자)와 JAM 로고 캡슐, 그 아래에 `message`(획득 안내 문장)를 그린다.
+   * 오렌지 원 안에 `value`(검정 굵은 숫자)와 JAM 로고 캡슐을 그린다. `message`(획득 안내 문장)는 화면에 그리지 않고 스크린리더(라이브 리전)만 읽는다.
    * 문장은 만들지 않는다 — 호출부가 `value`와 `message`를 문자열로 넘긴다. 생략하면 카드가 없다.
    */
   jam?: { value: string; message: string };
@@ -524,7 +524,7 @@ export function BadgeRevealCarousel({
   // 배지 0개 — 캐러셀을 노출하지 않는다.
   if (count === 0) return null;
 
-  const cardBaseStyle: CSSProperties = {
+  const cardBaseStyle = {
     position: 'absolute',
     top: '50%',
     left: '50%',
@@ -533,13 +533,20 @@ export function BadgeRevealCarousel({
     marginTop: -height / 2,
     marginLeft: -cardWidth / 2,
     boxSizing: 'border-box',
-    background: 'var(--surface)',
+    // 카드 면은 블랙이다(티켓 20261130_1443, 사용자 지시 2026-11-30). 챕터 게이지 카드와 같은 면이라 새 토큰이 없다.
+    // 바탕 위 글자·선 값(-on-page, 밝은 값)을 카드에 직접 지정해 서비스 바탕 래퍼(`data-page-base`) 밖에서도 같게 그린다.
+    // 카드 안의 연한 면(칩 등)은 래퍼의 «연한 면» 규칙이 자기 글자를 어두운 값으로 되돌린다.
+    '--foreground': 'var(--foreground-on-page)',
+    '--muted': 'var(--muted-on-page)',
+    '--link': 'var(--foreground-on-page)',
+    '--border': 'var(--border-on-page)',
+    background: 'var(--chapter-card-bg)',
     borderRadius: 'var(--radius-2xl)',
     overflow: 'hidden',
     transformStyle: 'preserve-3d',
     backfaceVisibility: 'hidden',
     willChange: 'transform, opacity',
-  };
+  } as CSSProperties;
 
   return (
     <div
@@ -677,14 +684,14 @@ export function BadgeRevealCarousel({
               {kind === 'more' && (
                 <MoreCard count={moreCount} label={moreLabel} message={moreMessage} onClick={onMoreClick} />
               )}
-              {kind === 'jam' && jam && <JamCard value={jam.value} message={jam.message} cardWidth={cardWidth} />}
+              {kind === 'jam' && jam && <JamCard value={jam.value} cardWidth={cardWidth} />}
               {/* 닫기 — 카드마다 자기 버튼이 카드 안 오른쪽 위에 있어 카드와 함께 움직인다(티켓 20261130_1423).
                   이웃 카드는 aria-hidden·pointer-events none이라 눌리지도 포커스되지도 않는다. */}
               <div data-reveal-close="" style={{ position: 'absolute', top: 4, right: 4, zIndex: 2 }}>
                 <IconButton
                   icon="close"
                   label={closeLabel}
-                  surface="light"
+                  surface="dark"
                   disabled={closeDisabled}
                   tabIndex={isCenter ? 0 : -1}
                   onClick={closeDisabled ? undefined : onClose}
@@ -794,7 +801,18 @@ function BadgeCard({ item, foldedCount = 1, cardWidth, selectable = false }: { i
       {/* 칩 줄 — 등급 또는 Lv.N이 한 개, 반복 획득이면 그 옆에 ×N.
           `minHeight`로 자리를 고정한다: 등급이 common이라 칩이 안 그려지는 카드와 그려지는
           카드가 섞여도 아래 이름·설명의 y가 흔들리지 않는다(이미지가 먼저 양보하는 규칙 유지). */}
-      <div style={{ flexShrink: 0, minHeight: CHIP_ROW_HEIGHT, display: 'flex', alignItems: 'center', gap: 'var(--spacing-8)' }}>
+      {/* 칩은 연한 면(--default-soft·--surface) 위에 놓이므로 이 줄 안의 글자 값은 어두운 값(-on-surface)으로 되돌린다 — 카드가 검정이어도 칩 글자가 읽힌다. */}
+      <div
+        style={{
+          flexShrink: 0,
+          minHeight: CHIP_ROW_HEIGHT,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--spacing-8)',
+          '--foreground': 'var(--foreground-on-surface)',
+          '--border': 'var(--border-on-surface)',
+        } as CSSProperties}
+      >
         {level != null ? <BadgeLevelChip level={level} size="md" /> : <RarityBadge rarity={item?.rarity} size="md" />}
         {earnCount > 1 && (
           <span
@@ -869,11 +887,11 @@ const JAM_NUMBER_MAX_WIDTH_RATIO = 0.8;
 const JAM_NUMBER_CHAR_WIDTH_EM = 0.62;
 
 /**
- * 맨 마지막 JAM 카드 — 오렌지 원 안에 검정 굵은 숫자와 JAM 로고 캡슐, 그 아래에 획득 안내 문장.
+ * 맨 마지막 JAM 카드 — 오렌지 원 안에 검정 굵은 숫자와 JAM 로고 캡슐만 그린다(아래 안내 문장은 화면에 그리지 않는다, 티켓 20261130_1443).
  * 오렌지는 챕터 게이지 채움과 같은 `--capsule-fill`, 숫자·캡슐 면은 `--capsule-track`이다. 숫자가 길어지면(4자리 이상) 원 안에 들어가게 글자를 줄인다.
- * 숫자와 문장은 캐러셀의 라이브 리전이 문장으로 읽으므로 카드 안은 aria-hidden이다.
+ * 숫자와 문장(`jam.message`)은 캐러셀의 라이브 리전이 문장으로 읽으므로 카드 안은 aria-hidden이다.
  */
-function JamCard({ value, message, cardWidth }: { value: string; message: string; cardWidth: number }) {
+function JamCard({ value, cardWidth }: { value: string; cardWidth: number }) {
   const circle = Math.round(cardWidth * IMAGE_SIZE_RATIO);
   const numberSize = Math.floor(
     Math.min(circle * JAM_NUMBER_SIZE_RATIO, (circle * JAM_NUMBER_MAX_WIDTH_RATIO) / (Math.max(value.length, 1) * JAM_NUMBER_CHAR_WIDTH_EM))
@@ -890,7 +908,6 @@ function JamCard({ value, message, cardWidth }: { value: string; message: string
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 'var(--spacing-24)',
         animation: 'ds-badge-reveal-in 220ms var(--ease-out) both',
       }}
     >
@@ -937,21 +954,6 @@ function JamCard({ value, message, cardWidth }: { value: string; message: string
           </svg>
         </span>
       </div>
-
-      <p
-        className="font-bold leading-snug"
-        style={{
-          margin: 0,
-          width: '100%',
-          flexShrink: 0,
-          textAlign: 'center',
-          fontSize: 'var(--text-xl)',
-          color: 'var(--foreground)',
-          wordBreak: 'keep-all',
-        }}
-      >
-        {message}
-      </p>
     </div>
   );
 }
