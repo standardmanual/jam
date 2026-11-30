@@ -20,13 +20,13 @@ const wide = (Story: React.ComponentType) => (
 
 /** 투데이 TopNav의 «동기화» 버튼 */
 export const PrimarySubCompact: Story = {
-  name: '기본 버튼 · 밝은 바탕용 · 아주 작게',
+  name: '기본 버튼 · 흰·회색 면 위용 · 아주 작게',
   args: { variant: 'primary', surface: 'sub', size: 'xs', children: d.today.syncButton },
 };
 
 /** 투데이 사용자 검색창의 «검색» 버튼 */
 export const PrimarySubSmall: Story = {
-  name: '기본 버튼 · 밝은 바탕용 · 작게',
+  name: '기본 버튼 · 흰·회색 면 위용 · 작게',
   args: { variant: 'primary', surface: 'sub', size: 'sm', children: d.today.searchButton },
 };
 
@@ -99,13 +99,13 @@ export const Secondary: Story = {
 
 /** 다른 사용자 프로필에서 이미 팔로우 중일 때의 «팔로잉» 버튼 */
 export const SecondarySubCompact: Story = {
-  name: '보조 버튼 · 밝은 바탕용 · 아주 작게',
+  name: '보조 버튼 · 흰·회색 면 위용 · 아주 작게',
   args: { variant: 'secondary', surface: 'sub', size: 'xs', children: d.social.followingButton },
 };
 
 /** 포인트 내역 오류 뒤의 «다시 시도» 버튼 */
 export const SecondarySub: Story = {
-  name: '보조 버튼 · 밝은 바탕용',
+  name: '보조 버튼 · 흰·회색 면 위용',
   args: { variant: 'secondary', surface: 'sub', children: d.points.retry },
 };
 

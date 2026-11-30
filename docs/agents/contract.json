@@ -13,6 +13,9 @@
     "_why": "문서가 '여기에 있다'고 가리키는 경로. 사라지면 그 문서의 안내가 거짓이 된다.",
     "paths": [
       "CLAUDE.md",
+      "scripts/check-design-doc.mjs",
+      "scripts/check-design-doc.test.mjs",
+      "jam-web/DESIGN.md",
       "docs/agents/orchestrator.md",
       "docs/agents/issue-tracker.md",
       "docs/agents/domain.md",
@@ -280,10 +283,22 @@
 
   "stale_phrases": {
     "_why": "환경이 바뀌면서 거짓이 된 문구. 어딘가에 다시 나타나면 낡은 서술이 되살아난 것이다.",
-    "scope": ["CLAUDE.md", "docs/", ".claude/", "scripts/", ".githooks/", "docs/README.md"],
+    "scope": ["CLAUDE.md", "docs/", ".claude/", "scripts/", ".githooks/", "docs/README.md", "jam-web/DESIGN.md", "jam-web/design-system/", "jam-web/.storybook/"],
     "exclude": ["docs/tickets/", "docs/archive/", "docs/operations/reports/", "docs/agents/workflow/"],
     "_exclude_why": "docs/agents/workflow/는 2026-09-22 동결된 기록이라 고칠 수 없다 (티켓 20260921_2311). docs/archive/와 같은 취급이다.",
     "phrases": [
+      {
+        "text": "크림 바탕",
+        "reason": "서비스 기본 바탕은 2026-11-29부터 블랙 계열이다(티켓 20261129_1238·20261129_1406, 20261130_1441)",
+        "allow_in": ["docs/plan/jam2/11 JAM 2.0 디자인 시스템.md"],
+        "_allow_why": "11번 문서는 결정 이력이라 옛 바탕 서술을 그대로 둔다."
+      },
+      {
+        "text": "라이트 전용",
+        "reason": "라이트/다크 전환이 없을 뿐 기본 바탕은 블랙 계열이다(티켓 20261130_1441)",
+        "allow_in": ["docs/plan/jam2/11 JAM 2.0 디자인 시스템.md"],
+        "_allow_why": "11번 문서는 결정 이력이라 옛 바탕 서술을 그대로 둔다."
+      },
       { "text": "8.4KB", "reason": "CLAUDE.md의 크기 수치는 문서에 적지 않는다. 파일이 바뀌면 곧 거짓이 된다 (티켓 20260921_2310)" },
       { "text": "git -C jam-doc push", "reason": "jam-doc은 2026-09-20 재통합 이후 같은 저장소다 (티켓 20260920_1412)",
         "allow_in": [".claude/skills/jam-work/references/scheduled-jobs.md", ".githooks/pre-push"],

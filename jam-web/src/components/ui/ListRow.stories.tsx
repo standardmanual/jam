@@ -122,7 +122,6 @@ export const Ranking: Story = {
 /** 검정 카드(Card tone="inverse") 위 한 단계 밝은 어두운 행 — 미션 현황 티켓의 달성 현황·전체 랭킹 행 (티켓 20261127_1145) */
 export const OnInverseRow: Story = {
   name: '검정 카드 위 행(달성 칩)',
-  parameters: { backgrounds: { default: 'dark' } },
   decorators: [(Story) => <div style={{ width: 358, padding: 12, background: 'var(--background-inverse)', borderRadius: 'var(--radius-2xl)' }}><Story /></div>],
   args: {
     tone: 'onInverse',
@@ -136,7 +135,6 @@ export const OnInverseRow: Story = {
 /** 같은 행의 미달성 모양 — 행 면보다 한 단계 밝은 회색 칩 */
 export const OnInverseRowNotAchieved: Story = {
   name: '검정 카드 위 행(미달성 칩)',
-  parameters: { backgrounds: { default: 'dark' } },
   decorators: [(Story) => <div style={{ width: 358, padding: 12, background: 'var(--background-inverse)', borderRadius: 'var(--radius-2xl)' }}><Story /></div>],
   args: {
     tone: 'onInverse',
