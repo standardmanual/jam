@@ -18,6 +18,7 @@ status: active
 
 **현재 서비스 (service)**
 
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 - [BADGE_ENGINE_UNIFIED.md](service/badge-engine/BADGE_ENGINE_UNIFIED.md) — 액티비티배지 엔진과 아이템배지 드랍 엔진의 배지 획득·드랍 판정 로직과 두 엔진의 역할 분담을 정의한 통합 문서다.
 - [CONDITION_JSON_SPEC.md](service/badge-engine/CONDITION_JSON_SPEC.md) — 배지 조건(`condition_json`)에 쓸 수 있는 모든 필드의 타입, 의미, 평가 방식을 정의한 단일 출처 문서다.
 - [ACTIVITY_BADGES.md](service/content/ACTIVITY_BADGES.md) — v5 액티비티배지의 조건·설명과 설계 원칙, 시딩하지 않은 항목, 발급되지 않는 항목을 정리한 목록이다(정본은 DB).
@@ -90,6 +91,7 @@ status: active
 
 **현재 서비스 (service)**
 
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 - [ITEMBOOK_REPLACEMENT_MAP.md](service/content/ITEMBOOK_REPLACEMENT_MAP.md) — JAM 2.0 묶음 7의 7-6에서 옛 아이템 배지 행 396개를 새 아이템 396개로 덮어쓸 짝짓기 표다. 컬렉션마다 옛 배지 이름, 짝 근거, 보유·장착 수를 보인다.
 - [ITEMBOOK_TIERS.md](service/content/ITEMBOOK_TIERS.md) — 컬렉션 4등급 구조(tier_mode)를 쓰는 컬렉션의 배지 이름 맞추기 규칙, tier_mode를 켜기 전에 꽂힌 등급 분포를 점검하는 절차, 등급별 보상 입력 규칙을 컨텐츠 입력자용으로 정리한 문서다.
 - [TRIBES.md](service/content/TRIBES.md) — 세계관 트라이브의 캐치프레이즈·컬렉션·아이템배지, 인접 그래프, 소재·시간대·POI 유형 매핑, 데이터 소스를 정리한 목록이다.
@@ -125,6 +127,7 @@ status: active
 
 **현재 서비스 (service)**
 
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 - [ITEMBOOK_REPLACEMENT_MAP.md](service/content/ITEMBOOK_REPLACEMENT_MAP.md) — JAM 2.0 묶음 7의 7-6에서 옛 아이템 배지 행 396개를 새 아이템 396개로 덮어쓸 짝짓기 표다. 컬렉션마다 옛 배지 이름, 짝 근거, 보유·장착 수를 보인다.
 - [TRIBES.md](service/content/TRIBES.md) — 세계관 트라이브의 캐치프레이즈·컬렉션·아이템배지, 인접 그래프, 소재·시간대·POI 유형 매핑, 데이터 소스를 정리한 목록이다.
 
@@ -198,6 +201,7 @@ status: active
 
 **현재 서비스 (service)**
 
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 - [BADGE_ENGINE_UNIFIED.md](service/badge-engine/BADGE_ENGINE_UNIFIED.md) — 액티비티배지 엔진과 아이템배지 드랍 엔진의 배지 획득·드랍 판정 로직과 두 엔진의 역할 분담을 정의한 통합 문서다.
 - [OPS_PATTERNS.md](service/content/OPS_PATTERNS.md) — 라이브 운영 에이전트가 매주 새 운영을 기획할 때 쓰는 운영 패턴 18개의 원고다. 06 플랜의 채택 아이디어 63개를 작동 원리로 묶었다. 2026-10-07 운영툴(DB)에 입력했고, 지금은 입력일 기준 사본이다.
 - [POI.md](service/content/POI.md) — 장소(POI)의 데이터 소스, 티어 구조, 신규 등록 정책과 채워야 할 항목을 모은 컨텐츠 관리 문서다.
@@ -273,6 +277,7 @@ status: active
 
 **현재 서비스 (service)**
 
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 - [ACTIVITY_BADGES.md](service/content/ACTIVITY_BADGES.md) — v5 액티비티배지의 조건·설명과 설계 원칙, 시딩하지 않은 항목, 발급되지 않는 항목을 정리한 목록이다(정본은 DB).
 - [OPS_PATTERNS.md](service/content/OPS_PATTERNS.md) — 라이브 운영 에이전트가 매주 새 운영을 기획할 때 쓰는 운영 패턴 18개의 원고다. 06 플랜의 채택 아이디어 63개를 작동 원리로 묶었다. 2026-10-07 운영툴(DB)에 입력했고, 지금은 입력일 기준 사본이다.
 - [PRD.md](service/prd/admin-boards/PRD.md) — 어드민을 운영·생태계·개발배포 세 축의 상황판으로 다시 짜는 스펙이다. 흐름·상태·내 결정을 한눈에 보이게 하는 화면과 필요한 데이터를 정한다.
@@ -301,6 +306,7 @@ status: active
 
 **현재 서비스 (service)**
 
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 - [INTERACTION_FLOW.md](service/prd/point-system/INTERACTION_FLOW.md) — 포인트 시스템 1a단계에서 유저와 어드민이 어느 화면에서 무엇을 하고 어디로 이동하는지 정리한 화면 흐름 문서다.
 - [OBJECT_MODEL.md](service/prd/point-system/OBJECT_MODEL.md) — 포인트 지갑(PointWallet), 내역(PointTransaction), 발행 장부(PointTreasury)와 적립 규칙을 정의한 포인트 시스템 객체 모델이다.
 
@@ -589,6 +595,7 @@ status: active
 
 **현재 서비스 (service)**
 
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 - [PRD.md](service/prd/admin-boards/PRD.md) — 어드민을 운영·생태계·개발배포 세 축의 상황판으로 다시 짜는 스펙이다. 흐름·상태·내 결정을 한눈에 보이게 하는 화면과 필요한 데이터를 정한다.
 - [PRD.md](service/prd/content-automation/PRD.md) — JAM 2.0 홈피드 카드·미션·드랍 운영을 자동화하는 6층 파이프라인(입력·세그먼트·생성·운영툴승인·실행·학습)과 주간 운영 묶음 제출의 스펙 정본이다.
 
@@ -695,7 +702,6 @@ status: active
 
 **현재 서비스 (service)**
 
-- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — Strava 동기화부터 배지 획득, 드랍, 미션, 피드, 어뷰징 방어, Cron, API, DB 테이블까지 서비스 운영 로직을 정리한 문서다.
 - [LEGAL_REVISION_PROPOSALS.md](service/legal/LEGAL_REVISION_PROPOSALS.md) — 개인정보 처리방침·위치기반서비스 이용약관·로그인 문구의 보완 제안. 고치지 않은 기존 원고와 대조한 초안이다
 - [LOCATION_TERMS.md](service/legal/LOCATION_TERMS.md) — 위치기반서비스 이용약관 원고. `/location-terms` 페이지로 게시했으며 시행일은 2026년 10월 1일, 부칙 두 번째 단은 2026년 11월 30일이다. 실제 위치정보 처리 흐름을 근거로 작성했다
 - [PRIVACY_POLICY.md](service/legal/PRIVACY_POLICY.md) — 개인정보 처리방침 원고(서비스 /privacy 페이지의 출처 문서)
@@ -1030,7 +1036,7 @@ status: active
 
 ### docs/service/
 
-- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — Strava 동기화부터 배지 획득, 드랍, 미션, 피드, 어뷰징 방어, Cron, API, DB 테이블까지 서비스 운영 로직을 정리한 문서다.
+- [SERVICE_OPERATIONS.md](service/SERVICE_OPERATIONS.md) — 지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다.
 
 ### docs/service/badge-engine/
 

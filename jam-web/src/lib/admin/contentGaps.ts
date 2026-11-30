@@ -6,7 +6,7 @@
  *
  * 규칙의 원천:
  * - 공개 미션의 정의·공백 금지·상시 입문 미션·시즌 공개 미션은 `docs/service/SERVICE_OPERATIONS.md`
- *   §9-5가 원천이다. 여기서는 그 규칙을 검사하는 방법(상수·근사)만 적는다.
+ *   §13.6가 원천이다. 여기서는 그 규칙을 검사하는 방법(상수·근사)만 적는다.
  * - 카드 "미편성"의 정의는 캘린더와 같다(`weeklyCards`의 `unprogrammed`).
  * - 검사 시점·기간(60일·14일·금요일)은 2026-09-24 사용자 결정이다(티켓 0912).
  */
@@ -39,7 +39,7 @@ export type ContentGapMissionInput = Pick<
   'id' | 'title' | 'starts_at' | 'ends_at' | 'gate_axis' | 'visibility_rule_json'
 >
 
-/** 공개 미션: 게이트 축(`gate_axis`)도 노출 조건(`visibility_rule_json`)도 없는 미션(§9-5) */
+/** 공개 미션: 게이트 축(`gate_axis`)도 노출 조건(`visibility_rule_json`)도 없는 미션(§13.6) */
 export function isPublicMission(
   m: Pick<ContentGapMissionInput, 'gate_axis' | 'visibility_rule_json'>
 ): boolean {
@@ -78,7 +78,7 @@ function kstDateOf(iso: string): string {
  * - (c) 종료일이 오늘 이후 14일 이내(종료일이 오늘+14일까지)인 기간 공개 미션에 이어지는 기간 공개
  *   미션이 없으면 경고. 이어지는 미션은 종료가 더 늦고 시작이 그 미션 종료 다음 날 시작 시각
  *   이전(그 시각 정각 포함)인 다른 기간 공개 미션이다(이미 겹쳐 있어도 인정). 상시 미션은 후속으로 인정하지 않는다.
- *   시즌 캘린더가 데이터로 없어 §9-5의 시즌 규칙은 이렇게 근사한다.
+ *   시즌 캘린더가 데이터로 없어 §13.6의 시즌 규칙은 이렇게 근사한다.
  */
 export function checkMissionGaps(missions: ContentGapMissionInput[], now: Date): MissionGapResult {
   const today = todayKstDateString(now)

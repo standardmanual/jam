@@ -36,7 +36,7 @@
  * 5. 믹스 포인트 지급(티켓 20260924_1455) — `point_transactions.created_at`이 기간 안인 행 중
  *    `reason='combine_fail_reward'`(미매칭 실패 포인트)와 `'combine_recipe_reward'`(레시피
  *    성공 포인트)를 사유별로 건수·`amount` 합계로 센다. 재료 1개만 넣어도 미매칭 소각 +
- *    실패 포인트가 지급되는 파밍 규모를 보기 위한 지표다(`SERVICE_OPERATIONS.md` §8-1).
+ *    실패 포인트가 지급되는 파밍 규모를 보기 위한 지표다(`SERVICE_OPERATIONS.md` 8.4절 믹스).
  *    유저 id는 읽지도 담지도 않는다.
  * 6. 믹스 레시피 결과물 배지 유효성 — `combination_recipes.reward_badge_ids`가 가리키는 배지
  *    중 `badges` 행이 없거나 `deleted_at`이 있는 것이 하나라도 있는 레시피 수. 기간과

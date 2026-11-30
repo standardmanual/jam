@@ -11,7 +11,7 @@
 
 ## 계획 대비 실행
 ## 지표
-## 공개 미션 점검      참가 가능한 공개 미션 수(0이면 [주의]) · 상시 미션 보상 배지 유효 여부 (SERVICE_OPERATIONS §9-5)
+## 공개 미션 점검      참가 가능한 공개 미션 수(0이면 [주의]) · 상시 미션 보상 배지 유효 여부 (SERVICE_OPERATIONS §13.6)
 ## 패턴별 결과          새 체계(티켓 20260930_1504). `ops-read.mjs today-metrics`의 `byPattern`(패턴 번호별 노출·열람·열람률)과 `decisions`의 `byPattern`을 옮긴다. 패턴 없는 기록(`patternNo: null`)은 한 줄로 묶여 온다. 윤진이 묶음을 기획할 때 읽는다(07 3.1)
 ## 파밍 신호            새 체계. `ops-read.mjs kpi-weekly`의 믹스 포인트 지급(건수·합계)처럼 파밍 규모를 보는 지표를 「지표」 절에서 가져와 신호로 적는다. 없으면 「없음」
 ## 획득 경로가 막힌 컬렉션  새 체계. `ops-read.mjs item-paths --query onlyBlocked=true`가 돌려준 컬렉션 이름과 막힌 아이템 수. 없으면 「없음」

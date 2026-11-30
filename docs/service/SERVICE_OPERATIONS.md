@@ -1,781 +1,1521 @@
 ---
 type: guideline
-description: "Strava 동기화부터 배지 획득, 드랍, 미션, 피드, 어뷰징 방어, Cron, API, DB 테이블까지 서비스 운영 로직을 정리한 문서다."
+description: "지금 서비스(JAM 2.0)의 운영 로직. 가입·트라이브·온보딩, 연동과 동기화, 잼, 챕터 게이지와 챕터 오름 보상, 아이템 배지 발급과 잠금, 인벤토리·컬렉션·믹스, 장소와 드랍·픽업, 액티비티·체크인 배지, 챕터, 미션, 포인트, 홈·소셜·알림, 어뷰징과 제재, 탈퇴, 안전과 확률 안내, 운영 설정의 규칙·값·어드민을 정리한다. 2026-11-30 출시 때 기획 문서 10번으로 덮어썼다."
+tags: [트라이브, 배지, 컬렉션, 드랍, 미션, 포인트, JAM2.0]
+related:
+  - "docs/plan/jam2/10 JAM 2.0 서비스 운영 로직.md"
+  - "docs/service/badge-engine/BADGE_ENGINE_UNIFIED.md"
+  - "docs/service/prd/02_DATA_MODEL.md"
 ---
 
-# JAM! 서비스 운영 로직 전체 정리
+# JAM! 서비스 운영 로직
 
-> 현재 운영 중인 코드 기준으로 작성된 기술 운영 문서. 항상 현재 상태만 담는다.
-> 갱신 이력은 git이 보관한다 — `git log --follow`로 조회할 것.
+> 지금 서비스(JAM 2.0)의 운영 로직 문서다. JAM 2.0 출시(2026-11-30) 때 기획 문서 [JAM 2.0 서비스 운영 로직](<../plan/jam2/10 JAM 2.0 서비스 운영 로직.md>)의 내용으로 덮어썼다(2026-10-10 사용자 결정). 장·절 번호는 그 문서와 같다.
+> 출시 전(JAM 1.0) 판은 git에 있다: `git show d0451548c:docs/service/SERVICE_OPERATIONS.md`. 갱신 이력은 `git log --follow`로 본다.
+>
+> 덮어쓸 때 본문을 코드와 다시 대조하지 않았다. 각 장의 «JAM 1.0과의 관계 (기획 당시 기록)» 절은 출시 전 서비스와 비교해 쓴 기획 단계의 기록이고, 그 절의 «새로 만들 것»·«개발 때 고칠 문제»가 처리됐는지는 해당 티켓이 원천이다.
+> 4장, 5장, 12장은 2026-11-27 개정(티켓 20261127_1747)을 사용자가 아직 검토하지 않았다.
+>
+> **범위 주의**: 배지 판정 로직의 단일 원천은 `docs/service/badge-engine/BADGE_ENGINE_UNIFIED.md`, 데이터 모델의 단일 원천은 `docs/service/prd/02_DATA_MODEL.md`다. 이 문서와 다르면 그 두 문서를 따른다.
 
-> **범위 주의**: 배지·드랍 판정 로직의 단일 진실 원천은 `docs/service/badge-engine/BADGE_ENGINE_UNIFIED.md`,
-> 데이터 모델의 단일 진실 원천은 `docs/service/prd/02_DATA_MODEL.md`다.
-> 이 문서의 §4·§5·§15·§16은 그 문서들과 내용이 겹치며 일부는 이미 어긋나 있다(§16 테이블 25개 vs 31개).
-> 정리 전까지는 해당 항목에서 두 문서가 다를 경우 **위 두 문서를 따른다.**
+## 0. 이 문서에 대해
 
----
+### 0.1 자리와 쓰임 (2026-10-10 사용자 결정)
 
-## 목차
+- JAM 2.0을 배포할 때 이 문서(`docs/service/SERVICE_OPERATIONS.md`)를 기획 문서 10번의 내용으로 덮어쓴다는 결정에 따라 2026-11-30에 옮겼다. 이후의 갱신은 이 문서에서 한다.
+- 5단계(티켓)는 이 문서의 장을 단위로 썼다.
 
-1. [서비스 개요](#1-서비스-개요)
-2. [유저 인증 및 온보딩](#2-유저-인증-및-온보딩)
-3. [Strava 연동](#3-strava-연동)
-4. [뱃지 발급 엔진](#4-뱃지-발급-엔진)
-5. [드랍 엔진](#5-드랍-엔진)
-6. [POI 드랍 · 픽업](#6-poi-드랍--픽업)
-7. [인벤토리 · 아이템북](#7-인벤토리--아이템북)
-8. [조합(Combine) 시스템](#8-조합combine-시스템)
-9. [미션 시스템](#9-미션-시스템)
-10. [팔로우 · 소셜](#10-팔로우--소셜)
-11. [피드 시스템](#11-피드-시스템)
-12. [어뷰징 방어 시스템](#12-어뷰징-방어-시스템)
-13. [Cron 작업](#13-cron-작업)
-14. [API 라우트 전체 목록](#14-api-라우트-전체-목록)
-15. [DB 테이블 전체 목록](#15-db-테이블-전체-목록)
-16. [Strava 활동 타입 매핑](#16-strava-활동-타입-매핑)
+### 0.2 범위 (2026-10-10 사용자 결정)
+
+- **쓰는 것**: 유저가 겪는 흐름, 판정 규칙, 수치, 운영자가 어드민에서 하는 일.
+- **쓰지 않는 것**: API 목록, DB 테이블 목록, Cron 작업 목록. 실제 코드가 생긴 뒤 개발 단계에서 채운다.
+- 장마다 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 분류(유지, 재활용, 추가, 변경)를 가리키는 줄을 둔다. 분류 자체는 옮겨 적지 않는다.
+- JAM 2.0을 개발할 때 서비스 디자인은 전부 리뉴얼한다(2026-10-10 사용자 결정). 이 문서에서 "지금 기능을 그대로 쓴다", "고쳐 쓴다"는 동작, 규칙,
+  데이터를 뜻한다. 화면의 모양(결과 캐러셀, 카드, 게이지 등)은 지금 화면이 아니라 새 디자인을 따른다.
+
+### 0.3 근거와 우선순위
+
+- 근거는 사용자가 확인한 [서비스 재설계 정책](<../plan/jam2/service-redesign/README.md>)과 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5절의 분류다.
+- 사용자가 검토한 장은 이 문서가 정책 문서를 모은 최신본이다. 정책 문서와 이 문서가 다르면, 다른 곳을 사용자에게 확인하고 둘 다 고친다.
+- 용어는 [공통 용어](<../plan/jam2/service-redesign/01 공통 용어.md>)를 따른다. 움직이거나 서비스에서 무언가를 해내면 받는 자원의 이름은 **잼**이다(2026-10-10 사용자 결정, 공통 용어 3.4절).
+
+### 0.4 장 구성과 상태
+
+상태는 대기, 초안, 검토 세 가지다. 검토는 사용자가 그 장을 확인했다는 뜻이다.
+
+| 장 | 다루는 것 | 근거 정책 | JAM 1.0 문서에서 해당하던 곳 | 상태 |
+|---|---|---|---|---|
+| 1 서비스 개요 | 서비스 루프, 배지 세 종류, 기능 이름 | 공통 용어, 진행 노트 3절 | §1 | 검토(2026-10-10) |
+| 2 가입, 트라이브, 온보딩 | 로그인, 나이 확인, 트라이브 고르기, 온보딩 순서, 첫 챕터와 완료 배지 | 트라이브·출신·레벨, 온보딩과 기존 유저·데이터, 챕터 | §2 | 검토(2026-10-10) |
+| 3 연동과 동기화 | Strava 연결과 끊기, 동기화 방식, 첫 동기화, 인정하는 활동과 거르는 활동 | 연동 소스, 활동 평가와 잼 | §3 | 검토(2026-10-10) |
+| 4 잼 | 종목 강도와 계산, 서비스 활동 잼, 챕터 게이지에 더하기, 원장, 보여 주는 곳 | 활동 평가와 잼, 게이미피케이션 밸런스 | 없음(새 기능) | 초안(2026-11-27 개정) |
+| 5 챕터 게이지와 챕터 오름 보상 | 챕터마다 0에서 시작하는 게이지, 필요 잼과 이월, 챕터 오름 보상의 추첨과 지급, 대기 보상, 표시 | 챕터, 게이미피케이션 밸런스, 2026-11-27 사용자 결정 | 없음(새 기능) | 초안(2026-11-27 개정) |
+| 6 아이템 배지 발급 | 동기화 보상, 소속 트라이브 고정, 다른 트라이브 경로, 등급 추첨과 보정, 가득 참, 받지 않은 보상 | 아이템 배지 발급, 게이미피케이션 밸런스 | §5 | 검토(2026-10-10) |
+| 7 잠긴 아이템 배지 | 잠금 설정, 잠긴 동안의 제한, 포인트로 열기 | 잠긴 아이템 배지 | 없음(새 기능) | 검토(2026-10-10) |
+| 8 인벤토리, 컬렉션, 믹스 | 인벤토리 칸, 컬렉션 등급과 완성, 믹스와 레시피, 일련번호 | 컬렉션·믹스·드랍과 픽업 | §7, §8 | 검토(2026-10-10) |
+| 9 장소, 드랍과 픽업 | 장소, 드랍과 픽업 규칙, 시스템 드랍 | 컬렉션·믹스·드랍과 픽업 | §6 | 검토(2026-10-10) |
+| 10 액티비티 배지 | 배지의 가지, 배지 획득 조건, 등급형과 레벨형, 판정 시점 | 액티비티 배지와 체크인 배지, 배지 획득 조건 | §4 | 검토(2026-10-10) |
+| 11 체크인 배지 | 장소와 체크인 배지, 등급, 처음 가 본 동네, 처음 받을 때의 포인트 | 액티비티 배지와 체크인 배지 | §4-7 | 검토(2026-10-10) |
+| 12 챕터 | 필요 잼과 오르기, 이월, 챕터 수, 소식, 챕터 표기(이름 없음, 2026-10-21) | 챕터, 게이미피케이션 밸런스 | 없음(새 기능) | 초안(2026-11-27 개정) |
+| 13 미션 | 트라이브별 미션, 참가 범위, 조건, 순위와 보상, 밤의 보호 장치 | 미션 | §9 | 검토(2026-10-10) |
+| 14 포인트 | 주는 곳, 금액, 회수, 쓰는 곳 | 포인트 | §4, §9 곳곳 | 검토(2026-10-10) |
+| 15 홈, 소셜, 알림, 문의 | 홈, 팔로우, 활동 피드, 검색, 알림과 소식, 문의. JAM 2.0에서 바뀌는 곳만 쓴다 | UX 라이팅 재정비, 온보딩과 기존 유저·데이터 | §10, §11 | 검토(2026-10-10) |
+| 16 어뷰징과 제재 | 차량 속도와 교통수단 구간, 종목과 움직임의 불일치, 대량 수령 경보, 이용 정지, 장소 차단 | 어뷰징과 밴, 활동 평가와 잼 | §12 | 검토(2026-10-10) |
+| 17 탈퇴와 데이터 | 탈퇴 처리, 파기와 보관, 탈퇴 유저 표시, 기존 유저와 데이터의 전환 | 온보딩과 기존 유저·데이터, 안전과 윤리 | §2 일부 | 검토(2026-10-10) |
+| 18 안전과 확률 안내 | 나이, 밤과 새벽, 확률 안내 페이지, 위치정보 기록 | 안전과 윤리 | 없음 | 검토(2026-10-10) |
+| 19 운영 설정과 컨텐츠 입력 | 밸런스 값의 어드민 설정과 서브 대시보드, 트라이브 컨텐츠를 넣는 방식 | 게이미피케이션 밸런스, 트라이브 컨텐츠 제작 | 없음 | 검토(2026-10-10) |
+
+### 0.5 장의 틀
+
+장마다 아래 순서로 쓴다. 해당하지 않는 절은 뺀다.
+
+1. **유저가 겪는 흐름**: 화면과 유저 시나리오로 쓴다.
+2. **규칙**: 판정 기준, 순서, 예외.
+3. **값**: 수치와 확률. 아직 정하지 않은 값은 "오픈 전 밸런싱"이라고 적는다.
+4. **어드민**: 운영자가 보고, 고치고, 설정하는 것.
+5. **JAM 1.0과의 관계 (기획 당시 기록)**: 현재 서비스 비교 5.3절의 해당 행을 가리키고, 개발 때 고칠 문제(같은 문서 4.1절)가 있으면 적는다.
 
 ---
 
 ## 1. 서비스 개요
 
-JAM!은 **피지털(Physical + Digital) 게이미피케이션 플랫폼**이다.  
-실제 운동 활동(Strava 기반)을 트리거로 디지털 뱃지·아이템을 획득하고, 이를 조합·교환하며 콜렉션(아이템북)을 완성하는 서비스다.
+### 1.1 서비스 루프
 
-**핵심 루프:**
+유저가 움직인 기록을 Strava에서 가져오는 **동기화**가 유일한 입구다. 동기화 한 번이 아래 세 갈래로 나뉜다.
 
-```
-Strava 활동 완료
-     ↓
-JAM! 자동 동기화 (Strava API)
-     ↓
-① 뱃지 평가 → 조건 달성 시 뱃지 발급
-② 드랍 추첨 → 확률적으로 아이템 드랍
-③ POI 매칭 → 활동 경로 내 POI 배지 발급
-④ 미션 달성 체크
-⑤ 아이템북 완성 체크
-```
-
----
-
-## 2. 유저 인증 및 온보딩
-
-### 2-1. 인증 방식
-
-- Supabase Auth 사용 — **구글(Google) OAuth 단독** (`jam-web/src/app/(auth)/login/page.tsx`).
-  이메일/패스워드 가입은 구현돼 있지 않다. 개발 환경에서만 `/api/dev-login`으로 테스트 계정
-  로그인 우회가 가능하다(`NODE_ENV === 'development'`에서만 노출, 프로덕션 미노출).
-- 인증 콜백: `GET /auth/callback` → Supabase `exchangeCodeForSession` → 온보딩 미완료 유저는 `/onboarding`으로 리다이렉트
-
-### 2-2. 유저 생성 트리거
-
-`auth.users` INSERT 시 Supabase DB 트리거(`handle_new_user`) 자동 실행:
-
-```sql
--- public.users 레코드 자동 생성
-INSERT INTO public.users (id, email, username)
-VALUES (NEW.id, NEW.email, NULL);
-
--- inventory 자동 생성
-INSERT INTO public.inventory (user_id, max_slots, used_slots)
-VALUES (NEW.id, 50, 0);
-```
-
-- `username`은 초기에 NULL → 온보딩에서 설정
-- `max_slots` 기본값: **50슬롯**
-
-### 2-3. 온보딩 흐름 (2단계 카드형, 티켓 20260909_2119)
-
-`GET /auth/callback`은 `users.onboarding_completed_at`이 NULL이면(1단계만 마쳤든 아예 안 마쳤든)
-항상 `/onboarding`으로 보낸다. 온보딩 화면 자체가 로드 시점에 유저 상태를 조회해 1단계부터
-시작할지 2단계로 곧장 건너뛸지 내부에서 분기한다.
-
-**1단계 — 아이디·이름**
-1. `/onboarding` 페이지 접근, `username`이 아직 NULL이면 1단계부터 시작
-2. 아이디 입력 → `GET /api/username/check` 중복 확인
-   - 규칙: 소문자 영문·숫자·언더스코어·마침표, 최대 **30자**, 마침표로 시작/끝 불가, 마침표 연속 불가, UNIQUE
-3. 이름(`display_name`) 입력 — 온보딩에서는 **필수**(자유 텍스트, 최대 30자, 형식 제한 없음).
-   프로필 편집에서는 선택값이라는 점과 다르다(20260830_0113)
-4. 만 14세 이상 자기확인 체크(최초 1회만 노출, 티켓 20260901_2217)
-5. `POST /api/onboarding/complete` (body에 `tribe_id` 없이 호출) → `users.username`,
-   `users.display_name`만 저장. `onboarding_completed_at`은 아직 기록하지 않는다
-
-**2단계 — 트라이브 선택 + 프로필이미지**
-1. `tribes WHERE is_active = true` 목록을 카드 그리드로 노출(비활성 트라이브 및 0개 상황
-   방어 로직 포함)
-2. 프로필 이미지는 구글 기본값을 보여주고, 변경 시 기존 `POST /api/profile/avatar`(Supabase
-   Storage `avatars` 버킷)를 그대로 재사용 — 선택 사항
-3. 트라이브 카드 선택 후 `POST /api/onboarding/complete` (body에 `tribe_id` 포함) 호출:
-   - 이미 `tribe_id`가 설정된 유저의 재호출은 409 `ALREADY_SET`으로 거부(트라이브 불변 강제)
-   - 제출한 `tribe_id`가 존재하지 않거나 `is_active=false`면 400 `INVALID_TRIBE`
-   - 두 거부 모두 `console.error`로 로깅(어뷰징·UI 버그 조기 감지)
-   - 통과 시 `users.tribe_id`, `users.onboarding_completed_at`을 함께 기록 — 이 시점부터
-     온보딩 완료로 판정된다
-   - 기록에 성공하면 이어서 챕터 1을 시작하고(`ensureChapterStarted`, `src/lib/chapter/start.ts`) 완료 배지
-     「JAM!」과 그 `point_reward`를 1회 지급한다(`grantSignupBadge`, `src/lib/chapter/signup-reward.ts`). 두 처리가
-     실패해도 가입 응답은 막지 않고 오류만 기록한다
-
-**트라이브 불변**: `tribe_id`는 온보딩 2단계에서 1회 설정된 뒤 탈퇴 전까지 변경할 수 없다.
-`PATCH /api/profile`에는 애초에 `tribe_id`를 다루는 코드가 없어 변경 API 자체가 존재하지
-않는다(프로필 편집은 프로필이미지·아이디·이름만 지원).
-
-**기존 유저**: `onboarding_completed_at` 컬럼은 이번 티켓(20260909_2119)에서 신규 추가됐으므로
-추가 직후에는 모든 로우가 NULL이다. 컬럼을 추가하는 마이그레이션(149번)이 같은 트랜잭션에서
-`username IS NOT NULL`인 기존 유저의 `onboarding_completed_at`을 즉시 백필한다(과거 1단계
-온보딩을 이미 마친 것으로 간주) — 이 백필이 없으면 기존 유저가 다음 로그인 때 전부 온보딩으로
-강제 이동한다. `tribe_id`는 백필 대상이 아니라 NULL로 남고, 그 상태로 서비스를 계속
-이용할 수 있다(점진적 유도 UI는 후속 과제).
-
----
-
-## 3. Strava 연동
-
-**관련 파일:** `src/lib/strava/sync.ts`, `src/app/api/strava/`
-
-### 3-1. OAuth 연동 흐름
-
-```
-사용자 → GET /api/strava/auth
-           ↓
-      무작위 일회용 state 생성 → httpOnly 쿠키로 심고 state 파라미터로 전달
-      Strava OAuth 인가 URL로 리다이렉트
-      scope: read, activity:read_all
-           ↓
-사용자가 Strava에서 승인
-           ↓
-GET /api/strava/callback?code=...&state={무작위 일회용 값}
-           ↓
-쿠키 값과 state 대조 (없거나 다르면 거부) → 로그인 세션 유저 확인 (없으면 거부)
-           ↓
-Strava 토큰 교환 (POST strava.com/oauth/token)
-           ↓
-이 Strava 계정이 이미 다른 JAM! 계정에 연결돼 있으면 저장하지 않고 안내 시트로 보냄 (아래 «그래도 연결하기»)
-           ↓
-access_token, refresh_token → AES-256 암호화
-           ↓
-strava_connections 저장 (같은 계정 재연결은 토큰 갱신, 다른 계정은 새 행 insert + 이 유저의 이전 행 정리)
-           ↓
-즉시 syncStravaActivities(userId) 호출
-```
-
-- `state`는 유저 ID가 아니다. 인증 시작이 만든 무작위 일회용 값(256비트)이고, 같은 값이
-  `strava_oauth_state` 쿠키(`httpOnly`·`sameSite=lax`·`path=/api/strava`·수명 600초)로 심긴다
-  (`src/lib/strava/oauthState.ts`)
-- 콜백은 쿠키와 `state`를 상수 시간으로 대조해 다르거나 없으면 `reason=state_mismatch`, 세션 유저가
-  없으면 `reason=auth_required`로 거부한다. 거부 시 토큰 교환·DB 저장·동기화를 하나도 실행하지
-  않는다. 연결할 유저는 URL이 아니라 로그인 세션의 유저다
-- 콜백의 모든 응답(성공·실패)이 `state` 쿠키를 지운다(일회용)
-- 토큰은 `encrypt()` 함수로 암호화하여 DB 저장
-- 소급 동기화는 없음: 연동 이후 활동만 처리
-- **«그래도 연결하기»**(티켓 20261021_1249 4회, 운영 로직 3.2절): 같은 Strava 계정이 다른 JAM! 계정에 이미 연결돼 있으면 콜백은 저장하지 않는다.
-  기존 계정이 일반·정상이면 방금 받은 토큰을 암호화하고 서명한 10분짜리 쿠키 `strava_replace_offer`에 담아 `/profile?strava=duplicate`로 보내고(안내 시트 «취소»·«그래도 연결하기»),
-  어드민이거나 이용 정지 중이면 쿠키 없이 `/profile?strava=duplicate_blocked`로 보낸다(«닫기»·«문의하기»). «그래도 연결하기»는 `POST /api/strava/replace`가
-  쿠키와 기존 계정 상태를 다시 확인하고, 기존 계정을 지우는 규칙(`deleteAccount`, Strava 앱 해제는 건너뜀)으로 지운 뒤 새 연결을 저장하고 첫 동기화를 시작한다.
-  쿠키 구조·실패 응답은 [02_DATA_MODEL.md](prd/02_DATA_MODEL.md) `strava_connections`
-- **연결 끊기**(`POST /api/strava/disconnect`): Strava 앱 해제와 토큰 비우기 뒤 끊김을 저장하고, 위치정보 수집 동의 철회로 보아 개인위치정보(마지막 위치,
-  활동 기록의 시작·끝 좌표)를 지운다(`scrub_user_location`, 실패하면 한 번 더 시도하고 끊기는 성공)
-
-### 3-2. 동기화 흐름 (syncStravaActivities)
-
-동기화는 아래 10단계로 진행된다.
-
-```
-1. strava_connections 조회
-   → access_token, refresh_token 복호화
-
-2. 토큰 만료 임박 확인
-   → 만료 1분 전부터 refreshStravaToken 호출
-   → 새 토큰 암호화 후 DB 업데이트
-
-3. 마지막으로 가져온 활동의 시작 시각 − 15분(overlap) 이후 활동 조회
-   → 커서는 strava_activities에서 그 유저의 최신 start_date를 조회해 구한다(행이 없으면
-     after 없이 최신 페이지 1회 조회). last_synced_at(동기화를 누른 벽시계 시각)은 더 이상
-     조회 커서가 아니다 — 동시 싱크 잠금 키로만 쓴다(4-1, 티켓 20260922_2207)
-   → Strava Activities API (per_page=200)
-   → NormalizedActivity로 변환 (STRAVA_TYPE_TO_JAM 매핑)
-
-4. 차량 속도 필터 적용
-   → abusing_policy.vehicle_speed_filter_kmh (기본 60km/h, 최소 20km/h) 초과 활동 제외
-   → 걸러진 활동은 배지 평가뿐 아니라 아이템 드랍·미션 진행에서도 함께 빠진다
-
-5. Strava Streams API로 GPS 경로 조회
-   → 각 활동의 latlng 경로 데이터 획득
-
-6. POI 매칭
-   → matchPoisForActivity: 활동 경로 ↔ POI 반경 교차 체크
-   → 매칭된 POI의 linked_badge_id가 체크인 배지이고 활동 시작 시각이 배지의 공개 기간 안이면
-     record_checkin_earn(DB 함수)으로 user_checkin_badge_earns에 방문 기록 한 줄을 넣고,
-     처음 받을 때(is_first)만 배지의 point_reward를 awardPoints로 준다(티켓 20261018_1814)
-   → 체크인이 아닌 배지가 연결돼 있어도 발급하지 않는다(옛 'poi_match' 경로 삭제)
-
-7. 아이템 배지 발급 (JAM 2.0)
-   → JAM 정산을 마친 뒤 issueSyncItemBadges(lib/drop-engine/syncIssueRun.ts)가 정산한 활동마다 발급한다
-   → 빈칸이 충분하면 inventory_items에 지급하고, 모자라면 전부 sync_pending_items에 보류한다 (5장)
-
-8. 뱃지 엔진 실행
-   → evaluateBadges: 조건 달성 배지 발급
-
-9. 아이템북 완성 체크
-   → checkItemBookCompletion 호출
-
-10. 미션 달성 체크
-    → checkMissions 호출
-
-11. strava_connections.last_synced_at 잠금 키 갱신
-    → 처리 시작 전(위 3번 이전)에 선점 갱신해 동시 싱크를 막는다 — 조회 커서 역할은
-      없다. 처리 중 예외가 나면 잠금 이전 값으로 롤백한다(20260810_002)
-```
-
-### 3-3. 수동 동기화
-
-```
-POST /api/strava/sync
-→ 인증된 유저에 한해 즉시 syncStravaActivities 실행
-→ SyncButton 컴포넌트에서 호출
-```
-
-### 3-4. 토큰 갱신
-
-```
-if (expires_at - 60초 < now) {
-  POST strava.com/oauth/token
-  { grant_type: 'refresh_token', refresh_token }
-  → 새 토큰 암호화 → DB 업데이트
-}
-```
-
----
-
-## 4. 뱃지 발급 엔진
-
-**관련 파일:** `src/lib/badge-engine/index.ts`
-
-### 4-1. 뱃지 타입
-
-| type | 설명 | 발급 트리거 |
-|------|------|-------------|
-| `activity` | 활동 누적 달성 배지 | Strava 동기화 후 자동 평가 |
-| `item` | 인벤토리 아이템 (드랍) | 드랍 엔진에서 발급 |
-
-### 4-2. 활동 배지 발급 전체 흐름 (evaluateBadgesDetailed)
-
-```
-0. users.initial_sync_done 조회
-   → false이면 isFirstSync = true (첫 싱크 게이트 활성화)
-
-1. badges WHERE type='activity' 전체 조회 (유효기간 필터 포함)
-
-2. user_activity_badges WHERE user_id=유저 조회
-   → 보유 배지 ID Set 및 보유 배지 이름 Set 구성 (선행 배지 체크용)
-
-[Step 1: 이름별 후보 선정]
-3. 배지를 이름(그룹) 단위로 묶어 반복:
-   A. 이미 보유한 배지 → 건너뜀
-   B. 보유 티어보다 낮거나 같은 티어 → 건너뜀 (성장 티어 정책)
-   C. prerequisite_badge_names 체크:
-      condition_json.prerequisite_badge_names 존재 시
-      → 나열된 배지 이름 중 하나라도 보유 Set에 포함되어야 통과
-      → 미보유 시 missed 처리 (reason: '선행 배지 미보유')
-   D. condition_json 조건 평가 (evaluateConditionDetailed)
-      → 통과: eligible 후보 추가
-      → 실패: missed 추가
-   E. eligible 중 최상위 티어 1개만 후보(candidate)로 선정
-
-[Step 2: 진행 트랙 중복 제거]
-4. 순수 거리/횟수 조건만 있는 배지 → 동일 트랙 내 최고값 1개만 통과
-   (고도·속도·연속일·시간대·계절 등 PROGRESSION_MODIFIERS 포함 시 트랙 독립)
-
-[Step 2.5: 배지 홍수 방지]
-5. 30일 롤링 윈도우 내 activity_type당 최대 3개
-   (mystic → common 우선순위로 처리, 초과 시 missed)
-
-[Step 2.8: 첫 싱크 게이트]
-6. isFirstSync = true인 경우:
-   → finalIssueList에서 Common 이외 배지 모두 제외
-   → 제외된 배지: missed (reason: '첫 싱크 게이트 — Common 등급만 발급')
-
-[Step 3: 발급]
-7. gatedIssueList 배지 발급:
-   user_activity_badges INSERT {
-     user_id, badge_id,
-     triggered_by, triggered_by_strava_id,
-     triggered_by_activity_name, triggered_by_distance_km, triggered_by_activity_date
-   }
-   → UNIQUE(user_id, badge_id) 위반(23505) → skip
-
-8. recordFeedEvent 호출 (silent=false인 경우)
-   → event_type: 'badge_earned'
-
-9. 첫 싱크 플래그 세팅 (dryRun=false이고 skipInitialSyncFlagUpdate가 false/undefined인 경우만):
-   users.initial_sync_done = true UPDATE
-```
-
-### 4-3. 첫 싱크 게이트 (initial_sync_done)
-
-신규 유저의 첫 Strava 동기화 시 아무리 누적 스탯이 높아도 **Common 등급 배지만 발급**한다.
-
-```
-users.initial_sync_done
-  DEFAULT: false
-  → 첫 싱크 완료 후: true로 갱신 (이후 싱크부터 정상 평가)
-
-어드민 유저 리셋(POST /api/admin/users/[id]/reset) 시:
-  initial_sync_done = false로 초기화
-  → 다음 싱크가 재첫싱크로 동작
-```
-
-### 4-4. 크로스-어트리뷰트 선행 배지 게이트 (prerequisite_badge_names)
-
-Rare 이상 배지에 `condition_json.prerequisite_badge_names: string[]`를 설정하면,  
-나열된 배지 이름 중 하나를 보유하고 있어야만 해당 배지가 발급 가능하다.
-
-```
-용도: 같은 종목의 다른 속성(거리 → 속도, 거리 → 연속일 등) 배지를 먼저 획득해야
-      상위 배지로 진행할 수 있게 하는 크로스-어트리뷰트 진행 설계
-
-예시:
-  "카본 앨리 Rare" condition_json:
-    { activity_type: 'cycling', distance_km: 200,
-      prerequisite_badge_names: ['카본 앨리 Common', '첫 페달'] }
-  → 자전거 Common 배지 중 하나를 보유해야 Rare 평가 대상에 포함
-```
-
-어드민 배지 폼에서 "선행 배지 이름 (쉼표 구분)" 필드로 관리.
-
-### 4-5. 조건 평가 (evaluateConditionDetailed)
-
-조건 필드는 **AND 방식**이며 모두 통과해야 `pass: true`.  
-`prerequisite_badge_names`는 이 함수가 아닌 엔진 Step 1에서 처리된다.
-
-| 조건 필드 | 평가 방식 |
-|-----------|-----------|
-| `activity_type` | 해당 종목으로 활동 필터링 |
-| `distance_km` | 필터 활동의 누적 거리 합계 ≥ 조건값 |
-| `total_count` | 필터 활동 건수 ≥ 조건값 |
-| `elevation_gain_m` | 누적 고도 상승(m) ≥ 조건값 |
-| `min_speed_kmh` | 단일 활동 최대 평균속도 ≥ 조건값 |
-| `streak_days` | 날짜별 최장 연속 스트릭 ≥ 조건값 |
-| `duration_minutes` | 단일 활동 이동 시간 최대값(분) ≥ 조건값 |
-| `weekend_duration_hours` | 주말 활동 이동 시간 최대값(시간) ≥ 조건값 |
-| `weekly_count` | 한 주 내 활동 횟수 최대값 ≥ 조건값 |
-| `month` + `monthly_km` | 해당 월 누적 거리 최대값 ≥ 조건값 |
-| `season` + `season_count` | 해당 계절 활동 횟수 ≥ 조건값 |
-| `temperature_min_c` | 활동 중 기온 ≥ 조건값 (폭염 배지, Strava 온도 의존) |
-| `temperature_max_c` | 활동 중 기온 ≤ 조건값 (한파 배지, Strava 온도 의존) |
-| `time_range` | 한국 시각(KST) 시작 시각의 HH:MM이 {start, end} 범위 내 (자정 경계 지원, 양 끝 포함, `24:00`·`HH:MM:SS`도 읽는다) |
-| `poi_id` | 항상 false — GPS 경로 매칭(sync.ts)으로만 발급 |
-| `prerequisite_badge_names` | 엔진 Step 1에서 처리 (이 함수에서는 무시) |
-
-### 4-6. 성장 티어 · 진행 트랙 · 홍수 방지 정책
-
-**성장 티어:** 같은 계열(`family_key`, 없으면 같은 이름) 그룹에서 이미 보유한 티어보다 낮거나 같은 배지는 평가 대상 제외.  
-Common 보유 시 → Rare부터 평가. Epic 이미 보유 시 → Mystic만 평가.
-
-**진행 트랙:** 순수 거리 또는 횟수 조건만 있는 배지는 `actType:distance_km` 또는 `actType:total_count` 키로 묶여 최고값 1개만 발급.  
-PROGRESSION_MODIFIERS(`elevation_gain_m`, `min_speed_kmh`, `streak_days`, `duration_minutes`, `weekend_duration_hours`, `monthly_km`, `weekly_count`, `season_count`, `month`, `season`, `temperature_min/max_c`, `poi_id`, `time_range`) 중 하나라도 있으면 트랙 독립.
-
-**홍수 방지:** 30일 롤링 윈도우 내 동일 `activity_type`당 최대 **3개** 발급.  
-초과 시 mystic 우선 통과, 나머지 missed 처리.
-
-### 4-7. POI 통과 배지 발급
-
-```
-matchPoisForActivity(latlngPath, pois):
-  각 POI에 대해:
-  → 활동 경로의 GPS 좌표 중 POI 반경 내 진입 여부 체크
-  → 매칭 시 poi.linked_badge_id(체크인 배지, 공개 기간 안) → record_checkin_earn으로
-     user_checkin_badge_earns에 방문 기록 INSERT, 처음 받을 때만 point_reward 지급
-     (옛 user_activity_badges 'poi_match' 발급은 티켓 20261018_1814에서 삭제)
-```
-
-### 4-8. 아이템북 완성 보상 배지
-
-```
-아이템북 완성 시 → item_books.reward_badge_id 존재하면
-→ user_activity_badges INSERT {
-    triggered_by: 'itembook_complete:{bookId}'
-  }
-  (인벤토리 아이템이 아닌 activity badge로 발급)
-```
-
-### 4-9. Rarity 등급
-
-| rarity | 의미 | 첫 싱크 발급 |
-|--------|------|-------------|
-| `common` | Common | ✅ 허용 |
-| `rare` | Rare | ❌ 차단 (initial_sync_done 후 해제) |
-| `epic` | Epic | ❌ 차단 |
-| `mystic` | Mystic | ❌ 차단 |
-
----
-
-## 5. 드랍 엔진
-
-**관련 파일:** `src/lib/drop-engine/syncIssue.ts`(개수·등급·후보 순수 판정), `syncIssueRun.ts`(조회·지급·기록), `lockAssignment.ts`(잠김 배정), `issueFollowUp.ts`(지급 뒤 포인트·피드)
-
-> 옛 드랍 엔진(`tryItemDrop`, 3레이어 v2)은 JAM 2.0에서 동기화 경로를 끊었고(티켓 20261017_1424),
-> 코드는 2026-10-22(티켓 20261022_0938 1회)에 지웠다. 어드민 «드랍 정책» 화면과 시뮬레이터의 «아이템 드랍» 구역도 함께 지웠다.
-> 옛 엔진의 설정 표 `drop_policy`와 `user_drop_state`의 옛 열 7개는 **코드가 쓰지 않음. 정리 SQL 271·272 작성됨, 출시 뒤 실행 대기**다(0938 2회. 상세는 `02_DATA_MODEL.md`).
-
-### 5-1. 발급 시점
-
-- Strava 동기화가 **JAM 정산을 마친 뒤** 정산한 모든 활동에 대해 `issueSyncItemBadges`를 부른다. 최근 3건 상한은 없고, 첫 동기화는 정산이 최근 1건이라 발급도 1건이다
-- 소속 트라이브(`users.tribe_id`)가 없으면 아이템 배지만 건너뛴다(JAM 정산 등 다른 보상은 그대로)
-
-### 5-2. 발급 흐름
-
-```
-활동마다 개수 정함 (확정 + 보너스)
-  → 등급 추첨 (jam_policy의 sync_rarity_* 확률, Common이 이어지면 Rare 이상 보정)
-  → 후보 선정 (소속 트라이브 컬렉션, 그 등급, 활성·공개 기간 안·드랍 제외 아님 — 균등 무작위, 없으면 한 등급씩 내림)
-  → 잠김 배정 (lockAssignment.ts)
-  → 이번 동기화의 발급 목록 전체를 빈칸(max_slots - used_slots)과 비교
-      이하: grant_inventory_item_locked RPC로 바로 지급 (obtained_by 'drop', 기한 7-1 「만료값」 표의 동기화 드랍 행)
-      초과: 하나도 주지 않고 전부 sync_pending_items에 보류 → 유저가 빈칸 수만큼 고른다
-  → item_issue_log 기록, 지급분은 포인트·피드·결산(issueFollowUp.ts)
-```
-
-규칙과 값은 [BADGE_ENGINE_UNIFIED.md](badge-engine/BADGE_ENGINE_UNIFIED.md) §3.0이 단일 원천이다. 여기에 옮겨 적지 않는다.
-
-### 5-3. 드랍 확률
-
-등급 확률은 `jam_policy`의 `sync_rarity_*`가 정한다(값은 위 문서 §3.0). 섀도우밴으로 실질 드랍률을 낮추던 옛 규칙은 없앴다(6-4 2회, 티켓 20261021_1250). 12-3 참조.
-
----
-
-## 6. POI 드랍 · 픽업
-
-**관련 파일:** `src/lib/drop/pickup.ts`, `src/app/api/drops/`
-
-### 6-1. POI 드랍 (poi_drops)
-
-```
-사용자가 직접 POI에 드랍 (POST /api/drops):
-1. 인벤토리에서 아이템 선택
-2. API 호출 → POI 활성 여부·반경 500m 이내 확인 (isUserNearPoi, DROP_RADIUS_METERS)
-3. create_user_drop RPC (DB 원자 트랜잭션): 개체 소유·슬롯 장착 여부 확인 후
-   poi_drops INSERT { dropper_user_id, badge_id, poi_id, inventory_item_id, source: 'user' }
-   — 드랍 1건 = 1행이고, 개체(inventory_items)는 지워지지 않고 소유자(inventory_id)만 비워진다
-   inventory.used_slots -= 1, custody_events INSERT 'UserDrop'
-4. 응답 뒤(after()): 놓은 사람의 JAM! 행동 지표 drop_item_count 배지 판정
-```
-
-### 6-2. POI 픽업 흐름
-
-```
-POST /api/drops/[dropId]/pickup → pickup_drop RPC (DB 원자 트랜잭션):
-
-사전 검증:
-  ① 유저 현재 위치 → POI 반경 500m 이내 확인 (isUserNearPoi, DROP_RADIUS_METERS)
-  ② poi_blocks 체크: 해당 POI에 해당 유저 블록 없음
-  ③ GPS 조작 감지 (checkAndUpdateLocation):
-     이전 위치 대비 이동속도 > gps_max_speed_kmh (기본 300km/h) → 거부
-  ④ poi_drops.is_available = true
-  ⑤ 본인 드랍도 주울 수 있다 (047_reallow_pickup_own_drop.sql, 108의 pickup_drop에 본인 차단 없음)
-  ⑥ inventory.used_slots < max_slots (슬롯 여유 확인)
-
-처리:
-  poi_drops.picked_up_by = 유저, picked_up_at = now, is_available = false
-  개체(inventory_items) 소유자만 줍는 사람의 인벤토리로 이동 (일련번호 불변, 신규 INSERT 없음)
-  inventory.used_slots += 1
-  custody_events INSERT 'Pickup'
-  recordFeedEvent: 'item_picked_up'
-  응답 뒤(after()): JAM! 행동 지표 판정 — 줍는 사람(pickup_item_count·pickup_from_user_count)과
-    놓은 사람(picked_up_by_user_count)을 각각. 시스템 드랍은 줍는 사람의 pickup_item_count만,
-    자기 드랍이면 판정하지 않는다
-```
-
----
-
-## 7. 인벤토리 · 아이템북
-
-**관련 파일:** `src/app/api/itembooks/[id]/slot/route.ts`, `src/lib/itembook/checker.ts`
-
-### 7-1. 인벤토리 구조
-
-```
-inventory (유저당 1개, 신규 유저 생성 시 트리거로 자동 생성)
-  max_slots: 50 (기본값)
-  used_slots: 0 ~ max_slots
-
-inventory_items (슬롯당 1개)
-  badge_id: 아이템 배지 참조
-  obtained_by: 개체를 처음 발급한 경로. 지금 코드가 넣는 값은 'drop' | 'ambient_drop' | 'system_event'
-               (픽업은 소유자만 옮기므로 이 값을 바꾸지 않는다)
-  expires_at: 발급 경로가 정한다 (아래 「만료값」 표). NULL이면 기한이 없다
-  dropped_at: POI 드랍 시 설정
-  slotted_in: user_item_book_slots.id 참조 (장착 시)
-```
-
-**만료값(`inventory_items.expires_at`)**: 개체를 발급할 때 한 번 정하고, 이후 픽업·드랍·장착으로
-바뀌지 않는다. 발급은 `grant_inventory_item()` RPC(마이그레이션 173)가 받은 `p_expires_at`을 그대로
-넣고, 인자를 넘기지 않으면 NULL이다.
-
-| 발급 경로 | obtained_by | expires_at | 코드 |
-|---|---|---|---|
-| 동기화 드랍 (5-2) | `drop` | NULL (`p_expires_at`을 넘기지 않는다. 공개 종료일을 기한으로 두지 않는다, 티켓 20261017_1424) | `jam-web/src/lib/drop-engine/syncIssueRun.ts` |
-| 시스템 드랍 (POI에 미리 배치) | `ambient_drop` | NULL | `mint_and_place_ambient_drop()` (마이그레이션 108). 잠김으로 만든 배지는 `mint_and_place_ambient_drop_locked()` (마이그레이션 240) |
-| 믹스 보상 (8-1 6-a단계) | `system_event` | 지급 시점 + 30일 | `jam-web/src/lib/combine/index.ts` 보상 지급 |
-| 미션 보상 (9장) | `system_event` | NULL (`p_expires_at`을 넘기지 않는다) | `jam-web/src/lib/missions/rewards.ts` `grantMissionRewards()` → DB 함수 `mission_grant_item_rewards`(마이그레이션 250), 받지 않은 보상은 `mission_claim_item_rewards` |
-| POI 픽업 (6-2) | 바꾸지 않음 | 바꾸지 않음 (소유자와 `obtained_at`만 옮긴다) | `pickup_drop()` (마이그레이션 108) |
-
-만료일이 지나도 개체를 파괴하거나 장착·믹스·드랍을 막는 처리는 없다. 만료값은 화면 표시(획득
-이력의 만료일, 7일 이내면 「곧 만료」 칩)에만 쓰인다. 타입과 획득 이력 화면에 `drop_event` 분기가
-남아 있지만, 이 값으로 발급하는 코드는 없다(`drop_events` 테이블은 마이그레이션 075에서 삭제).
-
-### 7-2. 아이템북 슬롯 장착
-
-```
-POST /api/itembooks/[id]/slot
-
-검증:
-  ⓪ 컬렉션이 «공개됨»이 아니면 RPC 호출 전에 404 item_book_not_found
-     (판정 정의는 02_DATA_MODEL.md «컬렉션 노출 판정», 티켓 20260930_1516)
-  ① inventory_items.slotted_in IS NULL (미장착 상태)
-  ② badges.item_book_id === 요청한 itemBookId (해당 북 소속 배지)
-  ③ 소유자: inventory.user_id === 현재 유저
-
-처리:
-  user_item_book_slots INSERT { user_id, item_book_id, badge_id, inventory_item_id }
-  inventory_items.slotted_in = slot.id
-  완성 체크: 해당 북의 전체 badge 수 === 현재 슬롯 수 → 완성
-    → user_item_book_completions UPSERT
-    → reward_badge_id 있으면 activity badge 발급
-```
-
-### 7-3. 슬롯 해제
-
-```
-DELETE /api/itembooks/[id]/slot
-
-  inventory_items.slotted_in = NULL
-  user_item_book_slots DELETE
-
-  ※ 완성 기록(user_item_book_completions)은 유지됨.
-     해제해도 완성 취소 없음.
-```
-
-### 7-4. 아이템북 완성 보정 체크 (Strava 동기화 후)
-
-```
-checkItemBookCompletion(userId, activities):
-  item_books WHERE is_active=true 전체 조회
-  각 북에 대해:
-    총 badge 수 = badges WHERE item_book_id AND type='item' COUNT
-    유저 슬롯 수 = user_item_book_slots WHERE user_id AND item_book_id COUNT
-    슬롯 수 >= 총 badge 수 → 완성 판정
-    → 미완성 상태였으면 user_item_book_completions UPSERT (ignore duplicates)
-    → reward_badge_id 있고 유저가 그 배지를 아직 없으면 activity badge 발급
-       (완성 기록이 이미 있어도 따라잡아 발급 — issueItemBookRewardBadges)
-```
-
-장착으로 완성하면 장착 라우트(`POST /api/itembooks/[id]/slot`)가 응답 뒤 `after()`에서 같은 발급 함수로 보상 배지를
-바로 발급한다(`runSlotRewardIssue`, `src/lib/itembook/slotReward.ts`). 이 경로는 완성 기록(`user_item_book_completions`)이
-있는지로 완성을 판정한다. 두 경로가 보유 확인과 `23505` 건너뜀을 공유해 배지는 한 번만 나간다(티켓 20261001_0635).
-
----
-
-## 8. 조합(Combine) 시스템
-
-**관련 파일:** `src/lib/combine/index.ts`, `src/lib/combine/recipe-payload.ts`, `src/lib/combine/policy.ts`, `src/app/api/combine/route.ts`
-
-레시피 구성 규칙(슬롯 기반 OR 매칭, 슬롯 종류, 실패 처리 정책)과 등재 레시피의 정본은
-`docs/service/content/COMBINE_RECIPES.md`다. 이 절은 서버가 실제로 처리하는 순서만 적는다.
-
-### 8-1. 조합 흐름
-
-```
-POST /api/combine { recipe_id: string, item_ids: string[] }  (item_ids 1~10개, 중복 불가)
-
-1. 로그인 확인 → 없으면 401
-2. recipe_id가 문자열이 아니거나 item_ids 개수가 1~10이 아니면 400
-   (recipe_not_found / invalid_count)
-
-3. combineRecipeAttempt — 지정한 레시피 하나만 검증한다(전체 레시피 스캔 없음)
-   - item_ids에 중복이 있거나 상한을 넘으면 → invalid_count
-   - 레시피가 없거나 공개 기간 밖이면(공개 시각 전이거나 종료 시각이 지났으면) → recipe_not_found
-     (공개 전·종료된 레시피는 없는 레시피와 같다. 판정은 lib/combine/visibility.ts의 recipeReleaseState)
-   - 투입한 개체를 내 인벤토리에서 조회한다(아이템북에 꽂히지 않았고 드랍되지 않은 것만).
-     하나라도 못 찾으면 → items_not_found
-   이 세 경우는 소각도 포인트 지급도 없다.
-
-4. 슬롯 매칭(matchesRecipeSlots)
-   - 아이템 슬롯: 투입한 배지가 그 슬롯의 후보 중 하나여야 한다
-   - 조건 슬롯(액티비티·체크인): 후보 중 하나를 보유하고 있으면 충족한다
-
-5. 투입한 아이템 개체 소각 — 매칭 성공·미매칭과 무관하게 항상 실행
-   destroyed_at을 세우고 인벤토리 칸을 반환하며 Consume 이벤트를 기록한다.
-   조건 슬롯의 배지는 보유만 확인하므로 소각하지 않는다.
-
-6-a. 매칭 성공
-   reward_badge_ids를 전부 지급한다(만료값은 7-1 「만료값」 표의 믹스 보상 행, 인벤토리에 칸이 없으면 그 배지는 건너뛴다).
-   reward_points가 0보다 크면 지급한다(사유 combine_recipe_reward).
-   결과 아이템 배지가 열린 채 지급되면 그 배지의 point_reward도 일련번호마다 한 번 지급한다(사유 badge_point_reward,
-   inventory_items.point_awarded_at으로 중복 방지, 잠긴 개체는 열 때, 받지 않은 결과는 받을 때 — 티켓 20261019_1314 2회).
-6-b. 미매칭(no_recipe_match)
-   combine_policy.fail_reward_points가 0보다 크면 지급한다(사유 combine_fail_reward).
-   실패 이력을 기록한다.
-```
-
-**주의**
-- 소각은 결과와 무관하다. 투입 개수가 레시피 슬롯 수와 다르면 미매칭이므로, 재료를 1개만 넣어도
-  소각되고 실패 포인트가 지급된다. 라우트에는 횟수·일일 상한이 없다(점검은 티켓 20260924_1207).
-- 보상 배지가 전부 지급되지 않고 포인트도 0이면 성공이지만 재료만 소각된 상태다. 라우트가
-  「레시피 실패」 문구를 내려 주고, 원인은 서버 로그에만 남는다.
-
-### 8-2. 레시피 구조
-
-```sql
-combination_recipes {
-  id, name,
-  reward_points: integer          -- 성공 시 지급 포인트(0이면 미지급)
-  reward_badge_ids: UUID[]        -- 성공 시 확정 지급하는 아이템배지
-  valid_from: timestamptz | null  -- 공개 시각(null이면 처음부터 공개)
-  valid_until: timestamptz | null -- 종료 시각(null이면 종료 없음). 둘 다 있으면 valid_from < valid_until
-}
-combination_recipe_slots {
-  recipe_id, slot_order,
-  badge_type: 'item' | 'activity' | 'checkin'   -- item은 소각, 나머지는 보유 확인만
-  allowed_badge_ids: UUID[]       -- 슬롯 후보(OR)
-}
-combine_policy {
-  fail_reward_points: integer      -- 미매칭 시 지급하는 고정 포인트
-  tier_up_probability: numeric     -- 등급 올리기에서 결과 등급이 재료 등급의 바로 위일 확률(0 이상 1 이하, 기본 0.7). 나머지는 같은 등급. Mystic 재료는 이 값과 무관하게 Mystic 100%
-}
-```
-
-레시피당 슬롯은 2~10개이고 아이템 슬롯이 1개 이상 있어야 한다(`recipe-payload.ts`).
-
-공개 기간(공개 시각 `valid_from` ≤ 지금 < 종료 시각 `valid_until`) 밖의 레시피는 일반 유저에게 없는
-레시피와 같다. `/combine` 화면은 공개 중인 레시피만 내려 주고(`filterReleasedRecipes`), 믹스 시도는
-재료를 소각하기 전에 `recipe_not_found`로 거절한다. 종료 시각은 선택이고(비우면 상시) 공개 뒤에도 바꾸거나
-지울 수 있다. 종료된 레시피로 이미 받은 보상은 그대로다. 레시피를 내리는 길은 종료 시각이고, 삭제도
-남는다(삭제 가드 포함).
-
-### 8-3. 등급 올리기 (레시피 없음)
-
-**관련 파일:** `src/lib/combine/tierUp.ts`, `src/lib/combine/tierUpOdds.ts`, `src/app/api/combine/tier-up/route.ts`
-
-레시피 행 없이 규칙 하나로 처리하는 믹스의 예외다. 규칙 정본은 코드 머리말(`tierUp.ts`)과 운영 로직 8.4절이다.
-
-- 재료: 같은 등급의 내 아이템 배지 6개, 중복 없음. 트라이브·컬렉션·아이템 이름은 상관없다. Mystic도 재료가 된다.
-- 유저는 컬렉션을 고르지 않는다(API는 `itemIds`만 받고 `collectionId`는 무시한다). 소속 트라이브가 없는 유저도 할 수 있다.
-- 결과 등급: 바로 위 등급이 `combine_policy.tier_up_probability`(기본 0.7), 재료 등급 그대로가 나머지다. Mystic 재료는 윗등급이 없어 Mystic 100%다.
-- 결과 아이템: 유저의 소속 트라이브와 상관없이 서비스의 활성 컬렉션(공개 기간 안) 전체에서 정한 등급의 아이템 배지마다 같은 확률로 정한다. 정한 등급의 후보가 없으면 아래 등급으로 내려가지 않는다.
-- 소각 전 거절: 서비스의 활성 컬렉션 전체에 재료 등급과 바로 위 등급의 아이템 배지가 모두 없으면(Mystic 재료는 Mystic만) `no_candidate`로 거절한다. 굴린 뒤 정한 등급의 후보가 없을 때도 소각 전에 같은 사유로 거절한다. 거절은 재료·포인트·점수를 바꾸지 않는다.
-
----
-
-## 9. 미션 시스템
-
-**관련 파일:** `src/lib/missions/checker.ts`, `src/app/api/missions/`
-
-### 9-1. 미션 참가
-
-```
-POST /api/missions/[id]/join
-
-조건:
-  ① 해당 미션 존재 (missions 테이블)
-  ② missions.ends_at > now (진행 중)
-  ③ 중복 참가: UNIQUE 위반(23505) → 409 반환
-
-처리:
-  user_mission_participations INSERT
-  recordFeedEvent: 'mission_joined'
-```
-
-### 9-2. 미션 취소
-
-```
-DELETE /api/missions/[id]/join
-
-조건:
-  user_mission_completions에 완료 기록 없는 경우만 취소 가능
-
-처리:
-  user_mission_participations DELETE
-  recordFeedEvent: 'mission_cancelled'
-```
-
-### 9-3. 미션 달성 체크 (Strava 동기화 후 자동 실행)
-
-```
-checkMissions(userId, newActivities):
-
-1. 진행 중 미션 조회 (starts_at <= now <= ends_at)
-2. 이미 완료한 미션 제외
-3. 유저가 참가 중인 미션만 평가
-
-progress 계산 (calculateProgress):
-  mission_type = 'distance':
-    condition_json.activity_type 필터 후 누적 distanceKm
-  mission_type = 'activity_count':
-    해당 종목 활동 횟수
-  mission_type = 'checkin':
-    대상 지점(condition_json.poi_id)의 체크인 배지 획득 이력(user_checkin_badge_earns.poi_id)
-    또는 레거시 user_activity_badges.triggered_by_poi_id가 있으면 1, 없으면 0
-  mission_type = 'item_collect':
-    대상 배지(condition_json.badge_id)를 활동 배지·인벤토리로 보유하거나
-    체크인 배지 획득 이력(user_checkin_badge_earns.badge_id)이 있으면 1, 없으면 0
-
-달성 판정:
-  progress >= target 값:
-    distance: condition_json.distance_km
-    count: condition_json.count
-
-달성 시 (티켓 20261019_1311):
-  supabase.rpc('mission_complete', { p_user_id, p_mission_id }) 한 번으로 완료를 기록한다.
-    선착순 미션(missions.max_completions IS NOT NULL)이면 DB 함수가 미션 잠금 아래에서
-    완료자 수를 세고 기록하므로 동시에 동기화해도 상한을 넘지 않는다.
-    응답이 completed(+ completion_id)일 때만 보상 지급 → recordFeedEvent: 'mission_completed' → 소식으로 이어간다.
-    already_completed·mission_full·tribe_not_allowed·not_participating·user_suspended는 건너뛴다.
-    RPC 호출 실패·계약과 다른 응답은 완료시키지 않는다.
-  반환값에 완료 기록 id가 든 completedMissions: [{ missionId, completionId }]를 싣는다.
-```
-
-보상 지급(티켓 20261019_1313, 운영 로직 13.2절·6.4절): 완료 기록 뒤 `grantMissionRewards`가 보상 배지를 유형으로 가른다.
-- 액티비티 배지는 `user_activity_badges`에 넣는다(이미 가졌으면 건너뛴다).
-- 아이템 배지는 DB 함수 `mission_grant_item_rewards` 한 번으로 준다. **이미 가진 아이템 배지도 새 개체로 주고**, 인벤토리 빈칸이
-  보상 전부가 들어갈 만큼 없으면 아무것도 주지 않고 «받지 않은 보상»(`mission_item_rewards.status = 'pending'`)으로 기록한다.
-  예전의 «이미 가졌거나 가득 차면 흔적 없이 건너뜀»은 없앴다. 잠김은 배지의 «잠김으로 만든 아이템 배지»(`badges.always_locked`) 설정을 따른다.
-- 열린 개체의 배지 포인트는 지급할 때(또는 받을 때) 한 번, 잠긴 개체는 열 때 준다. 미션 포인트(`reward_points`)는 예전처럼 바로 준다.
-- 체크인 등 액티비티·아이템 외 유형과 숨김 배지(`is_hidden`)는 보상으로 지급하지 않고 경고만 남긴다.
-- **보상 배지 저장 검증**(티켓 20261019_1313 2회): 어드민 미션 저장(POST·PATCH `/api/admin/missions`), 운영툴 예약 등록, 등록 스크립트가 같은 판정(`lib/missions/reward-badges.ts`)을 쓴다 —
-  배지가 있어야 하고(삭제 제외), 유형은 액티비티·아이템만(체크인 거절), 숨김 배지는 거절, 같은 배지가 두 번 들어오면 한 번으로 줄인다(어드민 저장).
-  오류는 현상·원인·해결책 문구로 400이고, 배지를 읽지 못하면 통과시키지 않고 500이다. PATCH는 보상 배지 칸이 본문에 있을 때만 본다.
-  게이트 미션의 본 배지(`gated_badge_id`)도 숨김 배지를 거절한다. 어드민의 보상·게이트 배지 검색(`/api/admin/badges/search?excludeHidden=1`)은 숨김 배지를 결과에서 뺀다.
-- **숨김 배지의 사용처 제한**: 선행 배지(`prerequisite_badge_names`)와 교차 게이트 3종(`cross_in_axis`·`cross_between_axis`·`gate_mission_badge`)은 숨김 배지를 가리키지 못한다
-  (선행 배지는 이름이 실제로 있어야 하고, 교차 게이트는 가리키는 계열에 숨김 배지가 없어야 한다, `findHiddenBadgeReferenceError`).
-  이미 미션 보상·게이트 미션의 본 배지·다른 배지의 선행 배지·교차 게이트로 쓰이는 배지를 숨김으로 바꾸는 저장(`PUT /api/admin/badges/[id]`)은 사용처를 문구에 알리며 거절한다.
-  숨김으로 새로 만드는 배지(`POST`)도 이름·계열이 이미 쓰이면 거절한다. 이미 숨김인 배지의 다른 칸 수정은 사용처를 보지 않는다.
-- **노출 가림**: 미션 상세·목록·투데이 카드는 숨김 보상 배지의 이름·그림·id·개수를 내리지 않는다(상세는 보상 카드와 클라이언트로 넘기는 `reward_badge_ids`에서, 목록은 이름 맵과 각 미션의 `reward_badge_ids`에서, 투데이 카드는 `reward_badge_count`에서 뺀다). 숨김 여부를 읽지 못하면 보상 배지를 내리지 않는다. 잠김으로 만든 아이템 배지(`badges.always_locked`)가 보상이면 상세·목록 모두 같은 자리에서 이름·그림·id를 빼고 등급만 내린다(`lib/missions/locked-rewards.ts`, 티켓 20261019_1317).
-- 받지 않은 보상은 기한이 없고, 미션 기간이 끝난 뒤에도 `POST /api/missions/[id]/claim`으로 받는다(이용 정지 중 403, 빈칸 부족 409
-  `insufficient_slots`, 받을 보상 없음 409 `no_pending`). 받기 화면은 미션 상세의 «받을 보상» 카드다(5-7 2회, 티켓 20261019_1317).
-- 보상 지급이 던져도 완료 기록은 이미 남아 있다. `checkMissions`는 오류를 남기고 그 미션의 피드·소식을 건너뛴 채 다음 미션을 이어 판정한다.
-
-참가·노출 규칙(티켓 20261019_1311): 이용 정지 중이면 참가가 403이고, 참가할 수 있는 트라이브가 정해진
-미션은 대상이 아닌 트라이브 유저에게 목록·상세에 보이지 않으며 참가·상황 조회가 404다.
-이용 정지 중인 유저는 다른 유저가 보는 순위에서 빠진다. 규칙 상세는 `docs/service/prd/02_DATA_MODEL.md` §8.
-
-어드민 미션 저장의 트라이브 규칙(티켓 20261019_1318 1회, `lib/admin/mission-tribes.ts`): 어드민 미션 양식은 `POST·PATCH /api/admin/missions`에
-`scope`(`common`·`tribe`)와 `allowed_tribe_ids`를 미션 본문과 함께 보낸다. 두 필드는 `missions` 칸이 아니라서 라우트가 본문에서 빼고
-`mission_allowed_tribes`에 따로 저장한다.
-- `scope`가 본문에 없으면(PATCH 부분 갱신) 트라이브를 건드리지 않는다. `common`은 허용 목록을 비운다(같이 온 목록은 무시). `tribe`는 `tribes`에 있는 UUID를 하나 이상 요구하고 중복은 한 번으로 줄인다. 잘못된 값은 400이다.
-- 참가나 완료 기록이 있는 미션은 **접근을 줄이는 변경**(공통 → 트라이브 제한, 허용 트라이브 빼기·바꿔치기)을 409로 거절한다. 이미 참가한 유저가 갑자기 미션을 볼 수 없게 되는 일을 막으려는 것이다. 더하는 변경과 공통으로 넓히는 변경은 기록이 있어도 저장한다.
-- 순서: PATCH는 검증과 409 판정을 미션 내용 저장 **전에** 끝내고, 미션 칸을 저장한 뒤 허용 트라이브를 맞춘다. 허용 트라이브 저장은 «없는 것을 먼저 넣고 남는 것을 나중에 지운다»(목록이 중간에 비어 트라이브 미션이 공통 미션으로 열리지 않게). 미션 저장 뒤 트라이브 저장이 실패하면 500으로 그 사실을 알리고, 같은 내용으로 다시 저장하면 이어서 맞춘다. POST는 미션을 만든 뒤 트라이브 저장이 실패하면 방금 만든 미션을 지우고 500이다.
-- 읽기 실패(트라이브·허용 목록·참가·완료 기록)는 확인 없이 진행하지 않고 고정 문구로 500이다. 미션 저장 라우트의 500은 DB 오류 원문을 싣지 않고 로그에만 남긴다(`lib/admin/mission-save-messages.ts`).
-- 미션 삭제 가드(`MISSION_REFERENCE_SOURCES`)는 받지 않은 보상을 담은 `mission_item_rewards`와 참가 취소 이력 `mission_participation_cancellations`를 삭제를 막는 참조로, `mission_allowed_tribes`는 운영 설정이라 삭제 뒤 안내만 하는 참조로 다룬다.
-
-### 9-4. 미션 타입
-
-| mission_type | 조건 | 구현 상태 |
+| 갈래 | 동기화로 받는 것 | 이어지는 곳 |
 |---|---|---|
-| `distance` | 누적 이동 거리(km) | ✅ 운영 중 |
-| `activity_count` | 활동 횟수 | ✅ 운영 중 |
-| `checkin` | 대상 지점 체크인(체크인 배지 획득 이력, 달성형 0/1) | ✅ 구현 |
-| `item_collect` | 대상 배지 수집(활동 배지·인벤토리·체크인 배지 이력, 달성형 0/1) | ✅ 구현 |
+| 몸 | 잼(움직인 양) | 챕터 게이지에 더해 챕터를 올리고, 챕터가 오르면 아이템 배지를 받는다(5장, 12장). 잠긴 아이템 배지는 잼이 아니라 포인트를 내고 연다(7장) |
+| 물건 | 아이템 배지(소속 트라이브의 것) | 인벤토리와 컬렉션, 믹스(8장), 장소에 드랍하고 픽업(9장) |
+| 기록 | 액티비티 배지, 체크인 배지 | 배지함과 장소 기록(10장, 11장) |
 
-### 9-5. 공개 미션 운영 원칙
+- 입구가 하나라는 말에는 예외가 하나 있다. 서비스 안에서 한 일에 주는 서비스 활동 잼은 동기화를 거치지 않고 그 일 직후에 받는다(4.2절).
+- 받은 잼이 쌓여 유저의 **챕터**가 오른다(12장). 챕터는 남과 겨루는 값이 아니라 내 이야기가 쌓이는 기록이다.
+- **미션**은 기간을 정해 세 갈래를 하나의 목표로 묶고, 순위는 미션만 맡는다(13장).
+- **포인트**는 배지, 미션, 믹스 등에서 받는다. 지금은 부여만 하고, 쓰는 곳은 나중에 만든다(14장).
+- 유저는 가입할 때 다섯 트라이브 가운데 하나를 고른다. 트라이브는 받는 아이템 배지의 출처를 정하지만,
+  기능의 이름과 규칙은 트라이브마다 달라지지 않는다(진행 노트 3절의 기본 원칙).
+
+### 1.2 배지 세 종류
+
+| 배지 | 받는 방법 | 등급 |
+|---|---|---|
+| 액티비티 배지 | 배지 획득 조건(시간대, 계절, 종목, 장소 등)이나 서비스 활동량을 채운다 | 등급형은 Common, Rare, Epic, Mystic 가운데 하나. 레벨형은 등급 없이 Lv.N |
+| 아이템 배지 | 동기화, 챕터 오름 보상, 믹스, 픽업, 미션, 서비스 프로모션으로 받는다. 개체마다 고유한 일련번호가 있다 | Common, Rare, Epic, Mystic |
+| 체크인 배지 | 활동 경로가 어드민이 등록한 장소를 지나면 받는다 | 배지마다 하나를 정한다 |
+
+- 세 이름은 모두 띄어 쓰고, 화면이 좁아도 '아이템'으로 줄이지 않는다.
+
+### 1.3 기능 이름
+
+용어의 원천은 [공통 용어](<../plan/jam2/service-redesign/01 공통 용어.md>)다. 이 문서에서 자주 쓰는 것만 모은다.
+
+| 이름 | 뜻 |
+|---|---|
+| 잼 | 움직이거나 서비스에서 무언가를 해내면 받고, 모인 양으로 챕터를 올리는 경험치. 데이터 이름은 `energy`다 |
+| 챕터 게이지 | 챕터마다 0에서 시작하는 구간 게이지. 이번 챕터에서 모은 잼을 이번 챕터에 필요한 잼으로 나눈 값이고, 홈과 내 프로필의 카드로 보인다(5장) |
+| 챕터 오름 보상 | 챕터가 오를 때 마친 챕터에 정해진 개수만큼 받는 아이템 배지(5장) |
+| 받다, 모으다, 열다 | 잼이 생기는 한 번의 순간은 «받다», 쌓인 양은 «모으다»로 말한다. «열다»는 잠긴 아이템 배지를 포인트를 내고 여는 동작에만 쓴다(7장). 챕터 게이지 카드에는 누르는 버튼이 없다 |
+| 잠김 | 무엇인지 모르는 채로 받은 아이템 배지의 상태 |
+| 장소 | 어드민이 등록한, 좌표와 반경을 가진 실제 위치. 체크인 배지를 받고 드랍과 픽업을 하는 곳이다 |
+| 동네 | 액티비티 배지 조건 '처음 가 본 동네'의 동네. 그 유저가 체크인 배지를 처음 받은 곳이다 |
+| 드랍, 픽업 | 아이템 배지를 장소에 두는 것과 가져오는 것 |
+| 챕터 | 유저가 서비스 활동으로 오르는 단계(화면 예: "챕터 3 · 단골") |
+| 챕터 전 | 챕터가 없는 상태. 가입 즉시 챕터 1이 시작되므로 옛 유저나 챕터 1 시작이 실패한 유저에게만 남는다 |
+| 등급 | 배지의 희귀도. 트라이브와 챕터에는 쓰지 않는다 |
+
+### 1.4 공통 규칙
+
+- 시간대와 날짜는 항상 한국 시각(KST)으로 판정한다. 주는 월요일에 시작한다.
+- 날씨(비, 눈, 폭염, 한파 등)는 배지와 미션의 조건으로 쓰지 않는다.
+- 잼과 포인트는 돈으로 팔지 않고, 서로 바꿀 수 없다.
+- 확률이 들어간 보상은 확률 안내 페이지에 공개한다(18장).
+- 이용 정지된 유저는 동기화와 보상이 생기는 동작을 할 수 없다(16장).
+- 어드민 조치(권한 부여와 회수, 포인트 지급과 회수, 트라이브 변경, 삭제 등)는 모두 누가, 언제, 무엇을, 왜 바꿨는지 공통 변경 기록으로 남긴다.
+  나중에 붙이면 그 전의 조치는 기록이 없으므로 디자인 명세의 필수 요구로 둔다(2026-10-15 사용자 결정, 데일리 미팅 2026-10-14 결정 요청 1).
+- 유저 정보는 다른 유저에게 보이는 항목과 유저가 직접 바꿀 수 있는 항목을 목록으로 정해 둔다. 트라이브처럼 운영자만 바꾸는 값(2.4절)을
+  유저가 직접 바꾸지 못하게 하기 위해서다(같은 결정).
+
+### 1.5 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 용어는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「1 공통 용어」 행을 따른다. 유저 화면의 '지점', '아이템', 붙여 쓴 배지 이름과
+  어드민의 'POI', '아이템북' 문구는 바꾼다.
+
+---
+
+## 2. 가입, 트라이브, 온보딩
+
+### 2.1 유저가 겪는 흐름
+
+1. Google 계정으로 로그인한다.
+2. 계정 정보를 넣는다. 프로필 사진, 아이디, 이름을 정하고, 만 14세 이상인지 본인이 확인한다.
+3. 다섯 트라이브 가운데 하나를 고른다. 건너뛸 수 없다.
+4. 트라이브를 고르고 가입을 마치는 순간 챕터 1이 되고, 완료 배지 「JAM!」과 그 포인트를 받는다.
+5. 홈에서 Strava를 연결해 첫 동기화를 한다(3장).
+
+### 2.2 규칙
+
+**나이 확인**
+
+- 만 14세 이상이면 가입할 수 있다. 나이는 본인 확인뿐이라, 미성년 유저를 따로 나누지 않고 모든 유저에게 같은 규칙을 쓴다.
+
+**트라이브 고르기**
+
+- 트라이브는 다섯 개이고, 서사와 인물, 장소는 [트라이브 재구상](<../plan/jam2/tribe-rethink/README.md>)이 원본이다.
+- 고르는 화면에는 트라이브마다 대주제와 짧은 한 줄, 고른 뒤에는 바꿀 수 없다는 안내, 동기화로 받는 아이템 배지가 고른 트라이브의 것이라는
+  안내를 보여 준다. 화면의 자세한 구성은 화면 설계에서 정한다.
+- 트라이브를 고르기 전에는 앱의 어느 화면도 쓸 수 없다. 로그인 직후만이 아니라 앱에 들어오는 모든 경로에서 트라이브를 확인하고,
+  없으면 온보딩으로 보낸다. Strava 연결과 동기화도 할 수 없다. 동기화로 받는 아이템 배지가 모두 소속 트라이브의 것이라,
+  트라이브가 없으면 줄 아이템 배지를 정할 수 없기 때문이다.
+- 유저는 화면에서 트라이브를 바꿀 수 없다. 화면에는 "바꿀 수 없다"고만 안내하고 바꾸는 방법을 알리지 않는다(2.4절).
+
+**트라이브가 유저에게 주는 것**
+
+| 무엇 | 규칙 |
+|---|---|
+| 동기화로 받는 아이템 배지 | 모두 소속 트라이브 컬렉션의 아이템 배지다(6장) |
+| 챕터 오름 보상 | 챕터가 오를 때 받는 아이템 배지는 소속 트라이브의 것이 대부분이고, 정해진 확률로 다른 트라이브의 것이 섞인다(5장) |
+| 트라이브 미션 | 운영자가 미션을 만들 때 참가할 수 있는 트라이브를 제한할 수 있다(13장) |
+| 프로필 표시 | 내 프로필과 다른 유저가 보는 프로필에 트라이브와 챕터를 함께 보여 준다 |
+
+- 액티비티 배지와 체크인 배지는 소속 트라이브와 상관없이 모두가 같은 배지를 받는다.
+- 다른 트라이브의 아이템 배지는 챕터 오름 보상, 드랍과 픽업, 미션, 서비스 프로모션으로 얻는다.
+
+**가입 완료 보상**
+
+- 트라이브를 고르고 가입을 마치는 순간(트라이브 저장 성공) 챕터 1이 시작되고, 완료 배지 「JAM!」과 그 배지의 포인트를 1회 받는다.
+  챕터 1은 점수와 상관없이 시작한다. 두 처리 중 하나가 실패해도 가입은 그대로 끝난다.
+- 첫 동기화와 잠긴 아이템 배지 열기는 서비스의 실제 기능이고, 챕터 1을 받는 조건이 아니다. 예전에는 온보딩 퀘스트(연출 7단계와 이 두 실제 단계)를 마쳐야 챕터 1과
+  완료 배지를 받았다. 그 퀘스트와 홈 카드, 건너뛰기, 관리자 미리보기는 2026-11-15에 없앴다(티켓 20261115_2055~2059).
+- 완료 배지의 획득 조건 문장은 «트라이브를 고르고 가입을 마치면 받을 수 있는 배지예요»다.
+
+| 보상 | 가입을 마친 유저 |
+|---|---|
+| 챕터 1 | 받는다 |
+| 완료 배지 「JAM!」(Common) | 받는다 |
+| 가입 완료 배지 포인트 100 | 받는다 |
+
+- 챕터가 없는 옛 유저와 챕터 1 시작이 실패한 유저는 동기화가 활동을 1건 이상 처리할 때 챕터 1을 받는다(가입 요청은 트라이브가 이미 있으면 거절하므로 가입 경로로는 받지 못한다).
+- 챕터가 없는 상태(챕터 전)에서는 받은 잼이 챕터 게이지에 더해지지 않는다. 다만 챕터가 없던 유저의 첫 정산 잼은 챕터 1을 시작한 직후 더해진다. 그 뒤 받는 잼은 받는 즉시 더해지고 게이지는 0에서 시작한다(5.2절). 챕터 전에 받은 첫 잠긴 아이템 배지는 포인트 없이 열린다(7.2절, 2.3절).
+  가입 즉시 챕터 1이 되므로 이 두 가지는 옛 유저와 시작이 실패한 유저에게만 쓰인다. 새 유저에게는 챕터 전 상태가 없다. 이 변화는 퀘스트 제거와 가입 즉시 챕터 1 결정(2026-11-15)의 결과다.
+
+### 2.3 값
+
+| 값 | 내용 | 근거 |
+|---|---|---|
+| 챕터 전에 받은 첫 잠긴 아이템 배지를 여는 데 필요한 양 | 포인트 0. 잠긴 아이템 배지의 등급별 여는 포인트(7장)의 유일한 예외다 | 7.2절 |
+| 가입 완료 배지 포인트 | 100 | 온보딩과 기존 유저·데이터 3절 |
+
+### 2.4 어드민
+
+**트라이브 관리**
+
+- 트라이브 화면에서 다섯 트라이브를 등록하고, 이름, 대주제와 한 줄(태그라인), 설명, 이미지, 정렬 순서, 배경을 넣는다. 쓰지 않는 옛 트라이브는 끈다.
+
+**유저의 트라이브 바꾸기**
+
+- 유저가 문의하면 운영자가 사정을 보고 유저 상세에서 트라이브를 바꿔 준다.
+- 바꿀 때 누가, 언제, 어느 트라이브에서 어느 트라이브로, 왜 바꿨는지 기록하고, 유저에게 알림을 보낸다.
+- 바꿀 때 유지하는 것과 달라지는 것은 다음과 같다.
+
+| 유지하는 것 | 달라지는 것 |
+|---|---|
+| 이미 가진 모든 배지(옛 트라이브의 아이템 배지 포함), 컬렉션 진행, 서비스 이력 | 그 뒤로 동기화에서 받는 아이템 배지는 새 트라이브의 것이다 |
+| 지금 가진 잼 | 챕터 오름 보상에서 '소속 트라이브'의 기준이 새 트라이브가 된다 |
+| 이번 챕터에서 모은 잼. 트라이브가 바뀌어도 그대로 이어진다(2026-11-27 개정) | 챕터 숫자와 표기(«챕터 3»)는 그대로다 |
+| 챕터 | 트라이브를 제한한 미션에 이미 참가했으면 참가가 취소되고 순위에서도 빠진다(13장) |
+
+**가입 완료 배지**
+
+- 완료 배지의 이름과 포인트는 배지 양식에서 고친다.
+
+### 2.5 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「4 트라이브, 출신, 레벨」과 「13 온보딩과 기존 유저·데이터」 행이다.
+- 지금 서비스는 로그인 직후와 프로필에서만 온보딩으로 보내서, 주소를 직접 치면 트라이브 없이 앱을 쓸 수 있다. 앱 진입 검사를 더해 막는다(2.2절).
+- 온보딩 퀘스트(연출 7단계, 건너뛰기, 홈 카드, 관리자 미리보기)는 없앴다. 챕터 1과 완료 배지는 가입 완료 시점에 준다(티켓 20261115_2055~2059).
+- 지금 어드민에는 유저의 트라이브를 바꾸는 기능이 없다. 유저 상세에 변경 기능, 변경 기록, 알림 한 종류를 더한다.
+
+---
+
+## 3. 연동과 동기화
+
+### 3.1 유저가 겪는 흐름
+
+1. 홈에서 Strava를 연결한다. 연결을 마치면 바로 첫 동기화를 한다.
+2. 그 뒤로는 상단의 동기화 버튼을 눌러 활동을 가져온다. 자동으로 가져오지 않는다.
+3. 동기화 결과 화면에서 이번 동기화로 받은 잼의 합계와 받은 배지, 아이템 배지를 본다. 활동마다 받은 잼은 보여 주지 않는다.
+4. 프로필 설정에서 Strava 연결을 끊을 수 있다.
+
+### 3.2 연결 규칙
+
+- 연동 소스는 Strava 하나이고, 한 번에 하나만 연결한다. 다른 소스와 네이티브 앱은 "JAM이 앱을 가질 것인가"를 정한 뒤 따로 진행한다.
+- Strava 계정 하나는 JAM 계정 하나에만 연결된다.
+
+**같은 Strava 계정을 다른 JAM 계정에 연결할 때**
+
+- Strava 인증을 마친 뒤, 연결을 저장하기 전에 아래 세 가지를 한 화면에 보여 주고 '그래도 연결하기'와 '취소'를 고르게 한다.
+  - 이 Strava 계정은 이미 다른 JAM 계정에 연결되어 있다.
+  - 연결하면 기존 JAM 계정은 삭제되고 복구되지 않는다.
+  - 연결한 뒤 첫 동기화는 가장 최근 활동 1건부터 시작한다. 지금 계정의 기록은 그대로다. 기존 계정의 배지, 잼, 포인트는 새 계정으로 옮겨지지 않는다.
+- 기존 계정의 이름, 사진, 수치는 이 화면에 보이지 않는다. 확인 문구를 입력하게 하지 않고, 두 번째 버튼을 누르는 것이 확인이다.
+- '그래도 연결하기'를 고르면 기존 계정을 탈퇴와 같은 규칙으로 지우고(17장), 새 계정에 연결한 뒤 첫 동기화 규칙으로 정산한다.
+  지우는 동안 Strava 쪽 앱 승인 해제는 하지 않는다(같은 Strava 계정이라 방금 받은 새 토큰까지 무효가 될 수 있다).
+- '취소'를 고르면 연결하지 않고 기존 계정은 그대로 둔다.
+- 기존 계정이 어드민이거나 이용 정지 중이면 '그래도 연결하기'를 주지 않는다. 연결을 저장하기 전 화면에서 '닫기'와 '문의하기'만 주고, 막은 까닭은 문구에 쓰지 않는다
+  (정지 우회와 계정 종류 노출을 막는다). 고른 뒤 실행하는 순간에도 같은 확인을 한 번 더 한다.
+- 인증으로 받은 토큰은 서버 표에 두지 않고, 암호화하고 서명한 쿠키에 10분간만 담는다. 10분이 지나거나 쿠키가 없거나 변조되었거나 다른 유저의 것이면 연결하지 않고
+  Strava 동기화를 처음부터 다시 하게 한다. 기존 계정을 지운 뒤 새 연결 저장이 실패한 경우도 같다(기존 계정은 이미 지워졌다).
+
+**연결 끊기**
+
+- 끊으면 동기화가 멈추고, 지금까지의 기록, 배지, 잼, 포인트는 남는다.
+- 같은 Strava 계정을 다시 연결하면 마지막 동기화 이후의 활동을 이어서 반영한다. 다른 Strava 계정을 연결하면 첫 동기화 규칙을 쓴다.
+- 연결 끊기는 위치정보 수집 동의를 거두는 수단이 된다(18장). 끊을 때 개인위치정보(좌표)를 지운다: 마지막 위치와 활동 기록에 담긴 시작·끝 좌표다.
+  좌표 없는 기록과 부정 이용 탐지 기록은 지우지 않는다(18.5절). 끊기 확인 화면이 이 사실을 미리 알린다.
+
+### 3.3 인정하는 활동
+
+아래 다섯 가지를 모두 갖춘 활동만 인정한다. 이 기준은 잼만이 아니라 모든 보상에 같게 쓴다. 인정하지 않는 활동으로는 잼, 아이템 배지,
+액티비티 배지, 체크인 배지, 미션 진행, 챕터 진행 가운데 어느 것도 받지 않는다.
+
+| 기준 | 내용 |
+|---|---|
+| 다섯 종목 | 걷기, 러닝, 트레일러닝, 자전거, 등산 가운데 하나다(아래 표). 그 밖의 종목은 동기화하지 않는다 |
+| 기기로 기록 | 시계나 휴대폰 같은 기기로 기록한 활동이다. 손으로 입력한 활동과 GPX 같은 파일을 올려 만든 활동은 인정하지 않는다 |
+| GPS 경로 | 지도 위의 이동 경로가 있다. 실내 트레드밀처럼 경로가 없는 활동은 인정하지 않는다 |
+| 10분 이상 | 교통수단 구간을 뺀 실제로 움직인 시간이 10분 이상이다. 그래서 10분이 안 되는 활동으로는 체크인도 되지 않는다 |
+| 가상 활동이 아님 | 실내 가상 자전거, 가상 러닝 같은 가상 활동이 아니다 |
+
+| 종목 | Strava 종목 이름 | 강도(4장) |
+|---|---|---|
+| 걷기 | Walk | 가벼움 |
+| 전기자전거 | EBikeRide, EMountainBikeRide | 가벼움 |
+| 등산 | Hike | 보통 |
+| 자전거 | Ride, MountainBikeRide, GravelRide | 보통 |
+| 러닝 | Run | 격함 |
+| 트레일러닝 | TrailRun | 격함 |
+| 동기화하지 않음 | VirtualRide, VirtualRun, VirtualRow, 위에 없는 모든 종목 | |
+
+- 전기자전거는 화면과 배지 조건에서 자전거로 보지 않고 따로 둔다.
+- 손으로 입력한 활동과 파일로 올린 활동을 가려내는 방법은 티켓 단계에서 실제 Strava 데이터로 확인한다.
+
+### 3.4 동기화 규칙
+
+**가져오는 범위**
+
+- 첫 동기화(Strava를 처음 연결하거나 다른 Strava 계정을 연결한 뒤의 첫 동기화)는 인정되는 활동 가운데 가장 최근 1건만으로 잼과 모든 배지를
+  정산한다. 과거 활동 전체를 소급하지 않는다. 배지의 등급을 따로 묶지는 않는다.
+- 인정되는 활동은 3.3절의 기준과 어뷰징 필터를 모두 통과한 활동이다. 가장 최근 활동이 손으로 입력한 활동이거나 10분이 안 되면 그 활동을 건너뛰고
+  그 전의 활동을 본다. 가져온 범위에 인정되는 활동이 하나도 없으면 첫 동기화를 마친 것으로 보지 않고, 다음 동기화에서 다시 찾는다(2026-10-10 사용자 결정).
+  그래야 마지막 기록이 인정되지 않는 유저도 첫 동기화를 이어 갈 수 있다.
+- 그 뒤로는 마지막 동기화 이후에 기록된 활동 전체를 반영한다. 한 활동은 한 번만 정산한다.
+- Strava에서 한 번에 가져오는 건수의 상한(지금 200건)을 넘는 경우의 처리는 티켓 단계에서 정한다.
+
+**처리 순서**
+
+거르기를 모든 판정보다 먼저 한다. 걸러진 결과는 모든 보상에 같게 쓴다.
+
+1. **인정 기준으로 거르기**: 3.3절의 다섯 기준에 맞지 않는 활동은 어떤 판정과 이력에도 넣지 않는다. 기록을 남길지는 티켓 단계에서 정한다.
+2. **어뷰징 필터**(16장)
+   - 평균 속도가 차량 속도 기준을 넘는 활동은 인정하지 않는다.
+   - 종목별 기준 속도를 이어서 넘은 구간(교통수단 구간)은 빼고, 남은 시간과 거리로 판정한다. 남은 움직인 시간이 10분이 안 되면 인정하지 않는다.
+   - 종목 표시와 실제 움직임이 맞지 않으면 낮은 강도의 종목으로 본다.
+3. **정산**: 남은 활동으로 잼(4장), 아이템 배지(6장), 체크인 배지(11장), 액티비티 배지(10장), 미션 진행(13장), 챕터 진행(12장)을 정산한다.
+4. **점검**: 한 번에 평소보다 크게 많은 잼을 받으면 운영툴의 중단 신호에 띄운다(16장).
+5. **결과**: 동기화 결과 화면을 보여 준다.
+
+**다시 계산하지 않음**
+
+- 동기화한 뒤에 Strava에서 활동을 고치거나 지워도 다시 계산하지 않는다. Strava 웹훅은 만들지 않는다. 동기화할 때 한 번 정산하고 끝낸다.
+
+**동기화할 수 없는 경우**
+
+- 트라이브를 고르지 않은 유저(2장)와 이용 정지 중인 유저(16장)는 동기화할 수 없다. 정지 기간에 기록된 활동은 정지가 풀린 뒤에도 정산하지 않는다.
+- Strava 토큰 갱신이 실패하면 연결이 끊긴 것으로 본다. 홈과 프로필에 연결이 끊겼다고 보여 주고 다시 연결하는 버튼을 둔다(2026-10-10 사용자 결정).
+  같은 Strava 계정으로 다시 연결하면 마지막 동기화 뒤부터 이어서 가져온다. '연결이 끊겼다'는 소식은 지금처럼 하루 한 번 보낸다.
+
+### 3.5 값
+
+| 값 | 내용 |
+|---|---|
+| 인정하는 최소 시간 | 움직인 시간 10분 |
+| 첫 동기화에서 정산하는 활동 | 가장 최근 1건 |
+| 어뷰징 필터의 기준 속도 | 16장 |
+
+### 3.6 어드민
+
+- 동기화에는 따로 설정 화면이 없다. 거르기의 기준값은 밸런스 설정의 «어뷰징» 구역에서 바꾼다(16장).
+
+### 3.7 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「2 활동 평가와 잼」과 「12 연동 소스」 행이다.
+- 지금 서비스는 다섯 종목 밖의 활동, 가상 활동, GPS 경로가 없는 활동, 손으로 입력한 활동을 저장하고 평가한다. 동기화 입구에서 거른다.
+- 새로 만들 것은 같은 Strava 계정의 중복 연결 확인 화면과 유저의 연결 끊기다.
+- 개발 때 확인하고 고칠 문제 세 가지가 이 장에 걸린다(같은 문서 4.1절).
+  - 차량 속도 필터로 걸러진 활동이 저장되어 다음 동기화부터 배지와 미션의 이력으로 다시 들어가고, 장소 체크인이 필터보다 먼저 돈다.
+    3.4절의 처리 순서로 고친다.
+  - 다른 Strava 계정을 다시 연결해도 '첫 동기화를 마쳤는가' 표시가 그대로다. 다른 계정이면 첫 동기화 규칙을 쓰게 고친다.
+  - Strava 토큰 갱신이 실패해도 홈 카드가 '연결됨'으로 보인다. 끊긴 상태와 다시 연결 버튼을 보여 주게 고친다(3.4절).
+
+---
+
+## 4. 잼
+
+### 4.1 유저가 겪는 흐름
+
+1. 동기화하면 결과 화면에 이번에 받은 잼의 합계가 보인다.
+2. 가진 잼은 숫자로 보이지 않는다. 홈과 내 프로필에는 «가진 잼» 줄이 없고, 받은 잼은 챕터 게이지 카드의 이번 챕터에서 모은 잼으로 보인다(5.3절).
+3. 잼은 챕터 게이지에 더해져 챕터를 올린다(5장, 12장). 잠긴 아이템 배지는 잼이 아니라 포인트를 내고 연다(7장).
+
+### 4.2 규칙
+
+**계산**
+
+- **잼 = 강도 배율 × 실제로 움직인 시간(분)**이다. 움직인 시간은 Strava가 멈춘 시간을 뺀 '움직인 시간'이고, 분 단위로 내림해 잼은 늘 정수다.
+  예를 들어 30분 걸으면 30, 30분 달리면 90이다.
+- 강도는 3단계이고 모든 유저에게 같다. 심박수로 보정하지 않는다. 종목마다의 강도는 3.3절의 표를 따른다.
+
+| 강도 | 배율 | 종목 |
+|---|---|---|
+| 가벼움 | ×1 | 걷기, 전기자전거 |
+| 보통 | ×2 | 등산, 자전거 |
+| 격함 | ×3 | 러닝, 트레일러닝 |
+
+- 교통수단 구간의 시간은 넣지 않는다. 종목 표시와 실제 움직임이 맞지 않으면 낮은 강도로 계산한다(16장).
+- 하루에 인정하는 시간의 상한은 없다. 30시간이 넘는 트레일러닝도 그대로 계산한다.
+- 한 활동에는 잼을 한 번만 준다. 동기화한 뒤에 Strava에서 활동을 고치거나 지워도 다시 계산하지 않는다.
+- 잼을 주는 활동의 범위는 동기화 규칙(3.4절)과 같다.
+
+**서비스 활동 잼** (티켓 20261028_1735, 상위 티켓 20261028_1730의 결정 D5)
+
+- 움직인 양으로 받는 잼(위 «계산») 말고, 서비스 안에서 한 일에도 종류별로 정해 둔 양의 잼을 준다. 원장에는 사유 `service_activity`로 따로 남긴다(활동 정산은 `activity_settlement`).
+- 주는 종류는 일곱 가지다: 잠긴 아이템 배지 열기, 배지 받기, 믹스 성공(등급 올리기 포함), 미션 완료, 컬렉션 완성(등급과 관계없이 한 종류), 드랍, 픽업. 종류별 값은 4.4절이다.
+  드랍과 픽업의 값은 0이라 주지 않는다. 값을 올리면 켜진다.
+- 챕터가 오른 것은 종류에 없다. 잼이 챕터를 올리고 그 오름이 다시 잼을 낳는 순환을 막기 위해서다.
+- 한 유저가 서비스 활동으로 받는 양에는 **하루(KST)**와 **한 주(월~일, KST)** 상한이 있다. 지급량은 «종류별 값, 하루에 남은 양, 한 주에 남은 양» 가운데 가장 작은 값이다.
+  상한에 걸려 남은 양이 모자라면 남은 만큼만 주고, 남은 양이 0이면 주지 않는다. **상한 0은 «상한 없음»이 아니라 «주지 않음»이다.**
+- 같은 일에는 한 번만 준다. 일의 종류와 그 일을 가리키는 원천 id(챕터 점수 때 쓰던 id 그대로)가 같으면 다시 보내도 새로 주지 않는다. 상한에 걸려 0을 받은 일을 같은 날 다시 보내도 받지 못한다.
+- 드랍 → 내가 줍기 → 다시 드랍을 되풀이해 잼을 쌓는 틈은 값 0으로 닫혀 있다. 값을 올려도 하루·주간 상한이 한계가 된다(옛 점수 방식의 알려진 틈, 12.2절).
+- 이용 정지 중에는 서비스 활동이 막혀 잼도 생기지 않는다. 챕터가 없는 유저도 지갑에 받는다(옛 점수처럼 챕터 1 시작까지 보류하지 않는다). 챕터 게이지에는 챕터 1을 받은 뒤 받는 서비스 활동 잼부터 더해진다(5.2절).
+- 챕터 오름 보상의 대기 보상이 있어(빈칸이 모자라 먼저 뽑은 결과가 저장돼 있어) 동기화가 막혀 있는 동안에는 서비스 활동 잼도 주지 않는다(티켓 20261105_0102, 20261105_1437, 20261127_1730). 이미 일어난 일이라 미룰 수 없으므로 거절하고, 막힘이 풀린 뒤에도 그때 못 받은 잼을 보충하지 않는다. 판정은 동기화 입구와 같은 «대기 보상이 있음»이다. 믹스는 빈칸을 만든 뒤 잼을 주므로 믹스 직후에는 보통 풀려 있다. 운영자 지급·회수는 막지 않는다.
+- 미션 완료로 받는 잼은 미션 **보상**이 아니라 서비스 활동 잼이다(4.5절).
+- 서비스 활동 잼은 «지금까지 모은 총량»과 «기간 동안 모은 양»(아래 표)에 활동 잼과 합산한다. 잼 조건 배지·미션은 두 잼을 더해서 세고, 옛 방식에서 사라진 잼(`capsule_forfeit`)과 채움, 운영자 지급·회수는 세지 않는다. 기준값은 19.2절이다(티켓 20261028_1736).
+
+**서비스 활동 잼은 받는 즉시 챕터 게이지에 더한다** (사용자 결정 2026-10-29. 2026-11-27 챕터 구조 전환으로 더하는 대상이 바뀌어 대체됨)
+
+- 유저에게 «지갑»이라는 개념은 없다. 서비스 활동으로 생긴 잼은 지급되는 순간 이번 챕터 게이지에 더해진다. 서버 안의 지갑 잔액(`jam_wallets`)은 원장과 맞추는 기록이고, 지금은 잔액을 줄이는 동작이 없어 쌓이기만 한다(2026-11-28 코드 확인: 잔액을 줄이는 호출이 없다).
+  이 결정에 따라 홈피드와 프로필의 «가진 잼» 줄을 없앴다(티켓 20261028_1739, U8).
+- 지급량이 0보다 크면 같은 이벤트 키(`<서비스 kind>:<원천 id>`)로 이번 챕터 게이지에 곧바로 더한다(5.2절). 더해서 필요한 잼에 닿으면 챕터가 오르고 오름 처리(소식, 피드, 챕터 오름 보상, 챕터 도달 배지 판정)를 한다.
+  응답 뒤에 JAM! 행동 지표(잼 조건, 챕터 도달)를 판정한다. 지급 0(규칙값 0, 상한, 같은 일의 재전송)이면 더하지 않는다. 일부만 지급해도 그만큼 더한다. 같은 일을 다시 보내면 지급은 한 번이지만, 앞의 더하기가 실패했다면 그때 같은 키로 메운다.
+- 챕터가 올라 보상이 생겨도 보지 않은 결과를 따로 기록하지 않고 알리는 연출도 없다(티켓 20261106_1028). 받은 아이템 배지는 인벤토리에서 확인한다(5.2절 «연출»).
+- 보상으로 생긴 잼도 같은 규칙으로 더한다. 챕터 오름 보상으로 받은 아이템 배지가 컬렉션이나 미션을 완성해 다시 서비스 활동 잼을 주면, 그 잼도 곧바로 게이지에 더해진다.
+- 지급에 실패해도 본 동작(배지 받기, 미션 완료 등)은 그대로 성공한다. 지급 실패는 기록(`engine_decision_log`의 `service_jam_failed`)에, 게이지에 더하지 못한 실패는 `chapter_jam_apply_failed`에 남고, 같은 일을 다시 보내면 한 번만 준다.
+
+**모으기와 쓰기**
+
+- 잼은 가질 수 있는 양에 한도가 없고, 쉬어도 잃지 않는다. 대기 보상이 있는 동안에는 잼이 새로 들어오지 않을 뿐이고(5.2절), 이미 모은 잼은 어떤 경우에도 사라지지 않는다(2026-11-05 결정, 티켓 20261105_0100).
+- 잼은 쓰는 것이 아니라 모으는 것이다. 받은 잼은 이번 챕터 게이지에 더해져 챕터를 올리고, 더한 잼은 다시 꺼내거나 돌려받지 않는다. 잠긴 아이템 배지는 잼이 아니라 포인트를 내고 연다(7장).
+- 잼은 돈으로 살 수 없고, 포인트와 서로 바꿀 수 없다. 유저 사이에 주고받을 수 없다.
+- 이용 정지 중에는 동기화가 막혀 잼을 받지 않고, 서비스 활동 잼도 생기지 않으며, 챕터 게이지에도 더해지지 않는다. 이미 모은 잼과 챕터는 그대로 남고 사라지지 않는다(16장).
+
+**원장과 기록**
+
+- 잼이 늘어나는 것은 모두 원장(`jam_transactions`)에 한 줄씩 남긴다. 늘어나는 것은 활동 정산(사유 `activity_settlement`)과 서비스 활동 잼(사유 `service_activity`)이다. 옛 방식에서 줄어든 줄(`capsule_fill`, `capsule_forfeit`)은 그대로 남아 있고 새로 생기지 않는다.
+  운영자가 오류를 바로잡으려고 지급하거나 회수한 것도 남긴다(4.5절). 포인트 원장의 구조(잔액은 원장을 거쳐서만 바뀐다)를 본뜬다.
+- 챕터 게이지에 더한 양은 원장과 별도로, 같은 일을 한 번만 세려는 키와 함께 기록한다(5.2절).
+- 아래 네 값을 유저마다 기록한다.
+
+| 값 | 보여 주는 곳 |
+|---|---|
+| 지금 가진 양(지갑 잔액) | 보여 주지 않는다. 쓰는 곳이 없어 받은 만큼 늘기만 한다 |
+| 기간 동안 모은 양(예: 이번 주) | 그 기간을 조건으로 쓰는 액티비티 배지와 미션 화면에서만 보여 준다 |
+| 지금까지 모은 총량 | 늘 보이는 곳에는 두지 않는다. 그 양을 조건으로 쓰는 액티비티 배지의 상세 화면에서 조건으로만 보여 준다(진행 정도는 보이지 않는다, 10.4절) |
+| 이번 챕터에서 모은 잼 | 홈과 내 프로필의 챕터 게이지 카드에 보인다(5.3절) |
+
+- 모은 양은 액티비티 배지(이정표 가지)와 미션의 조건으로 쓴다(10장, 13장). 챕터 점수의 조건으로는 더 쓰지 않는다(12.2절).
+
+### 4.3 표시
+
+- 가진 잼은 숫자로도 보여 주지 않는다. 홈피드와 프로필의 «가진 잼» 줄은 없어졌다(티켓 20261028_1739).
+- 동기화 결과에는 이번 동기화로 받은 합계만 보여 준다. 활동마다 받은 양은 보여 주지 않는다.
+- 이번 챕터에서 모은 잼과 필요한 잼은 홈과 내 프로필의 챕터 게이지 카드에 숫자로 보인다(2026-11-27 사용자 결정, 5.3절). 이 결정은 «진행 수치는 쓰지 않는다»(2026-10-08)를 대체한다. 잠긴 아이템 배지에는 게이지가 없다(7.3절).
+  유저가 양을 골라 더하는 화면은 없다(5.1절).
+- 다른 유저와 잼을 비교하는 순위는 보여 주지 않는다. 미션의 순위는 13장을 따른다.
+- 화면 문구에서 잼은 받침이 있는 말로 쓴다(잼을, 잼은, 잼이, 잼과, 잼으로).
+
+### 4.4 값
+
+| 값 | 내용 |
+|---|---|
+| 1분에 주는 잼 | 강도 배율 그대로(걷기·전기자전거 1, 등산·자전거 2, 러닝·트레일러닝 3) |
+| 기준 유저(러닝 보통, 주 3회 × 37분)가 한 주에 모으는 잼 | 333 |
+| 잼의 쓰임 | 전부 챕터를 올리는 데 쓴다(2026-11-27 사용자 결정이 2026-10-31 결정을 대체). 잠긴 아이템 배지는 잼이 아니라 포인트로 연다 |
+| 서비스 활동 잼 (종류별 한 번에) | 잠긴 아이템 배지 열기 5, 배지 받기 5, 믹스 성공 5, 미션 완료 20, 컬렉션 완성 30, 드랍 0, 픽업 0 |
+| 서비스 활동 잼 상한 | 하루(KST) 40, 한 주(월~일, KST) 100. 상한 0은 «주지 않음» |
+
+- 수치의 근거와 퍼소나별 값은 [게이미피케이션 밸런스](<../plan/jam2/service-redesign/19 게이미피케이션 밸런스.md>) 2절과 3절이다.
+
+### 4.5 어드민
+
+- 강도 배율은 밸런스 설정 화면에서 바꾼다(19장).
+- 서비스 활동 잼의 종류별 값과 하루·주간 상한은 밸런스 설정의 «서비스 활동 잼» 구역에서 바꾼다. 상한 0은 «주지 않음»이다(4.2절). 저장하면 다음에 받는 잼부터 적용되고, 이미 받은 잼은 바뀌지 않는다.
+- 유저 상세에서 그 유저의 잼 원장과 챕터 진행(이번 챕터에서 모은 잼, 필요한 잼, 대기 중인 챕터 오름 보상)을 본다(2026-10-10 사용자 결정, 2026-11-27 개정). 지금 유저 상세의 챕터 구역은 챕터 번호와 오른 기록만 읽고 진행과 대기 보상은 아직 보이지 않는다(2026-11-28 코드 확인).
+- 동기화 오류처럼 운영 쪽 잘못을 바로잡을 때만 잼을 지급하거나 회수한다. 사유를 반드시 적고, 원장에 운영자와 사유가 남는다(2026-10-10 사용자 결정).
+  회수로 가진 잼이 0 아래로 내려가지 않게 한다.
+- 2026-11-05부터 잼은 사라지지 않는다. 그 전에 사라진 잼에 대한 문의는 원장의 `capsule_forfeit` 줄(사라진 양과 시각)로 확인한다. 보정이 필요하면 위의 지급으로 하고, 사라진 잼을 자동으로 돌려주는 경로는 없다.
+  지급 함수(`jam_apply`의 `admin_grant`)는 DB에 있고, 이 함수를 부르는 어드민 화면은 아직 없다(`jam_apply`를 실제로 부르는 코드는 활동 정산 `lib/jam/settlement.ts`뿐이다, 2026-11-28 확인).
+- 사라진 잼의 주 단위 합(읽기 전용 뷰 `jam_forfeit_weekly`: 주 시작일(KST 월요일), 유저 수, 양)은 DB에서 service_role만 읽는다. 어드민 화면은 아직 없고 목표 수치는 오픈 뒤 4주를 관찰해 정한다.
+- 챕터 운영 신호(챕터 오름 수, 대기 보상 유저 비율)는 `#jam-alert` 일일 요약으로 본다(2026-10-31 결정으로 만든 옛 신호를 2026-11-27 챕터 구조 전환이 대체했다, 티켓 20261127_1745). 챕터 오름 수는 어제 생긴 챕터 오름 보상 기록 수, 어제 오른 유저 수, 최근 7일의 수이고, 대기 보상 유저 비율은 대기 보상이 있는 유저 수를 챕터가 있는 유저 수로 나눈 값이고, 가장 오래된 대기 보상의 경과 일수를 함께 싣는다. 보상 기록 기준이라 추첨이 건너뛰어지면 오름이 세지지 않고, 오픈 직후 며칠은 이관분이 몰려 보이며, 옛 대기 보상(`capsule_pending_rewards`) 유저는 포함하지 않는다. 임계(주의·중단)는 오픈 4주 뒤 관찰값으로 정한다.
+- 프로모션과 미션 **보상**으로는 잼을 주지 않는다. 미션의 보상 종류에 잼이 없고(`missions.reward_type`의 값은 배지·포인트·아이템 배지, 마이그레이션 011), 운영자가 잼을 보상으로 정할 수 없다.
+  미션을 **완료**하면 보상과 별개로 서비스 활동 잼(미션 완료, 4.4절의 값)을 준다. 같은 완료 한 건에서 보상은 미션이 정한 것이고 이 잼은 모든 미션에 같은 값이며, 하루·주간 상한이 걸린다(4.2절).
+  활동 잼은 움직인 양만 재고, 서비스 활동 잼은 움직임과 상관없이 서비스 안에서 한 일에 주는 잼이라 원장 사유로 구분한다.
+- 잼 조건 배지·미션은 활동 잼과 서비스 활동 잼 둘을 합산한다(4.2절).
+- 한 번에 평소보다 크게 많은 잼을 받은 동기화는 운영툴의 중단 신호로 본다(16장).
+
+### 4.6 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「2 활동 평가와 잼」 행이다. 잼 원장은 '추가'이고, 나머지 거르기 규칙은 지금 동기화 흐름을 고쳐 쓴다.
+- 지금 서비스에는 잼이 없다. 활동마다 움직인 시간은 이미 저장하고 있다.
+
+---
+
+## 5. 챕터 게이지와 챕터 오름 보상
+
+### 5.1 유저가 겪는 흐름
+
+1. 운동을 마치고 동기화하면 받은 잼이 이번 챕터 게이지에 자동으로 더해진다. 유저가 잼을 고르거나 직접 더하는 화면과 버튼은 없다.
+2. 게이지가 이번 챕터에 필요한 잼에 닿으면 그 자리에서 챕터가 오른다. 기다리는 시간은 없다. 넘친 잼은 다음 챕터의 게이지로 이어지고, 한 번의 동기화에서 챕터가 여러 번 오를 수 있다.
+3. 챕터가 오르면 소식을 받고, 마친 챕터에 정해진 개수만큼 아이템 배지를 받는다(챕터 오름 보상). 받은 아이템 배지는 인벤토리에서 확인한다. 잠긴 채 나온 것은 잠김 표시와 함께 보인다. 전체 화면 연출이나 결과 화면은 없다(12.3절).
+4. 홈과 내 프로필의 챕터 게이지 카드에서 챕터 번호, 이번 챕터에서 모은 잼, 이번 챕터에 필요한 잼을 본다. 게이지는 눌러도 아무 일도 없다(5.3절).
+5. 인벤토리 빈칸이 모자라면 챕터 오름 보상은 그 자리에서 먼저 추첨해 결과를 대기 보상으로 저장한다. 어떤 아이템 배지가 몇 개인지는 이미 정해졌고 기한 없이 남는다. 대기 보상이 있는 동안에는 동기화와 서비스 활동 잼이 멈춘다. 빈칸을 만들면 대기 보상이 저절로 들어온다(5.2절 «대기 보상»).
+
+> **구현 상태** (상위 티켓 20261127_1720, 2026-11-28 코드로 확인)
+> - 서버: 진행값 적립과 승급 함수(티켓 20261127_1725), 챕터 오름 보상의 추첨과 지급(티켓 20261127_1731·1732)을 구현했다. 활동 정산과 서비스 활동 잼 모두 승급 모드로 적립한다(티켓 20261127_1729·1730).
+> - 화면: 홈과 내 프로필의 챕터 게이지 카드(티켓 20261127_1735·1736). 확률 안내 페이지는 챕터 오름 보상 기준으로 바꿨다(티켓 20261127_1738).
+> - 어드민: 밸런스 설정의 «챕터»(필요 잼)와 «챕터 보상» 구역(티켓 20261127_1739·1740).
+> - 기존 유저의 이번 챕터 진행값 이관은 오픈 직전에 실행한다(티켓 20261127_1750, 지금은 대기. 17.3절).
+> - 옛 방식의 코드, 표, 함수는 아직 남아 있고 제거는 안정화 기간 뒤 별도 배포로 한다(티켓 20261127_1720의 제거 단계). 이 장의 규칙은 새 코드가 기준이다.
+
+### 5.2 규칙
+
+**게이지와 필요한 잼**
+
+- 챕터 게이지는 유저마다 하나이고, 챕터마다 0에서 시작하는 구간 게이지다. 값은 이번 챕터에서 모은 잼(`user_chapters.chapter_jam`)을 이번 챕터에 필요한 잼(`chapter_definitions.required_jam`)으로 나눈 것이다.
+- 필요한 잼은 챕터마다 정해져 있고 챕터가 오를수록 늘어난다(5.4절).
+- 트라이브가 바뀌어도 이번 챕터에서 모은 잼은 그대로 이어진다(2.4절).
+- 챕터 10은 마지막이라 필요한 잼이 없다. 잼은 계속 더해지지만 더 오르지 않는다. 카드에는 게이지가 가득 찬 모습으로 보인다(5.3절).
+
+**잼을 더하고 챕터를 올리는 순서**
+
+- 잼은 받는 즉시 더한다. 활동 정산은 활동 하나마다, 서비스 활동 잼은 지급 직후에 같은 일을 가리키는 키로 더한다(4.2절). 같은 키는 한 번만 센다. 같은 동기화를 다시 보내도 두 번 더해지지 않는다.
+- 더한 뒤 모은 잼이 필요한 잼 이상이면 필요한 잼만큼 빼고 다음 챕터로 오른다. 남은 잼이 다음 챕터의 필요한 잼 이상이면 한 번 더 오른다. 넘친 잼은 버려지지 않고 이월한다. 오른 챕터마다 오른 기록을 한 줄 남긴다(12.2절).
+- 챕터가 없는 유저(옛 유저, 챕터 1 시작이 실패한 유저)에게는 받는 순간 더하지 않고 건너뛴다. 챕터가 없던 유저의 첫 정산 잼은 챕터 1을 시작한 직후 같은 키로 더해진다(동기화가 챕터 1을 시작한 뒤 건너뛴 활동을 오래된 순서로 더하며, 같은 키는 한 번만 센다). 이 잼으로 챕터가 오르면 오름 처리도 이어서 한다. 서비스 활동 잼과 보상으로 받은 잼은 이때 더하지 않는다(2.2절).
+- 이용 정지 중에는 더하지 않는다. 동기화와 서비스 활동 잼이 이미 막혀 있다(16.4절).
+- 챕터가 오른 순간 오름 처리(소식, 활동 피드, 챕터 오름 보상, 챕터 도달 배지 판정)를 이어서 한다. 처리 하나가 실패해도 다른 처리와 더하기 결과를 막지 않는다(12.2절).
+
+**챕터 오름 보상**
+
+- 챕터 K에 오르면 마친 챕터 K-1의 보상을 받는다. 가입으로 챕터 1이 시작될 때는 마친 챕터가 없어 보상이 없다. 한 번에 여러 챕터를 넘으면 마친 챕터마다 한 번씩 받는다.
+- (유저, 마친 챕터)마다 한 번만 받는다. 같은 오름을 다시 처리해도 두 번 주지 않고 다시 뽑지도 않는다. 챕터 1~9를 마칠 때만 받고, 마지막 챕터 10은 마치는 일이 없다.
+- 나오는 아이템 배지는 오를 때 정해지고, 정하는 순서는 다음과 같다.
+  1. 개수: 마친 챕터마다 정해 둔 고정 개수다(5.4절). 확률로 늘거나 줄지 않는다.
+  2. 트라이브: 하나마다 정해진 확률로 다른 트라이브의 것이 나온다. 다른 트라이브는 후보가 있는 나머지 트라이브 가운데 고르게 고른다. 나머지는 소속 트라이브의 것이다.
+     소속 트라이브가 뽑혔는데 소속에 발급할 수 있는 후보가 하나도 없으면(활성 컬렉션이 없는 트라이브 등), 후보가 있는 다른 트라이브 가운데 고르게 하나를 골라 같은 등급으로 다시 뽑는다. 그래도 없으면 그 개체는 건너뛴다(티켓 20261104_2125).
+  3. 등급: 챕터 오름 보상의 등급 확률로 정하고, 보정 장치 두 가지를 적용한다(5.4절).
+  4. 아이템 배지: 그 트라이브와 등급에서 발급할 수 있는 후보(활성이고 공개 기간 안인 것) 전체에서 무작위로 고른다. 후보가 없으면 한 등급씩 내려 다시 뽑는다.
+  5. 잠김: 동기화와 같은 확률로 잠긴 채 배정한다. 잠김으로 만든 아이템 배지는 늘 잠긴 채 나온다(7장).
+- 나올 개체가 하나도 없거나(모든 등급에 후보가 없음) 소속 트라이브가 없으면 추첨 결과를 기록하지 않고 건너뛴다. 다음 동기화 입구가 지급되지 않은 마친 챕터를 찾아 다시 시도한다.
+- 이용 정지 중에는 지급하지 않는다. 이미 저장된 대기 보상은 그대로 남는다.
+
+**대기 보상** (사용자 결정 2026-11-27 Q-c, 티켓 20261127_1723. 지급은 티켓 20261127_1732. 이전 방식의 대기 보상 규칙을 옮겼다)
+
+- 챕터가 오르면 먼저 추첨한다(위 «챕터 오름 보상»의 순서와 같다). 인벤토리 빈칸이 뽑힌 개수 이상이면 바로 지급한다. 모자라면 지급하지 않고 **뽑은 결과를 대기 보상으로 저장**한다(`chapter_reward_grants`, 상태 `pending`). 저장한 결과는 다시 뽑지 않는다.
+- 대기 보상은 사라지지 않는다. 기한이 없고 잼도 사라지지 않는다. 포기하는 버튼은 없다.
+- 대기 보상은 마친 챕터마다 한 건이다. 한 번에 여러 챕터를 넘으면 여러 건이 생길 수 있다.
+- 대기 보상이 있는 동안에는 동기화를 입구에서 멈추고, 서비스 활동 잼도 주지 않는다(4.2절). 막혀 있는 동안에는 잼이 새로 들어오지 않아 챕터도 오르지 않는다. 이미 모은 잼과 챕터는 그대로 남는다.
+- 막힘 판정은 «대기 보상이 있음»이다. 챕터 오름 보상의 대기와 옛 방식에서 저장된 대기 보상(오픈 전 유저에게 남은 것, 비워질 때까지 같은 규칙으로 지급한다)을 합쳐 읽는다. 반환은 대기 개수, 빈칸, 모자란 칸 수다.
+- **자동 지급**: 빈칸이 대기 개수(저장된 항목 수) 이상이 되면 유저가 아무것도 누르지 않아도 대기 보상이 인벤토리에 들어온다. «받기» 버튼은 없다.
+  - 지급은 오래된 대기 보상부터 한 건씩 한다. 빈칸이 모자라면 거기서 멈춘다(부분 지급 없음, 뒤 건도 기다린다). 지급은 저장된 항목 그대로이며 다시 추첨하지 않는다.
+  - 지급을 시도하는 때: ① 인벤토리 칸이 줄어드는 서버 경로가 응답 직전에 한 번 시도한다. 컬렉션에 꽂기, 내려놓기, 조합 소각이 여기에 든다. ② 어떤 경로로 칸이 비었든 늦어도 다음 접속에는 지급되도록 홈 조회, 내 프로필 조회, 동기화 입구도 먼저 한 번 시도한다. 동기화 입구는 지급 뒤에 막힘을 다시 읽으므로 풀린 유저는 막히지 않는다.
+  - 지급은 DB 함수가 지급 행을 잠근 채 원자적으로 한다. 같은 대기 보상을 두 요청이 동시에 지급하려 해도 한 번만 들어간다.
+  - 이용 정지이면 지급하지 않는다. 대기 보상은 그대로 남는다.
+  - 자동 지급은 별도 연출, 토스트, 소식 없이 인벤토리에 표시만 한다. 지급 뒤 포인트 후속 처리는 동기화로 받은 아이템 배지와 같고(잠긴 채 받은 것은 연 때 준다), 활동 피드에는 올리지 않는다. 지급 뒤 남은 칸 소식(6.4절)을 검사한다.
+- 막힘은 홈과 내 프로필의 막힘 안내 카드와 동기화 입구가 알린다(5.3절). 단계 알림은 보내지 않는다. 소식의 종류, 톤, 착지는 15.4절이다.
+
+**잼 소멸은 없다**
+
+- 지갑의 잼은 어떤 경우에도 사라지지 않는다(2026-11-05 결정, 티켓 20261105_0100). 대기 보상이 있는 동안에도 사라지지 않는다.
+
+**연출**
+
+- 챕터가 오르거나 아이템 배지를 받을 때 "한 번만 더", "곧 좋은 게 나와요"처럼 더 하도록 부추기는 말을 쓰지 않는다.
+- 낮은 등급이 나와도 '꽝'이나 실패로 표현하지 않는다. 다음 결과를 미리 기대하게 하는 장치(예: "다음엔 Mystic 확률 UP")를 두지 않는다.
+- 높은 등급이 나왔을 때 축하하는 연출은 둘 수 있지만, 지금은 두지 않는다.
+- **합친 연출은 없다** (티켓 20261106_1028, 20261106_1104): 챕터가 오르거나 챕터 오름 보상을 받아도 전체 화면 연출, 문구 화면, 배지 보상 화면이 뜨지 않는다. 받은 아이템 배지는 인벤토리에서 확인한다.
+- 화면 문구는 "챕터 4에 올랐어요", "아이템 배지를 획득했어요"처럼 사실만 적는다. «열렸어요», «나왔어요», «뽑았어요»는 쓰지 않는다([챕터 정책](<../plan/jam2/service-redesign/17 챕터.md>) 4절).
+
+**기록**
+
+- 챕터 오름 보상마다 (유저, 마친 챕터), 개수, 처음 뽑은 결과(아이템 배지, 등급, 잠김, 트라이브), 상태(대기, 지급 완료), 만든 시각과 지급한 시각을 기록한다(`chapter_reward_grants`). 지급할 때 아이템 배지마다 발급 기록을 남긴다(경로 `chapter_reward`).
+- 더한 일은 같은 일을 한 번만 세려고 키와 양을 기록한다(`chapter_jam_events`).
+- 오른 챕터와 시각은 12.2절의 기록이다. 도달한 챕터는 액티비티 배지의 조건으로 쓴다(10장).
+
+### 5.3 표시
+
+- 챕터 게이지는 홈과 내 프로필의 챕터 게이지 카드 한 장으로 보인다(2026-11-27 사용자 결정, 티켓 20261127_1735·1736). 어두운 카드 안에 트라이브 이름, 챕터 번호, JAM 칩이 붙은 오렌지 게이지가 있다. 정확한 모양과 모션은 [홈 PRD](prd/home-feed/PRD.md)가 원천이다.
+- **숫자**: 카드에는 이번 챕터에서 모은 잼과 이번 챕터에 필요한 잼이 숫자로 보이고, 둘 다 게이지 트랙 안에 있다. 퍼센트 표기는 없다. 가진 잼(지갑 잔액)은 계속 보이지 않는다(4.3절). 이 결정은 이전의 «진행 수치는 쓰지 않는다»(2026-10-08)를 대체한다.
+- 게이지 비율은 소수 둘째 자리까지 내린 값이라, 필요한 잼에 닿기 직전에 가득 찬 것처럼 보이지 않는다. 마지막 챕터는 필요한 잼 숫자와 그 자리가 없고 게이지가 가득 찬 모습이다.
+- 게이지는 서버가 준 값까지 차오른다. 화면에 들어오면 한 번 진입 모션을 하고, 모션 줄이기를 켜면 바로 마지막 값을 그린다. 눌러도 시트가 열리지 않는다.
+- 챕터가 없는 유저에게는 카드가 없다. 다른 유저가 보는 프로필에는 게이지도 진행값도 없고 «트라이브 · 챕터 3» 한 줄만 있다(12.3절).
+- 대기 보상이 있어 막히면 카드 바로 아래에 막힘 안내 카드가 이어 붙는다. 일어난 일(아이템 배지 n개를 받지 못했다)과 해결(인벤토리 비우기)만 쓰고 서두르게 하지 않는다. 이용 정지 중에는 안내가 없다. '받기' 버튼은 없다. 정확한 문구는 [UX 라이팅 가이드](writing/UX_WRITING_GUIDELINE.md)의 챕터 게이지 카드 안내 문구 표가 원천이다.
+- 챕터가 오르면 소식 «축하해요! 챕터 3에 올랐어요»가 온다(15.4절). 게이지가 얼마나 찼는지를 알리는 소식은 없다.
+- 확률 안내의 입구는 푸터의 «확률 안내» 링크 하나다(18.3절).
+
+### 5.4 값
+
+| 값 | 내용 |
+|---|---|
+| 챕터별 필요한 잼 | 챕터 1부터 870, 1,120, 1,260, 1,600, 1,980, 2,205, 2,700, 3,300, 3,960. 챕터 10은 없음(`chapter_definitions.required_jam`) |
+| 챕터 오름 보상 개수 | 마친 챕터 1~3은 3개, 4~6은 4개, 7~9는 5개(`chapter_definitions.reward_count`). 확률로 늘거나 줄지 않는다 |
+| 다른 트라이브의 것일 확률 | 하나마다 20%(나머지 가운데 고르게). 소속에 받을 수 있는 아이템 배지가 없으면 다른 트라이브에서 다시 뽑는다(5.2절) |
+| 등급 확률 | Common 30%, Rare 40%, Epic 22%, Mystic 8%(`chapter_reward_policy`) |
+| 보정 1 | 챕터 오름 보상을 15번 받는 동안 Epic 이상이 없으면 다음 보상의 첫 아이템 배지는 Epic 이상. 마친 챕터가 최대 9번이라 새 유저는 닿기 어렵고, 기존 유저의 옛 값이 이어지는지는 미검증이다 |
+| 보정 2 | Common이 10번 이어지면 다음은 Rare 이상. 동기화(6장)와 챕터 오름 보상에서 나온 것을 합쳐 센다 |
+| 잠길 확률 | 나온 아이템 배지의 25%(동기화와 같은 값) |
+
+- 개수와 등급 확률은 시뮬레이션 후보 E의 값이고 사용자가 정했다(2026-11-27, 티켓 20261127_1723). 소속 80%와 다른 트라이브 20%의 구성, 잠길 확률은 이전 규칙을 옮긴 가정이라 따로 검증하지 않았다(미검증).
+- 필요한 잼은 이전 구조의 «챕터마다 채울 양 × 100% 횟수»를 옮긴 값이다(티켓 20261127_1720). 챕터 1~9의 합과 걸리는 시간은 12.4절에 있다.
+- 확률은 확률 안내 페이지에 공개한다(18장).
+- 옛 방식의 값(챕터별 채울 양, 100% 횟수, 옛 수동 채우기 양)은 DB에 남아 있지만 읽는 곳이 없다. 정리는 제거 단계에서 한다(티켓 20261127_1720).
+
+### 5.5 어드민
+
+- 위 값은 모두 밸런스 설정 화면에서 코드 수정 없이 바꾼다(19장).
+- «챕터» 구역에서 챕터 1~9의 필요한 잼을 바꾼다. 챕터 10은 마지막이라 칸이 없다. 챕터 번호를 늘리거나 줄이는 일은 이 구역에서 하지 않는다. 이미 오른 유저의 챕터는 내려가지 않는다.
+- «챕터 보상» 구역에서 챕터 1~9의 보상 개수, 다른 트라이브 확률, 등급 확률 네 칸, Epic 보정 임계값을 바꾼다. 같은 등급 연속 보정과 잠길 확률은 동기화와 한 값이라 «동기화» 구역에서만 바꾼다.
+- 확률 안내 페이지에 보이는 칸(개수, 확률)을 저장하면 확인창이 뜬다(18.3절).
+- 대기 보상 유저 비율과 챕터 오름 수는 `#jam-alert` 일일 요약으로 본다(4.5절).
+
+### 5.6 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 5번 행(주제 5)과 17번 행(챕터)이다. 5번 행이 가리키던 상태, 채우기, 화면은 2026-11-27 사용자 결정으로 챕터 게이지와 챕터 오름 보상으로 대체됐다.
+  보상 추첨은 드랍 엔진의 등급 추첨과 보정, 지급 함수, 일련번호를 다시 쓴다.
+
+---
+
+## 6. 아이템 배지 발급
+
+### 6.1 아이템 배지를 얻는 경로
+
+| 경로 | 어느 트라이브의 것인가 | 잠김 | 장 |
+|---|---|---|---|
+| 동기화 | 소속 트라이브만 | 정해진 확률로 잠긴 채 배정 | 6장 |
+| 챕터 오름 보상 | 소속 트라이브와 다른 트라이브가 확률로 나온다 | 정해진 확률로 잠긴 채 배정 | 5장 |
+| 미션 보상 | 운영자가 지정한다. 다른 트라이브의 것도 줄 수 있다 | 운영자가 지정 | 13장 |
+| 프로모션 | 운영자가 지정한다 | 운영자가 지정 | 6장 |
+| 시스템 드랍의 픽업 | 다른 트라이브의 것도 섞인다 | 잠김으로 만든 아이템 배지만 잠긴 채 놓인다 | 9장 |
+| 유저 드랍의 픽업 | 드랍한 유저가 가졌던 그대로다 | 드랍할 때의 상태 그대로 | 9장 |
+| 믹스 | 레시피가 정한 결과다. 트라이브를 넘는 레시피도 있다 | 레시피가 정한다 | 8장 |
+
+- 다른 트라이브의 아이템 배지는 이 표의 경로로만 얻는다. 어디서 얻었는지가 분명해야 하기 때문이다.
+- 시간대, 계절, 장소 같은 배지 획득 조건은 어떤 아이템 배지가 나오는지와 보상의 크기에 쓰지 않는다.
+- 활동의 강도와 양은 잼과 함께 동기화로 받는 아이템 배지의 개수에도 반영한다(6.2절).
+
+### 6.2 동기화로 받는 아이템 배지
+
+**대상 활동**
+
+- 인정되는 활동마다 준다. 첫 동기화는 인정되는 활동 가운데 가장 최근 1건, 그 뒤로는 마지막 동기화 이후의 활동 전체이고, 처리하는 활동 수에 상한을 두지 않는다(3.4절).
+
+**정하는 순서**
+
+1. 개수: 활동마다 1개는 확정이고(등산은 2개), 보너스를 두 번 굴린다. 한 번마다 확률은 그 활동의 잼 ÷ 600이고 최대 25%다.
+   같은 활동이라도 1~3개로 때때로 다르게 나온다.
+2. 등급: 동기화의 등급 확률로 정하고, 보정 장치는 "Common이 10번 이어지면 다음은 Rare 이상" 하나만 쓴다(동기화와 챕터 오름 보상을 합쳐 센다).
+3. 아이템 배지: 소속 트라이브 컬렉션에서 그 등급으로 발급할 수 있는 후보(활성이고 공개 기간 안이며 드랍 제외가 아닌 것) 전체에서 무작위로 고른다.
+   아직 없는 것을 먼저 주거나, 컬렉션마다 비중을 두거나, 마지막 한 조각을 몰아주는 보정은 두지 않는다.
+4. 잠김: 정해진 확률로 잠긴 채 배정한다. 잠김으로 만든 아이템 배지는 늘 잠긴 채 나온다.
+
+- 개수, 등급, 잠김의 값은 어드민에서 조정하고, 드랍이 없는 경우(0개)도 둘 수 있다. 확률은 확률 안내 페이지에 공개한다.
+- 트라이브가 바뀌면 그 뒤로 동기화에서 받는 아이템 배지는 새 트라이브의 것이다.
+
+### 6.3 일련번호
+
+- 아이템 배지는 받을 때마다 개체 하나가 생기고, 개체마다 일련번호가 하나 붙는다. 같은 아이템 배지를 여러 개 가져도 일련번호는 모두 다르다.
+- 지금 있는 개체끼리는 일련번호가 겹치지 않는다. 믹스로 소모되거나 탈퇴로 없어진 개체의 번호는 아주 드물게 새 개체에 다시 쓰일 수 있다(새 개체 하나당 약 100만 분의 1). 없어진 번호까지 영구히 비워 두는 보장은 하지 않는다(2026-11-09 사용자 결정, 티켓 20261021_1849).
+- 발급 방식과 표기는 지금대로 두고, 트라이브 접두어는 쓰지 않는다. 6자리 번호만으로는 999,999개가 상한이므로, 번호의 범위나 겹침을 판정하는
+  단위는 티켓 단계에서 정한다.
+- 일련번호는 드랍과 픽업, 잠김과 열림을 거쳐도 그대로다.
+- 미션 보상으로 이미 가진 아이템 배지를 줄 때도 새 개체로 주고, 일련번호는 겹치지 않는다.
+
+### 6.4 인벤토리가 가득 찼을 때
+
+무언가를 해내서 얻은 보상은 인벤토리가 가득 차도 사라지지 않는다. 받지 않은 상태로 기다리다가, 빈칸이 생기면 받는다. 미션 보상과 프로모션은 유저가 '받기'를 눌러 받고, 챕터 오름 보상은 서버가 저절로 지급한다.
+
+| 상황 | 처리 |
+|---|---|
+| 동기화 | 받을 개수가 빈칸보다 많으면, 결과 캐러셀에서 하나씩 보면서 빈칸만큼 고른다. 고르지 않은 아이템 배지는 받지 못하고, 나중에 다시 받을 수 없다. 고르기를 마치기 전에 화면을 닫거나 앱을 나가면, 다음에 열 때 고르기 화면을 다시 보여 준다(그동안 받을 아이템 배지는 보류한다). 보류가 있는 동안 동기화 버튼을 누르면 남은 고르기 화면을 먼저 보여 주고, 고르기를 마친 뒤에 동기화한다(2026-10-10 사용자 결정) |
+| 챕터 오름 보상 | 빈칸이 뽑힌 개수보다 모자라면 먼저 추첨해 결과를 대기 보상으로 저장한다(마친 챕터마다 한 건, 3~5개). 대기 보상은 기한 없이 남고 잼은 사라지지 않는다. 대기 보상이 있는 동안 동기화와 서비스 활동 잼이 멈춘다. 빈칸이 생기면 저절로 지급한다(5.2절 «대기 보상») |
+| 미션 보상 | 빈칸이 있으면 바로 준다. 모자라면 받지 않은 상태로 두고, 유저가 미션 상세에서 '받기'를 눌러 받는다. 아이템 배지가 여러 개면 모두 들어갈 빈칸이 있어야 '받기'가 된다. 기한 없이 받을 수 있다 |
+| 프로모션 | 미션 보상과 같다. 그 프로모션 화면이나 알림에서 '받기'를 눌러 받는다 |
+| 믹스 | 재료는 믹스할 때 쓰이고, 결과만 받지 않은 상태로 남는다. 받기는 믹스 화면에서 하고, 받기 전에는 새 믹스를 할 수 없다 |
+| 픽업 | 가득 찼다는 안내를 보여 주고 픽업하지 않는다 |
+| 잠긴 아이템 배지 열기 | 이미 칸을 차지하고 있어 빈칸이 필요 없다 |
+
+- 챕터 오름 보상의 대기는 다른 행의 보류와 구분된다. 동기화 보류는 빈칸만큼 고르고 나머지를 받을 수 없다. 미션 보상과 믹스 결과는 받을 때까지 기다리기만 하고 잼이 사라지지 않는다. 챕터 오름 보상의 대기는 마친 챕터마다 한 건이고, 저장된 항목이 바뀌지 않으며, 잼은 사라지지 않는다. 챕터 오름 보상을 포기하는 동작은 없다.
+- 인벤토리 칸을 쓰지 않는 보상(포인트, 액티비티 배지)은 늘 바로 준다.
+- 인벤토리 메뉴에 가득 참 표시를 한다. 남은 칸이 3칸일 때와 1칸일 때만 알림 메뉴로 알린다.
+
+### 6.5 공개 기간과 기한
+
+- 공개 기간이 끝난 아이템 배지는 어느 경로로도 새로 발급되지 않는다. 동기화, 챕터 오름 보상, 시스템 드랍, 미션 보상, 프로모션, 믹스가 모두 포함된다.
+- 유저가 이미 가진 것은 그대로 가진다. 가진 것을 드랍하고 다른 유저가 픽업하는 일은 새 발급이 아니므로 공개 기간과 상관없이 할 수 있다.
+- 발급이 정해진 때(동기화, 미션 완료, 믹스를 한 때)가 공개 기간 안이면, 받지 않은 상태로 기다리다가 공개 기간이 끝난 뒤에 받아도 된다.
+  챕터 오름 보상은 오를 때 나올 것이 정해지므로, 오른 때 공개 중인 아이템 배지에서 나온다.
+- 유저가 가진 아이템 배지에는 기한이 없다. 어드민에서 사용 기한을 정하는 기능도 두지 않는다.
+
+### 6.6 기록
+
+- 아이템 배지를 줄 때마다 경로, 대상 활동, 등급, 잠김 여부, 일련번호를 기록한다.
+- 받지 않은 상태로 기다리는 보상(미션 보상, 프로모션, 믹스 결과)과 동기화의 보류는 생긴 때와 받은 때를 기록한다.
+- 동기화에서 빈칸이 모자라 고르지 않은 아이템 배지도 기록한다.
+- 모은 다른 트라이브 아이템 배지의 종류 수는 액티비티 배지의 조건으로 쓴다(10장).
+
+### 6.7 값
+
+| 값 | 내용 |
+|---|---|
+| 동기화 개수 | 활동마다 확정 1개(등산 2개), 보너스 두 번(한 번마다 잼 ÷ 600, 최대 25%). 60분 걷기 평균 1.2개, 37분 러닝 1.37개, 잼 300 이상 1.5개 |
+| 동기화 등급 확률 | Common 84%, Rare 13%, Epic 2.5%, Mystic 0.5% |
+| 등급 보정 | Common이 10번 이어지면 다음은 Rare 이상(동기화와 챕터 오름 보상 합산) |
+| 잠길 확률 | 동기화와 챕터 오름 보상에서 나온 아이템 배지의 25% |
+| 인벤토리 칸 수 | 정책에서 숫자를 정하지 않고 어드민 설정(`inventory_policy.max_slots`)으로 정한다. 2026-11-29 기준 운영 설정은 30칸이다(10칸 결정 2026-10-31은 2026-11-29에 거뒀다) |
+| 가득 참 알림 | 남은 칸이 3칸, 1칸일 때 |
+
+- 기준 유저는 한 달에 26~34개를 받고, Rare는 주 1번, Epic은 한 달 1번, Mystic은 3~5달에 1번 받는다([게이미피케이션 밸런스](<../plan/jam2/service-redesign/19 게이미피케이션 밸런스.md>) 4절).
+
+### 6.8 어드민
+
+- 동기화 개수, 등급 확률과 보정, 잠길 확률, 인벤토리 칸 수는 밸런스 설정 화면에서 바꾼다(19장).
+- 드랍 제외 화면에서 컬렉션이나 아이템 배지 단위로 발급 후보에서 뺀다. 지금 기능을 그대로 쓴다.
+- 아이템 배지 현황에서 발급된 개체의 상태를 보고, 공개 기간이 끝난 아이템 배지는 비활성으로 보여 준다.
+- 프로모션은 운영자가 아이템 배지와 잠김 여부를 지정해 준다. 받지 않은 보상의 구조를 미션 보상, 믹스와 함께 쓴다. 대상을 고르는 방법과 화면은 티켓 단계에서 정한다.
+
+### 6.9 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「7 아이템 배지 발급」 행이다. 동기화 중 가득 참의 보류와 받지 않은 보상(미션, 프로모션, 믹스)이 '추가'이고,
+  나머지는 드랍 엔진을 고쳐 쓴다.
+- 지금 드랍 엔진에서 없애는 것은 다음과 같다.
+  - 트라이브를 고르는 규칙 전부: 처음 몇 번의 드랍에서 후보를 좁히는 온보딩 규칙, 쉬다 돌아온 날·아주 춥거나 더운 날·새벽과 심야·높이 많이 오른 날·오래 움직인 날의
+    맥락 규칙, 직전·이웃·탐험 규칙
+  - 특수 트라이브(미스터리 헌터, 작심삼일 클럽)와 코드에 고정된 옛 트라이브 번호. 이미 그 아이템 배지를 가진 유저의 기록은 지우지 않는다
+  - 등급 보정 셋(쉬고 돌아온 날, 그 주의 첫 활동, 하루 4번째부터)과 컬렉션 쪽 보정(완성률, 직전 컬렉션, 없는 것 먼저, 마지막 조각)
+  - 새 활동 가운데 최근 3건만 드랍하는 상한
+  - 동기화로 받은 아이템 배지의 기한을 공개 종료일로 두는 규칙
+- 지금은 동기화 중 인벤토리가 가득 차면 드랍을 멈추고 알리지 않으며, 미션 보상과 믹스 결과는 조용히 건너뛴다. 6.4절의 처리로 바꾼다.
+- 지금 서비스에는 프로모션이라는 기능이 없다. 어드민에는 포인트 지급과 개체 재배정만 있다.
+
+---
+
+## 7. 잠긴 아이템 배지
+
+### 7.1 유저가 겪는 흐름
+
+1. 동기화, 챕터 오름 보상, 미션 보상, 픽업으로 잠긴 아이템 배지를 받는다. 인벤토리에 잠김 표시가 붙은 카드로 보인다.
+2. 카드를 열면 등급, 여는 데 필요한 포인트, 지금 가진 포인트가 보이고, 이름과 그림은 보이지 않는다.
+3. '열기'를 누르면 필요한 포인트를 내고 바로 열린다. 같은 카드가 열린 모습으로 바뀌며 이름과 그림이 드러난다.
+4. 가진 포인트가 필요한 포인트보다 모자라면 얼마나 모자라서 지금은 열 수 없는지 알려 주고 '열기'를 막는다. 포인트가 생기면 열 수 있다.
+
+### 7.2 규칙
+
+**원칙**
+
+- 잠긴 아이템 배지는 따로 된 기능이 아니라 아이템 배지의 상태다. 별도 메뉴를 두지 않는다.
+- 어떤 아이템 배지인지는 얻을 때 이미 정해져 있다. 열기는 그것을 드러내는 일이고 새로 뽑는 일이 아니라서, 여는 순간에는 확률이 들어가지 않는다.
+- 여는 조건은 포인트를 정해진 양만큼 내는 것 하나뿐이다. 시간대, 계절 같은 배지 획득 조건을 여는 조건으로 쓰지 않는다.
+- 열기는 획득이 아니다. 획득은 그 아이템 배지를 받은 때 한 번이다.
+
+**잠기는 경우**
+
+| 경우 | 설명 |
+|---|---|
+| 잠김으로 만든 아이템 배지 | 어드민에서 만들 때 잠금으로 정한다. 어느 경로로 얻어도 늘 잠긴 채로 나온다 |
+| 잠긴 채 배정된 아이템 배지 | 열린 것으로 만든 아이템 배지도 동기화와 챕터 오름 보상에서 정해진 확률로 잠긴 채 배정된다. 어떤 아이템 배지가 나올지가 먼저 정해지고, 그다음 잠김 여부가 정해진다 |
+| 운영자가 지정한 보상 | 미션 보상과 프로모션은 운영자가 아이템 배지와 잠김 여부를 함께 지정한다 |
+
+- 무작위로 잠김을 정하는 것은 동기화와 챕터 오름 보상뿐이다. 운영자가 지정하는 경로까지 무작위로 잠기면 "이 미션을 달성하면 이 아이템 배지를 준다"는 안내와
+  실제로 받는 모습이 달라지기 때문이다.
+- 시스템 드랍에는 잠김으로 만든 아이템 배지만 잠긴 채로 놓인다.
+- 한 번 연 아이템 배지는 다시 잠기지 않는다. 연 뒤에 드랍하면 다른 유저는 열린 채로 픽업한다.
+
+**잠긴 동안**
+
+| 할 수 있는 것 | 할 수 없는 것 |
+|---|---|
+| 인벤토리에 둔다. 칸 하나를 차지한다 | 컬렉션 칸에 꽂는다. 컬렉션 화면에 보이지 않고 완성으로 치지 않는다 |
+| 포인트를 내고 연다 | 믹스 재료로 쓴다 |
+| 장소에 드랍한다. 다른 유저는 잠긴 채로 픽업한다 | |
+
+- 잠김과 열림에 상관없이 기한이 없다.
+- 트라이브가 바뀌어도 잠긴 아이템 배지와 필요한 포인트는 그대로 남는다.
+
+**여는 데 필요한 포인트**
+
+- 등급별로 정한다. Common 50, Rare 100, Epic 200, Mystic 400이다(7.4절). 열린 것으로 만든 아이템 배지도 잠긴 채 배정될 수 있으므로, 모든 아이템 배지에 필요한 포인트가 있다.
+  아이템 배지마다 따로 정하지 않는다.
+- 필요한 포인트는 그 아이템 배지가 유저에게 배정될 때 고정한다. 어드민이 나중에 값을 바꿔도 이미 배정된 것은 바뀌지 않고, 드랍과 픽업을 거쳐도 그대로다(단 0은 예외로, 아래 «드랍과 픽업»에서 줍는 순간 다시 정한다).
+- 예외는 챕터가 없는 유저의 첫 잠긴 아이템 배지 하나로, 필요한 포인트가 0이다. 판정 기준은 «챕터가 없는 유저의 첫 잠긴 아이템 배지»다. 그 유저에게 챕터가 아직 없고,
+  그 개체 말고는 잠긴 적 있는 개체가 없을 때 배정하면서 0으로 고정한다. 동기화, 챕터 오름 보상, 믹스, 보상 가운데 어느 경로로 잠기든 첫 하나만 무료이고, 두 번째부터는 등급별 포인트다.
+  챕터가 없는 유저는 옛 유저나 챕터 1 시작이 실패한 유저뿐이라, 새 유저에게는 이 예외가 일어나지 않는다.
+- 값은 0도 정할 수 있다. 0이면 포인트를 내지 않고 열린다.
+
+**열기**
+
+- 한 개씩 연다. 필요한 포인트를 내면 바로 열린다. 나눠 내거나 모아 두는 단계는 없다.
+- 같은 개체가 열린 모습이 되고 일련번호도 그대로다. 새로 뽑지 않는다.
+- 포인트가 모자라면 열리지 않는다. 이때 개체와 포인트는 아무것도 바뀌지 않고, 잔액은 0 아래로 내려가지 않는다.
+- 이미 칸을 차지하고 있으므로 인벤토리가 가득 차 있어도 열 수 있다.
+- 이용 정지 중에는 열 수 없다. 정지가 풀리면 다시 연다.
+- 같은 개체를 동시에 두 번 눌러도 한 번만 열리고, 포인트도 한 번만 낸다.
+
+**포인트**
+
+- 열 때 포인트가 오가는 곳은 두 곳이다. 먼저 필요한 포인트를 내고(−N), 열린 뒤 아이템 배지에 붙은 포인트를 받는다(+M). 둘은 원장에 따로 두 줄로 남는다(14.2절).
+- 아이템 배지에 붙인 포인트는 그 아이템 배지가 열린 상태가 될 때 준다. 열린 채 받으면 받을 때, 잠긴 채 받으면 연 때 연 유저에게 준다.
+- 한 아이템 배지(일련번호)마다 한 번만 준다. 잠긴 채 드랍된 것을 픽업해서 열면 픽업한 유저가 받는다.
+- 연 때 준 포인트는 열린 채 받을 때와 같은 포인트 소식(활동 결산의 «포인트»)으로 한 번 알린다(티켓 20261026_1031). 포인트가 없는 아이템 배지와 이미 포인트를 준
+  아이템 배지는 소식을 내지 않는다.
+- 활동 피드는 동기화로 받은 잠긴 개체를 연 때 `item_dropped`를 한 번 올린다(2026-10-26 사용자 결정, 티켓 20261026_1031). 잠긴 채 받은 개체는 받을 때 포인트도 피드도 없다.
+  피드는 아이템 배지의 이름과 그림을 싣는 공개 기록이라 열기 전에 올리면 7.3절의 가림 원칙에 어긋나기 때문이다. 그래서 연 때가 `item_dropped`를 처음 올리는 때다.
+  칸은 열린 채 받은 개체의 피드와 같고 시각은 연 때이며, 포인트를 준 경우에만 `point_reward`를 싣는다. 포인트가 없는 아이템 배지도 올린다.
+  단 **동기화로 받은 잠긴 개체만** 올린다. 챕터 오름 보상에서 나온 잠긴 개체는 열어도 올리지 않는다(2026-10-26 사용자 결정, 15.3절 «챕터 오름 보상으로 받은 아이템 배지는 피드에 올리지 않는다»를 지킨다).
+  출처는 발급 기록(`item_issue_log`)의 경로로 가른다. 발급 기록이 없는 개체(운영자가 지정한 개체 등 챕터 오름 보상이 아닌 경로)는 올리고, 경로를 읽지 못하면 올리지 않는다.
+  연 때의 포인트 소식은 출처와 무관하게 나간다.
+
+**드랍과 픽업**
+
+- 잠긴 채로 드랍할 수 있다. 픽업한 유저는 무엇인지 모르는 채로 받고, 포인트를 내고 연다. 필요한 포인트는 드랍하기 전과 같다.
+- 열 때 내는 포인트는 연 유저가 낸다. 드랍하는 유저가 미리 낸 것이 없으므로 드랍하면서 잃거나 옮기는 값이 없다.
+- 필요한 포인트가 0으로 고정된 첫 잠긴 아이템 배지는 줍는 순간 그 아이템 배지 등급의 정책값(7.4절)으로 다시 정한다(2026-10-31 사용자 결정, 티켓 20261030_0947).
+  무료 혜택은 시스템이 직접 준 첫 개체에만 남고, 다른 계정으로 드랍해 포인트 없이 열게 하는 길은 없다. 0보다 큰 값은 줍기 전과 같다.
+- 알려진 한계: 줍는 유저의 인벤토리에 잠긴 개체가 들어오므로, 챕터가 없는 유저가 잠긴 개체를 주우면 그 유저 자신의 «첫 잠긴 아이템 배지 무료» 판정이 사라진다.
+  첫 무료 개체를 드랍한 유저의 다음 잠긴 개체가 0이 될 수도 있다. 이번에는 고치지 않았다.
+
+**기록**
+
+- 잠긴 아이템 배지마다 얻은 시각과 경로, 잠긴 까닭(잠김으로 만듦, 잠긴 채 배정됨, 운영자가 지정함), 필요한 포인트,
+  연 시각과 연 유저, 낸 포인트와 받은 포인트를 기록한다.
+- 잠긴 아이템 배지를 연 횟수와 잠긴 아이템 배지를 픽업한 횟수는 액티비티 배지의 조건으로 쓴다(10장).
+
+### 7.3 표시
+
+열기 전에는 어떤 아이템 배지인지 알 수 있는 정보를 보여 주지 않는다. 지도 위에 놓인 것도 '잠김' 상태로만 보인다.
+
+| 보여 주는 것 | 가리는 것 |
+|---|---|
+| '잠김' 상태, 등급, 여는 데 필요한 포인트(잠긴 상세와 개체를 고르는 시트에서), 얻은 날과 경로 | 이름, 그림, 설명, 컬렉션, 트라이브, 일련번호 |
+
+- 등급을 보여 주는 까닭은 세 가지다. 필요한 포인트가 등급별로 정해지므로 포인트만 보아도 등급을 짐작할 수 있어 가리는 효과가 적고,
+  포인트를 어느 것에 먼저 쓸지 고르는 근거가 되며, 동기화 때 빈칸이 모자라 골라 받을 때도 근거가 된다.
+- 잠긴 아이템 배지는 인벤토리의 다른 아이템 배지와 같은 카드 모양에 잠김 표시만 더한다. 실제 모양은 화면 설계에서 정한다.
+- 화면 문구는 "아이템 배지를 열었어요" 뒤에 이름과 그림을 보여 주는 식으로 쓴다.
+
+- **숫자를 보이는 곳은 둘이다**(2026-10-30, 티켓 20261028_1741). 구분이 필요한 곳에만 숫자를 둔다. 줍기는 무료이고 포인트는 열 때 내는 값이라 줍을지 말지를 정하는 근거가 아니기 때문이다.
+  - 잠긴 상세: 필요 포인트와 가진 포인트를 보이고, 모자라면 안내와 함께 '열기'를 막는다. 필요 포인트가 0이면 «포인트 없이 열 수 있어요» 한 줄이고, 필요 포인트를 모르면 포인트를 보이지 않은 채 '열기'만 둔다(서버가 판정한다).
+  - 같은 등급의 잠긴 개체 중에서 하나를 고르는 시트의 행: «{n} 포인트 필요»(0이면 «포인트 없이 열 수 있어요», 값을 모르면 등급만).
+  - 그 밖의 표면은 숫자 없이 «포인트로 열 수 있어요»로 보인다: 줍기 시트(«픽업한 뒤에 포인트로 열 수 있어요»), 믹스 보류 결과, 보상 연출, 동기화 보류 고르기. 정확한 값은 받은 뒤 잠긴 상세에서 본다.
+  - 인벤토리 목록의 잠긴 카드에는 게이지가 없고 «잠긴 아이템 배지»와 등급만 있다. 드랍 확인에는 «채운 잼은 사라져요» 안내가 없다(드랍하면서 잃는 값이 없다, 7.2절 «드랍과 픽업»).
+  - 화면 구성의 단일 원천은 [인벤토리 PRD](prd/inventory/PRD.md) 9장이다.
+- 열린 뒤 상세는 같은 자리에서 바뀌고, 열기 때문에 낸 포인트와 아이템 배지 보상으로 받은 포인트를 따로 말한다(열기는 획득이 아니다).
+- 연 아이템 배지에 포인트가 붙어 있으면 소식에 포인트가 들어온다(7.2절 «포인트»).
+- 활동 피드에는 잠긴 채 받은 개체를 올리지 않고, 동기화로 받은 개체만 열어서 이름과 그림이 드러난 뒤에 처음 올린다. 챕터 오름 보상에서 나온 잠긴 개체는 열어도 올리지 않는다(7.2절 «포인트»).
+
+### 7.4 값
+
+| 값 | 내용 |
+|---|---|
+| 등급별 여는 포인트 | Common 50, Rare 100, Epic 200, Mystic 400(등급마다 두 배). 0 이상의 정수 |
+| 챕터 전 예외 | 0(챕터가 없는 유저의 첫 잠긴 아이템 배지) |
+| 동기화와 챕터 오름 보상에서 잠길 확률 | 25% |
+
+- 기준 유저는 잠긴 아이템 배지를 주 2개쯤 연다([게이미피케이션 밸런스](<../plan/jam2/service-redesign/19 게이미피케이션 밸런스.md>) 3절).
+
+### 7.5 어드민
+
+- 아이템 배지 양식에서 잠금 여부를 정한다. 여는 포인트는 아이템 배지마다 정하지 않고 등급별로 정한다.
+- 등급별 여는 포인트와 잠길 확률은 밸런스 설정 화면에서 바꾼다(19장). 여는 포인트를 바꿔도 이미 배정된 아이템 배지의 값은 바뀌지 않는다.
+- 미션 보상과 프로모션을 정할 때 아이템 배지와 잠김 여부를 함께 지정한다.
+- 아이템 배지 현황에서 개체의 잠김 상태를 보여 준다.
+
+### 7.6 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「6 잠긴 아이템 배지」 행이다. 개체의 잠김 상태, 열기, 최소값 설정이 '추가'이고,
+  배지 양식의 잠금 칸, 장착·믹스·컬렉션의 잠김 검사, 가린 모습, 드랍 목록에서 가리기는 지금 기능을 고쳐 쓴다.
+- 지금 서비스에는 잠금 개념이 없다. 지금 믹스로 받은 아이템 배지는 30일 기한이 붙는데, 기한을 없앤다.
+- **열기는 포인트를 내는 방식으로 바뀌었다.** 서버는 티켓 20261028_1737(U6)에서, 화면은 티켓 20261028_1741(U10)에서 바뀌었다(2026-10-30). 잠긴 상세에는 게이지, 가진 잼 줄, '채우기' 버튼, 잼 채우기 시트가 없고
+  필요 포인트와 가진 포인트, '열기' 버튼 하나가 있다. 줍기 시트, 믹스 보류, 보상 연출, 인벤토리 목록, 드랍 확인에서도 필요한 잼 서술이 빠졌다(7.3절).
+- 화면과 연결이 끊겼지만 그대로 남아 있는 것이 있다: 개체에 채운 양과 필요한 잼 칸, 어드민 밸런스 설정의 «등급별 최소값»(잼), 아이템 배지 양식의 여는 데 필요한 양 칸이다.
+  이 값들은 지워진 것이 아니라 남아 있는 것이다.
+- 옛 채우기 방식의 값은 등급별 최소값 Common 30, Rare 60, Epic 120, Mystic 240(등급마다 두 배)이다.
+  옛 방식은 잼을 채우고 열었고, 채우다 만 잠긴 아이템 배지를 드랍하면 채운 양이 사라졌다.
+- 새 화면은 채운 양이 있는 개체를 더 만들지 않는다. 공용 DB에 채운 양이 남은 개체가 없는지는 오픈 전 점검(U12)에서 다시 읽는다.
+- 여는 포인트의 DB 구조(열 개체에 고정되는 값, 원장 사유, 함수, 트리거)는 [`docs/service/prd/02_DATA_MODEL.md`](prd/02_DATA_MODEL.md)의 «잠긴 아이템 배지를 포인트로 여는 구조»에 있다.
+
+---
+
+## 8. 인벤토리, 컬렉션, 믹스
+
+### 8.1 유저가 겪는 흐름
+
+1. 받은 아이템 배지는 인벤토리 칸에 들어간다. 잠긴 것은 잠김 표시가 붙은 카드로 보인다.
+2. 열린 아이템 배지를 컬렉션 칸에 꽂는다. 처음 꽂은 등급이 그 컬렉션의 등급이 된다.
+3. 같은 등급으로 모든 칸을 채우면 그 등급의 컬렉션을 완성하고 보상을 받는다.
+4. 남는 아이템 배지는 믹스 재료로 쓰거나 장소에 드랍한다. 같은 트라이브의 아래 등급 5개로 원하는 아이템 배지의 위 등급을 만들 수 있다.
+
+### 8.2 인벤토리
+
+- 인벤토리 칸 수는 정책이 숫자를 정하지 않고 어드민 설정으로만 정한다. 2026-11-29 기준 운영 설정은 30칸이다(10칸으로 정한 2026-10-31 결정은 2026-11-29에 거뒀다). 잠긴 아이템 배지도 칸 하나를 차지한다.
+- 컬렉션에 꽂으면 인벤토리 칸이 빈다. 드랍하면 칸이 비고, 픽업하면 칸을 차지한다.
+- 가득 찼을 때의 처리는 6.4절을 따른다. 포인트로 칸을 늘리는 기능은 당장 만들지 않는다(14장).
+
+### 8.3 컬렉션
+
+**수량과 공개**
+
+- 컬렉션마다 9종(이름)이고, 같은 이름의 아이템 배지가 Common, Rare, Epic, Mystic 4개로 있다. 다섯 트라이브 모두 같은 구성이다.
+- 정식 오픈 때 트라이브마다 3개로 시작하고, 석 달마다 1개씩 더해 10개까지 늘린다. 기본 컬렉션은 기한 없이 늘 열려 있고, 한 번 연 컬렉션은 닫지 않는다.
+- 컬렉션의 배치와 내용은 [트라이브 컨텐츠 제작](<../plan/jam2/service-redesign/15 트라이브 컨텐츠 제작.md>)과 [트라이브 재구상](<../plan/jam2/tribe-rethink/README.md>) 7절을 따른다(19장).
+
+**보여 주는 컬렉션**
+
+- 인벤토리에 가진 열린 아이템 배지가 속한 컬렉션만 보여 준다. 잠긴 아이템 배지는 열기 전에 컬렉션을 가리므로 기준에서 뺀다.
+- 트라이브로 컬렉션을 나누지 않는다. 다른 트라이브의 아이템 배지를 가지면 그 컬렉션도 보이고, 꽂아서 완성할 수 있다.
+- 꺼진 컬렉션도 가진 사람은 칸 전체를 본다. 개체가 한 번이라도 만들어진 컬렉션(발급 기록이 있는 컬렉션)은 상세가 열리고 소속 배지 전체가 칸으로 보이며, 못 가진 칸은 켜진 컬렉션과 같이 이미지 없이 윤곽 점선과 이름이다. 발급 기록이 없는 꺼진 컬렉션은 직접 주소로도 열리지 않는다(티켓 20261106_1228, 정본은 `02_DATA_MODEL.md`).
+
+**등급과 장착**
+
+- 유저가 컬렉션에 처음 꽂은 아이템 배지의 등급이 그 유저에게 그 컬렉션의 등급이 된다. 그 뒤로는 같은 등급만 꽂을 수 있다(예: Epic을 처음 꽂으면 그 뒤로 Epic만).
+- 꽂은 것을 모두 빼면 등급이 풀려, 다른 등급으로 다시 시작할 수 있다.
+- 컬렉션 상세의 «한번에 빼기»로 그 컬렉션에 꽂은 것을 한 번에 뺄 수 있다. 삭제된 아이템 배지에 꽂힌 것도 함께 빠지고, 빼는 만큼 인벤토리 빈칸이 필요해서 빈칸이 모자라면 아무것도 빼지 않고 안내한다.
+- 같은 이름은 컬렉션마다 하나만 꽂는다. 잠긴 아이템 배지는 꽂을 수 없다.
+- 장착한 아이템 배지는 드랍과 믹스에 쓸 수 없다. 인벤토리가 가득 차 있으면 장착을 풀 수 없다.
+- 공개 기간이 끝난 컬렉션에도 가진 아이템 배지를 꽂아 완성할 수 있다.
+- 꺼진 컬렉션도 가진 개체를 꽂아 완성할 수 있다(개체가 한 번이라도 만들어진 컬렉션만, 발급 기록이 없으면 장착도 막힌다). 완성 보상은 똑같이 나간다(티켓 20261106_1229).
+- **컬렉션 비활성(운영자가 컬렉션을 끄는 것)은 새 아이템 배지를 만들어 발급하는 것을 멈추고 둘러보기 목록에서 내리는 일이다**(2026-11-06 사용자 결정, 티켓 20261106_1125). 이미 발급된 개체(보유·장착·월드 드랍)가 있는 컬렉션은 꺼져도 켜진 컬렉션과 똑같이 보이고 쓸 수 있다.
+  - 가진 사람은 내 컬렉션, 프로필 컬렉션 탭, 배지 상세의 컬렉션 카드에서 그 컬렉션을 진행도와 함께 본다. 다른 사람의 프로필에서도 그 사람이 가진 컬렉션이 보인다(꺼졌거나 기간이 끝났어도). 프로필의 컬렉션 개수도 같은 기준으로 센다. 타인이 볼 때 꽂은 칸이 하나도 없는 컬렉션은 그대로 숨는다(티켓 20261106_1231).
+  - 컬렉션 안의 모든 칸이 보인다. 못 얻은 칸은 그림은 그리지 않고 그림의 투명하지 않은 부분의 윤곽을 딴 점선(`--muted` 2px)과 이름이다(티켓 20261102_1834의 회색 실루엣 채움을 티켓 20261112_1627에서 점선으로 바꿨다. 윤곽을 읽지 못하면 둥근 사각형 점선). 꺼진 컬렉션임을 알리는 표시나 문구는 두지 않는다.
+  - 가진 개체를 꺼진 컬렉션에도 꽂을 수 있고, 칸을 다 채우면 완성으로 기록되며 보상(완성 포인트·보상 배지·챕터 점수)이 켜진 컬렉션과 똑같이 나간다. 같은 컬렉션 보상은 한 번만 받는다.
+  - 새로 부추기는 쪽은 꺼진 컬렉션을 제외한다: 완성 가능 소식, 티어 승급 후보, 컬렉션 배치 알림, 홈 카드와 오늘의 현황.
+  - 그래서 가진 사람의 내 컬렉션 목록·`/badges` 컬렉션 탭·배지 상세 카드에는 꺼진 컬렉션도 나오지만, 홈 카드와 오늘의 현황 진행 스트립에서는 그 컬렉션의 진행도가 빠진다. 의도된 결과다(티켓 20261106_1230, 제외 유지는 회귀 시험으로 고정).
+  - 개체가 한 번도 만들어진 적 없는 꺼진 컬렉션은 지금처럼 가진 것 없는 사람에게 나오지 않는다. 컬렉션 안 어느 한 칸이라도 발급된 적이 있으면 직접 주소로는 누구나 열 수 있다(차단 장치를 두지 않는다).
+  - 어드민의 «드랍 제외»(`drop_excluded`)는 «비활성»(`is_active`)과 다르다. 비활성은 새 아이템 배지의 발급을 멈추고 둘러보기 목록에서 내리는 것이고, 드랍 제외는 새 개체가 드랍되는 것만 멈추고 목록과 화면은 그대로다(어드민 문구와 정책 대시보드가 같은 문장을 쓴다, 티켓 20261106_1232).
+
+**완성**
+
+- 그 등급으로 9칸을 모두 채우면 그 등급의 완성이다. 완성은 등급마다 따로 기록하고, 보상도 등급마다 한 번씩 받는다. 높은 등급일수록 보상이 크다.
+- 장착을 풀어도 완성 기록은 남는다. 다시 채워도 같은 등급의 보상을 또 받지는 않는다.
+- 완성 판정은 장착할 때, 보상을 줄 때, 동기화 뒤 보정할 때, 화면에 보여 줄 때 모두 같은 하나의 판정을 쓴다.
+- 컬렉션 완성(등급별), 완성 횟수는 챕터 점수와 액티비티 배지의 조건으로 쓴다(10장, 12장).
+
+### 8.4 믹스
+
+**공통 규칙**
+
+- 믹스 칸은 최대 5칸이고, 레시피의 재료도 최대 5개다.
+- 정해진 레시피대로 확률 없이 결과가 나온다. 등급 올리기만 예외로, 레시피 없이 규칙으로 처리하고 결과 등급이 확률로 정해진다(아래 «등급 올리기»). 재료는 성공과 실패에 상관없이 소모된다.
+- 재료가 레시피에 맞지 않으면 실패다. 재료는 서비스에서 삭제되고 포인트 10을 준다.
+- 믹스 횟수에 상한이 없다. 공개된 레시피는 재료와 결과를 모두 보여 준다.
+- 잠긴 아이템 배지와 장착한 아이템 배지는 재료로 쓸 수 없다. 재료는 공개 기간과 상관없이, 가진 것이면 쓸 수 있다.
+- 결과가 들어갈 빈칸이 모자라면 결과를 받지 않은 상태로 두고, 받기 전에는 새 믹스를 할 수 없다(6.4절).
+- 결과에는 기한이 없다.
+- 결과 아이템 배지의 공개 기간이 끝난 레시피는 믹스 화면에서 내려 쓸 수 없게 한다. 실패해도 재료가 소모되므로, 결과가 나올 수 없는 레시피를 남겨 두면 유저가 재료만 잃는다.
+
+**레시피의 종류**
+
+| 종류 | 재료 | 결과 |
+|---|---|---|
+| 단서 레시피 | 트라이브를 넘는 단서 아이템 배지들. 트라이브 재구상 README 3절의 단서 20개에 하나씩, 컬렉션 등급(Common, Rare, Epic, Mystic)마다 하나씩이라 모두 80건이다. 재료와 보상은 레시피와 같은 등급이다(2026-10-22 사용자 결정: 컬렉션의 등급은 처음 꽂은 아이템 배지가 정하므로 보상 등급이 하나뿐이면 다른 등급으로 채우는 유저가 쓸 수 없다. 8.3절) | 레시피가 정한 아이템 배지. 성공 포인트는 레시피를 만들 때 정한다 |
+
+- 트라이브 안의 일반 레시피는 만들지 않는다.
+- 레시피에는 이름, 설명, 보상이 있다. 보상은 재료와 같은 등급, 상위 등급, 없음 가운데 레시피마다 정한다.
+- 결과의 잠김은 운영자가 레시피를 만들 때 정하고, 기본은 열림이다. 잠김으로 만든 아이템 배지는 늘 잠긴 채 나온다. 믹스는 무작위로 잠기지 않는다.
+- 등급 올리기는 레시피가 아니라 겹친 아이템 배지를 처분하는 길이다. 아래 «등급 올리기»에서 따로 정한다. 첫 완성 시간 추정(8.6절)은 이전 규칙(컬렉션 고르기 + 윗등급 70%, 재료 5개)으로 계산한 값이다(티켓 20261023_1308). 2026-11-08 규칙(재료 6개, 컬렉션 선택 없음)으로는 다시 계산하지 않았다.
+- 트라이브를 넘는 레시피를 성공한 횟수, 믹스 시도·성공·실패 횟수, 레시피 첫 성공은 액티비티 배지의 조건으로 쓰고, 믹스 성공은 챕터 점수에 넣는다.
+
+**등급 올리기 (레시피가 아니다)**
+
+- 레시피 행을 만들지 않고 규칙 하나로 처리한다(2026-10-23 사용자 결정). 믹스 화면에 레시피 믹스와 다른 입구가 따로 있다. 역할은 겹친 아이템 배지를 처분하는 것이다.
+- 재료는 같은 등급의 내 아이템 배지 6개(코드 상수, 2026-11-08 사용자 결정, 이전 5개)다. 같은 아이템 배지를 두 번 넣을 수 없다. 트라이브, 컬렉션, 아이템 이름은 상관없다. 등급을 섞어 넣을 수 없다. Mystic도 재료가 되고, 이때 결과는 Mystic이다(2026-11-08 사용자 결정, 이전에는 Mystic 제외). 잠긴 아이템 배지와 장착한 아이템 배지는 쓸 수 없다.
+  재료가 맞지 않으면 소각하기 전에 거절하므로 재료는 그대로이고 실패 포인트도 없다.
+- 유저는 컬렉션을 고르지 않는다(2026-11-08 사용자 결정, 이전에는 받을 컬렉션을 골랐다). 받는 아이템 배지는 유저의 소속 트라이브와 상관없이 서비스의 활성 컬렉션(공개 기간 안, 드랍 제외 아님, 삭제 아님) 전체에서 정한다(2026-11-11 사용자 결정, 이전에는 소속 트라이브의 활성 컬렉션만). 컬렉션의 트라이브 칸이 비어 있어도 들고, 소속 트라이브가 없는 유저도 할 수 있다.
+  서비스의 활성 컬렉션 전체에 재료 등급과 바로 위 등급의 아이템 배지가 **모두** 있어야 시작할 수 있다(Mystic 재료는 Mystic만 있으면 된다). 서버는 이 조건을 소각하기 전에 검사해 맞지 않으면 거절한다(`no_candidate`). 한쪽만 있는 풀을 받으면 굴린 등급에 따라 «받을 것 없음»으로 거절되는데, 거절은 비용이 없어서 윗등급만 있는 풀에서 윗등급이 나올 때까지 다시 시도해 윗등급 100%를 얻을 수 있기 때문이다.
+- 결과 등급은 확률로 정한다. 재료 등급의 바로 위 등급이 «윗등급 확률», 같은 등급이 나머지다. 기본값 70%에서 Common 재료는 Rare 70%·Common 30%, Rare 재료는 Epic 70%·Rare 30%, Epic 재료는 Mystic 70%·Epic 30%다. Mystic 재료는 윗등급이 없어 윗등급 확률과 무관하게 Mystic 100%다.
+  윗등급 확률은 한 칸이라 Common·Rare·Epic 재료가 같다. 재료보다 낮은 등급은 나오지 않고, 윗등급이 꼭 나오지는 않는다. 챕터 오름 보상의 등급 확률(5.4절)과 따로이고, 밸런스 설정의 «컬렉션과 믹스» 구역에서 바꾼다(8.7절).
+- 아이템은 서비스의 활성 컬렉션 전체에서 정한 등급의 아이템 배지마다 같은 확률로 정한다(컬렉션별로 먼저 나누지 않는다). 위 조건으로 두 등급이 모두 있는 풀만 통과하므로 정한 등급의 아이템이 없는 일은 없지만, 그래도 없으면(방어) 아래 등급으로 내려가지 않고 재료를 소각하기 전에 거절한다(`no_candidate`).
+- 결과의 트라이브는 따지지 않는다. 챕터 오름 보상의 다른 트라이브 확률(5.4절)도 쓰지 않는다.
+- 결과는 믹스와 같이 지급한다. 무작위로 잠기지 않고, 잠김으로 만든 아이템 배지만 잠긴 채 나온다. 빈칸이 모자라면 결과를 받지 않은 상태로 두고(6.4절), 받기 전에는 새 믹스와 등급 올리기를 할 수 없다. 이용 정지 중에는 할 수 없다.
+- 포인트는 주지 않는다. 서비스 활동 잼은 믹스 성공 값(4.4절)을 한 번 준다. 액티비티 배지의 믹스 시도·성공·실패 횟수와 레시피 첫 성공에는 넣지 않는다(레시피가 아니다).
+- 기록은 아이템 배지 개체의 이력(소모와 받음, 8.5절)으로 남긴다. 레시피 성공 기록 표에는 남기지 않는다.
+- 이 확률은 확률 안내 페이지에 표로 올린다. 윗등급 확률을 바꾸면 표도 따라 바뀐다(18.3절).
+
+### 8.5 기록
+
+- 컬렉션 장착과 완성(등급 포함), 믹스 시도와 결과, 받지 않은 믹스 결과의 생긴 때와 받은 때를 기록한다.
+- 아이템 배지 개체가 거쳐 간 이력(받음, 장착, 드랍, 픽업, 소모, 잠김과 열림)을 개체마다 남긴다.
+
+### 8.6 값
+
+| 값 | 내용 |
+|---|---|
+| 컬렉션 구성 | 컬렉션마다 9종 × 4등급, 트라이브마다 3개로 시작해 석 달마다 1개, 최대 10개 |
+| 컬렉션 완성 포인트 | 등급마다 한 번씩, Common 100, Rare 200, Epic 400, Mystic 800 |
+| 믹스 칸 | 5(코드 상수) |
+| 등급 올리기 재료 | 6개(코드 상수) |
+| 등급 올리기 윗등급 확률 | 70% (재료 등급의 바로 위가 나올 확률, 나머지는 같은 등급. 재료 등급마다 같은 한 칸) |
+| 믹스 실패 포인트 | 10 |
+
+- 기준 유저(러닝 보통)의 첫 완성은 Common 컬렉션 2.3달, Rare 5.1달, Epic 19.5달, Mystic 5년 넘음이다([게이미피케이션 밸런스](<../plan/jam2/service-redesign/19 게이미피케이션 밸런스.md>) 5절). 등급 올리기를 이전 규칙(«컬렉션 고르기 + 윗등급 70%», 재료 5개)으로 보고 모의 실험한 값이며 2026-11-08 규칙으로는 다시 계산하지 않았다(티켓 20261023_1308).
+  Epic은 처음 목표(12달쯤)보다 길고, 사용자가 이 안을 골랐다(2026-10-23). 오픈 뒤 밸런스 서브 대시보드의 첫 완성 시간으로 다시 맞춘다.
+
+### 8.7 어드민
+
+- 컬렉션 화면에서 컬렉션을 만들고, 고치고, 켜고 끄고, 아이템 배지를 넣고 뺀다. 쓰지 않는 옛 컬렉션은 지우지 않고 끈다.
+- 컬렉션 양식에서 등급마다 완성 보상(포인트, 보상 배지)을 정한다.
+- 레시피 화면에서 단서 레시피의 칸과 후보, 결과, 잠김, 성공 포인트, 설명, 공개 기간을 정한다. 등급 올리기는 레시피가 아니라 규칙이라 만들거나 고칠 레시피가 없다.
+- 실패 포인트와 등급 올리기 윗등급 확률은 밸런스 설정 화면의 «컬렉션과 믹스» 구역에서 바꾼다(등급별 완성 포인트의 기본값도 같은 구역이다). 윗등급 확률은 퍼센트(0~100)로 보이고,
+  확률 안내 페이지에 반영되는 값이라 저장하기 전에 확인창이 뜬다(18.3절, 19.1절).
+
+### 8.8 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「8 컬렉션, 믹스, 드랍과 픽업」 행이다. 컬렉션 등급 구조와 등급 올리기가 '추가'이고, 등급 올리기는 레시피 없이
+  규칙으로 처리한다(8.4절). 완성 판정을 하나로 모으는 일도 이때 함께 한다.
+- 지금 서비스는 장착할 때, 보상을 줄 때, 동기화 보정 때, 화면에서 완성을 서로 다르게 센다. 하나로 모은다.
+- 지금 믹스 결과에는 30일 기한이 붙고, 빈칸이 모자라면 결과를 조용히 건너뛴다. 기한을 없애고 받지 않은 결과로 남긴다.
+- 지금 레시피에는 설명 칸이 없고, 보상이 하나 이상 있어야 저장된다. 설명 칸을 더하고 보상 없음을 허용한다.
+
+---
+
+## 9. 장소, 드랍과 픽업
+
+### 9.1 유저가 겪는 흐름
+
+1. 드랍 메뉴의 지도에서 내 주변 장소와 장소별 드랍 개수를 본다.
+2. 500m 안의 장소를 누르면 장소 카드가 열린다. 카드에서 그 장소의 드랍 목록을 보고 픽업하거나, 내 아이템 배지를 골라 드랍한다.
+3. 내가 드랍한 것을 다른 유저가 픽업하면 소식을 받는다.
+
+### 9.2 장소
+
+- 장소는 어드민이 등록한, 좌표와 반경을 가진 실제 위치다. 유저 화면과 어드민 모두 '장소'로 부른다('지점', 'POI'는 쓰지 않는다).
+- 장소에는 두 종류가 있다.
+  - 직접 등록한 장소: 어드민이 등록하고 대부분 체크인 배지 하나에 연결된다. 활동 경로가 이 장소의 반경 안을 지나면 체크인 배지를 받는다(11장).
+  - 자동으로 모은 장소: 유저가 드랍 메뉴를 열면 주변을 네이버 지역검색으로 찾아 저장한다. 체크인 배지 없이 드랍과 픽업에만 쓴다.
+- 장소의 반경은 체크인 판정에만 쓴다. 드랍과 픽업은 늘 장소 좌표에서 500m 안으로 판정한다.
+
+### 9.3 드랍과 픽업
+
+**규칙**
+
+- 장소 좌표에서 500m 안에 있어야 드랍하고 픽업할 수 있다. 하루 상한이 없다.
+- 드랍은 사라지지 않는다. 자기가 드랍한 것도 픽업할 수 있다.
+- 트라이브로 드랍과 픽업을 막지 않는다. 다른 트라이브의 아이템 배지를 주고받는 가장 자연스러운 경로다.
+- 장착한 아이템 배지는 드랍할 수 없다. 공개 기간이 끝난 아이템 배지도 가진 것은 드랍할 수 있고, 다른 유저가 픽업할 수 있다.
+- 컬렉션을 비활성하는 것은 그 컬렉션의 아이템 배지를 새로 만들어 발급하는 것을 막는 일이다. 한 번이라도 발급된(개체가 만들어진 적 있는) 아이템 배지는 컬렉션이 비활성이어도 계속 보인다(가진 것·장착한 것·월드에 놓인 드랍은 물론 소모·만료된 개체의 배지도 포함). 월드 드랍은 보기와 픽업을 그대로 할 수 있다. 근거와 읽기 정책은 `02_DATA_MODEL.md`의 badges RLS 절을 따른다(티켓 20261106_1124).
+- 일련번호는 드랍과 픽업을 거쳐도 그대로다.
+- 인벤토리가 가득 차 있으면 픽업하려 할 때 안내를 보여 주고 픽업하지 않는다.
+- 이용 정지 중에는 드랍과 픽업을 할 수 없다(16장). 장소 차단이 걸린 장소에서는 픽업할 수 없다(16장).
+- 운영자가 장소를 끄면 그 장소의 드랍은 지도와 목록에서 보이지 않고 픽업할 수 없다. 드랍은 그대로 남고, 장소를 다시 켜면 돌아온다(2026-10-10 사용자 결정).
+  꺼진 장소에는 드랍할 수 없다.
+
+**잠긴 아이템 배지**
+
+- 잠긴 채로 드랍하고 픽업한다. 지도와 장소의 드랍 목록에서는 무엇인지 보이지 않고 '잠김'으로 보인다(7.3절).
+- 잠긴 아이템 배지를 드랍해도 필요한 포인트는 그대로 따라간다. 단 0이면 줍는 순간 등급별 값으로 다시 정한다(7.2절).
+
+**드랍 목록의 표시**
+
+- 반경 안 장소의 드랍 목록에서 아이템 배지의 이름, 등급, 그림, 드랍한 사람, 드랍 시각, 일련번호를 보고 픽업한다. 잠긴 것은 7.3절대로 가린다.
+- 시스템 드랍은 드랍한 사람 없이 보인다. 탈퇴한 유저가 드랍한 것은 드랍한 사람을 `₩*&%#@`로 보여 준다(17장).
+
+**세는 방법**
+
+- 드랍 횟수, 픽업 횟수, 다른 유저가 드랍한 것을 픽업한 횟수, 내가 드랍한 것이 픽업된 횟수, 잠긴 아이템 배지를 픽업한 횟수는 액티비티 배지의 조건으로 쓴다(10장).
+- 드랍과 픽업은 챕터 점수에 넣는다(12장).
+- 자기가 드랍한 것을 주운 것은 챕터 점수와 드랍·픽업 횟수에 세지 않는다. 드랍과 픽업을 되풀이해 점수와 배지를 쌓는 일을 막는다.
+
+### 9.4 시스템 드랍
+
+- 시스템이 장소에 아이템 배지를 놓는다. 매일 정해진 시각에 놓거나, 날짜를 예약해 놓거나, 운영자가 바로 놓는다.
+- 공개 중인 컬렉션 전체에서 고르므로 다른 트라이브의 아이템 배지가 섞인다. 트라이브별 비율은 따로 두지 않는다. 장소에 놓인 드랍은 누가 픽업할지 모르므로
+  유저마다 다르게 맞출 수 없고, 다섯 트라이브의 컬렉션 수가 같으면 고르게 섞인다.
+- 행사 때는 운영자가 장소와 컬렉션(또는 아이템 배지)을 지정해서 놓는다.
+- 잠김으로 만든 아이템 배지만 잠긴 채 놓인다. 공개 기간이 끝난 아이템 배지와 드랍 제외인 것은 놓지 않는다.
+- 시스템 드랍의 양, 주기, 등급 비율은 어드민에서 정한다. 등급이 들어가므로 확률 안내 페이지에 공개한다(18장).
+
+### 9.5 기록
+
+- 드랍과 픽업은 개체 이력에 남는다(8.5절). 드랍한 사람, 장소, 시각, 픽업한 사람과 시각을 기록한다.
+- 장소 카드를 연 기록(유저, 장소, 날짜)을 남긴다. 위치정보에 해당하므로 약관과 개인정보 처리방침에 적는다(18장).
+
+### 9.6 값
+
+| 값 | 내용 |
+|---|---|
+| 드랍과 픽업 거리 | 장소 좌표에서 500m(코드 상수) |
+| 하루 상한 | 없음 |
+| 시스템 드랍 | 양, 주기, 장소당 상한, 등급 비율 모두 어드민 설정 |
+
+### 9.7 어드민
+
+- 장소 화면에서 장소를 등록하고, 고치고, 켜고 끄고, 체크인 배지를 연결한다. 카테고리와 자동 수집 키워드, 검토 대기 장소의 승인과 거부도 지금처럼 한다.
+- 시스템 드랍 화면에서 매일 배포 켜기, 카테고리, 컬렉션, 등급 정하는 방식(명시·무작위), 지금 배포, 날짜 예약을 정한다. 배포 시각, 상호 배제 창, 배치 개수, 장소당 상한, 등급 비율은 밸런스 설정의 시스템 드랍 구역에서 정한다(19장).
+- 장소 차단은 어뷰징 화면의 장소 차단 탭에서 풀거나 늘린다(16장).
+
+### 9.8 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「8 컬렉션, 믹스, 드랍과 픽업」 행이다. 드랍과 픽업의 규칙, 시스템 드랍, 행사 때 지정은 지금 그대로 쓰고,
+  잠긴 아이템 배지를 가리는 것, 자기 드랍을 횟수에서 빼는 것을 더한다.
+- 유저 화면의 '지점' 문구와 어드민의 'POI' 문구는 '장소'로 바꾼다. 데이터 구조는 그대로다.
+- 개발 때 확인하고 고칠 문제 두 가지가 이 장에 걸린다(같은 문서 4.1절).
+  - 시스템 드랍 설정의 '전체 무작위'가 켜져 있으면 카테고리, 등급, 컬렉션 설정이 모두 무시된다. 지금 DB가 이 상태다.
+  - 픽업이 장소의 켜짐 여부를 보지 않아, 꺼진 장소에 픽업할 수 있는 드랍이 남아 있다. 9.3절대로 꺼진 장소에서는 픽업을 막는다.
+
+---
+
+## 10. 액티비티 배지
+
+### 10.1 유저가 겪는 흐름
+
+1. 동기화하거나 서비스에서 무언가를 하면(믹스, 드랍, 잠긴 아이템 배지 열기 등), 조건을 채운 액티비티 배지를 받는다. 동기화 결과와 받은 직후의 연출에서 본다.
+2. 배지함은 받은 배지를 보여 주고, 받지 않은 배지는 상세에서 조건을 본다.
+3. 배지 상세에서 서사가 담긴 설명과, 그와 따로 명확한 값으로 적힌 획득 조건을 본다.
+
+### 10.2 규칙
+
+**원칙**
+
+- 액티비티 배지는 "어떤 움직임이었나"와 "서비스에서 무엇을 했나"를 기록한다. 모든 유저가 같은 배지를 받는다.
+- 조건은 유저가 바로 이해할 수 있는 명확한 값으로 적는다. "충분히 움직인 주"처럼 기준이 흐린 말을 쓰지 않는다.
+- 다른 유저와 비교하는 조건은 두지 않는다. 순위는 미션이 맡는다. 다만 자기 팔로워 수와 팔로잉 수를 세는 배지는 둔다.
+- 인정된 활동만 판정하고, 교통수단 구간은 모든 조건의 판정에서 뺀다(3장).
+
+**배지의 가지**
+
+가지는 기획과 어드민의 분류이고, 유저 화면에는 가지 이름을 보이지 않는다.
+
+| 가지 | 무엇을 기록하나 | 쓰는 조건 |
+|---|---|---|
+| 리듬 | 꾸준히 움직인 정도 | 한 주의 활동일, 조건을 채운 날과 주의 누적 수, 연속 일수와 연속 주 |
+| 회복 | 쉬었다가 다시 돌아옴 | 활동 공백 뒤의 첫 활동 |
+| 시간과 계절 | 언제 움직였나 | 시간대, 요일과 주말, 월, 계절, 매달 정한 날 |
+| 탐험 | 어디를, 무엇을 처음 해 봤나 | 처음 가 본 동네, 처음 해 본 종목, 같은 장소에 체크인한 날, 체크인한 장소의 종류 |
+| 운동 속성 | 얼마나 멀리, 오래, 높이 움직였나 | 정해 둔 구간, 내 기록과 비교, 레벨형 누적 |
+| 이정표 | 잼을 얼마나 모았나 | 지금까지 모은 잼, 한 주에 모은 잼 |
+| JAM 활동 | 서비스에서 무엇을 했나 | JAM 조건, 도달한 챕터, 이용 조건 |
+
+**배지 획득 조건**
+
+| 묶음 | 조건 | 정의 |
+|---|---|---|
+| 시간 | 시간대 | 활동을 시작한 시각. 새벽 5~7시, 오전 7~11시, 점심 11~14시, 오후 14~18시, 저녁 18~22시, 밤 22~5시 |
+| 시간 | 요일, 주말 | 활동을 시작한 날의 요일. 주말은 토요일과 일요일 |
+| 시간 | 주 | 월요일부터 일요일까지 |
+| 시간 | 월, 계절, 매달 정한 날 | 계절은 봄 3~5월, 여름 6~8월, 가을 9~11월, 겨울 12~2월 |
+| 장소 | 장소, 장소의 종류 | 활동 경로가 장소 반경을 지나 체크인이 되었다. 장소의 카테고리(예: 공원, 카페) |
+| 장소 | 처음 가 본 동네 | 아직 갖지 않은 체크인 배지를 받았다. 행정동을 판정하지 않는다 |
+| 종목 | 종목 | 걷기, 러닝, 트레일러닝, 자전거, 등산 |
+| 운동 속성 | 한 번의 활동 | 거리, 속도(러닝은 페이스), 움직인 시간, 오른 높이, 도달한 해발 높이 |
+| 운동 속성 | 누적 값 | 거리, 움직인 시간, 오른 높이의 누적 |
+| 잼 | 모은 잼 | 지금까지 모은 잼, 한 주에 모은 잼 |
+| 서비스 활동 | JAM 조건 | 믹스 시도·성공·실패 횟수, 레시피 첫 성공, 드랍 횟수, 픽업 횟수, 다른 유저가 드랍한 것을 픽업한 횟수, 내가 드랍한 것이 픽업된 횟수, 미션 완료 횟수, 컬렉션 완성 횟수, 가입 경과일(보조 조건: 최근 30일 활동일), 한 주의 활동일, 같은 장소 체크인 일수 |
+| 서비스 활동 | 새 JAM 조건 | 잠긴 아이템 배지를 연 횟수, 잠긴 아이템 배지를 픽업한 횟수, 모은 다른 트라이브 아이템 배지의 종류 수, 트라이브를 넘는 믹스 레시피를 성공한 횟수 |
+| 서비스 활동 | 챕터 | 도달한 챕터 |
+| 서비스 활동 | 이용 조건 | 팔로워 수, 팔로잉 수, 하루 동기화 횟수, 연속 동기화 일수. 동기화는 새 활동을 1개 이상 가져온 것만 센다 |
+
+- 옛 잼 보상 방식의 «열린 횟수» 조건(`capsule_open_count`)은 2026-11-27에 퇴역했다. 어드민 조건 폼에서 걷었고(티켓 20261127_1743), 그 조건을 쓰던 J8-1 «봉투 속 한 장» 배지 5종은 비활성화했다. 이미 받은 배지는 유지한다(티켓 20261127_1744).
+
+- 시간대와 날짜는 한국 시각으로 판정한다. 해외에서 한 활동도 한국 시각으로 본다.
+- 조건끼리 함께 쓸 수 있다(예: 주말 + 등산). 밤 조건은 10.3절의 제한을 따른다.
+- 쓰지 않는 조건: 날씨와 기온, 출퇴근, 심박·파워·케이던스·최고 속도.
+- "내 기록"은 그 유저가 JAM에서 인정받은 활동의 기록이다. 가입하기 전의 Strava 기록과는 비교하지 않는다.
+- 자기가 드랍한 것을 주운 것은 드랍·픽업 횟수에 세지 않는다(9장).
+
+**누적과 연속**
+
+- 누적은 조건을 채운 날, 주, 횟수를 모두 더한 수이고, 중간에 비어도 이어진다. 연속은 빠지지 않고 이어진 날이나 주의 수다.
+- 활동 횟수를 세는 조건은 활동한 날의 수로 센다. 하루를 인정하는 기준은 인정된 활동 1건이다. 짧은 활동을 여러 번 올려 빨리 오르는 것을 막는다.
+- 연속이 끊겨도 이미 받은 배지는 잃지 않는다.
+
+**배지의 종류와 등급**
+
+| 종류 | 모양 | 등급 |
+|---|---|---|
+| 등급형 | 한 계열 안에서 단계마다 등급이 오른다. 조건을 넘은 가장 높은 단계 하나를 받는다. 4단까지 | 단계마다 Common~Mystic |
+| 반복형 | 같은 배지를 여러 번 받아 횟수가 쌓인다(×N) | 배지마다 하나 |
+| 레벨형 | 숫자 기준값을 넘을 때마다 Lv.N이 오른다. 5단 이상의 사다리는 레벨형으로 둔다 | 없음(Lv.N만) |
+
+- 한 배지는 등급과 Lv.N 가운데 하나만 갖는다.
+- 등급은 받기 어려운 정도로 정한다. 한 계열 안에서는 어려운 단계일수록 높은 등급이고, 계열이 없는 배지는 어드민이 배지마다 고른다.
+- 운동 속성은 종목마다 계열과 이름을 따로 두고, 종목마다 쓰지 않는 속성은 뺀다.
+
+**이름, 설명, 조건 표기**
+
+- 이름과 설명에는 조건에 어울리는 트라이브의 흔적(단어, 행위, 장소)을 쓴다. 서사는 유저의 소속과 상관없고, 같은 계열에는 같은 트라이브 서사를 쓴다.
+  액티비티 배지는 트라이브의 것이 아니고, 트라이브 서사의 장면을 살짝 빌려 쓰는 것이다.
+- 설명은 장면이고 조건을 드러내지 않는다. 획득 조건은 설명과 따로, 명확한 값으로 적는다(예: "걷기 한 번에 10km 이상", "새벽 활동 누적 5일").
+  판정 기준(시각, 달)은 조건 표기에 적지 않는다.
+- 밤 배지는 이름과 설명에 트라이브를 담지 않는다. 특정 카테고리의 체크인 배지 획득과 관련된 액티비티 배지는 만들지 않는다.
+- 원고는 [액티비티 배지 원고](<../plan/jam2/tribe-rethink/manuscript/06 액티비티 배지.md>)에 있다.
+
+**판정 시점**
+
+- 활동에 관한 조건(시간, 장소, 종목, 운동 속성, 잼)은 동기화 정산 때 판정한다(3.4절).
+- 잼 조건 가운데 지금까지 모은 잼, 한 주에 모은 잼, 한 주에 일정 이상 모은 주의 횟수와 연속은 서비스 활동 잼을 받은 직후에도 판정한다(4.2절).
+- 서비스 활동 조건은 그 동작 직후에 판정한다. 팔로우, 동기화, 체크인 배지 발급, 믹스, 드랍, 픽업, 컬렉션 장착, 잠긴 아이템 배지 열기, 챕터 오르기 직후다.
+- 공개 기간 밖의 배지는 새로 주지 않는다. 기간이 끝나도 이미 받은 배지는 남는다. 받은 배지에는 기한이 없다.
+- 이용 정지 중에는 판정하지 않는다(16장).
+
+**기록**
+
+- 배지를 받을 때마다 받은 시각, 대상 활동, 판정에 쓴 조건값을 기록한다. 반복형은 받은 횟수를 쌓는다.
+- 배지 받기는 챕터 점수에 넣는다. 숨김 배지는 넣지 않는다(12장).
+
+### 10.3 숨김 배지와 밤
+
+- 밤(22~5시)을 조건으로 쓰는 배지는 숨김 배지로만 둔다. 늦은 밤에 무리하게 움직이도록 부추기지 않으려는 것이다.
+- 숨김 배지는 받기 전에는 배지함과 상세 화면 어디에도 보이지 않고, 개수도 알리지 않는다. 받은 뒤에는 다른 배지처럼 보이고 조건을 명확한 값으로 보여 준다.
+- 숨김 배지에는 포인트를 붙이지 않는다. 등급형이나 반복형이면 등급은 Common으로만 둔다.
+
+### 10.4 표시
+
+- 배지함은 받은 배지를 보여 주고, 받지 않은 배지는 상세에서 조건을 본다(숨김 배지는 빼고). 받지 않은 배지의 상세는 조건, 선행 배지, 포인트 보상을 보여 준다.
+- 배지 트리와 '다음 목표'는 두지 않는다(2026-10-19 사용자 결정). 계열마다 진행 정도를 보여 주는 화면이 없고, 상세 화면에도 진행 정도를 새로 만들지 않는다.
+- 지금까지 모은 잼처럼 늘 보이는 곳에 두지 않는 값은 그 값을 조건으로 쓰는 배지의 상세 화면에서 조건으로만 보여 준다(4.2절).
+
+### 10.5 값
+
+| 값 | 내용 |
+|---|---|
+| 처음 만들 배지 | 55개 계열([액티비티 배지 원고](<../plan/jam2/tribe-rethink/manuscript/06 액티비티 배지.md>)). 운영하며 늘린다 |
+| 등급형 기준값 | Common은 그 종목 보통 퍼소나의 한 번 활동, Rare는 그 1.5배, Epic은 열심 기준선의 한 번 활동, Mystic은 그 위의 의미 있는 숫자 |
+| 레벨형 기준값 | Lv.1은 보통 퍼소나의 한 주 양, 레벨마다 1.5~2배 |
+| 잼 이정표 | 지금까지 모은 잼 1,100, 5,500, 22,000, 55,000, 110,000. 한 주에 모은 잼 230, 360, 880, 1,250. 한 주에 230 이상 모은 주는 1, 5, 20주 쌓음과 2, 3, 4주 연속. 활동 잼과 서비스 활동 잼을 합산한 값이다(19.2절) |
+| 횟수 배지 | 1·5·20·50회, 1·3·10회, 1·2회 |
+| 포인트 | 등급별 Common 10, Rare 20, Epic 50, Mystic 100. 레벨형은 레벨마다 10. 숨김 배지는 0 |
+
+### 10.6 어드민
+
+- 배지 양식에서 계열, 가지, 종류(등급형, 반복형, 레벨형), 등급, 조건, 공개 기간, 포인트, 숨김 여부를 정한다. 기한 칸은 두지 않는다.
+- 배지 포인트의 등급별 일괄 값은 밸런스 설정 화면에서 바꾼다(19장). 배지마다 다른 값을 넣을 수도 있다.
+- 배지 계열 화면으로 계열을 관리한다. 지표 이름 화면의 라벨과 단위는 진행 표시가 유저 화면에서 없어져 지금은 유저 화면에 쓰이지 않는다(10.4절).
+- 유저 상세에서 배지 획득 이력을 본다.
+
+### 10.7 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「3 배지 획득 조건」과 「9 액티비티 배지와 체크인 배지」 행이다.
+- 지금 배지 634개 가운데 다시 쓰는 것은 [액티비티 배지 재활용 후보](<../plan/jam2/service-redesign/액티비티 배지 재활용 후보.md>)로 확정했다. 나머지는 비활성화하고, 다시 쓰는 계열의 게이트 조건은 뺀다.
+- 지금 엔진에서 고칠 것: 시간대 구간을 하나로 맞추고 한국 시각으로 판정, 횟수를 날로 세기, 이용 조건은 새 활동이 있는 동기화만 세기, 새 JAM 조건 4가지(옛 «열린 횟수» 조건은 퇴역)와 잼·챕터 조건 키,
+  숨김 배지, 가지 분류 칸, 막혀 있는 조건(경로, 하루 1회 횟수, 후반 가속)과 장소 조건의 옛 발급 경로 삭제.
+
+---
+
+## 11. 체크인 배지
+
+### 11.1 유저가 겪는 흐름
+
+1. 활동하는 동안 등록된 장소를 지나간다.
+2. 동기화하면 그 장소의 체크인 배지를 받는다. 처음 받으면 포인트도 받는다.
+3. 배지 상세에서 그 장소에 다녀간 방문 기록과 지도를 본다.
+
+### 11.2 규칙
+
+- 대체로 장소 하나에 체크인 배지 하나가 연결된다. 활동 경로가 장소의 반경 안을 지나면 받는다. 판정은 동기화 정산 때 한다.
+- 이름은 장소 이름을 그대로 쓰고, 트라이브 서사를 입히지 않는다.
+- 체크인 배지는 배지마다 등급 하나를 갖는다. 같은 장소를 여러 번 방문해도 등급이 오르지 않는다.
+- 처음 받을 때 그 배지의 등급에 맞는 포인트를 한 번 준다. 다시 지나가면 방문 기록만 남는다.
+- 공개 기간은 새로 받을 수 있는 기간이다. 기간 밖이면 새로 주지 않는다. 받은 배지에는 기한이 없다.
+- 체크인 배지를 처음 받은 것이 '처음 가 본 동네'다. 그 수는 액티비티 배지의 조건으로 쓴다(10장).
+- 한 장소에 자주 간 것은 체크인 배지가 아니라 액티비티 배지 계열(같은 장소에 체크인한 날)로 기린다.
+- 인정되지 않은 활동(10분 미만 등)과 교통수단 구간으로는 체크인되지 않는다(3장). 이용 정지 중에는 판정하지 않는다.
+
+### 11.3 기록
+
+- 같은 장소를 지난 활동마다 방문 기록을 남긴다. 같은 활동을 다시 동기화해도 두 번 세지 않는다.
+- 같은 장소에 체크인한 날의 수는 이 방문 기록으로 센다. 새 위치 기록을 따로 만들지 않는다.
+- 체크인 배지 받기는 챕터 점수에 넣는다(12장).
+
+### 11.4 값
+
+| 값 | 내용 |
+|---|---|
+| 처음 받을 때의 포인트 | 등급별 Common 10, Rare 20, Epic 50, Mystic 100. 오픈 전 밸런싱에서 다시 본다 |
+| 같은 장소에 체크인한 날(액티비티 배지 5-6) | 임시 5·20·50일 |
+
+### 11.5 어드민
+
+- 배지 양식(체크인)에서 이름, 등급, 공개 기간, 지도 표시 여부를 정하고, 장소 화면에서 장소와 연결한다. 연결은 체크인 배지로만 한다.
+- 등급 값은 어드민이 배지마다 정한다. 지금 체크인 배지는 모두 Common이다.
+
+### 11.6 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「9 액티비티 배지와 체크인 배지」 행이다. 체크인 배지의 등급은 배지마다 하나로 두는 쪽으로 바꿨다(같은 문서 5.2절 D).
+- 지금은 체크인 배지에 포인트 칸이 있지만 주는 코드가 없고, 공개 기간을 지도 표시에만 쓴다. 처음 받을 때 포인트를 주고, 발급에도 공개 기간을 쓴다.
+- 장소에 액티비티 배지를 연결하면 옛 경로로 한 번 발급되는 길을 지우고, 장소의 연결 배지 검색을 체크인 배지로 제한한다.
+
+---
+
+## 12. 챕터
+
+### 12.1 유저가 겪는 흐름
+
+1. 트라이브를 고르고 가입을 마치면 챕터 1이 된다(2장).
+2. 동기화로 잼을 받거나 서비스에서 한 일로 잼을 받으면 이번 챕터 게이지에 더해진다. 게이지가 이번 챕터에 필요한 잼에 닿으면 다음 챕터로 오르고, 넘친 잼은 이월한다(5장).
+3. 오르면 소식을 받고, 그 챕터의 챕터 도달 배지와 마친 챕터의 챕터 오름 보상(아이템 배지)을 받는다. 다음 챕터의 게이지는 0(이월이 있으면 그 양)에서 시작하고 필요한 잼이 늘어난다.
+4. 홈과 내 프로필의 챕터 게이지 카드에서 챕터 번호와 진행을 본다(12.3절).
+
+### 12.2 규칙
+
+**원칙**
+
+- 챕터는 유저마다 하나이고, 모은 잼으로 오른다. "내 이야기가 한 장씩 넘어간다"는 뜻이다.
+- 가입을 마치는 순간 챕터 1을 받는다. 챕터가 없는 유저는 옛 유저나 챕터 1 시작이 실패한 유저뿐이다.
+- 챕터는 내려가지 않는다. 트라이브가 바뀌어도 숫자는 그대로다.
+- 챕터로 순위를 매기지 않는다. 챕터는 남과 겨루는 값이 아니다.
+
+**필요 잼과 오르기** (티켓 20261127_1720, 2026-11-27 사용자 결정. 이전의 «100% 횟수» 방식(티켓 20261028_1733)을 대체한다)
+
+- 챕터마다 «이번 챕터에 필요한 잼»이 정해져 있다(12.4절). 유저는 지금 챕터에서 모은 잼을 하나 가진다. 챕터마다 0에서 시작하는 구간 값이다.
+- 모은 잼은 잼을 받을 때마다 더해진다. 활동 정산은 활동 하나마다, 서비스 활동 잼은 지급 직후에 더하고, 같은 일은 한 번만 센다(5.2절).
+- 모은 잼이 필요한 잼 이상이면 필요한 잼만큼 빼고 다음 챕터로 오른다. 남은 잼이 다음 챕터의 필요한 잼 이상이면 곧바로 한 번 더 오른다.
+  한 번에 여러 챕터가 오를 수 있고, 넘친 잼은 이월한다. 오른 챕터마다 오른 기록을 한 줄 남긴다.
+- 챕터 10은 필요한 잼이 없다. 잼은 더해지지만 오르지 않고 멈춘다.
+- 챕터가 아직 없는 유저(옛 유저, 챕터 1 시작이 실패한 유저)에게는 챕터 1을 받기 전에는 더하지 않는다. 챕터 1은 가입 완료로 시작한다.
+- 이용 정지 중에는 잼이 더해지지 않아 챕터가 오르지 않는다(16.4절).
+- 오르면 오름 처리(소식, 활동 피드, 챕터 오름 보상, 챕터 도달 배지 판정)를 이어서 한다. 처리마다 따로 실패해도 서로 막지 않는다.
+  챕터 오름 보상은 오른 챕터마다 마친 챕터의 것을 준다(5.2절). 챕터 도달 배지는 같은 동기화의 끝 판정이 읽어 결산 알림에 싣는다.
+
+**점수** (옛 방식, 더 쌓이지 않는다)
+
+> **상태** (티켓 20261028_1735, 2026-10-29. 2026-11-27 챕터 구조 전환으로 일부 대체됨)
+> - 챕터 점수는 어떤 활동에서도 더 쌓이지 않는다. 동기화의 잼 정산은 티켓 20261028_1733에서, 아래 표의 나머지 활동은 티켓 20261028_1735에서 멈췄다.
+>   같은 호출 지점(원천 id도 그대로)이 이제 점수 대신 서비스 활동 잼을 준다(4.2절).
+> - 챕터는 점수가 아니라 이번 챕터에서 모은 잼으로 오른다(위 «필요 잼과 오르기»).
+> - 점수를 쌓는 코드(`lib/chapter/score.ts`)와 어드민의 점수 규칙 편집 칸·유저 상세 점수 기록은 티켓 20261028_1742 2회에서 걷었다.
+> - DB의 점수 표(`chapter_score_rules`, `chapter_score_events`)와 함수(`chapter_add_score`)는 U11 3회(마이그레이션 305, 2026-10-31)에서 지웠다. 프로필의 «다음 챕터까지» 막대는 없앴다(티켓 20261031_1806).
+> - 읽기 함수(`getMyChapter`)는 이번 챕터에서 모은 잼과 필요한 잼으로 진행을 계산한다(티켓 20261127_1734). 점수 열은 읽지 않는다.
+
+- 옛 방식에서는 아래 활동마다 점수를 쌓고, 누적 점수가 다음 챕터의 기준을 넘으면 올랐다. 표의 점수는 옛 값이고, 마지막 열이 지금 같은 일에 주는 서비스 활동 잼의 종류다.
+
+| 활동 | 옛 점수 | 지금 주는 서비스 활동 잼 |
+|---|---|---|
+| 모은 잼 | 잼 1당 1점. 한 주(월~일)에 300점까지는 그대로, 넘는 것은 절반 | 없음(활동 정산은 잼으로 받는다) |
+| 잠긴 아이템 배지 열기 | 10 | 잠긴 아이템 배지 열기 |
+| 배지 받기 | 10. 액티비티 배지는 받을 때, 레벨형의 레벨이 오를 때, 반복형을 다시 받을 때마다 센다. 체크인 배지는 처음 받을 때만 센다. 숨김 배지는 세지 않는다(2026-10-10 사용자 결정) | 배지 받기(같은 센 규칙) |
+| 컬렉션 완성 | Common 100, 등급이 오를 때마다 두 배(Rare 200, Epic 400, Mystic 800) | 컬렉션 완성(등급과 관계없이 한 값) |
+| 믹스 성공 | 20 | 믹스 성공(등급 올리기 포함) |
+| 미션 완료 | 50 | 미션 완료 |
+| 드랍, 픽업 | 각 5. 자기가 드랍한 것을 주운 것은 세지 않는다 | 드랍, 픽업(자기 픽업은 세지 않는다. 값은 0) |
+
+- 포인트, 팔로우, 챕터를 조건으로 하는 배지는 점수에 넣지 않았다. 챕터 도달 배지가 다시 챕터를 올리는 고리를 막는 규칙이었고, 서비스 활동 잼의 «배지 받기»에도 같은 제외를 둔다.
+- 이용 정지 중에는 점수가 생기는 동작이 막혔고 서비스 활동 잼도 같다.
+
+**점수 연결 때 정한 것과 지금 상태** (점수 연결 구현, 티켓 20261019_1315, 사용자 결정 2026-10-20)
+
+호출 지점, 원천 id, 제외 규칙, 같은 일을 한 번만 세는 규칙은 서비스 활동 잼으로 그대로 넘어갔다. 아래에서 달라진 것은 «지금»으로 표시한다.
+
+- 챕터가 없는 상태(챕터 전)에 쌓인 점수는 쌓아 두었다가 챕터 1을 받을 때 한꺼번에 반영했다. **지금**: 점수가 없으므로 해당 없음. 서비스 활동 잼은 챕터 전에도 바로 받는다(4.2절).
+- 배지 받기는 (유저, 배지)마다 한 번만 센다. 같은 배지를 초기화나 삭제 뒤 다시 받아도 다시 들어가지 않는다(유저 초기화는 옛 점수 기록을 지우지 않았다).
+  반복형은 새 회차마다 따로 센다. 아이템 배지를 받는 것은 넣지 않는다(위 표는 액티비티·체크인 배지만 말한다).
+  정지된 유저가 다른 유저가 주운 순간 받는 배지도 세지 않는다. **지금**: 같은 키로 서비스 활동 잼의 «배지 받기»가 한 번만 준다.
+- 카탈로그 재평가 배치가 기존 유저에게 소급 발급하는 배지는 넣지 않는다(챕터가 한꺼번에 오르는 것을 막는 규칙이었다. 오픈 준비 때 다시 정할 수 있다).
+  어드민 시뮬레이터, 시험 발급, 쓰기 없는 평가도 넣지 않는다. **지금**: 서비스 활동 잼의 «배지 받기»도 같은 제외를 따른다.
+- 컬렉션 완성은 등급형이 아닌 컬렉션도 Common으로 센다. 나중에 같은 컬렉션이 등급형이 되어도 같은 완성을 두 번 세지 않으며, 이미 완성한 유저가 다시 장착해도 소급해서 더하지 않는다.
+  장착으로 완성하면 잼이 생기므로, 컬렉션 장착은 이용 정지 중에 막는다. 장착을 푸는 일과 바꾸는 일은 완성을 만들지 않아 막지 않는다. **지금**: 완성한 등급과 관계없이 컬렉션 완성 한 종류의 값을 준다.
+- 믹스 성공은 믹스 한 번에 한 번 센다. 결과 배지가 비어도 성공이면 세고, 운영자가 공개 전 레시피로 해 보는 시험 믹스는 기록이 남지 않으므로 세지 않는다. 등급 올리기 성공도 믹스 성공으로 센다(매번 새 id).
+- 시스템 드랍은 드랍 점수가 없고(유저가 놓은 드랍만 센다), 시스템 드랍을 줍는 것은 픽업으로 센다. **지금**: 드랍·픽업의 값이 0이라 주지 않는다.
+- 점수를 세지 못해도(점수 쪽 장애) 믹스, 드랍 같은 본 동작은 그대로 성공하고 기록만 남았다. **지금**: 서비스 활동 잼 지급 실패도 같다(4.2절).
+- 모은 잼의 주 300점 상한은 활동을 한 날(KST) 기준 월~일 주로 계산했다. **지금**: 해당 없음. 서비스 활동 잼의 주간 상한도 월~일(KST)이지만 받은 날을 기준으로 센다.
+- 알려진 틈이었던 «드랍 → 내가 줍기(0점) → 다시 드랍» 반복은 서비스 활동 잼에서 값 0과 하루·주간 상한으로 막는다(4.2절).
+  반복형을 다시 받을 때의 회차 점수는 어느 회차가 새로 늘었는지 DB가 알려 주지 않아, 드물게 과거 회차가 뒤늦게 더해지거나 같은 활동이 한 번 더 세어질 수 있었다. 같은 키로 한 번만 주는 규칙은 같지만, 이 틈이 서비스 활동 잼에서도 남는지는 확인하지 않았다.
+  구현 위치와 키 규칙은 [PRD 데이터 모델](prd/02_DATA_MODEL.md) 9-2절(서비스 활동 잼)과 9-3절이다.
+
+**챕터마다 달라지는 것**
+
+| 달라지는 것 | 내용 |
+|---|---|
+| 이번 챕터에 필요한 잼 | 챕터가 오를수록 늘어난다 |
+| 챕터 오름 보상 | 마친 챕터가 높을수록 받는 아이템 배지가 늘어난다(5.4절) |
+| 챕터 도달 배지 | 챕터에 오를 때 그 챕터를 조건으로 하는 액티비티 배지를 받는다 |
+
+- 인벤토리 칸 같은 혜택은 운영하며 더한다.
+
+**표기**
+
+- 모든 유저의 챕터는 트라이브와 상관없이 «챕터» 뒤에 숫자를 붙여 «챕터 3»으로 표기한다(사용자 결정, 2026-10-21). 트라이브별 이름은 두지 않는다.
+- 트라이브가 바뀌어도 표기는 그대로다.
+
+**기록**
+
+- 챕터가 오를 때마다 오른 시각과 그때의 챕터를 기록한다. 옛 점수 기록은 더 쌓이지 않는다.
+- 지금 챕터에서 모은 잼을 유저마다 기록한다. 챕터가 오르면 필요한 잼을 뺀 나머지로 이어진다. 같은 일을 한 번만 세려고 더한 일의 키와 양도 기록한다. 챕터 오름 보상의 기록은 5.2절이다.
+- 도달한 챕터는 액티비티 배지의 조건으로 쓴다(10장).
+
+### 12.3 표시
+
+- 홈과 내 프로필에는 챕터 게이지 카드로 챕터 번호, 이번 챕터에서 모은 잼, 이번 챕터에 필요한 잼을 숫자로 보여 준다(2026-11-27 사용자 결정, 5.3절).
+  이 결정은 이전의 «진행 수치는 쓰지 않는다»(2026-10-08), «프로필에서 진행 막대와 “다음 챕터까지” 문구를 뺀다»(2026-10-31, 티켓 20261031_1806), «홈에는 챕터를 보여 주지 않는다»(2026-10-31)를 대체했다.
+  «점수의 숫자는 보여 주지 않는다»(2026-10-08)는 점수가 폐지돼 대상이 사라졌다. 카드의 숫자는 점수가 아니라 잼이다.
+- 챕터가 없는 유저에게는 카드가 없다. 읽지 못하면 카드 자리에 «다시 시도» 블록이 놓인다([홈 PRD](prd/home-feed/PRD.md)).
+- 다른 유저가 보는 프로필에는 트라이브와 챕터를 «트라이브 · 챕터 3» 한 줄로만 보여 주고 진행은 보여 주지 않는다. 서버가 진행값을 내려주지 않으므로 화면에서 숨기는 것이 아니라 화면에 닿지 않는다.
+- 챕터가 오르면 소식을 보낸다. 전체 화면 축하 카드는 없다(2026-11-06 사용자 결정, 티켓 20261106_1104). 오름은 소식 화면의 «챕터 오름» 행과 카드의 번호 변화로 보인다.
+
+### 12.4 값
+
+| 값 | 내용 |
+|---|---|
+| 챕터 수 | 10개로 시작하고, 운영하며 뒤에 더한다 |
+| 챕터별 필요 잼 | 챕터 1부터 870, 1,120, 1,260, 1,600, 1,980, 2,205, 2,700, 3,300, 3,960. 챕터 10은 없음(`chapter_definitions.required_jam`이 NULL) |
+| 챕터 오름 보상 개수 | 마친 챕터 1~3은 3개, 4~6은 4개, 7~9는 5개(5.4절) |
+| 활동별 점수와 주간 상한 | 더 쌓이지 않는다(12.2절). 같은 일에 주는 서비스 활동 잼의 값과 상한은 4.4절 |
+
+- 필요한 잼은 «그 챕터에서 다음 챕터로 오르기까지»의 양이다. 챕터 1에서 870을 모으면 챕터 2가 되고, 870을 넘긴 만큼은 챕터 2의 게이지에서 시작한다. 챕터 1~9의 합은 18,995이다(위 값의 합).
+- 이 값은 이전 구조의 «챕터마다 채울 양 × 100% 횟수»를 옮긴 산술이라, 챕터 10까지 걸리는 시간이 이전과 비슷하다(티켓 20261127_1720).
+- 챕터 오름 보상의 개수와 확률은 5.4절에 있다.
+- 기준 유저(러닝 보통)는 챕터 5까지 3.2달, 챕터 10까지 12.2달 걸린다. 러닝·자전거 열심 유저는 4~5달이면 챕터 10에 닿고, 걷기 보통은 21.8달쯤 걸린다(시뮬레이터 실측, 티켓 20261127_1723·1752. 걷기 보통의 값은 인벤토리 30칸에서 대기 보상이 동기화를 막는 규칙을 넣은 모델이다).
+
+### 12.5 어드민
+
+- 챕터별 필요 잼은 밸런스 설정의 «챕터» 구역에서, 챕터 오름 보상은 «챕터 보상» 구역에서 바꾼다(5.5절). 활동별 점수와 주간 상한 칸은 점수가 쌓이지 않아 티켓 20261028_1742 2회에서 화면에서 걷었다.
+  챕터를 더하는 일도 어드민에서 한다(19장). 챕터 10은 마지막이라 필요 잼 칸이 없다.
+- 유저 상세에서 그 유저의 챕터와 오른 기록을 본다.
+
+### 12.6 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「17 챕터」 행이다. 챕터와 이번 챕터 진행의 저장, 수치 설정이 '추가'이고(이름 표는 2026-10-21 결정으로 두지 않는다),
+  챕터 도달 배지는 배지 엔진을, 소식은 지금 체계를 다시 쓴다.
+- 지금 서비스에는 유저의 단계가 없고, 프로필에 트라이브와 챕터를 보여 주는 곳이 없다.
+
+---
+
+## 13. 미션
+
+### 13.1 유저가 겪는 흐름
+
+1. 미션 메뉴에서 열린 미션을 본다. 내 트라이브가 참가할 수 없는 트라이브 미션은 목록에 보이지 않는다.
+2. 미션에 직접 참가한다. 참가는 취소할 수 없다.
+3. 기간 안에 활동하고 동기화하거나 서비스에서 무언가를 하면 진행이 쌓인다. 50%, 80%, 마감 이틀 전에 소식을 받는다.
+4. 완료하면 바로 보상을 받는다. 인벤토리가 모자라면 미션 상세에서 나중에 '받기'로 받는다.
+5. 순위형 미션은 순위를 보고, 순위가 오르거나 미션이 끝나면 소식을 받는다.
+
+### 13.2 규칙
+
+**원칙**
+
+- 순위는 미션이 맡는다. 액티비티 배지와 챕터에는 순위가 없다.
+- 미션은 다른 트라이브의 아이템 배지를 얻는 경로 가운데 하나다.
+- 미션의 주기는 정하지 않는다. 운영자가 수시로 연다. 끝나는 날이 없는 상시 미션도 둘 수 있다.
+
+**트라이브 미션과 공통 미션**
+
+| 종류 | 내용 | 참가 |
+|---|---|---|
+| 트라이브 미션 | 그 트라이브 이야기 속 행사(대결 무대, 사진전, 교환회, 보름 정리, 올해의 노래 등)를 재료로 쓰고, 그 트라이브의 아이템 배지나 포인트를 보상으로 줄 수 있다 | 누구나 참가할 수 있다. 운영자가 참가할 수 있는 트라이브를 하나 이상 골라 제한할 수 있다 |
+| 공통 미션 | 특정 트라이브에 묶이지 않는다 | 모든 유저 |
+
+- 대상이 아닌 트라이브의 유저에게는 그 미션이 목록에 보이지 않는다. 유저가 스스로 트라이브를 바꿀 수 없어서, 참가할 수 없는 미션을 보여 주면 아쉬움만 남는다.
+- 트라이브가 바뀌면 이미 참가한 트라이브 제한 미션은 참가가 취소되고 순위에서도 빠진다. "트라이브가 바뀌어 「○○」 미션 참가가 취소됐어요" 소식을 보내고, 이미 받은 보상은 그대로 둔다.
+- 미션의 이름과 설명도 트라이브 서사로 쓰고, 금지 소재를 함께 검수한다(18장).
+
+**틀과 조건**
+
+- 틀은 순위형, 달성형 두 가지다. 개인형은 2026-11-11에 달성형으로 통합했다. 미션 상황 화면은 두 틀 모두에 열리고, 상세의 진입 버튼은 순위형 «랭킹»·달성형 «달성 현황»이다. 순위형은 위쪽에 내 진행값과 내 순위, 아래 카드에 전체 랭킹(1위부터)을 보인다. 달성형은 위쪽에 내 달성·미달성 상태, 아래 카드에 다른 참가자의 달성 현황(먼저 달성한 사람이 위, 공개 인원 수까지)을 보인다(티켓 20261111_2049). 화면은 다른 화면과 같은 기본 바탕 위 코랄 티켓(`BadgeTicket`) 안에 «내 요약» 상자와 검정 카드를 둔다. 순위형 «내 요약»은 내 기록·내 순위·1위와 차이(1위 값에서 내 값을 뺀 값, 내가 1위이면 «—»), 달성형은 내 상황 알약과 전체 참가자 수 한 칸을 보인다. «달성한 참가자» 수는 응답이 공개 인원 수로 잘려 정확하지 않을 수 있어 두지 않는다(티켓 20261127_1145).
+- 조건은 지금 조건 여덟 가지(거리, 체크인, 활동 횟수, 아이템 픽업, 연속 일수, 활동 시간, 고도, 복합 조건)에 세 묶음을 더한다.
+  - 배지 획득 조건: 시간대, 요일, 계절, 처음 가 본 동네, 장소의 종류, 운동 속성(10.2절)
+  - 기간 동안 모은 잼. 그 양은 그 미션 화면에서만 보여 준다. 정산된 활동의 시작 시각이 참가 뒤 기간 안인 활동의 잼과, 참가 뒤 기간 안에 받은 서비스 활동 잼을 센다(아래 «기간과 순위»)
+  - JAM 조건: 지금의 13가지와 새 조건 4가지(10.2절)
+- JAM 조건 가운데 기간을 걸 수 없는 5가지(지금까지 모은 잼, 도달한 챕터, 가입 후 경과일, 가진 다른 트라이브 아이템 종류, 최근 30일 활동일)는 미션 조건으로 쓰지 않는다.
+  값이 지금 상태 하나이거나 평생 누계라서, 참가한 뒤 기간 안에 얼마나 늘었는지 나눌 수 없기 때문이다. 어드민이 저장할 때 거절한다.
+- DB 기록으로 세는 조건(믹스, 드랍·픽업, 미션·컬렉션 완료 수, 잠긴 아이템, 체크인, 주간 활동일, 기간 동안 모은 잼)은 복합 조건에서만 판정한다.
+  기준 값은 횟수나 개수, 잼의 양이라 1 이상의 정수여야 한다. 0 이하나 소수, 숫자가 아닌 값은 어드민이 저장할 때 거절한다(0이면 참가하자마자 완료되기 때문이다).
+  거리, 활동 횟수 같은 다른 조건 종류에 넣으면 저장은 되지만 판정에 쓰이지 않는다고 경고한다.
+- 날씨와 기온은 조건으로 쓰지 않는다.
+- 밤 조건은 순위형 미션의 기준으로 쓰지 않고 달성형에만 쓴다. 그런 미션의 화면에는 "어두울 때는 무리하지 마세요" 같은 안전 안내를 늘 보여 주고,
+  이름과 설명은 늦은 외출을 권하지 않고 그 시간에 있었던 일을 기념하는 말로 쓴다.
+- 옛 «열린 횟수» 조건은 퇴역해 미션의 조건으로 쓰지 않는다(2026-11-27, 10.2절). 모은 잼은 순위 기준으로 쓸 수 있다.
+
+**기간과 순위**
+
+- 지정한 기간 안에, 참가한 뒤에 한 활동만 반영한다. 기간이 끝나면 판정을 멈추고, 끝난 뒤에 동기화한 활동은 반영하지 않는다.
+- 미리 보여 주는 미션에 시작 전에 참가했어도, 시작 전의 활동은 반영하지 않는다.
+- 믹스, 드랍·픽업, 미션·컬렉션 완료 수, 잠긴 아이템 같은 DB 기록 조건도 참가한 뒤 기간 안에 쌓인 기록만 센다(시작 전에 참가했다면 시작 뒤부터).
+  내가 놓은 아이템을 다른 유저가 주워 간 수는 놓은 때가 아니라 주워진 때를 기준으로 센다. 한 미션이 다른 미션의 완료 수를 세는 경우, 같은 동기화에서 먼저 완료된 미션도 센다.
+- 주간 활동일과 같은 곳 체크인 일수는 기간 밖의 활동과 체크인을 세지 않는다. 기간 경계에 걸친 주(월~일)는 기간 안의 날만으로 센다. 주간 활동일은
+  기간 안의 활동일이 가장 많은 한 주의 날 수이고, 이어진 주를 합치지 않는다. 같은 곳 체크인 일수는 기간 안의 체크인만 보고 지점별 서로 다른 날 수의 최댓값이다.
+- 처음 가 본 동네, 장소의 종류, 지정한 체크인 배지처럼 «처음 받은» 체크인 배지를 세는 조건은 전체 기록으로 배지마다 처음 받은 시각을 정한 뒤, 그 시각이 기간 안인 배지만 센다.
+  기간 전에 받은 배지를 기간 안에 다시 받아도 새 배지로 세지 않는다. 처음 받은 시각은 체크인을 만든 활동의 시각이고, 없으면 기록한 시각이다.
+- 기간 동안 모은 잼은 잼이 정산된 활동의 **시작 시각**이 참가 뒤 기간 안인 활동의 잼만 센다. 잼이 쌓인(동기화한) 시각이 아니라 활동을 한 시각을 따르므로,
+  참가 전에 한 활동을 나중에 동기화해도 세지 않는다. 정산되지 않은 활동은 0이다. 서비스 활동 잼은 활동 시작 시각이 없고 받는 즉시 지급되므로 받은 시각이 참가 뒤 기간 안이면 센다. 옛 방식에서 사라진 잼(`capsule_forfeit`), 운영자가 주거나 회수한 잼은 모은 양에 넣지 않고,
+  쓴 만큼 줄지도 않는다. 순위형 미션에서는 목표 잼을 먼저 채운 순서가 앞서고, 못 채운 사람은 모은 양이 많은 순이다. 완료한 유저의 모은 양은 완료한 동기화 때의 값으로 멈춘다.
+  이 양은 미션 상세·현황 화면에서 참가한 유저에게만 보이고, 활동 피드와 소식에는 싣지 않는다(피드에는 완료했다는 사실만 남긴다).
+  홈의 투데이 랭킹 보드는 홈을 보는 모두에게 보이므로 이 조건이 든 미션의 순위를 비워 두고(「아직 랭킹이 없어요」), 어드민이 랭킹 모드에 그런 미션을 연결하려는 저장은 이유를 알리며 거절한다.
+  이미 그런 미션에 연결된 랭킹 모드는 대상 미션을 바꾸지 않고 다른 칸만 고쳐도 저장되지 않는다(대상 미션을 바꾸거나 유저 직접 지정으로 바꾸는 수정은 저장된다).
+  랭킹 모드 생성 화면의 미션 선택 목록에는 그런 미션이 나오지 않고, 수정 화면에는 지금 연결된 그 미션만 «연결할 수 없는 미션» 표시와 함께 보인다.
+  미션 상세는 완료 기록이 있을 때만 «달성»으로 보여 주므로, 1잼만 모아도 달성으로 그려지지 않는다.
+- 미션 완료는 활동을 동기화할 때만 판정한다. 믹스, 드랍, 픽업을 한 순간에는 미션을 판정하지 않으므로, 그 행동으로 채우는 조건은 다음 동기화 때 완료된다.
+  기록을 읽지 못한 미션은 그 동기화에서 건너뛰고 완료로도 미완료로도 바꾸지 않는다.
+- 순위는 볼 때마다 계산한다. 완료한 유저가 먼저 완료한 순으로 앞서고, 나머지는 진행이 높은 순이다.
+- 순위별 보상은 두지 않고 완료 보상만 준다.
+- 이용 정지 중인 유저는 다른 유저에게 보이는 순위에서 뺀다. 본인 화면에는 보이고, 기간 안에 정지가 풀리면 다시 보인다. 정지 중에는 미션에 참가할 수 없다.
+  미션 현황 화면, 순위 상승 소식, 홈의 투데이 랭킹 보드가 같은 규칙을 쓴다. 홈 랭킹 보드는 정지 여부를 읽지 못하면 그 보드의 순위를 비워 둔다.
+- 참가할 수 있는 트라이브가 정해진 미션을 가리키는 홈 랭킹 보드 카드는, 대상 트라이브가 아닌 유저에게는 내리지 않는다. 카드를 눌러 미션으로 가도 보이지 않는 미션이어서 막다른 길이 되기 때문이고, 미션 목록에서 숨기는 규칙과 같다.
+- 탈퇴한 유저는 참가 기록이 지워져 순위에서 빠진다.
+
+**보상**
+
+- 보상은 액티비티 배지(미션으로만 받는 보상 배지 포함), 포인트, 아이템 배지(잠김 여부를 함께 지정)다. 잼은 보상으로 주지 않는다.
+- 완료하면 바로 준다. 완료 인원을 선착순으로 제한할 수 있다.
+- 이미 가진 아이템 배지도 새 개체로 준다. 빈칸이 모자라면 받지 않은 상태로 두고, 미션 기간이 끝난 뒤에도 기한 없이 받을 수 있다(6.4절).
+
+**게이트 미션**
+
+- 액티비티 배지 계열의 가장 높은 단계(Epic에서 Mystic으로 가는 단계)를 미션을 거쳐야 받게 하는 장치를 남겨 둔다. 어느 계열에 붙일지는 배지를 만들 때 정한다.
+- 정식 오픈 때는 어느 계열에도 붙이지 않는다. 지금의 게이트 미션은 삭제하고 그 보상 배지는 폐기한다.
+
+**소식과 기록**
+
+- 진행 50%와 80%, 완료, 마감 이틀 전, 순위 상승, 종료 결과, 트라이브 변경에 따른 참가 취소를 소식으로 보낸다.
+- 참가, 진행, 완료, 받은 보상, 받지 않은 보상, 참가 취소를 기록한다. 미션 완료 횟수는 액티비티 배지의 조건으로, 미션 완료는 챕터 점수로 쓴다.
+
+### 13.3 값
+
+- 미션 보상의 포인트와 아이템 배지 수, 조건의 기준값은 미션을 만들 때 사용자가 정한다. 한 달 포인트 기준량(14장)에 맞춘다.
+
+### 13.4 어드민
+
+- 미션 양식에서 틀, 종류(트라이브 미션, 공통 미션), 참가할 수 있는 트라이브, 조건, 기간, 미리 보여 주기, 완료 인원 제한, 보상(배지, 포인트, 아이템 배지와 잠김)을 정한다.
+- 밤 조건을 고르면 순위형을 고를 수 없게 하고, 안전 안내가 붙는다.
+
+### 13.5 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「10 미션」 행이다. 틀, 조건 8가지, 순위, 보상, 소식은 지금 기능을 쓰고,
+  트라이브 칸과 참가 제한, 참가 취소, 조건 넓히기, 잼 조건, 밤의 보호 장치를 더한다.
+- 개발 때 확인하고 고칠 문제 두 가지가 이 장에 걸린다(같은 문서 4.1절).
+  - 어드민 게이트 미션 화면에서 복합 조건 미션을 열어 저장하면 조건이 덮어써진다.
+  - 선착순 완료 제한이 완료 수를 센 뒤 기록하는 사이에 잠금이 없어, 동시에 동기화하면 상한을 넘을 수 있다.
+- 고도 조건은 어드민 이름이 '단일 활동 고도'인데 누적 합계로 판정한다. 이름을 실제 판정에 맞춘다(5-2에서 '누적 고도'로 고쳤다, 티켓 20261019_1312).
+- DB 기록 조건은 5-2b에서 나눠 판정한다. 1회(티켓 20261019_1445)에서 믹스 4가지(시도, 성공, 실패, 레시피 처음 성공), 드랍·픽업 4가지, 미션·컬렉션 완료 수,
+  새 조건 4가지(옛 «열린 횟수» 조건 `capsule_open_count`, 잠긴 아이템 열기, 잠긴 아이템 픽업, 트라이브를 넘는 믹스)를 판정하고(맨 앞의 조건은 2026-11-27 챕터 구조 전환으로 퇴역했다, 10.2절), 2회에서 주간 활동일, 같은 곳 체크인 일수, 처음 가 본 동네,
+  장소의 종류, 지정한 체크인 배지 5가지를 더해 19가지를 판정한다. 3-A회에서 미션 전용 조건인 기간 동안 모은 잼을 더해 20가지가 됐고,
+  모은 양만 진행값으로 쓰는 미션은 새 조건이 든 복합 조건 미션뿐이다(진행값 = 모은 잼, 목표 = 조건의 값. 다른 복합 조건 미션은 달성 여부 0/1 그대로).
+  3-B회에서 홈 투데이 랭킹 보드가 이 조건이 든 미션의 순위를 비우고(티켓 20261019_1445), 랭킹 모드에 그런 미션을 연결하는 저장을 거절하고, 미션 상세의 «달성» 표시를
+  완료 기록 기준으로 고쳤다. 같은 회차에서 홈 랭킹 보드의 이용 정지 유저 제외와 트라이브 제한 카드 처리도 맞췄다(티켓 20261019_1400).
+  4회에서 DB 기록 조건의 기준 값 검사(1 이상의 정수)와 복합 조건이 아닌 종류에 든 DB 기록 조건의 경고를 더했다. 홈 한 번 로드에서 랭킹 모드를 한 번만 읽게 합쳤고,
+  체크인 방문 기록 전체처럼 여러 조건이 함께 읽는 기록은 한 동기화 안에서 한 번만 읽는다. 20가지 조건 모두 참가 전과 기간 밖 기록을 세지 않는지 한 시험에서 확인한다.
+  판정하지 않는 조건은 저장할 때 경고한다.
+
+### 13.6 공개 미션 운영 원칙
+
+> JAM 1.0 문서 §9-5를 그대로 옮겼다(2026-11-30). 주간 점검 스크립트 `scripts/public-mission-check.mjs`의 규칙 원천이다. 2026-11-30 읽기: `missions` 13건 가운데 `gate_axis`·`visibility_rule_json`이 있는 행은 0건이다.
 
 - **정의.** 공개 미션은 노출 조건(`visibility_rule_json`)이 없고 게이트 축(`gate_axis`)도 없는 미션이다. 게이트 미션은 Mystic 진입 열쇠이므로 공개 미션으로 세지 않는다.
 - **공백 금지.** 노출 시작일이 지났고 종료 전인 공개 미션이 어느 날짜에도 1건 이상 있어야 한다.
@@ -788,413 +1528,396 @@ progress 계산 (calculateProgress):
 
 ---
 
-## 10. 팔로우 · 소셜
+## 14. 포인트
 
-**관련 파일:** `src/app/api/follows/`
+### 14.1 규칙
 
-### 10-1. 팔로우
+- 포인트를 쓰는 곳은 잠긴 아이템 배지 열기 하나다(7장). 다른 쓰는 곳은 나중에 만든다. 인벤토리 칸을 포인트로 늘리는 기능도 당장 만들지 않는다.
+- 잼과 포인트는 서로 바꿀 수 없다. 잼은 움직여서만 모으고, 포인트는 서비스에서 무언가를 이뤄서 받는다.
+- 포인트는 돈으로 팔지 않는다. 기한이 없고, 쉬어도 잃지 않는다. 다른 유저와 비교하는 순위는 두지 않는다.
 
-```
-POST /api/follows { target_user_id }
+**주는 곳**
 
-자기 자신 팔로우: 코드 레벨 + DB CHECK 제약으로 방지
-승인 없이 즉시 팔로우 (트위터/X 방식)
-
-user_follows INSERT { follower_id: 현재유저, following_id: target }
-중복(23505) → { ok: true, already: true } (에러 아님)
-```
-
-### 10-2. 언팔로우
-
-```
-DELETE /api/follows/[userId]
-(userId = 언팔 대상)
-
-user_follows DELETE WHERE
-  follower_id = 현재유저 AND following_id = userId
-```
-
-### 10-3. RLS 정책 (021_follows.sql)
-
-| 작업 | 정책 |
-|------|------|
-| SELECT | 전체 공개 (`USING (true)`) |
-| INSERT | 본인만 (`WITH CHECK (auth.uid() = follower_id)`) |
-| DELETE | 본인만 (`USING (auth.uid() = follower_id)`) |
-
-### 10-4. 제약 조건
-
-```sql
-UNIQUE(follower_id, following_id)  -- 중복 팔로우 방지
-CHECK(follower_id <> following_id)  -- 자기 자신 팔로우 방지
-```
-
----
-
-## 11. 피드 시스템
-
-**관련 파일:** `src/lib/activity-feed/index.ts`
-
-### 11-1. 테이블 구조
-
-```sql
-user_activity_feed {
-  id: UUID
-  user_id: UUID (FK → users)
-  event_type: ENUM
-  event_at: TIMESTAMPTZ
-  metadata: JSONB
-  INDEX: (user_id, event_at DESC)
-}
-```
-
-### 11-2. 이벤트 타입 · metadata 스키마
-
-| event_type | metadata 필드 |
-|---|---|
-| `badge_earned` | badge_id, badge_name, badge_image_url, rarity |
-| `item_dropped` | badge_id, badge_name, badge_image_url, rarity, poi_name |
-| `item_picked_up` | badge_id, badge_name, badge_image_url, rarity, poi_name, dropper_user_id |
-| `mission_joined` | mission_id, mission_title |
-| `mission_completed` | mission_id, mission_title, reward_type, reward_points |
-| `mission_cancelled` | mission_id, mission_title |
-
-### 11-3. 피드 기록 규칙
-
-- 모두 service_role 클라이언트로 INSERT (RLS 우회)
-- try-catch로 감싸져 있어 실패해도 메인 로직에 영향 없음
-- RLS: 본인 피드만 읽기 가능 (`auth.uid() = user_id`)
-
-### 11-4. 피드 조회 방식
-
-`GET /{username}` 페이지 서버 컴포넌트에서:
-
-1. `user_activity_feed` 최근 150건 조회
-2. legacy 데이터 보정:
-   - `user_activity_badges`: feed에 없는 배지 획득 기록
-   - `inventory_items`: feed에 없는 드랍 기록
-   - `poi_drops`: POI 드랍 기록
-   - `user_mission_completions/participations`: 미션 기록
-3. 합산 후 `event_at` 기준 내림차순 정렬 → 200건 노출
-
----
-
-## 12. 어뷰징 방어 시스템
-
-**관련 파일:** `src/lib/abusing/`
-
-### 12-1. 차량 속도 필터
-
-```
-abusing_policy.vehicle_speed_filter_kmh (기본값: 60km/h, 최소값: 20km/h)
-
-Strava 동기화 시:
-  activity.average_speed_kmh > vehicle_speed_filter_kmh
-  → 해당 활동을 아래 세 곳에서 모두 제외
-     · 액티비티 배지 평가 (evaluateBadges)
-     · 아이템 배지 발급 (issueSyncItemBadges)
-     · 미션 진행 체크 (checkMissions)
-```
-
-- **교통수단 비율·걷기 평균 상한**(티켓 20261103_1115): 같은 `vehicle_speed` 사유로 두 규칙이 더 걸러낸다. 판정은 `lib/abusing/vehicleFilter.ts`의 `judgeVehicleActivity` 한 곳이고 순서는 평균 속도 → 교통수단 비율 → 걷기·등산 평균 상한이다.
-  ① 구간 감지가 뺀 **거리**가 원래 거리의 `transit_ratio_filter_pct`%(기본 50) 이상이면 활동 전체를 거른다(다섯 종목 모두, 시간이 아니라 거리로 센다). ② 구간을 뺀 뒤 평균 속도가 `walk_avg_max_speed_kmh`(기본 16km/h)를 넘는 걷기·등산 활동을 거른다(러닝·자전거에는 없다). 16은 20km 경보 세계기록 평균(약 15.75km/h)보다 높은 값이다. 새 활동부터 적용하고 지난 활동은 다시 판정하지 않는다.
-
-- 임계값은 `getAbusingPolicy()`(정식 경로)로 읽는다. 못 읽거나 값이 0 이하면 기본값 60km/h로
-  폴백하고 서버 로그를 남긴다 — 필터식이 "이하만 통과"라 임계값이 0이면 모든 활동이 탈락해
-  배지·드랍·미션이 한꺼번에 멈추기 때문이다.
-- **하한 20km/h는 어드민 저장 경로에서 강제한다.** 사이클링 평균속도가 통상 20~30km/h라
-  그 아래로 내리면 차량이 아니라 정상 활동을 거르게 된다. 20 미만을 저장하면 400과 함께
-  안내 메시지가 뜬다. 필터를 사실상 끄고 싶으면 값을 크게(예: 999) 올린다.
-  (티켓 20260831_1300)
-
-### 12-2. GPS 조작 감지
-
-```
-src/lib/abusing/gps-detector.ts
-
-checkAndUpdateLocation(userId, lat, lng):
-  users.last_location_(lat/lng/at) 조회
-  이동 거리(Haversine, 미터) / 경과 시간 → 속도 계산
-  > gps_max_speed_kmh (기본 300km/h) → GPS 조작 판정(speed) → 픽업 거부
-
-  일일 누적 이동거리(users.gps_daily_distance_km, UTC 날짜 기준 리셋):
-    구간 이동거리를 매 호출마다 누적
-    > gps_daily_distance_cap_km (기본 3000km/일) → GPS 조작 판정(daily_distance) → 픽업 거부
-
-  정상 → users.last_location · gps_daily_distance_km 업데이트
-```
-
-- 최소 이동거리(`MIN_DISTANCE_KM=0.15km`)·최소 경과시간(`MIN_ELAPSED_SECONDS=5초`) 가드는
-  GPS 재수신 시 좌표가 튀는 노이즈를 걸러낸다. 짧은 간격의 소규모 튐만 걸러낼 뿐,
-  일일 누적거리 쪽은 게이트를 통과한 모든 정상 이동을 계속 더한다.
-- ⚠️ **`haversineDistance()`는 미터를 반환한다.** `checkAndUpdateLocation()` 안에서 이
-  값을 즉시 `/1000`으로 km 변환한 뒤 속도·누적거리 계산에 써야 한다 — 2026-08-31까지
-  이 변환이 빠져 있어 모든 임계값이 실제로는 1000배 민감하게(300km/h→0.3km/h,
-  3000km/일→3km/일, 150m→15cm) 작동했고, 정상적인 하루 도보 이동만으로도 상시 오탐이
-  났다(티켓 20260813_002의 6건, 20260831_1504의 2건 모두 같은 근본 원인). 이 함수를
-  다시 손댈 때는 반환 단위를 재확인할 것.
-
-### 12-3. 섀도우밴 — 없앴다 (티켓 20261017_1426에서 읽기를 끊고, 6-4 2회 티켓 20261021_1250에서 코드를 지움)
-
-지금의 도둑 의심(GPS 조작) 대응은 제재 셋과 운영자 알림 한 건이다 (정책 문서 20번 4절). 픽업 때 `12-2`의 감지에 걸리면
-1. 그 픽업을 거부한다(403).
-2. 그 장소를 `poi_block_hours`(기본 72시간) 동안 차단한다(12-4).
-3. `abusing_logs`에 `gps_spoof_detected`를 기록한다.
-4. 응답을 보낸 뒤 앱이 `#jam-alert`에 글 한 건을 올려 운영자에게 알린다(`lib/abusing/gpsSpoofAlert.ts`, 티켓 20261022_0940). 글에는 유저 ID,
-   장소 이름, 사유(속도 또는 하루 이동거리), 장소를 막은 시간이 있고 좌표와 이메일은 없다. 2·3의 저장이 실패해도 알림은 보내며, 그때 글은
-   저장하지 못했다고 알린다.
-
-이용 정지는 자동으로 걸지 않는다 — 운영자가 알림을 받으면 어드민 «어뷰징 관리»의 «장소 블록» 탭에서 그 유저와 장소의 차단을 확인한 뒤
-«이용 정지»에서 건다. 이미 막힌 장소에서 다시 줍는 시도는 감지 전에 거부하므로 알림이 없고, 알림이 가지 못해도(환경변수 없음, 슬랙 실패) 1~3은 그대로다.
-
-옛 방식은 `user_shadow_bans`에 soft/hard 밴을 걸어 epic·mystic(hard는 rare까지) 드랍률을 0%로 낮추고 차단된 등급을 common으로
-강등하는 것이었다. 이 방식과 쓰던 코드 — `lib/abusing/shadow-ban.ts`(`getUserBanLevel`·`shouldAllowDrop`·`applyBan` 등),
-드랍 엔진의 `applyShadowBanCap`, 어드민 밴 관리 API(`api/admin/abusing/bans/**`) — 를 모두 지웠다. `user_shadow_bans` 표는
-**코드가 쓰지 않음, 표 정리 대기(6-4 4회 정리 SQL)**다.
-
-### 12-4. POI 블록
-
-```
-poi_blocks { user_id, poi_id, blocked_until }
-
-픽업 시도 시 poi_blocks 체크:
-  해당 (user_id, poi_id)에 유효한 블록 있음 → 픽업 거부
-  기본 블록 기간: 72시간
-```
-
-### 12-5. 교통수단 구간 감지·거리/시간 재산정
-
-**관련 파일:** `src/lib/strava/transitSegment.ts`, `src/lib/strava/api.ts`(`getActivityStreams`),
-`src/lib/strava/sync.ts`(`processFetchedActivities`)
-
-걷기 활동 중간에 지하철·버스 같은 교통수단 구간이 섞여도, 12-1의 차량속도필터와 걷기 배지
-게이트는 둘 다 `averageSpeedKmh`(전체 평균)만 검사해 걸러내지 못한다. 짧은 교통수단 구간은
-전체 평균을 크게 끌어올리지 않기 때문이다(실사례: distanceKm 2.5, maxSpeedKmh 119.5,
-averageSpeedKmh 7.0 — 집→지하철역 도보, 지하철 탑승, 하차 후 회사까지 도보. 티켓 20260909_1012).
-
-```
-Strava 동기화 시 (poiMatchTargets — 배치 최신 10건, POI 매칭과 동일 대상):
-  getActivityStreams(activityId)로 velocity_smooth(m/s)·time(누적 초) 스트림 조회
-
-  activity.jamActivityType이 걷기·러닝·자전거이고
-  activity.maxSpeedKmh > 활동 타입별 임계값인 경우에만:
-    velocity_smooth에서 그 임계값을 30초 이상 연속으로 초과하는 구간을 찾는다
-    → 그 구간의 거리·시간을 distanceKm/movingTimeSec에서 제외
-    → averageSpeedKmh 재계산
-    → normalizeActivity() 이후·배지/드랍/미션 판정 이전에 NormalizedActivity에 반영
-```
-
-- **활동 타입별 임계값**(`abusing_policy`, 어드민에서 조정 가능):
-  - 걷기 `transit_walk_max_speed_kmh` (기본 20km/h) — 엘리트 경보 선수 최고 기록보다도 높다
-  - 러닝 `transit_run_max_speed_kmh` (기본 27km/h) — 30초 지속 창 기준 800m~마일 세계기록
-    페이스. 마라톤 페이스(~21km/h)가 아니라 그 시간대에 버틸 수 있는 단거리 기록이 물리적
-    상한선이다 — 낮추면 정상 인터벌 훈련·라스트 스퍼트를 오탐한다
-  - 자전거 `transit_cycling_max_speed_kmh` (기본 55km/h) — 엘리트 로드 사이클링 평균속도
-    40~45km/h + 내리막 스퍼트 여유분. 12-1의 차량속도필터(평균 60km/h)와 별개로, "평균은
-    정상인데 짧은 구간만 교통수단이 섞인" 케이스를 잡는 보완재다
-  - 최소 지속시간 `transit_segment_min_duration_sec` (기본 30초) — 모든 타입 공통
-- **fail-open**: 스트림 조회 실패(네트워크 오류·404·부족한 스트림)는 기존 `averageSpeedKmh`
-  기준 판정으로 그대로 폴백한다 — POI 매칭 실패 처리와 같은 패턴이다.
-- **롤백**: 로직 전체가 위 임계값 필드로 게이팅돼 있다 — 문제가 생기면 임계값을 매우 높게
-  (예: 999km/h) 조정해 사실상 비활성화할 수 있다(어드민 화면에서 즉시 반영, 배포 롤백 불필요).
-- **범위 밖(후속 티켓)**: 이 로직 배포 전 이미 처리된 과거 활동·배지·드랍의 소급 재평가, 문제
-  발견 시 배지·드랍 자동 회수(현재 코드에 자동 회수 기능 자체가 없다 — 회수는 기존 포인트의
-  `abuse_reclaim` 사유와 같은 수동 절차), `MAX_POI_MATCH_ACTIVITIES_PER_SYNC`(10개) 밖
-  백필 활동의 검증은 모두 별도 티켓이다.
-
-### 12-6. 어뷰징 정책 싱글톤 (abusing_policy)
-
-```sql
--- 코드가 읽는 칸 10종 + id + updated_at (옛 배율 8열은 아래 참고)
-abusing_policy {
-  id: 1 (항상 단 1건)
-  -- 임계값 (상한 없는 정수)
-  gps_max_speed_kmh:                300  -- GPS 조작 감지 기준
-  gps_daily_distance_cap_km:        3000 -- 일일 누적 이동거리 상한
-  vehicle_speed_filter_kmh:         60   -- 차량 탑승 판정 기준. 최소 20 (초과 활동은 배지·드랍·미션에서 제외)
-  poi_block_hours:                  72   -- GPS 조작 감지 후 POI 블록 지속 시간
-  transit_walk_max_speed_kmh:       20   -- 걷기 활동 중 교통수단 구간 감지 임계값 (12-5)
-  transit_run_max_speed_kmh:        27   -- 러닝 활동 중 교통수단 구간 감지 임계값 (12-5)
-  transit_cycling_max_speed_kmh:    55   -- 자전거 활동 중 교통수단 구간 감지 임계값 (12-5)
-  transit_segment_min_duration_sec: 30   -- 교통수단 구간 판정 최소 연속 지속시간 (12-5)
-  mismatch_run_min_speed_kmh:       6    -- 러닝 평균속도가 이보다 느리면 걷기(가벼움)로 계산 (양의 정수, 티켓 20261017_1421)
-  mismatch_cycling_min_speed_kmh:   10   -- 자전거 평균속도가 이보다 느리면 걷기(가벼움)로 계산 (양의 정수, 티켓 20261017_1421)
-  transit_ratio_filter_pct:         50   -- 구간 감지가 뺀 거리가 원래 거리의 이 비율(%) 이상이면 활동 전체를 vehicle_speed로 제외 (1~100, 마이그레이션 314, 티켓 20261103_1115)
-  walk_avg_max_speed_kmh:           16   -- 구간을 뺀 뒤 평균속도가 이보다 빠른 걷기·등산 활동을 vehicle_speed로 제외 (양의 정수, 마이그레이션 314, 티켓 20261103_1115)
-  updated_at
-}
-```
-
-> 옛 섀도우밴 드랍 배율 8열(`soft_common_rate` … `hard_mystic_rate`)은 DB 행에 남아 있다(NOT NULL·기본값). 어드민 화면·저장 API·
-> `DEFAULT_POLICY` 어디에서도 읽거나 쓰지 않는다 — **코드가 쓰지 않음, 열 정리 대기(6-4 4회 정리 SQL)**. 지우면 값이 사라지므로(되돌릴 수 없다)
-> 정리 SQL 단계에서 백업 여부를 정한다. 6-4 2회(티켓 20261021_1250)에서 어드민 «정책 설정» 탭의 «투트랙 정책» 안내와 Soft-ban·Hard-ban 배율 입력
-> 8칸, DB 값과 코드 기본값의 불일치 경고를 함께 지웠다.
-
-어드민 밸런스 설정(`/admin/balance`)의 «어뷰징» 구역에서 수정한다(`PUT /api/admin/balance/abusing`, 티켓 20261022_1134 2회).
-구역은 `DEFAULT_POLICY`의 12개 키만 칸으로 갖고 모르는 칸은 거절한다 — 열이 모두 `INTEGER`라 **모두 1 이상 정수**이고 상한은 DB 정수 한계뿐이다
-(차량 속도 필터는 하한 20). 옛 «정책 설정» 탭과 `PUT /api/admin/abusing/policy`(0 이상 숫자를 받았다)는 이 구역으로 옮기며 지웠다. 옛 배율 8종은 칸이 아니라 본문에 와도 거절한다.
-저장은 `updated_at` 조건 갱신이고(다르면 409) 변경 이력이 `balance_setting_changes`에 남는다. 저장 실패는 500이고 응답에 DB 오류 원문을 싣지 않는다.
-행이 없으면 구역은 `DEFAULT_POLICY`를 보이고 첫 저장이 행을 `upsert`로 만든다(옛 화면과 같다).
-(2026-08-13 ~ 08-31 사이 옛 화면의 저장은 전부 무음 실패했다 — 티켓 20260831_1149.)
-
-**불변식: `src/lib/abusing/policy.ts`의 `DEFAULT_POLICY`는 이 행의 미러다.**
-"바람직한 값"이 아니라 **DB를 못 읽을 때 현행 운영값을 그대로 재현하는 값**이다.
-폴백이 정책을 바꾸면 장애 대응이 아니라 무음 정책 변경이 된다(티켓 20260831_1259).
-
-> ⚠️ **DB의 값을 바꾸면 같은 티켓에서 `policy.ts`의 `DEFAULT_POLICY`도 함께 바꾼다.**
-> 한쪽만 바꾸면 정상 경로와 폴백 경로의 판정이 갈리고, 그 차이는 무음으로 드러나지 않는다.
-> (예전에는 저장할 때 DB와 `DEFAULT_POLICY`가 갈라지면 경고를 남겼으나 배율 8칸과 함께 지웠다 — 6-4 2회.)
-
-읽기(`getAbusingPolicy`)는 `DEFAULT_POLICY`의 키로만 값을 골라 정규화한다. DB 행에 옛 배율 열이 있든 없든 읽기가 깨지지 않는다.
-
----
-
-## 13. Cron 작업
-
-**크론의 단일 진실 원천은 [`docs/service/prd/04_PROJECT_SPEC.md` 「Vercel Cron 작업」](prd/04_PROJECT_SPEC.md#vercel-cron-작업)이다.**
-경로·스케줄·인증 방식·제거된 크론의 이력이 모두 그곳에 있다. 실체는 `jam-web/vercel.json`의
-`crons` 배열이므로, 문서와 어긋나면 항상 그 파일이 옳다.
-
-> ⚠️ **이 절에 크론 표를 다시 만들지 말 것.** 예전에는 여기에도 같은 표가 있었고, 그 사본이
-> 37일 동안 틀린 채로 방치됐다 — 2026-07-31에 삭제된 `/api/cron/sync`를 계속 안내하면서
-> 실제로 도는 `notifications`·`ambient-drop`은 빠져 있었다(티켓 20260906_1245). 한 사실을 두
-> 문서가 나눠 가지면 한쪽만 갱신되는 일이 반복된다. 크론 정보가 필요하면 위 링크로 보낸다.
-
----
-
-## 14. API 라우트 전체 목록
-
-### 유저 앱용
-
-| 메서드 | 경로 | 기능 |
-|--------|------|------|
-| GET | `/auth/callback` | Supabase Auth 콜백 |
-| GET | `/api/strava/auth` | Strava OAuth 시작 |
-| GET | `/api/strava/callback` | Strava OAuth 콜백 (토큰 저장 + 첫 동기화, 이미 연결된 Strava 계정이면 안내 시트로) |
-| POST | `/api/strava/replace` | «그래도 연결하기»: 기존 계정을 지우고 이 계정에 연결 (제안 쿠키 필요) |
-| POST | `/api/strava/disconnect` | 연결 끊기 (Strava 앱 해제 + 좌표 파기) |
-| POST | `/api/strava/sync` | 수동 Strava 동기화 |
-| GET, PATCH | `/api/profile` | 프로필 조회/수정 |
-| POST | `/api/profile/avatar` | 아바타 업로드(서버에서 EXIF 제거·방향 적용 후 저장) |
-| GET | `/api/username/check` | 유저네임 중복 확인 |
-| POST | `/api/onboarding/complete` | 온보딩 완료 처리 |
-| POST | `/api/follows` | 팔로우 |
-| DELETE | `/api/follows/[userId]` | 언팔로우 |
-| GET | `/api/users/[username]/followers` | 팔로워 목록 |
-| GET | `/api/users/[username]/following` | 팔로잉 목록 |
-| GET | `/api/users/[username]/itembooks` | 유저 아이템북 목록 |
-| POST | `/api/missions/[id]/join` | 미션 참가 |
-| DELETE | `/api/missions/[id]/join` | 미션 취소 |
-| POST | `/api/combine` | 아이템 조합 |
-| GET, POST | `/api/itembooks` | 아이템북 목록/생성 |
-| GET | `/api/itembooks/[id]` | 아이템북 상세 |
-| POST | `/api/itembooks/[id]/slot` | 슬롯 장착 |
-| DELETE | `/api/itembooks/[id]/slot` | 슬롯 해제 |
-| GET | `/api/inventory/items` | 드랍 가능 아이템 목록 |
-| GET | `/api/drops` | 드랍 이벤트 목록 |
-| GET | `/api/drops/[dropId]` | 드랍 상세 |
-| POST | `/api/drops/[dropId]/pickup` | POI 드랍 픽업 |
-| GET | `/api/drops/poi/[poiId]` | POI별 드랍 목록 |
-| GET | `/api/share-card/generate` | 공유 카드 이미지 생성 |
-
-### Cron
-
-스케줄은 여기에 적지 않는다 — [§13](#13-cron-작업)이 가리키는 SOT에만 둔다.
-
-| 메서드 | 경로 | 기능 |
-|--------|------|------|
-| GET | `/api/cron/poi-cleanup` | 삭제된 배지에 연결된 미픽업 POI 드랍 소각(드랍 자체에는 만료가 없다), 3개월 지난 부정 이용 탐지 기록(`abusing_logs`) 삭제, 계정을 지울 때 보관 표(`retained_records`)로 옮긴 기록 중 보관 기간이 지난 행 삭제 |
-| GET | `/api/cron/notifications` | 알림(소식) T2 배치 생성 |
-| GET | `/api/cron/ambient-drop` | 앰비언트(시스템) POI 드랍 배치 + 날짜 예약 배포 처리 |
-| GET | `/api/cron/external-inputs` | 날씨·특일을 미리 받아 `external_input_daily`에 저장 |
-| GET | `/api/cron/ops-reconcile` | 운영툴 항목 상태를 실제 자원에 맞춤(공개·종료·취소·실패, 밖에서 바뀐 것은 결정 기록만) |
-| GET | `/api/cron/ops-stop-signals` | 운영툴 중단 신호 점검 — 상태 맞추기를 먼저 하고, 직전 한 시간에 새로 걸린 예약 누락·루틴 실패를 `#jam-alert`에 알림 |
-
-### 어드민
-
-| 메서드 | 경로 | 기능 |
-|--------|------|------|
-| POST | `/api/admin/auth` | 어드민 인증 |
-| GET, POST | `/api/admin/badges` | 배지 목록/생성 |
-| PUT, PATCH, DELETE | `/api/admin/badges/[id]` | 배지 수정/삭제 |
-| PATCH | `/api/admin/badges/[id]/assign` | 배지 item_book_id 할당 |
-| GET, POST | `/api/admin/tribes` | 트라이브 목록/생성 |
-| GET, PUT, DELETE | `/api/admin/tribes/[id]` | 트라이브 수정 |
-| GET, POST | `/api/admin/itembooks` | 아이템북 목록/생성 |
-| PUT, PATCH, DELETE | `/api/admin/itembooks/[id]` | 아이템북 수정/삭제 |
-| GET, POST | `/api/admin/missions` | 미션 목록/생성 |
-| PATCH, DELETE | `/api/admin/missions/[id]` | 미션 수정/삭제 |
-| GET, POST | `/api/admin/poi` | POI 목록/생성 |
-| PUT, DELETE | `/api/admin/poi/[id]` | POI 수정/삭제 |
-| PATCH | `/api/admin/poi/review/[id]` | 검토 큐 단건 승인/카테고리변경후승인/거부 ([[20260907_1242]]) |
-| POST | `/api/admin/poi/review/bulk` | 검토 큐 다중선택 일괄 처리 ([[20260907_1242]]) |
-| GET | `/api/admin/poi/review/ids` | 검토 큐 필터 결과의 전체 ID(전체 선택용, 상한 1,000) |
-| GET, POST | `/api/admin/recipes` | 조합 레시피 목록/생성 |
-| PATCH, DELETE | `/api/admin/recipes/[id]` | 레시피 수정/삭제. PATCH는 공개된 레시피의 공개 시각 변경을 409로 거절하고, 종료 시각은 공개 뒤에도 바꾸거나 지울 수 있다(공개 시각 이하이면 400, [[20261002_0710]]) |
-| POST | `/api/admin/recipes/[id]/cancel-release` | 공개 전(예약 중) 레시피 취소 = 삭제. 삭제 가드를 거치고, 이미 공개됐으면 409, 없으면 404 ([[20261001_1158]]) |
-| GET, POST | `/api/admin/ambient-drop/schedules` | 앰비언트 드랍 날짜 예약 목록(최근 50건)/등록 ([[20261001_2052]]) |
-| POST | `/api/admin/ambient-drop/schedules/preview` | 날짜 예약 등록 전 미리 확인(예정 시각 기준, 쓰기 없음, 겹침 지점 수) |
-| POST | `/api/admin/ambient-drop/deploy` | 앰비언트 드랍 즉시 배포. 본문 없음 = 저장된 설정으로 배포(예약 시각 전후 창 409), 본문 있음 = 지정한 지점·아이템으로 1회 배포(「지금」, 창 미적용, [[20261001_2053]]) |
-| PATCH, DELETE | `/api/admin/ambient-drop/schedules/[id]` | 날짜 예약 시각 수정/공개 전 취소(행은 `canceled`로 남음) |
-| GET | `/api/admin/users` | 유저 검색(자동완성용) |
-| POST | `/api/admin/users/[id]/reset` | 유저 데이터 리셋 (본인·어드민 계정은 403) |
-| GET | `/api/admin/users/ids` | 유저 목록 필터 결과의 전체 ID(전체 선택용, 상한 1,000) |
-| POST | `/api/admin/users/export` | 선택한 유저 CSV 내보내기 |
-| POST | `/api/admin/users/bulk` | 유저 일괄 포인트 지급·회수·초기화·삭제 (미리보기·확인 문구, 어드민·본인 자동 제외) |
-| POST | `/api/admin/simulate` | 배지·장소 시뮬레이션(가상 활동으로 배지 판정·장소 매칭. 옛 «아이템 드랍» 구역은 티켓 20261022_0938에서 지웠다) |
-| POST | `/api/admin/drop-policy/exclusions/bulk` | 드랍 제외 관리 일괄 제외·제외 해제(아이템배지·컬렉션) |
-| GET | `/api/admin/drop-policy/exclusions/ids` | 드랍 제외 관리 필터 결과의 전체 ID(전체 선택용, 상한 1,000) |
-| GET, DELETE | `/api/admin/abusing/poi-blocks` | POI 블록 관리 |
-
----
-
-## 15. DB 테이블 전체 목록
-
-| 테이블 | 설명 | 생성 마이그레이션 |
-|--------|------|------------------|
-| `users` | 유저 기본 정보 (id, email, username, avatar_url, last_location, **initial_sync_done**) | 001, 032 |
-| `strava_connections` | Strava OAuth 토큰 + 동기화 상태 | 001 |
-| `badges` | 배지 정의 (type, rarity, condition_json, drop_weight) | 001 |
-| `user_activity_badges` | 유저 획득 배지 기록 (triggered_by, strava 메타) | 001 |
-| `inventory` | 유저 인벤토리 (max_slots, used_slots) | 001 |
-| `inventory_items` | 인벤토리 아이템 개별 레코드 (expires_at, slotted_in) | 001 |
-| `item_books` | 아이템북 정의 (tribe_id, reward_badge_id, is_active) | 001 |
-| `poi` | 관심 지점 (위치, 반경, linked_badge_id, osm_id) | 001 |
-| `tribes` | 트라이브 정의 | 014, 152(리네임) |
-| `combination_recipes` | 조합 레시피 (name, reward_points, reward_badge_ids, valid_from, valid_until) | 011, 174, 175, 204, 213 |
-| `missions` | 미션 정의 (type, condition_json, starts/ends_at, max_completions) | 011 |
-| `user_mission_participations` | 미션 참가 기록 | 012 |
-| `user_mission_completions` | 미션 완료 기록 | 011 |
-| `mission_allowed_tribes` | 미션에 참가할 수 있는 트라이브 (행이 없으면 공통 미션) | 249 |
-| `mission_participation_cancellations` | 트라이브 변경으로 취소된 미션 참가 기록 | 249 |
-| `user_activity_feed` | 활동 피드 (event_type, metadata JSONB) | 013 |
-| `user_item_book_slots` | 아이템북 슬롯 장착 현황 | 017 |
-| `user_item_book_completions` | 아이템북 완성 기록 | 017 |
-| `user_follows` | 팔로우 관계 (follower_id, following_id) | 021 |
-| `poi_drops` | 유저 주도 POI 드랍 기록 | 004 |
-| `drop_events` | 이벤트성 드랍 (total/claimed_quantity) | 003 |
-| `drop_claims` | 드랍 이벤트 수령 기록 | 003 |
-| `abusing_policy` | 어뷰징 방어 정책 싱글톤 (id=1) | 010 |
-| `user_shadow_bans` | 섀도우밴 기록 (ban_level, expires_at) — 코드가 쓰지 않음, 표 정리 대기(6-4 4회) | 010 |
-| `poi_blocks` | POI별 유저 블록 기록 (blocked_until) | 010 |
-| `abusing_logs` | 어뷰징 감지 로그 | 010 |
-
----
-
-## 16. Strava 활동 타입 매핑
-
-**파일:** `src/types/strava.ts` — `STRAVA_TYPE_TO_JAM`
-
-| Strava 타입 | JAM 분류 | 뱃지/드랍 대상 |
+| 곳 | 금액 | 주는 때 |
 |---|---|---|
-| Ride, EBikeRide, VirtualRide, GravelRide, MountainBikeRide, Velomobile | `cycling` | ✅ |
-| Run, VirtualRun, TrailRun | `running` | ✅ |
-| Hike | `hiking` | ✅ |
-| Walk | `walking` | ✅ |
-| Swim, Yoga, Workout, WeightTraining, Elliptical, CrossFit, HIIT 등 기타 | `null` | ❌ 드랍/뱃지 평가 제외 |
+| 액티비티 배지 | 등급별 Common 10, Rare 20, Epic 50, Mystic 100. 레벨형은 레벨마다 10. 숨김 배지는 0 | 받을 때 |
+| 체크인 배지 | 등급별 Common 10, Rare 20, Epic 50, Mystic 100 | 처음 받을 때 한 번 |
+| 아이템 배지 | 등급별 Common 10, Rare 20, Epic 50, Mystic 100 | 열린 상태가 될 때 연 유저에게, 일련번호마다 한 번(7.2절) |
+| 컬렉션 완성 | 등급마다 Common 100, Rare 200, Epic 400, Mystic 800 | 등급마다 처음 완성할 때 한 번 |
+| 믹스 | 성공은 레시피마다 정한다. 실패는 10 | 믹스할 때 |
+| 미션 보상 | 미션마다 정한다 | 완료할 때 |
+| 가입 완료 배지 포인트 | 100 | 트라이브를 고르고 가입을 마칠 때(2장) |
+| 운영자 지급 | 행사, 오류 보정 | 어드민에서 줄 때 |
 
-JAM 분류가 `null`인 활동은 **드랍 추첨에서 제외**, 하지만 해당 활동으로 POI를 통과한 경우 POI 배지는 발급될 수 있다 (GPS 경로 매칭은 별개 처리).
+- 챕터 오름 보상의 지급 자체, 드랍과 픽업, 잼에는 포인트를 붙이지 않는다(보상으로 받은 아이템 배지는 열린 상태가 될 때 위 표대로 포인트를 준다). 드랍과 픽업에 붙이면 같은 아이템 배지를 주고받아 포인트를 모으는 길이 생긴다.
+
+**쓰는 곳**
+
+| 곳 | 금액 | 쓰는 때 |
+|---|---|---|
+| 잠긴 아이템 배지 열기 | 등급별 Common 50, Rare 100, Epic 200, Mystic 400. 챕터 전 첫 잠긴 아이템 배지는 0 | 열 때, 개체마다 한 번(7.2절) |
+
+- 포인트가 모자라면 쓰지 못하고, 잔액은 0 아래로 내려가지 않는다.
+- 잠긴 아이템 배지를 열면 포인트를 쓰고(−N) 아이템 배지의 포인트를 받는다(+M).
+
+### 14.2 표시와 기록
+
+- 포인트 화면은 가진 포인트와 받은 내역을 보여 준다.
+- 모든 지급과 회수는 원장에 남기고, 원장을 지우거나 고치지 않는다. '회수'는 어드민 용어라서 유저 화면에 쓰지 않는다.
+- 잠긴 아이템 배지를 열면 원장에 두 줄이 남는다. «잠긴 배지 열기 −N»은 낸 포인트이고 어떤 개체를 열었는지 이어 둔다. «아이템 배지 획득 +M»은 그 아이템 배지의 포인트이고
+  붙은 포인트가 있고 아직 주지 않았을 때만 남는다. 필요한 포인트가 0이면 차감 줄이 없다. 차감 줄은 개체마다 한 번만 남는다.
+- 회수와 차감으로 잔액이 0 아래로 내려가지 않게 한다. 모자라면 아무것도 바꾸지 않고 거절한다.
+
+### 14.3 값
+
+- 보통 유저가 한 달에 800~900포인트를 모으는 것을 기준으로 둔다(걷기 보통 약 550, 자전거 열심 약 1,520). 쓰는 곳의 값도 이 기준으로 매긴다. 잠긴 아이템 배지 여는 포인트는 등급별 50, 100, 200, 400이다(7.4절).
+
+### 14.4 어드민
+
+- 포인트 화면에서 유저를 골라 포인트를 주거나 회수한다. 사유가 원장에 남는다.
+- 배지 포인트의 등급별 일괄 값과 잠긴 아이템 배지 여는 포인트는 밸런스 설정 화면에서 바꾼다(19장). 배지, 컬렉션, 레시피, 미션 양식의 포인트 칸으로 하나씩 정할 수도 있다.
+
+### 14.5 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「11 포인트」 행이다. 지금 서비스와 거의 같고, 코드를 고칠 곳은 아이템 배지의 지급 시점,
+  체크인 배지의 첫 지급, 컬렉션의 등급별 완성이다.
+- 개발 때 확인하고 고칠 문제: 포인트 잔액이 0 아래로 내려가는 것을 막는 DB 제약(마이그레이션 266)은 출시 뒤에 건다. 그 전에는 어드민 회수 함수와 잠긴 아이템 배지 열기 함수가
+  지갑 행을 잠그고 잔액을 확인해 거절하는 것이 방어다(같은 문서 4.1절).
+- 포인트를 쓰는 곳은 서버에서 전환을 마쳤다(2026-10-30, 티켓 20261028_1737). 잠긴 아이템 배지 화면은 U10에서 바꾼다. 구조는
+  [`docs/service/prd/02_DATA_MODEL.md`](prd/02_DATA_MODEL.md)의 «잠긴 아이템 배지를 포인트로 여는 구조»에 있다.
 
 ---
 
-*이 문서는 코드베이스 직접 분석 기반이며, 코드 변경 시 함께 업데이트 필요.*
+## 15. 홈, 소셜, 알림, 문의
+
+이 장의 기능은 정책 주제에서 따로 다루지 않았다. JAM 2.0에서 바뀌는 곳만 쓰고, 나머지 동작은 JAM 1.0 문서(`git show d0451548c:docs/service/SERVICE_OPERATIONS.md`) §10 팔로우·소셜, §11 피드 시스템과 같다(기획 당시 판단). 화면은 새 디자인을 따른다(0.2절).
+
+### 15.1 홈
+
+- 오늘의 카드와 홈 피드는 지금처럼 운영한다. 날씨는 오늘의 카드 노출 태그에만 쓰고, 배지와 미션의 조건으로 쓰지 않는다.
+- Strava 연결이 끊긴 유저에게는 끊긴 상태와 다시 연결 버튼을 보여 준다(3.4절).
+- 챕터 게이지 카드는 인사말 줄 바로 아래, 오늘의 현황 스트립 위에 둔다. 홈에도 챕터 번호를 보여 준다(2026-11-27 사용자 결정이 «홈에는 챕터 번호를 보여 주지 않는다»(2026-10-31 결정)를 대체했다). 가진 잼 숫자는 두지 않고, 카드에는 이번 챕터에서 모은 잼과 필요한 잼이 보인다(5.3절).
+
+### 15.2 프로필
+
+- 내 프로필과 다른 유저의 프로필에 트라이브와 챕터를 함께 보여 준다(2장, 12장). 내 프로필은 헤더 아래에 홈과 같은 챕터 게이지 카드를 보여 주고(티켓 20261127_1736), 다른 유저의 프로필은 «트라이브 · 챕터 3» 한 줄만 보여 준다(진행은 보이지 않는다, 12.3절).
+- 프로필 설정에 'Strava 연결 끊기'(3장)와 '탈퇴하기'(17장)를 둔다.
+
+### 15.3 팔로우와 활동 피드
+
+- 팔로우, 언팔로우, 유저 검색은 지금 그대로다. 팔로워 수와 팔로잉 수는 액티비티 배지의 이용 조건으로 쓰고, 챕터 점수에는 넣지 않는다.
+- 활동 피드에 챕터가 오른 것과 컬렉션을 등급별로 완성한 것을 더한다(2026-10-10 사용자 결정). 챕터 오름 보상으로 받은 아이템 배지는 피드에 올리지 않는다.
+  남의 뽑기 결과를 보여 주면 뽑기를 부추기기 때문이다. 챕터 오름 보상에서 나온 잠긴 개체를 연 때도 올리지 않는다. 동기화로 받은 잠긴 개체만 열 때 올린다(2026-10-26 사용자 결정, 7.2절, 티켓 20261026_1031).
+- 활동 피드에는 챕터 오름(챕터 2 이상으로 새로 올랐을 때, 한 번에 여러 챕터를 넘으면 가장 높은 챕터 한 건, 챕터 1 시작은 제외)과 컬렉션 등급 완성(등급을 처음 완성했을 때)을 더했다. 프로필과 친구 활동에서 «전체» 탭에만 보이고, 카드를 누르면 기존 상세 시트가 열린다(티켓 20261021_1249 5회). 공용 DB 컬렉션은 모두 등급 구분이 꺼져 있어 지금은 `common`만 나온다.
+- 챕터 오름 보상으로 받은 아이템 배지는 열린 개체도 피드에 올리지 않는다(티켓 20261127_1732). 프로필은 인벤토리를 다시 훑어 피드 행이 없는 개체의 카드를 채우는 경로가 있어(피드 윈도우 밖 보정), 발급 기록(`item_issue_log.route`)의 경로가 `chapter_reward`(옛 방식의 경로 포함)인 개체를 가려 이 경로에서도 뺀다(티켓 20261022_1021, 20261127_1732).
+- 피드와 소식에 남은 탈퇴 유저는 `₩*&%#@`로 보여 준다(17장).
+
+### 15.4 알림과 소식
+
+- '알림'은 메뉴 이름이고, 알림 안의 항목 하나하나는 '소식'이다.
+- 지금 소식에 아래를 더한다.
+
+| 소식 | 장 |
+|---|---|
+| 챕터가 올랐다(신남 · 축하 톤) | 12장 |
+| 인벤토리의 남은 칸이 3칸, 1칸이다 | 6장 |
+| 받지 않은 보상이 있다(미션 보상, 프로모션) | 6장, 13장 |
+| 운영자가 트라이브를 바꿨다 | 2장 |
+| 트라이브가 바뀌어 미션 참가가 취소됐다 | 13장 |
+| 이용이 정지되었다, 정지가 풀렸다(차분 · 공감 톤) | 16장 |
+
+- 인벤토리가 가득 찼을 때(0칸) 보내던 지금의 소식은 3칸, 1칸 소식으로 바꾼다.
+- 이용 정지됨·풀림 소식은 어드민이 정지를 걸고 풀 때 한 건씩 보낸다(티켓 20261021_1249 5회). 사유 글, 어드민 이메일, 상담 메모는 싣지 않는다. 소식 행은 유저 브라우저에서 읽히고 사유 복사본은 이후 수정과 어긋난 채 남기 때문이다. 사유와 정지일과 문의 버튼은 홈의 정지 안내가 보여 주므로 두 소식은 홈으로 이어진다.
+- 옛 잼 보상 방식의 소식 2종(`capsule_nearly_full`, `capsule_jam_blocked`)은 더 보내지 않는다(티켓 20261105_0105 T5에서 발송 코드와 `alert_stage` 쓰기를 걷었고, 2026-11-27 챕터 구조 전환으로 대체됐다). 과거 행은 알림 목록에 그대로 보이고, 문구는 그때 있었던 일만 사실로 적는다(티켓 20261127_1737, [notification/PRD.md](prd/notification/PRD.md) §3).
+- 챕터 오름 보상을 받는 것은 따로 소식을 보내지 않는다. 받은 아이템 배지는 인벤토리에서 보고, 챕터가 올랐다는 소식(위 표)과 남은 칸 소식(6장)이 대신 알린다. 대기 보상 때문에 막힌 것은 홈과 내 프로필의 막힘 안내 카드와 동기화 입구가 알린다(5.3절).
+- 받지 않은 보상 소식은 미션 보상이 인벤토리 빈칸 부족으로 보류될 때 미션마다 한 건 보낸다(티켓 20261021_1249 5회). 믹스 결과 보류와 동기화 보류는 대상이 아니고, 프로모션은 서비스에 없다(6.9절). 소식은 사건의 기록이라 보상을 받은 뒤에도 남는다.
+
+### 15.5 문의
+
+- 앱 상단의 '문의'(Tally 양식과 답변 게시판)를 그대로 쓴다. 이용 정지 안내와 트라이브 변경 요청은 이 '문의'로 이어진다.
+
+### 15.6 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 지금 기능을 대부분 그대로 쓰고, 프로필의 트라이브와 챕터 표시, 소식 종류 추가, 탈퇴 유저 표시가 바뀐다.
+
+---
+
+## 16. 어뷰징과 제재
+
+### 16.1 원칙
+
+- 제재는 이용 정지 하나로 한다. 유저 모르게 보상의 등급을 낮추거나 막는 방식(지금의 섀도우밴)은 쓰지 않는다.
+- 걸러진 결과는 잼뿐 아니라 모든 보상에 같게 쓴다(3.4절).
+- 판정이 분명하지 않은 일(대량 수령, 여러 계정, GPS 조작 의심)은 자동으로 제재하지 않고 운영자에게 알린다.
+
+### 16.2 필터
+
+| 필터 | 기준 | 처리 |
+|---|---|---|
+| 차량 속도 | 활동의 평균 속도가 60km/h를 넘는다 | 그 활동을 인정하지 않는다 |
+| 교통수단 구간 | 종목별 기준 속도(걷기와 등산 20km/h, 러닝과 트레일러닝 27km/h, 자전거 55km/h)를 30초 넘게 이어서 넘은 구간 | 그 구간의 거리와 시간을 빼고, 모든 판정과 보상에서 뺀다. 인정하는 모든 활동에 적용한다 |
+| 교통수단 비율 | 교통수단 구간으로 뺀 거리가 원래 거리의 50% 이상이다. 시간이 아니라 거리로 센다. 인정하는 모든 종목에 적용한다 | 활동 전체를 인정하지 않는다 |
+| 걷기와 등산의 평균 속도 | 구간을 뺀 뒤 평균 속도가 16km/h를 넘는다. 20km 경보 세계기록의 평균 속도(약 15.75km/h)보다 높은 값이라 걸어서는 낼 수 없다. 러닝과 자전거에는 적용하지 않는다 | 활동 전체를 인정하지 않는다 |
+| 종목과 움직임의 불일치 | 러닝인데 평균 6km/h보다 느리다. 자전거인데 평균 10km/h보다 느리다 | 걷기(가벼움)로 계산한다. 트레일러닝과 등산은 판정하지 않는다 |
+| 손으로 입력하거나 파일로 올린 활동 | Strava의 수동 입력 표시와 업로드 정보 | 인정하지 않는다. 가려내는 방법은 티켓 단계에서 실제 데이터로 정한다 |
+
+- 교통수단 비율과 걷기·등산 평균 속도 상한은 새로 동기화하는 활동부터 적용하고, 지난 활동은 다시 판정하지 않는다(2026-11-03 사용자 결정, 티켓 20261103_1115). 두 기준값은 어드민 밸런스 «어뷰징» 구역에서 바꾼다.
+- 기준값은 실제 데이터로 맞춘다. 교통수단 구간은 지금 한 번에 최신 10건만 검사하는데, 인정하는 모든 활동으로 넓힌다. Strava 호출이 활동 수만큼 늘어나므로 처리 방법은 티켓 단계에서 정한다.
+
+### 16.3 대량 수령 경보
+
+- 한 번의 동기화로 받은 잼이 그 유저의 지난 4주 주간 평균의 3배를 넘으면 운영툴의 중단 신호(`#jam-alert`)에 띄운다.
+  지난 기록이 없는 유저는 보통 강도로 10시간 움직인 양(잼 1,200)을 넘으면 띄운다.
+- 자동 제재는 하지 않는다. 운영자가 보고 판단한다. 기준값은 정식 오픈 뒤 데이터로 맞춘다.
+
+### 16.4 이용 정지
+
+- 운영자만 건다. 순서는 다음과 같다.
+  1. 운영자가 정지를 건다.
+  2. 유저에게 "이용이 정지되었어요" 안내와 까닭, 고객센터 연락 방법('문의')을 보여 준다.
+  3. 그 시점까지 진행된 것을 멈춘다. 지우지는 않는다.
+  4. 고객센터에서 유저와 이야기해 정지를 풀거나 유지한다.
+- 정지 중에 할 수 있는 것은 로그인, 내 기록(프로필, 배지, 인벤토리, 컬렉션) 보기, 문의다.
+- 정지 중에 막는 것은 보상이나 기록이 새로 생기는 모든 동작이다. 동기화, 챕터 게이지에 잼 더하기와 챕터 오름 보상 지급, 잠긴 아이템 배지의 열기, 믹스, 드랍, 픽업, 미션 참가, 받지 않은 보상 받기, 컬렉션 장착이 여기에 든다.
+- 가진 잼, 이번 챕터에서 모은 잼과 챕터, 아이템 배지, 배지, 포인트, 잠긴 아이템 배지, 대기 중인 챕터 오름 보상, 받지 않은 보상은 그대로 둔다. 정지가 풀리면 다시 쓰고 받을 수 있다.
+- 정지 중에는 잼이 챕터 게이지에 더해지지 않아 챕터가 오르지도 않는다. 이미 저장된 대기 보상은 사라지지 않고, 정지가 풀린 뒤 인벤토리 빈칸이 있으면 지급된다(5.2절). 잼은 정지 중에도 사라지지 않는다.
+- 정지를 건 시점부터 풀린 시점까지 시작한 활동은 풀린 뒤에 동기화해도 정산하지 않는다. 그러지 않으면 정지가 보상을 늦출 뿐이게 된다. 그래서 정지 기간의 활동으로는 잼이 생기지 않고 챕터 게이지에도 더해지지 않는다.
+- 정지 중인 유저는 순위형 미션에서 다른 유저에게 보이는 순위에서 뺀다(13장).
+- 이야기한 결과 계정을 지우게 되면 탈퇴와 같은 규칙으로 지운다(17장).
+- 정지 중인 유저도 탈퇴할 수 있다. 탈퇴하면 정지 기록도 지워지므로 같은 Strava 계정으로 다시 가입하면 정지가 이어지지 않는다. 지금은 막지 않는다(2026-10-22 사용자 결정, 티켓 20261021_2241). 정지를 건 뒤 탈퇴하고 돌아온 사례가 확인되면 Strava 계정 기준으로 정지를 이어받는 방안을 다시 정한다.
+
+### 16.5 자동 감지와 장소 차단
+
+- 픽업할 때 GPS 조작(직전 위치에서 300km/h 넘는 속도, 하루 3,000km 넘는 이동)이 감지되면 그 픽업을 거부하고, 그 유저에게 그 장소를 72시간 차단하고,
+  기록을 남기고, 운영자에게 알린다. 정지는 운영자가 기록을 보고 건다. 터널이나 고층 건물 사이에서 GPS가 튀어 정상 유저가 걸리는 경우가 있기 때문이다.
+- 운영자에게 알리는 방식은 **감지 즉시 앱이 `#jam-alert`에 글 한 건을 올리는 것**이다(대량 수령 경보와 같은 방식, 16.3절. 사용자 결정 2026-10-22, 티켓 20261022_0940).
+  글에는 유저 ID, 장소 이름, 감지 사유(속도 또는 하루 이동거리), 장소를 막은 시간을 적고 좌표와 이메일은 적지 않는다.
+  운영자는 어드민 어뷰징 관리의 «장소 블록» 탭에서 그 유저와 장소의 차단을 확인한 뒤 정지를 정한다.
+  이미 막힌 장소에서 다시 줍는 시도는 감지 전에 거부하므로 알림이 없다. 알림이 가지 못해도 픽업 거부, 장소 차단, 기록은 그대로다.
+  장소 차단이나 기록 저장이 실패해도 알림은 보내며, 그때 글이 «저장하지 못했어요»라고 알린다.
+- 장소 차단은 픽업만 막는다.
+- 어뷰징 기록은 3개월 보관한 뒤 지운다. 위치가 들어가므로 보관 기간은 위치기반서비스 이용약관 원고 티켓(20260929_1303)과 맞춘다.
+
+### 16.6 여러 계정
+
+- 부계정으로 받은 아이템 배지를 드랍하고 본계정으로 줍는 일은 막지 않는다.
+- 같은 유저가 특정 유저의 드랍만 반복해서 줍는 패턴을 운영 신호로 띄우고, 운영자가 판단한다. 신호의 기준은 티켓 단계에서 정한다.
+- 같은 Strava 계정은 JAM 계정 하나에만 연결된다(3장).
+
+### 16.7 어드민
+
+- 밸런스 설정의 «어뷰징» 구역에서 차량 속도, 종목별 기준 속도, 최소 지속 시간, 종목과 움직임의 불일치 기준, GPS 조작 기준, 장소 차단 시간을 바꾼다.
+- 제재 탭에서 이용 정지를 걸고 풀며, 까닭을 적는다. 정지는 끝나는 날 없이 걸고, 고객센터에서 이야기한 결과로 푼다.
+- 장소 차단 탭에서 차단을 풀거나 늘린다.
+- 어뷰징 기록을 보는 화면을 둔다. 자동 감지, 대량 수령 경보, 여러 계정 신호를 여기서 본다.
+
+### 16.8 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「20 어뷰징과 밴」과 「2 활동 평가와 잼」 행이다. 섀도우밴을 이용 정지로 바꾸는 일은 지금 제재 테이블과
+  제재 탭의 구조를 다시 쓰고, 정지 상태와 안내 화면, 각 동작의 정지 검사를 더한다.
+- 지금 어드민의 수동 제재는 끝나는 날을 보내지 않아 늘 영구 제재가 되고, 자동 감지 한 번이 영구 제재를 72시간 제재로 덮어쓴다. 섀도우밴과 함께 없앤다.
+
+---
+
+## 17. 탈퇴와 데이터
+
+### 17.1 유저가 겪는 흐름
+
+1. 프로필 설정에서 '탈퇴하기'를 누른다.
+2. 지우면 되돌릴 수 없다는 안내와 지워지는 것·남는 것을 보고, 확인 문구 «탈퇴합니다»를 입력한다.
+3. 계정이 바로 지워진다.
+
+### 17.2 규칙
+
+**계정을 지우는 경우**
+
+- 유저가 탈퇴할 때, 같은 Strava 계정을 다른 JAM 계정에 연결하면서 기존 계정을 지울 때(3장), 이용 정지 뒤 이야기한 결과 지우게 될 때(16장)다. 모두 같은 규칙으로 지운다.
+
+**지우는 것과 남기는 것**
+
+| 기록 | 처리 |
+|---|---|
+| 프로필, 활동 기록, 잼과 잼 원장, 포인트와 포인트 원장, 액티비티 배지, 체크인 배지와 방문 기록, 컬렉션 진행, 미션 참가, 팔로우, 받은 소식, 챕터와 이번 챕터에서 모은 잼, 챕터 오름 보상 기록, 받지 않은 보상 | 지운다. 다만 방문·체크인·드랍·픽업 기록의 위치정보 확인자료는 아래 «법이 보관을 요구하는 기록» 행대로 보관 표에 복사해 둔다 |
+| 아바타 파일 | 함께 지운다 |
+| 문의 기록(Tally와 연결된 구글 시트, DB 밖) | 지울 때 함께 지우지 않고, 개인정보 처리방침대로 처리 완료 후 3년 보관한 뒤 파기한다. 시트는 읽기 전용 권한으로만 연결되어 있어 이 앱이 지우지 않는다 |
+| 인벤토리에 있던 아이템 배지 | 없앤다(소유를 비우고 이력에 '없어짐' 기록만 남긴다). 없어진 개체의 일련번호는 아주 드물게 새 개체에 다시 쓰일 수 있고, 6.3절대로 이를 막지 않는다(티켓 20261021_1849) |
+| 장소에 드랍해 두고 아직 아무도 픽업하지 않은 아이템 배지 | 장소에 그대로 두고 다른 유저가 픽업할 수 있다. 드랍은 장소에 내놓은 것이라 더 이상 그 유저의 소유가 아니다 |
+| 다른 유저가 픽업한 아이템 배지 | 그 유저가 그대로 가진다 |
+| 미션 순위 | 참가 기록을 지워 순위에서 빠진다 |
+| 아이템 배지가 거쳐 간 이력, 다른 유저의 소식과 피드에 나온 지운 유저 | 이력으로 남기고, 지운 유저를 아래처럼 보여 준다 |
+| 법이 보관을 요구하는 기록 | 정해진 기간 보관한 뒤 파기한다. 위치정보 확인자료(체크인 획득, 장소 열람, 드랍과 픽업)는 6개월, 부정 이용 탐지 기록은 3개월이고, 보관 표(`retained_records`)에 복사해 두면 일일 크론이 기간이 지난 행을 지운다(2026-10-21 사용자 결정). 기간은 위치기반서비스 이용약관 원고 티켓(20260929_1303)의 법무 확인에서 맞춘다 |
+
+- 지운 계정이 소유한 컨텐츠와 기록만 지우고, 그 유저의 소유가 아닌 것은 이력으로만 남긴다.
+
+**탈퇴 유저의 표시**
+
+- 남는 이력에서 지운 유저는 모두 같은 가상의 텍스트 `₩*&%#@`로 보여 주고, 안내 문구는 "₩*&%#@님은 탈퇴한 사용자입니다"로 한다.
+- 지운 유저끼리는 구분하지 않는다. 지운 유저의 아이디는 남기지 않는다. 기호로 된 텍스트라 실제 유저의 아이디와 겹치지 않는다.
+- 지울 때 이력의 행위자 칸은 비워지므로, 비어 있는 행위자를 이 텍스트로 보여 주면 된다.
+
+### 17.3 기존 유저와 데이터의 전환
+
+- 새 체계로 바꾸는 일은 정식 오픈보다 먼저 한다. 지금 가입 유저 가운데 트라이브를 고른 유저가 없어서 옮길 사람이 없다.
+- 정식 오픈 전에 사용자가 모든 테스트 유저와, 그 유저들이 남긴 주인 없는 아이템 배지 개체와 장소 드랍을 지운다. staging과 프로덕션이 함께 쓰는 DB에서 되돌릴 수 없는
+  작업이므로, 메인 세션이 맡을 때는 지울 범위를 먼저 보여 주고 승인을 받는다.
+- 새 체계에서 쓰지 않는 기존 트라이브, 컬렉션, 아이템 배지, 액티비티 배지는 지우지 않고 어드민에서 비활성화한다. 기존 유저의 옛 아이템 배지는 옮기지 않는다.
+- **챕터 구조 전환 때의 기존 유저** (2026-11-27 사용자 결정, 티켓 20261127_1720). 챕터는 내려가지 않고 그대로다. 이번 챕터에서 모은 잼은 «현재 챕터에 오른 뒤 옛 방식으로 채운 양의 원장 합계(원장 사유 `capsule_fill`)와 지갑 잔액»을 더해 정한다. 그 값이 필요한 잼 이상이면 평상 규칙대로 한 번에 여러 챕터까지 올리고 넘친 잼은 이월한다(티켓 20261127_1728).
+  이관이 새로 올린 챕터의 챕터 오름 보상은 오픈 뒤 첫 동기화에서 한 번씩 보충해 준다. 이미 마친 챕터는 소급하지 않는다. 옛 방식에서 저장된 대기 보상과 이미 받은 아이템 배지는 그대로 두고, 옛 열기 기록과 보지 않은 결과, 대기 보상의 기록은 지우지 않고 보존한다. 이관 실행은 오픈 직전에 사용자 확인 뒤 한다(티켓 20261127_1750, 지금은 대기).
+
+### 17.4 어드민
+
+- 유저 상세와 목록의 완전 삭제는 17.2절과 같은 규칙으로 지운다. 어드민 계정은 지울 수 없다.
+- 주인 없는 아이템 배지 화면은 테스트 유저를 정리할 때 쓴다.
+
+### 17.5 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「13 온보딩과 기존 유저·데이터」와 「14 안전과 윤리」 행이다. 유저용 탈퇴는 어드민의 완전 삭제를 다시 쓴다.
+- 지금은 계정을 지우면 인벤토리의 아이템 배지가 주인 없는 행으로 남는다. 지울 때 '없어짐'으로 처리하게 고친다.
+- 유저용 탈퇴는 프로필 편집의 «탈퇴하기»로 만들었다(티켓 20261021_1249 3회). 지워지는 것(액티비티 배지, 체크인 배지, 아이템 배지, 잼, 포인트, Strava 동기화)과 남는 것(법정 보관 기록, 드랍해 둔 아이템 배지)을 알리고 확인 문구 «탈퇴합니다»를 입력하면 지운다. 서버가 문구를 다시 검사하고, 어드민 계정은 거절하며, 이용 정지 중인 유저는 탈퇴할 수 있다. 계정을 지울 때 Strava 쪽 앱 승인도 함께 해제한다(실패하면 로그만 남긴다). 트라이브를 고르지 않아 온보딩에 머무는 유저는 프로필 편집에 닿지 못해 아직 앱에서 탈퇴할 수 없다(티켓 20261021_2124).
+
+---
+
+## 18. 안전과 확률 안내
+
+### 18.1 나이와 밤
+
+- 만 14세 이상이면 가입할 수 있다. 나이는 온보딩에서 본인이 확인하는 것뿐이라, 모든 유저에게 같은 규칙을 쓴다.
+- 늦은 밤이나 궂은 날씨에 무리하게 움직이도록 부추기지 않는다. 날씨는 배지와 미션의 조건으로 쓰지 않는다.
+- 밤(22~5시)은 액티비티 배지에서는 숨김 배지로만(10.3절), 미션에서는 보호 장치 세 가지와 함께(13.2절) 쓴다.
+
+### 18.2 금지 소재
+
+다음 여섯 가지 소재는 어떤 트라이브, 어떤 컨텐츠(트라이브 문서, 배지와 아이템 배지의 이름과 설명, 미션, 화면 문구)에도 쓰지 않는다.
+윈터가 초안을 쓸 때 함께 검수한다.
+
+1. 미성년 인물과 어른 개인이 직접 또는 한쪽에서만 닿는 장면
+2. 고립과 안부를 자극적으로 다루는 장면(죽음·자해 암시 포함)
+3. 심야 외출 권유
+4. 위험한 장소 접근(출입금지 구역 등)
+5. 소비와 뽑기를 부추기는 장면
+6. 많이 먹는 것을 자랑하거나 죄책감과 엮는 장면
+
+- 1번의 적용 기준과 원래 있던 금지 소재(음주 권유, 섭취량과 효능 문장, 다이어트 이야기, 실존 상표와 실존 인물 이름)는 [안전과 윤리](<../plan/jam2/service-redesign/14 안전과 윤리.md>) 3절을 따른다.
+- 5번은 화면 연출에도 적용한다(5.2절의 연출 규칙). 기한이 없는데 서두르게 하는 말("지금 아니면")도 쓰지 않는다.
+- 대기 보상으로 막혔다는 안내도 같다. 일어난 일(배지 n개를 얻었다)과 해결(k칸 비우기)만 쓰고 서두르게 하지 않는다.
+
+### 18.3 확률 안내
+
+- 확률이 들어간 보상은 동기화로 받는 아이템 배지(개수, 등급, 잠김), 챕터 오름 보상(개수, 소속과 비소속, 등급, 잠김), 시스템 드랍(등급), 등급 올리기(결과 등급)다.
+  레시피로 하는 믹스, 잠긴 아이템 배지 열기, 액티비티 배지와 체크인 배지는 확률이 들어가지 않는다.
+- 푸터의 서비스 소개, 개인정보 처리방침, 위치 약관 링크 옆에 '확률 안내' 페이지를 둔다. 챕터 게이지 카드(홈, 내 프로필) 주변에는 따로 링크를 두지 않고 이 푸터 링크로 통합한다(티켓 20261028_1739, 2026-11-27 챕터 게이지 카드로 이어짐).
+  - 동기화, 챕터 오름 보상, 시스템 드랍, 등급 올리기의 확률을 표로 모두 보여 준다. 등급 올리기는 넣은 등급(Common, Rare, Epic, Mystic)마다 결과 등급 확률을 보이고(Mystic은 Mystic 100%), 값은 서버 굴림과 같은 함수로 만든다.
+    결과 등급 확률은 윗등급 확률 한 칸으로 정하므로 넣은 등급마다 두 줄이다(예: Common 5개를 넣으면 Rare 70%, Common 30%). 받는 컬렉션은 내가 고르고, 등급이 정해지면 그 등급으로 받을 수 있는 아이템 배지를 모두 같은 확률로 고른다는 설명을 함께 적는다. 보정 장치도 함께 적는다.
+    챕터 오름 보상 표는 마친 챕터별 개수(같은 개수가 이어지는 챕터는 한 줄), 다른 트라이브의 것일 확률, 잠길 확률, 등급 확률이다. 값은 챕터 보상 설정(`chapter_reward_policy`)을 서버 추첨과 같은 함수로 읽어 만든다. 아이템 배지를 받는 보상을 이전 잼 보상에서 챕터 오름 보상으로 바꾼 사실은 «바뀐 날짜»에 한 줄로 남긴다(티켓 20261127_1738, [확률 안내 PRD](prd/probability/PRD.md)).
+  - 확률을 바꿀 때는 바꾸기 전에 공지하고, 표에 바뀐 날짜를 적는다.
+  - 표의 값은 밸런스 설정 화면의 값과 같아야 한다. 설정을 바꾸면 페이지도 함께 바뀌게 한다.
+- 서비스 소개 페이지의 "드랍이 없을 수도 있다"는 설명은 동기화 개수 설정에 맞추고, "지나가면 자동으로 체크인"은 동기화 때 경로로 판정하는 동작에 맞게 고친다.
+
+### 18.4 결제
+
+- 유료 결제는 없다. 잼과 포인트는 돈으로 팔지 않는다.
+- 챕터를 빨리 올려 주는 상품은 당장 만들지 않는다. 만들 때 볼 것(순위에서 유리해지지 않게, 뽑기를 부추기지 않게, 미성년 결제 취소, 확률 공개 의무)은 [안전과 윤리](<../plan/jam2/service-redesign/14 안전과 윤리.md>) 6절에 있다.
+
+### 18.5 개인정보와 위치정보
+
+- 탈퇴하면 그 즉시 지운다(17장). 법이 보관을 요구하는 기록만 정해진 기간 보관한 뒤 파기한다.
+- 'Strava 연결 끊기'는 위치정보 수집 동의를 거두는 수단이 된다(3장). 끊으면 개인위치정보인 좌표만 지운다.
+  - 지우는 것: 유저의 마지막 위치(직전 픽업 좌표)와 활동 기록에 담긴 시작·끝 좌표.
+  - 지우지 않는 것: 좌표 없는 위치정보 이용·제공 사실 확인자료(방문, 드랍, 픽업, 체크인 기록)와 부정 이용 탐지 기록. 각각 법정 보관 기간과 방침 기간(17.2절)을 따른다.
+  - 약관 제11조 ①(철회하면 지체 없이 파기)과 제5조 ③④(확인자료 6개월 이상 보관, 다른 법령상 보관)가 서로 맞서는 부분이 있다. 약관 문구는 법무 확인(티켓 20260929_1303)에서 정한다.
+  - 파기가 실패해도 끊기는 성공이다. 한 번 더 시도하고, 두 번 모두 실패하면 서버 로그에만 남긴다. 끊긴 연결을 하루 한 번 쓸어 담는 파기는 따로 둔다(티켓 20261022_0500).
+- 법이 요구하는 위치정보 이용·제공 사실 확인자료를 남기는 기록을 새로 만든다.
+- 약관과 개인정보 처리방침을 실제 기록에 맞게 고친다. 지금 빠진 장소 열람 기록과 주변 검색 캐시의 좌표, 새 사실 확인자료를 더한다.
+- JAM 2.0은 새로운 위치 기록을 만들지 않는다. 처음 가 본 동네는 받은 체크인 배지로, 같은 장소에 체크인한 날은 지금 방문 기록으로 판정하고,
+  날씨를 위해 활동 위치로 기상청 자료를 조회하지 않는다.
+
+### 18.6 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「14 안전과 윤리」 행이다. 확률 안내 페이지와 위치정보 이용 사실 확인자료 기록이 '추가'다.
+- 지금 서비스 소개 페이지는 "확률에 따라 드랍되고 드랍이 없을 수도 있다"고 설명하지만, 코드는 활동마다 1개를 확정으로 준다.
+
+---
+
+## 19. 운영 설정과 컨텐츠 입력
+
+### 19.1 밸런스 설정 화면
+
+- 밸런스 수치는 어드민 설정으로 두어 코드 수정 없이 바꾼다. 지금 흩어져 있는 설정(드랍 정책과 드랍 제외, 시스템 드랍, 인벤토리 정책, 믹스 정책, 어뷰징 정책,
+  운영 설정의 밸런스 규칙, 배지·컬렉션·레시피 양식의 포인트 칸)을 한곳으로 모으고, 컨텐츠별로 나눈다.
+
+| 묶음 | 설정 | 장 |
+|---|---|---|
+| 잼 | 강도 배율 | 4장 |
+| 서비스 활동 잼 | 종류별 잼 일곱 칸, 하루 상한, 주간 상한 | 4장 |
+| 동기화 | 확정 개수(종목별), 보너스 횟수와 확률, 등급 확률, 등급 보정, 잠길 확률. 0개도 둘 수 있다 | 6장 |
+| 챕터 보상 | 마친 챕터별 보상 개수, 다른 트라이브 확률, 등급 확률, Epic 보정. 같은 등급 연속 보정과 잠길 확률은 동기화와 같은 값이라 «동기화» 구역에서만 바꾼다 | 5장 |
+| 잠긴 아이템 배지 | 등급별 여는 포인트 | 7장 |
+| 인벤토리 | 칸 수 | 8장 |
+| 컬렉션과 믹스 | 등급별 완성 포인트, 실패 포인트, 등급 올리기 윗등급 확률 | 8장 |
+| 시스템 드랍 | 양, 주기, 장소당 상한, 등급 비율 | 9장 |
+| 챕터 | 챕터별 필요 잼, 챕터 더하기. 활동별 점수·주간 상한 칸은 걷었다 | 5장, 12장 |
+| 배지와 포인트 | 배지 포인트의 등급별 일괄 값 | 10장, 11장, 14장 |
+| 어뷰징 | 필터와 감지의 기준값 | 16장 |
+
+- 믹스 칸 수(5)와 등급 올리기 재료 수(6)는 화면 구조와 묶여 있어 코드에 둔다.
+- 확률이 들어간 값을 바꾸면 확률 안내 페이지에 함께 반영하고, 바꾸기 전에 공지한다(18장). 등급 올리기 윗등급 확률도 이 값이라 저장하기 전에 확인창이 뜬다.
+- 화면은 shadcn/ui 표준을 따르고, 구성과 나누는 단위는 화면 설계에서 정한다.
+
+### 19.2 밸런스 서브 대시보드
+
+- 설정 화면과 함께 밸런스를 확인하는 대시보드를 둔다. 아래 지표와 목표를 보여 주고, 보면서 문제가 되는 수치를 바로 조정할 수 있게 한다.
+
+| 지표 | 목표(기준 유저: 러닝 보통) |
+|---|---|
+| 챕터 도달 속도 | 챕터 5까지 3개월쯤, 챕터 10까지 1년쯤 |
+| 한 달에 받는 아이템 배지 | 20~30개 |
+| 등급 체감 | Rare 주 1번, Epic 한 달 1번, Mystic 서너 달 1번 |
+| 컬렉션 완성 속도 | 첫 컬렉션 1~2달, 소속 트라이브 전체 1년쯤 |
+| 인벤토리가 거의 가득 찬 유저의 비율 | 여유가 남아 있는 상태 |
+
+- 걷기, 자전거, 등산은 실측이 거의 없어 통념으로 잡은 값이다. 정식 오픈 뒤 실제 데이터로 다시 맞춘다([게이미피케이션 밸런스](<../plan/jam2/service-redesign/19 게이미피케이션 밸런스.md>) 9절).
+- 챕터 오름은 챕터마다 한 번이라 «주당 몇 번» 같은 지표는 두지 않는다. 챕터 도달 속도와 한 달에 받는 아이템 배지로 본다(티켓 20261127_1742).
+- **새 구조의 확정 수치** (잼과 포인트 구조 티켓 20261028_1731, 2026-10-28 사용자 확정. 챕터 두 행은 2026-11-27 챕터 구조 전환으로 대체됨). 서비스 활동 잼 행은 티켓 20261028_1735(U5)가 서비스에 넣었고 밸런스 설정의 «서비스 활동 잼» 구역에서 바꾼다. 챕터별 필요 잼은 «챕터» 구역에서, 챕터 오름 보상은 «챕터 보상» 구역에서 바꾼다(티켓 20261127_1739·1740). 나머지 행의 지금 값은 각 규칙 티켓(U3~U6, U5b)이 구현과 함께 바꿨다.
+
+  | 값 | 확정 |
+  |---|---|
+  | 챕터별 필요 잼(챕터 1~9) | 870, 1,120, 1,260, 1,600, 1,980, 2,205, 2,700, 3,300, 3,960. 챕터 10은 오르지 않는다 |
+  | 챕터 오름 보상(마친 챕터 1~9) | 마친 챕터 1~3은 3개, 4~6은 4개, 7~9는 5개. 등급 Common 30, Rare 40, Epic 22, Mystic 8. 다른 트라이브 20% |
+  | 서비스 활동 잼 | 잠긴 배지 열기 5, 배지 받기 5, 믹스 성공 5, 미션 완료 20, 컬렉션 완성 30. 드랍·픽업 0. 하루 상한 40, 주간 상한 100 |
+  | 잠긴 아이템 배지 여는 포인트 | Common 50, Rare 100, Epic 200, Mystic 400. 챕터 전 첫 잠긴 배지는 0 |
+  | 잼 조건 배지·미션 기준값(활동 잼 + 서비스 활동 잼 합산) | 한 주에 모은 잼 230, 360, 880, 1,250. «기준을 넘긴 주»(한 주에 230 이상 모은 주)의 기준 230. 누적 잼 1,100, 5,500, 22,000, 55,000, 110,000 |
+
+  - 근거는 시뮬레이터(`scripts/balance-sim/chapter-capsule-sim.mjs`의 챕터 모드, 티켓 20261127_1723·1752)의 결과(400회 반복 중앙값, 같은 시드 짝 비교)다. 챕터 오름 보상 후보 E(마친 챕터 1~3은 3개, 4~6은 4개, 7~9는 5개, 등급 30·40·22·8)에서 기준 유저는 챕터 5에 3.2달, 챕터 10에 12.2달 만에 닿고, 한 달에 아이템 배지 20.5개를 받는다. Rare는 주당 0.84번, Epic은 한 달 1.09번, Mystic은 3.2달에 1번이다. 챕터 도달 속도는 필요한 잼에서 정해져 보상 후보와 상관없이 같다. 월 아이템 배지 총량은 목표(20~30)의 아래쪽이고 문서 값(26~34)에는 못 미친다.
+  - 인벤토리 30칸(티켓 20261127_1752가 읽은 라이브 설정)에서 기준 유저는 대기 보상을 거의 만들지 않는다. 유저가 칸을 비우는 속도가 기준의 절반이면 대기 보상이 오래 남아 동기화가 멈추고, 활동이 적은 유저의 챕터가 늦어진다(티켓 20261127_1752). 이 속도는 실측이 없는 추정 입력이라 오픈 뒤 실제 값으로 다시 맞춘다.
+  - 서비스 활동 발생 횟수와 고정 포인트 수입도 실측이 없는 추정 입력이다. 오픈 뒤 이 대시보드의 실제 값으로 다시 맞춘다.
+- **구현(티켓 20261022_1136 1회)**: 화면은 `/admin/balance/dashboard`(사이드바 「밸런스 지표」)이고 상세는 어드민 PRD 5-10절이다. 지표마다 목표와 현재값을 같이 보이고, 값이 목표 안인지 밖인지 말해 준다.
+  - **데이터가 부족하면 숫자 없이 «아직 데이터가 부족해요»와 목표만 보인다**(모의 실험 추정값은 보이지 않는다). 대상은 챕터 1에 오른 유저에서 시스템 계정·어드민·이용 정지 유저를 뺀 유저이고, 5명 미만(비율을 내는 챕터 도달·컬렉션 완성·인벤토리는 20명 미만)이거나 관찰 기간이 모자라면 부족이다.
+  - **«거의 가득 찬»은 남은 칸 3 이하**(알림 기준과 같다)이고, «여유가 남아 있는 상태»는 그런 유저가 20% 미만인 것으로 정했다. 챕터 도달과 컬렉션 완성의 «목표»는 과반이 그 기간 안에 도달·완성하면 충족으로 본다. 이 값들은 가정이라 `targets.ts` 한 곳에서 고친다.
+  - **문제가 되는 수치는 지표 아래 링크로 밸런스 설정의 해당 구역에 가서 바꾼다.** 한 달에 받는 아이템 배지는 동기화와 챕터 오름 보상으로 받는 개수의 합이라 두 구역을 모두 가리킨다.
+- **구현(티켓 20261022_1136 2회)**: 같은 화면의 탭 «컬렉션별 획득 경로»(`?tab=paths`)가 컬렉션마다 아이템 배지의 획득 경로와 닫힌 길의 사유를 보인다. 길은 드랍·믹스·미션에 **동기화·챕터 오름 보상**(소속 트라이브의 발급 풀)과 **등급 올리기**(아이템이 서비스 풀에 들고 서비스의 활성 컬렉션 전체에 재료 등급과 바로 위 등급의 아이템 배지가 함께 나올 수 있는 등급, 2026-11-11 트라이브 무관 서비스 단위로 변경)를 더한 다섯 개다.
+  잠김으로 만든 아이템 배지는 어느 길로 얻어도 잠긴 채 받으므로 길이 아니라 «얻는 모습»으로 따로 적는다. 기간 한정 운영이 끝나 얻을 길이 없는 아이템 배지는 «막힘»으로 먼저 보인다. 상세는 어드민 PRD 5-10절이다.
+
+### 19.3 트라이브 컨텐츠 입력
+
+- 원고는 [트라이브 재구상](<../plan/jam2/tribe-rethink/README.md>)의 `manuscript` 폴더에 있다. 넣는 양은 컬렉션 50개, 아이템 배지 450종 × 4등급(1,800개), 단서 레시피 20개(등급마다 하나씩 80건),
+  운동 속성 구간 이름이다. 액티비티 배지 55개 계열의 입력은 묶음 4가 맡는다(티켓 20261018_1816, 20261019_0542).
+- 어드민 양식으로 한 건씩 넣는 것은 현실적이지 않아, 원고를 DB에 넣는 일괄 스크립트나 시드 마이그레이션으로 넣는다. 등급 올리기는 레시피가 아니라 규칙이라 만들 것이 없다(8.4절).
+  DB 변경 규칙(CLAUDE.md 절대 규칙 6)을 따른다.
+- 같은 이름의 아이템 배지는 4등급 모두 이름이 같고, 설명은 등급마다 따로 둔다. 아이템 배지 상세는 설명, 일련번호, 획득 이력만 보여 주고 조건을 적지 않는다.
+- 이미지는 빈 이미지로 시작하고, 디자인은 따로 정한다. 배지 이미지 화면과 에셋 생성기를 쓴다.
+- 기존 컬렉션 가운데 자리가 확정된 것은 이름을 되도록 살리고 설명은 새로 쓴다. 쓰지 않는 컬렉션은 비활성화한다.
+- 온보딩 완료 배지의 이름은 「JAM!」으로 바꾼다. 챕터 이름은 2026-10-21 결정으로 두지 않는다(챕터는 «챕터 3»처럼 숫자로만 표기).
+
+### 19.4 공개 운영
+
+- 컬렉션은 트라이브마다 3개로 시작해 석 달마다 1개씩 연다. 순서는 사용자가 어드민에서 고른다. 운영툴의 예약 공개를 쓸 수 있다.
+- 단서 레시피는 재료와 결과의 컬렉션이 모두 열렸을 때 연다. 운영자가 컬렉션을 열 때 함께 연다.
+- 트라이브 다섯 개를 등록하고 옛 트라이브를 끄는 일은 트라이브 화면에서 한다(2장).
+
+### 19.5 JAM 1.0과의 관계 (기획 당시 기록)
+
+- 분류는 [현재 서비스 비교](<../plan/jam2/service-redesign/현재 서비스 비교.md>) 5.3절의 「15 트라이브 컨텐츠 제작」과 「19 게이미피케이션 밸런스」 행이다. 밸런스 서브 대시보드가 '추가'이고,
+  모은 설정 화면은 지금 설정 테이블을 다시 쓴다. 컨텐츠는 대부분 지금 양식과 데이터 구조에 들어가고, 일괄 입력 스크립트가 필요하다.
+- 잠긴 아이템 배지 구역에는 지금 «여는 포인트» 네 칸(포인트, 0 이상 정수)과 옛 채우기 방식의 «등급별 최소값» 네 칸(잼, 1 이상 정수)이 함께 있다.
+  최소값 칸은 유저 화면과 연결이 끊겼고(U10), 옛 채우기 함수는 U11에서 지웠지만 이 칸은 잠긴 개체 드랍 경로 결정(티켓 20261030_0947)이 정할 때까지 둔다(7.6절).
+- 운영툴(받은 기획함, 일정표, 패턴, 운영 설정)은 JAM 2.0에서도 쓴다. 에이전트와 루틴의 재설정은 JAM 2.0 기능 뒤, 오픈 전에 다시 계획한다(같은 문서 6절).

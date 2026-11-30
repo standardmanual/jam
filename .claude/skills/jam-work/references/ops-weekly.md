@@ -33,4 +33,4 @@ with the rest and put `수집 실패: 출처 (사유) → 비어 있는 항목` 
 **Public mission check (weekly, ticket 20260924_1408)**: In the weekly briefing's `공개 미션 점검`
 section, copy the two lines that `node scripts/admin-api-read.mjs` prints (`공개 미션 점검` and
 `상시 공개 미션 보상 배지`, ticket 20260924_1502) as they are, including `[주의]` and `확인 불가`. Do not
-judge or recount them yourself. The rule is `docs/service/SERVICE_OPERATIONS.md` §9-5.
+judge or recount them yourself. The rule is `docs/service/SERVICE_OPERATIONS.md` §13.6.
