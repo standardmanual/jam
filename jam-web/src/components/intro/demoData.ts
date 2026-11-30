@@ -58,3 +58,48 @@ const DEMO_TRIBE_IMAGES = [
 
 /** 철학 마디 ⑤ 트라이브 카드 5장(2026-11-30 서비스 실제 트라이브 이름·한 줄 소개) */
 export const DEMO_TRIBES = d.intro.philosophy.tribes.map((tribe, i) => ({ ...tribe, imageSrc: DEMO_TRIBE_IMAGES[i] }))
+
+/** 메뉴 마디 ⑧⑩⑪ 판 안 배지 칸. 그림 6장을 섞어 돌려 쓰고 같은 그림이 3번 이상 나란히 나오지 않는다 */
+const MENU_BADGE_ORDER = [0, 3, 1, 4, 2, 5, 4, 1, 5, 2, 0, 3] as const
+const MENU_BADGE_RARITIES = ['common', 'rare', 'common', 'epic', 'common', 'rare'] as const
+export const DEMO_MENU_BADGES = MENU_BADGE_ORDER.map((imageIndex, i) => ({
+  id: `menu-badge-${i}`,
+  name: d.intro.menu.badgeNames[imageIndex],
+  imageUrl: DEMO_SLOT_IMAGES[imageIndex],
+  rarity: MENU_BADGE_RARITIES[(i + imageIndex) % MENU_BADGE_RARITIES.length],
+  visitCount: (i % 3) + 1,
+}))
+
+/** 메뉴 마디 ⑧ 컬렉션 칸 */
+export const DEMO_MENU_COLLECTIONS = d.intro.menu.collections.map((book, i) => ({
+  ...book,
+  imageUrl: DEMO_SLOT_IMAGES[i * 2],
+}))
+
+/** 메뉴 마디 ⑨ 장소 카드의 드랍 데모(PoiCard가 읽는 모양) */
+export const DEMO_MENU_DROPS = DEMO_MENU_BADGES.slice(0, 6).map((badge, i) => ({
+  id: `menu-drop-${i}`,
+  badge_id: badge.id,
+  badge_name: badge.name,
+  badge_rarity: badge.rarity,
+  badge_image_url: badge.imageUrl,
+  dropper_name: null,
+  dropped_at: '2026-11-30T00:00:00.000Z',
+  serial: null,
+  serial_prefix: null,
+  serial_number: null,
+  expires_at: null,
+}))
+
+/** 메뉴 마디 ⑨ 장소(지도 없이 마커로만 보인다) */
+export const DEMO_MENU_POIS = d.intro.menu.pois.map((poi) => ({
+  id: poi.id,
+  name: poi.name,
+  latitude: 0,
+  longitude: 0,
+  availableDrops: DEMO_MENU_DROPS.length,
+  distance_meters: poi.distance,
+  available_drops_count: DEMO_MENU_DROPS.length,
+  in_drop_range: true,
+  poi_tier: 1,
+}))
