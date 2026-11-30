@@ -2044,6 +2044,48 @@ export const ko = {
     statusAnswered: '답변완료',
     statusPending: '문의중',
   },
+
+  /**
+   * 서비스 소개 인터랙티브 페이지 `/intro` 문구 (티켓 20261130_1518, 상위 20261130_1514).
+   * 오픈 마디의 큰 글자·가로 유도·조작 장치 이름·데모 화면 값이 모두 여기 있다. 데모 값은 실제 계정 데이터가 아니다.
+   */
+  intro: {
+    metaTitle: 'JAM! 소개',
+    metaDescription: '운동을 기록하면 배지가 쌓이는 JAM!을 짧은 장면으로 소개해요',
+    orientation: {
+      rotate: '가로로 돌려서 보세요',
+      lockHint: '화면이 돌아가지 않으면 제어 센터에서 세로 고정을 꺼 주세요',
+      stayPortrait: '세로로 볼게요',
+      tapToStart: '탭해서 시작',
+    },
+    controls: {
+      play: '재생',
+      pause: '일시정지',
+      soundOff: '소리 없음',
+      chapterNav: '챕터 이동',
+      stageLabel: '{chapter} {n}/{total}',
+      position: '{chapter} · {n}/{total}',
+    },
+    chapters: {
+      open: '오픈',
+      philosophy: '철학',
+      menu: '메뉴',
+      scenario: '시나리오',
+    },
+    open: {
+      fixedPhrase: '하던 대로',
+      words: ['달리고', '걷고', '타고', '오르고'],
+      afterPhrase: '끝나면',
+      receivedPhrase: '오늘 받은',
+      greeting: '오늘도 수고했어요',
+      tribeName: '한입만 연구회',
+      demoBadges: [
+        { id: 'demo-1', name: '푸른 도토리', description: '맑은 날 첫 도토리를 주웠어요' },
+        { id: 'demo-2', name: '초록 잎사귀', description: '숲길에서 잎사귀를 모았어요' },
+        { id: 'demo-3', name: '주황 도토리', description: '가을 숲에서 도토리를 찾았어요' },
+      ],
+    },
+  },
 } as const
 
 export type Dictionary = typeof ko

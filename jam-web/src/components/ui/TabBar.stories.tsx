@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import TabBar from './TabBar';
+import TabBar, { TabBarStatic } from './TabBar';
 
 const meta: Meta<typeof TabBar> = {
   title: 'UI/Navigation/TabBar',
@@ -43,4 +43,24 @@ export const Missions: Story = {
 export const Inventory: Story = {
   name: '인벤토리 선택',
   parameters: at('/inventory'),
+};
+
+/** 표시 전용 변형: 링크·경로 판정 없이 부모 안에 놓이고, 켜진 칸을 prop으로 받는다. 검정 무대 위에서 쓴다(`/intro`) */
+export const Static: Story = {
+  name: '표시 전용: 다섯 칸',
+  render: () => (
+    <div style={{ display: 'grid', placeItems: 'center', minHeight: 160, background: 'var(--intro-stage-background)' }}>
+      <TabBarStatic activeHref="/" />
+    </div>
+  ),
+};
+
+/** 표시 전용 변형: 칸 폭은 그대로 두고 캡슐 면·나머지 칸이 투명해지며, 켜진 칸은 바탕 위 글자색이 된다 */
+export const StaticOnlyActive: Story = {
+  name: '표시 전용: 켜진 칸만 남김',
+  render: () => (
+    <div style={{ display: 'grid', placeItems: 'center', minHeight: 160, background: 'var(--intro-stage-background)' }}>
+      <TabBarStatic activeHref="/" onlyActive />
+    </div>
+  ),
 };

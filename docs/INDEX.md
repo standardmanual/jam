@@ -713,6 +713,7 @@ status: active
 - [README.md](service/prd/README.md) — PRD 폴더의 문서 구성, 읽는 시점, 주제별 PRD 하위 폴더, 과거 이력 자료를 안내하는 목차 문서다.
 - [CONDITION_PRECHECK_PRD.md](service/prd/admin-ui/CONDITION_PRECHECK_PRD.md) — 어드민이 배지·미션을 저장하기 전에 조건이 드랍엔진에서 어떻게 판정되는지 미리 계산해 보여 주는 기능의 PRD
 - [PRD.md](service/prd/badge-detail/PRD.md) — 배지 상세 화면 3종(아이템·체크인·액티비티)과 컬렉션 상세의 티켓 디자인 규격이다. 기본 바탕 위 티켓 머리, 절취선, 그라데이션 아래 블록, 티켓 범위 토큰, 티켓색 결정(홈 카드 이어받기·무작위), 사진 자리와 미획득 실루엣, Strava 버튼을 정한다.
+- [PRD.md](service/prd/intro/PRD.md) — 로그인 없이 열리는 서비스 소개 인터랙티브 페이지 /intro의 목적, 공개 범위, 무대·카메라·가로 유도·마디 이동·조작 장치 규칙과 오픈 마디 ①②의 구성을 코드 기준으로 정의한 PRD다.
 - [README.md](service/prd/ui-components/README.md) — 서비스 화면이 조합해 쓰는 정본 UI 컴포넌트(jam-web/src/components/ui)의 파일·export·설명·스토리 목록이다. 생성기가 만든다.
 - [tokens.md](service/prd/ui-components/tokens.md) — 디자인 토큰의 층·이름·값·클래스·사용 수 카탈로그다. 생성기가 만들며 손으로 고치지 않는다.
 - [SERVER_ERROR_MESSAGE_RULE.md](service/writing/SERVER_ERROR_MESSAGE_RULE.md) — 서버 API 에러 메시지는 i18n 딕셔너리를 단일 소스로 삼고, 클라이언트는 서버가 보낸 메시지를 그대로 노출한다
@@ -1113,6 +1114,10 @@ status: active
 ### docs/service/prd/home-feed/
 
 - [PRD.md](service/prd/home-feed/PRD.md) — 홈피드(홈 「투데이」) 화면 구성·카드 노출 규칙·노출 태그·템플릿·카드 유형·이동 목적지·기사 상세·계측을 코드 기준으로 정의하는 정본이다.
+
+### docs/service/prd/intro/
+
+- [PRD.md](service/prd/intro/PRD.md) — 로그인 없이 열리는 서비스 소개 인터랙티브 페이지 /intro의 목적, 공개 범위, 무대·카메라·가로 유도·마디 이동·조작 장치 규칙과 오픈 마디 ①②의 구성을 코드 기준으로 정의한 PRD다.
 
 ### docs/service/prd/inventory/
 

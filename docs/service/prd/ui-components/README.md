@@ -39,7 +39,7 @@ code:
 | `BadgeGridCard.tsx` | BadgeGridCard, BadgeGridCardPlaceholder | 배지 한 장을 정사각 썸네일과 이름·칩으로 보여 주는 격자 카드다. 배지 목록·컬렉션 상세·믹스 재료 칸에서 쓴다. | UI/Cards/BadgeGridCard (18개) |
 | `BadgeHeroSection.tsx` | BadgeHeroSection | 배지 한 장의 이미지·등급 칩·이름·설명을 가운데로 쌓은 대표 카드다. 배지 상세 페이지와 드랍 바텀시트, 잠긴 아이템 배지 상세에서 쓴다. | UI/Cards/BadgeHeroSection (7개) |
 | `BadgeLevelChip.tsx` | BadgeLevelChip | 무한레벨형 배지의 «Lv.N» 칩이다. 등급 칩 대신 홈 피드·미션 목록·배지 상세·획득 연출에서 쓴다. | UI/Cards/BadgeLevelChip (3개) |
-| `BadgeRevealCarousel.tsx` | BadgeRevealCarousel | 배지를 얻은 순간 카드를 3D로 넘겨 보는 전체 화면 캐러셀이다. 배지 획득 연출과 보류 아이템 배지 고르기에서 쓴다. | UI/Patterns/BadgeRevealCarousel (14개) |
+| `BadgeRevealCarousel.tsx` | BadgeRevealCarousel | 배지를 얻은 순간 카드를 3D로 넘겨 보는 전체 화면 캐러셀이다. 배지 획득 연출과 보류 아이템 배지 고르기에서 쓴다. | UI/Patterns/BadgeRevealCarousel (15개) |
 | `BottomSheet.tsx` | BottomSheet | 화면 아래에서 올라와 끌어 내려 닫는 시트다. 배지 공유·합성·컬렉션 등 여러 화면에서 쓴다. | UI/Feedback/BottomSheet (4개) |
 | `Button.tsx` | Button | 변형·크기·면을 고르는 기본 버튼이다. 로그인·팔로우·배지 상세 등 거의 모든 화면에서 쓴다. | UI/Buttons/Button (22개) |
 | `Card.tsx` | Card | 흰 면의 둥근 카드 틀이다. 서비스 화면 대부분의 묶음 면이며 tint는 카드 안 구획, inverse는 선택·안내 신호에 쓴다. | UI/Cards/Card (4개) |
@@ -76,7 +76,7 @@ code:
 | `SlotOutline.tsx` | SlotOutline | 컬렉션 슬롯에서 아직 없는 배지의 윤곽을 점선으로만 그리는 외곽선이다. 배지 격자 카드의 빈 칸에서 쓴다. | UI/Cards/SlotOutline (3개) |
 | `SwapText.tsx` | SwapText | 같은 자리에서 문구가 바뀔 때 위로 빠지고 아래에서 들어오는 문구 전환이다. 프로필 버튼·잠긴 아이템 배지 상세·믹스 결과 시트에서 쓴다. | UI/Patterns/SwapText (2개) |
 | `SyncIconButton.tsx` | SyncIconButton | 동기화를 누르는 아이콘 원형 버튼이다. 홈을 뺀 화면의 상단 바에서 쓴다. | UI/Buttons/SyncIconButton (3개) |
-| `TabBar.tsx` | TabBar | 화면 아래에 고정된 다섯 칸 탭 바다. 메인 레이아웃에서 쓴다. | UI/Navigation/TabBar (5개) |
+| `TabBar.tsx` | TabBarStatic, TabBar | 탭바 캡슐을 표시만 하는 변형이다. 링크·경로 판정·훅이 없고 화면에 고정되지 않아 부모 안에 놓인다. | UI/Navigation/TabBar (7개) |
 | `Toast.tsx` | ToastRow, ToastScrim, ToastProvider | 화면 아래에 잠깐 뜨는 알림 한 줄과 그 공급자다. 팔로우·공유·합성 등 결과 알림에서 쓴다. | UI/Feedback/Toast (3개) |
 | `TopNav.tsx` | TopNav | 서비스의 상단 바다. 뒤로가기·제목·동기화·알림 종·아바타를 얹고 메인 화면 대부분에서 쓴다. | UI/Navigation/TopNav (6개) |
 | `TopNavBar.tsx` | TopNavBar | 뒤로가기·제목·오른쪽 칸을 가진 상단 바 본체다. 서비스 TopNav와 약관 화면 LegalTopNav가 감싸 쓴다. | UI/Navigation/TopNavBar (1개) |

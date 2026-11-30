@@ -63,6 +63,14 @@ export interface BadgeRevealCarouselProps {
    * 문장은 만들지 않는다 — 호출부가 `value`와 `message`를 문자열로 넘긴다. 생략하면 카드가 없다.
    */
   jam?: { value: string; message: string };
+  /**
+   * 판 안 표시 변형(티켓 20261130_1518, 사용자 승인 2026-11-30). 켜면 화면 전체를 덮지 않고 부모 박스(position이 있는 요소) 안을 채운다.
+   * 배경 막·흐림·대화상자 역할·닫기 버튼·키보드·드래그를 모두 끈다. 카드 모양과 3D 이동은 그대로다.
+   * `/intro`처럼 서비스 화면을 판 안에서 보여 주는 표시 전용 자리에서 쓴다. 기본 false(이전과 같다).
+   */
+  contained?: boolean;
+  /** 현재 카드 번호(0부터)를 호출부가 정한다. 주면 `contained`와 상관없이 이 값이 활성 카드이고, 카드 수를 넘으면 순환한다. */
+  index?: number;
   /** "전체 보기" CTA 클릭 — 이동 경로는 호출부 책임 */
   onMoreClick?: () => void;
   /** 닫기 버튼·Escape */
@@ -278,6 +286,8 @@ export function BadgeRevealCarousel({
   items = [],
   moreCount = 0,
   jam,
+  contained = false,
+  index,
   onMoreClick,
   onClose,
   cardWidth = 292,
@@ -353,7 +363,7 @@ export function BadgeRevealCarousel({
   }, [items, moreCount, hasJam]);
 
   const count = cards.length;
-  const canFlick = count > 1;
+  const canFlick = count > 1 && !contained;
 
   /* 활성 카드 위치.
      중앙 카드는 두 상황에서 첫 카드(0번)로 돌아와야 한다.
@@ -375,7 +385,7 @@ export function BadgeRevealCarousel({
     if (open) setNav({ token: navToken, index: 0 });
   }
 
-  const active = nav.token === navToken ? nav.index : 0;
+  const active = index != null ? ((Math.trunc(index) % count) + count) % count : nav.token === navToken ? nav.index : 0;
 
   const step = useCallback(
     (dir: number) => {
@@ -390,7 +400,7 @@ export function BadgeRevealCarousel({
 
   /* Escape 닫기 + 화살표 전환 + 포커스 트랩 (BottomSheet·ModalToast와 동일 패턴) */
   useEffect(() => {
-    if (!open) return;
+    if (!open || contained) return;
     const prevFocused = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
     // 닫기 버튼은 카드마다 있다 — 처음 포커스는 중앙 카드의 닫기 버튼으로 간다.
     stageRef.current?.querySelector<HTMLElement>('[aria-hidden="false"] [data-reveal-close] button')?.focus();
@@ -436,7 +446,7 @@ export function BadgeRevealCarousel({
       document.removeEventListener('keydown', onKeyDown);
       prevFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, contained, onClose]);
 
   /* 카드별 상대 위치.
      카드가 5장 이상이면 |rel| >= 2가 "숨김 링"이 되어(opacity 0) 순환할 때 반대편으로
@@ -552,16 +562,20 @@ export function BadgeRevealCarousel({
     <div
       ref={rootRef}
       className={['ds-badge-reveal', className].filter(Boolean).join(' ')}
-      role="dialog"
-      aria-modal="true"
+      role={contained ? 'group' : 'dialog'}
+      aria-modal={contained ? undefined : 'true'}
       aria-label={ariaLabel}
       style={{
-        position: 'fixed',
+        position: contained ? 'absolute' : 'fixed',
         inset: 0,
-        zIndex: 60,
-        background: 'var(--backdrop)',
-        backdropFilter: 'blur(var(--scrim-blur))',
-        WebkitBackdropFilter: 'blur(var(--scrim-blur))',
+        zIndex: contained ? 0 : 60,
+        ...(contained
+          ? null
+          : {
+              background: 'var(--backdrop)',
+              backdropFilter: 'blur(var(--scrim-blur))',
+              WebkitBackdropFilter: 'blur(var(--scrim-blur))',
+            }),
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -687,16 +701,18 @@ export function BadgeRevealCarousel({
               {kind === 'jam' && jam && <JamCard value={jam.value} cardWidth={cardWidth} />}
               {/* 닫기 — 카드마다 자기 버튼이 카드 안 오른쪽 위에 있어 카드와 함께 움직인다(티켓 20261130_1423).
                   이웃 카드는 aria-hidden·pointer-events none이라 눌리지도 포커스되지도 않는다. */}
-              <div data-reveal-close="" style={{ position: 'absolute', top: 4, right: 4, zIndex: 2 }}>
-                <IconButton
-                  icon="close"
-                  label={closeLabel}
-                  surface="dark"
-                  disabled={closeDisabled}
-                  tabIndex={isCenter ? 0 : -1}
-                  onClick={closeDisabled ? undefined : onClose}
-                />
-              </div>
+              {!contained && (
+                <div data-reveal-close="" style={{ position: 'absolute', top: 4, right: 4, zIndex: 2 }}>
+                  <IconButton
+                    icon="close"
+                    label={closeLabel}
+                    surface="dark"
+                    disabled={closeDisabled}
+                    tabIndex={isCenter ? 0 : -1}
+                    onClick={closeDisabled ? undefined : onClose}
+                  />
+                </div>
+              )}
             </div>
           );
         })}
