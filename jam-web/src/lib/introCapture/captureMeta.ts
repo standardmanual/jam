@@ -47,6 +47,16 @@ export const CAPTURE_IDS = [
   'gauge-risen',
   'collection-6',
   'collection-9',
+  // 시나리오 C(티켓 20261201_1042): 믹스 화면 재료 0·1·3·5칸, 믹스 성공 결과, 동기화 알약만 있는 상단 바, 동기화 획득 연출(USB 메모리), 장소 카드 두 곳
+  'combine-0',
+  'combine-1',
+  'combine-3',
+  'combine-5',
+  'combine-result',
+  'sync-pill',
+  'sync-reveal-usb',
+  'poi-hapjeong',
+  'poi-hongdae',
   // 지도 캡처 자리(예약). 파일·meta 항목은 사용자가 준다 — 같은 id로 들어오면 코드 수정 없이 지도 없는 장소 카드를 대신한다
   'map-pins',
   'map-poi-limited',
@@ -70,6 +80,9 @@ export const CAPTURE_TARGET_NAMES = [
   'poiPieceRow',
   'chapterGauge',
   'collectionGrid',
+  'combineSlotGrid',
+  'combineRecipeRow',
+  'mixButton',
 ] as const
 export type CaptureTargetName = (typeof CAPTURE_TARGET_NAMES)[number]
 

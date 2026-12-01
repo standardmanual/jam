@@ -231,6 +231,123 @@
       "boxes": {
         "collectionGrid": "[data-capture='collection-grid']"
       }
+    },
+    {
+      "id": "combine-0",
+      "screen": "combine?filled=0",
+      "waitFor": ".grid.grid-cols-3",
+      "boxes": {
+        "combineRecipeRow": "div.px-4.pt-4.pb-4:has(+ div > .grid.grid-cols-3)",
+        "combineSlotGrid": ".grid.grid-cols-3 >> nth=0",
+        "mixButton": "button:has-text('믹스하기') >> nth=0"
+      }
+    },
+    {
+      "id": "combine-1",
+      "screen": "combine?filled=1",
+      "waitFor": ".grid.grid-cols-3",
+      "steps": [
+        {
+          "click": "button[aria-label='USB 메모리 추가']",
+          "waitFor": "button[aria-label='USB 메모리 빼기']"
+        }
+      ],
+      "boxes": {
+        "combineRecipeRow": "div.px-4.pt-4.pb-4:has(+ div > .grid.grid-cols-3)",
+        "combineSlotGrid": ".grid.grid-cols-3 >> nth=0",
+        "mixButton": "button:has-text('믹스하기') >> nth=0"
+      }
+    },
+    {
+      "id": "combine-3",
+      "screen": "combine?filled=3",
+      "waitFor": ".grid.grid-cols-3",
+      "steps": [
+        {
+          "click": "button[aria-label='USB 메모리 추가']",
+          "waitFor": "button[aria-label='USB 메모리 빼기']"
+        },
+        {
+          "click": "button[aria-label='초시계 추가']",
+          "waitFor": "button[aria-label='초시계 빼기']"
+        },
+        {
+          "click": "button[aria-label='팝필터 추가']",
+          "waitFor": "button[aria-label='팝필터 빼기']"
+        }
+      ],
+      "boxes": {
+        "combineRecipeRow": "div.px-4.pt-4.pb-4:has(+ div > .grid.grid-cols-3)",
+        "combineSlotGrid": ".grid.grid-cols-3 >> nth=0",
+        "mixButton": "button:has-text('믹스하기') >> nth=0"
+      }
+    },
+    {
+      "id": "combine-5",
+      "screen": "combine?filled=5",
+      "waitFor": ".grid.grid-cols-3",
+      "steps": [
+        {
+          "click": "button[aria-label='USB 메모리 추가']",
+          "waitFor": "button[aria-label='USB 메모리 빼기']"
+        },
+        {
+          "click": "button[aria-label='초시계 추가']",
+          "waitFor": "button[aria-label='초시계 빼기']"
+        },
+        {
+          "click": "button[aria-label='팝필터 추가']",
+          "waitFor": "button[aria-label='팝필터 빼기']"
+        },
+        {
+          "click": "button[aria-label='방음 스펀지 추가']",
+          "waitFor": "button[aria-label='방음 스펀지 빼기']"
+        },
+        {
+          "click": "button[aria-label='12장 달력 추가']",
+          "waitFor": "button[aria-label='12장 달력 빼기']"
+        }
+      ],
+      "boxes": {
+        "combineRecipeRow": "div.px-4.pt-4.pb-4:has(+ div > .grid.grid-cols-3)",
+        "combineSlotGrid": ".grid.grid-cols-3 >> nth=0",
+        "mixButton": "button:has-text('믹스하기') >> nth=0"
+      }
+    },
+    {
+      "id": "combine-result",
+      "screen": "combine-result",
+      "settleMs": 1500
+    },
+    {
+      "id": "sync-pill",
+      "screen": "sync-pill",
+      "boxes": {
+        "syncButton": "button:has-text('동기화') >> nth=0"
+      }
+    },
+    {
+      "id": "sync-reveal-usb",
+      "screen": "reveal?badge=usb",
+      "settleMs": 1500
+    },
+    {
+      "id": "poi-hapjeong",
+      "screen": "poi-card?v=hapjeong",
+      "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",
+      "boxes": {
+        "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "poi-hongdae",
+      "screen": "poi-card?v=hongdae",
+      "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",
+      "boxes": {
+        "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
+      }
     }
   ]
 }

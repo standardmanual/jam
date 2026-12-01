@@ -5,6 +5,9 @@ import { d } from '@/lib/i18n'
 import {
   buildBadgesProps,
   buildCollectionProps,
+  buildCombineProps,
+  buildCombineResultItems,
+  COMBINE_FILLED_STEPS,
   buildGaugeTodayProps,
   buildNewsProps,
   buildPoiCardProps,
@@ -24,6 +27,8 @@ import {
   BadgesCapture,
   CheckinCapture,
   CollectionCapture,
+  CombineCapture,
+  SyncBarCapture,
   NewsCapture,
   PoiCardCapture,
   InventoryCapture,
@@ -33,7 +38,7 @@ import {
   TodayCapture,
 } from '@/lib/introCapture/CaptureScreens'
 import { isIntroCaptureOpen } from '@/lib/introCapture/access'
-import { SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
+import { SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
 
 /**
  * /intro 캡처 전용 숨은 경로 (티켓 20261130_2329 C-1)
@@ -42,7 +47,9 @@ import { SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/int
  * 메뉴·홈 어디에도 연결하지 않고 robots는 noindex다. 프로덕션 배포(VERCEL_ENV=production)에서는 열지 않는다 — 캡처는 카리나가 로컬 개발 서버로 하고
  * 이미지는 `public/intro/captures/`에 커밋되므로 프로덕션에서 열 이유가 없다.
  * screen: today(투데이), mission(미션 상세), badges(?tab=activity|collection|checkin), checkin(지도), missions(목록), inventory(빈 칸 있음),
- * inventory-filled(빈 칸 하나가 채워짐), profile. 미션 «참가» 눌림·마커 눌림은 주소가 아니라 capture.mjs의 클릭 단계로 만든다.
+ * inventory-filled(빈 칸 하나가 채워짐), profile.
+ * 시나리오 C(티켓 20261201_1042): combine?filled=0|1|3|5(믹스 화면, 칸 채움은 클릭 단계), combine-result(믹스 성공 획득 연출), sync-pill(상단 바 동기화 알약만),
+ * reveal?badge=usb(동기화로 아이템 배지를 획득한 연출, 투데이 없음), poi-card?v=hapjeong|hongdae(재료가 드랍된 장소 카드). 미션 «참가» 눌림·마커 눌림은 주소가 아니라 capture.mjs의 클릭 단계로 만든다.
  */
 export const metadata: Metadata = {
   title: '캡처 경로',
@@ -58,7 +65,7 @@ export default async function IntroCapturePage({
 }) {
   if (!isIntroCaptureOpen()) notFound()
   const { screen } = await params
-  const { tab, card, gauge, sync, v, n, filled } = await searchParams
+  const { tab, card, gauge, sync, v, n, filled, badge, recipe } = await searchParams
   if (screen === 'today') {
     const state = GAUGE_STATES.find((g) => g === gauge)
     const props = state ? buildGaugeTodayProps(introContent, state as GaugeState) : buildTodayProps(introContent)
@@ -67,6 +74,23 @@ export default async function IntroCapturePage({
     return <TodayCapture {...props} fixtures={fixtures} />
   }
   // 동기화 결과: 체크인 배지 획득 연출이 투데이 위에 떠 있는 상태(시나리오 D ⑭)
+  if (screen === 'reveal' && badge !== undefined) {
+    // 시나리오 C ㉒: 동기화로 아이템 배지 한 장. 투데이(트라이브가 보인다)가 아니라 상단 바만 있는 화면 위에 연출을 올린다
+    if (badge !== 'usb') notFound()
+    const sync = d.intro.scenarioC.syncBadge
+    const items = buildRevealItems(introContent, sync.name, sync.description, { bookId: SCENARIO_C_BOOK_ID, name: sync.name, rarities: ['rare'] })
+    return <SyncBarCapture overlay={<CaptureRevealOverlay items={items} />} />
+  }
+  if (screen === 'sync-pill') return <SyncBarCapture />
+  if (screen === 'combine' || screen === 'combine-result') {
+    const result = screen === 'combine-result'
+    const count = Number(typeof filled === 'string' ? filled : 0)
+    if (!result && !(COMBINE_FILLED_STEPS as readonly number[]).includes(count)) notFound()
+    // 믹스 화면은 주소의 ?recipe=로 레시피 상세를 연다(실제 화면과 같다). 없으면 시나리오 레시피 주소로 보낸다
+    if (recipe !== SCENARIO_C_RECIPE_ID) redirect(`/dev-sample/intro-capture/${screen}?recipe=${SCENARIO_C_RECIPE_ID}${result ? '' : `&filled=${count}`}`)
+    const overlay = result ? <CaptureRevealOverlay items={buildCombineResultItems(introContent)} /> : null
+    return <CombineCapture {...buildCombineProps(introContent)} overlay={overlay} />
+  }
   if (screen === 'reveal') {
     const items = buildRevealItems(introContent, d.intro.scenarioD.checkinBadge.name, d.intro.scenarioD.checkinBadge.description)
     return <TodayCapture {...buildTodayProps(introContent)} overlay={<CaptureRevealOverlay items={items} />} />
@@ -75,15 +99,24 @@ export default async function IntroCapturePage({
     const b = d.intro.scenarioB
     const piece = (i: number): PoiPiece => ({ name: b.pieces[i], bookId: SCENARIO_COLLECTION_BOOK_ID, rarities: ['rare'] })
     const limited: PoiPiece = { name: d.intro.scenarioD.limitedBadge.name, bookId: SCENARIO_LIMITED_BOOK_ID }
-    const variants: Record<string, { place: string; pieces: PoiPiece[] }> = {
+    const variants: Record<string, { place: string; pieces: PoiPiece[]; poiId?: string }> = {
       limited: { place: d.intro.scenarioD.checkinBadge.name, pieces: [limited] },
       'piece-1': { place: b.places[0], pieces: [piece(0), piece(1), piece(2)] },
       'piece-2-empty': { place: b.places[1], pieces: [piece(3)] },
       'piece-2': { place: b.places[1], pieces: [piece(6), piece(3)] },
     }
+    // 시나리오 C: 재료가 드랍된 실제 체크인 장소(합정역·홍대입구역). 장소 행은 id로 고른다
+    const c = d.intro.scenarioC
+    const placeC = (i: number): { place: string; pieces: PoiPiece[]; poiId: string } => ({
+      place: c.places[i].name,
+      pieces: c.places[i].pieces.map((name) => ({ name, bookId: SCENARIO_C_BOOK_ID, rarities: ['rare'] })),
+      poiId: SCENARIO_C_POI_IDS[i],
+    })
+    variants.hapjeong = placeC(0)
+    variants.hongdae = placeC(1)
     const variant = variants[typeof v === 'string' ? v : '']
     if (!variant) notFound()
-    return <PoiCardCapture {...buildPoiCardProps(introContent, variant.place, variant.pieces)} />
+    return <PoiCardCapture {...buildPoiCardProps(introContent, variant.place, variant.pieces, undefined, variant.poiId)} />
   }
   if (screen === 'news') {
     const count = Math.min(4, Math.max(1, Number(typeof n === 'string' ? n : 4) || 4))

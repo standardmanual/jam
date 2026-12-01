@@ -70,8 +70,30 @@ export interface ExportedItemBook {
   image_url: string | null
 }
 
+/** 시나리오 C 레시피 한 행(`combination_recipes`, 화면에 필요한 열만). 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+export interface ExportedRecipe {
+  id: string
+  name: string | null
+  reward_points: number
+  reward_badge_ids: string[]
+  grade_mode: string | null
+  description: string | null
+}
+
+/** 레시피 칸 한 행(`combination_recipe_slots`). 칸마다 허용된 배지 id(같은 아이템의 등급별 행)가 들어 있다 */
+export interface ExportedRecipeSlot {
+  id: string
+  recipe_id: string
+  slot_order: number
+  badge_type: string
+  allowed_badge_ids: string[]
+}
+
 export interface IntroContent {
   exportedAt: string | null
+  /** 시나리오 C 레시피와 칸. 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+  recipes?: ExportedRecipe[]
+  recipeSlots?: ExportedRecipeSlot[]
   /** 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
   itemBooks?: ExportedItemBook[]
   badges: ExportedBadge[]

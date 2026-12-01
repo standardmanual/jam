@@ -18,6 +18,9 @@ import { loadEnv } from '../lib/loadEnv.mjs'
 
 /** 시나리오 D·B가 쓰는 실제 값(티켓 20261201_0201 재작업). 상위 1000건 제한에 빠지지 않도록 이름·컬렉션 id로 따로 가져와 합친다 */
 export const SCENARIO_CHECKIN_PLACES = ['광화문역', '서울숲역', '뚝섬역']
+/** 시나리오 C(티켓 20261201_1042): 실제 레시피 «녹음 부스의 셔터 소리»와 그 재료·보상·장소. 모두 id로 읽는다 */
+export const SCENARIO_C_RECIPE_ID = '6048cb5c-43e4-47e7-8e1a-a90dbd47bb58'
+export const SCENARIO_C_POI_IDS = ['61f21513-81c9-4cd6-beda-8b5a443371a3', 'b0dec543-bca4-44ee-aa91-4d00e9f6422f']
 export const SCENARIO_ITEM_BOOK_IDS = ['7ecbc840-6167-03a3-95b7-acca945951b1', '91696f3a-beb7-66f3-03c0-9398596ad56e']
 const BADGE_COLUMNS = 'id, name, type, rarity, level, family_key, image_url, sort_order, item_book_id'
 
@@ -26,10 +29,14 @@ export const EXPORT_QUERIES = [
   { key: 'badges', table: 'badges', columns: BADGE_COLUMNS, limit: 1000, filters: [['is', 'deleted_at', null], ['eq', 'is_hidden', false]] },
   // 시나리오 컬렉션 두 곳의 배지 전부(같은 이름이 등급·컬렉션마다 따로 있어 item_book_id가 필요하다)
   { key: 'scenarioItemBadges', mergeInto: 'badges', table: 'badges', columns: BADGE_COLUMNS, limit: 500, filters: [['is', 'deleted_at', null], ['eq', 'is_hidden', false], ['in', 'item_book_id', SCENARIO_ITEM_BOOK_IDS]] },
+  // 시나리오 C 레시피와 칸(레시피 행·칸 행은 화면에 필요한 열만). 재료·보상 배지는 칸의 허용 배지 id와 보상 배지 id로 아래에서 따로 읽는다
+  { key: 'recipes', table: 'combination_recipes', columns: 'id, name, reward_points, reward_badge_ids, grade_mode, description', limit: 1, filters: [['eq', 'id', SCENARIO_C_RECIPE_ID]] },
+  { key: 'recipeSlots', table: 'combination_recipe_slots', columns: 'id, recipe_id, slot_order, badge_type, allowed_badge_ids', limit: 20, filters: [['eq', 'recipe_id', SCENARIO_C_RECIPE_ID]] },
   // 시나리오 장소의 체크인 배지
   { key: 'scenarioCheckinBadges', mergeInto: 'badges', table: 'badges', columns: BADGE_COLUMNS, limit: 50, filters: [['is', 'deleted_at', null], ['eq', 'is_hidden', false], ['eq', 'type', 'checkin'], ['in', 'name', SCENARIO_CHECKIN_PLACES]] },
   { key: 'pois', table: 'poi', columns: 'id, name, latitude, longitude, category, linked_badge_id', limit: 1000, filters: [['eq', 'is_active', true]] },
   { key: 'scenarioPois', mergeInto: 'pois', table: 'poi', columns: 'id, name, latitude, longitude, category, linked_badge_id', limit: 50, filters: [['eq', 'is_active', true], ['in', 'name', SCENARIO_CHECKIN_PLACES]] },
+  { key: 'scenarioCPois', mergeInto: 'pois', table: 'poi', columns: 'id, name, latitude, longitude, category, linked_badge_id', limit: 10, filters: [['eq', 'is_active', true], ['in', 'id', SCENARIO_C_POI_IDS]] },
   { key: 'tribes', table: 'tribes', columns: 'id, name, name_en, tagline, image_url, sort_order', limit: 50, filters: [['eq', 'is_active', true]] },
   { key: 'missions', table: 'missions', columns: 'id, title, description, mission_type, condition_json, reward_points, reward_badge_ids, image_url, starts_at, ends_at', limit: 300, filters: [] },
   // 컬렉션 탭 표지(읽기 전용 컨텐츠, 유저 정보 없음). 진행 수치는 유저 값이라 demoUser 쪽 데모 값을 쓴다
@@ -44,6 +51,13 @@ export const OUTPUT_PATH = path.join(here, '..', '..', 'src', 'lib', 'introCaptu
 export function mergeById(base, extra) {
   const seen = new Set(base.map((r) => r.id))
   return [...base, ...extra.filter((r) => !seen.has(r.id))]
+}
+
+/** 레시피의 보상 배지 id와 칸마다 허용된 배지 id를 모두 모은다(중복 없음) */
+export function recipeBadgeIds(recipe, slots) {
+  const ids = new Set(recipe?.reward_badge_ids ?? [])
+  for (const slot of slots) for (const id of slot.allowed_badge_ids ?? []) ids.add(id)
+  return [...ids]
 }
 
 async function run() {
@@ -72,6 +86,18 @@ async function run() {
     }
     out[q.key] = rows
     console.log(`${q.table}: ${rows.length}건`)
+  }
+  // 레시피 칸의 허용 배지와 보상 배지(같은 아이템의 등급별 행)를 id로 읽어 배지 목록에 합친다
+  const recipe = (out.recipes ?? [])[0]
+  const materialIds = recipeBadgeIds(recipe, out.recipeSlots ?? [])
+  if (materialIds.length > 0) {
+    const { data, error } = await client.from('badges').select(BADGE_COLUMNS).in('id', materialIds).is('deleted_at', null)
+    if (error) {
+      console.error(`레시피 재료·보상 배지 조회 실패: ${error.message}`)
+      process.exit(1)
+    }
+    out.badges = mergeById(out.badges ?? [], data ?? [])
+    console.log(`레시피 재료·보상 배지: ${(data ?? []).length}건(badges에 합침, 합계 ${out.badges.length}건)`)
   }
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(out, null, 2) + '\n')
   console.log(`저장: ${OUTPUT_PATH}`)

@@ -11,6 +11,7 @@ import CollectionTicketPhoto from '@/app/(main)/collections/[id]/CollectionTicke
 import BadgeTicket, { TicketTone } from '@/app/(main)/badges/[id]/BadgeTicket'
 import { TicketTitleBoxesView } from '@/app/(main)/badges/[id]/TicketTitleBoxes'
 import { deriveCoverTicketColor } from '@/lib/badgeTicket/ticketColor'
+import CombineClient from '@/app/(main)/combine/CombineClient'
 import { CapturePoiCard } from './CaptureClientParts'
 import BadgesClient from '@/app/(main)/badges/BadgesClient'
 import DropsClient from '@/app/(main)/drops/DropsClient'
@@ -27,6 +28,7 @@ import { DEMO_TOP_NAV } from './demoUser'
 import type { ApiFixtures } from './apiFixtures'
 import type {
   BadgesScreenProps,
+  CombineScreenProps,
   CollectionScreenProps,
   InventoryScreenProps,
   MissionsListScreenProps,
@@ -198,6 +200,34 @@ export function ProfileCapture(props: ProfileScreenProps) {
   return (
     <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/profile">
       <ProfileClient {...props} />
+    </CaptureShell>
+  )
+}
+
+/**
+ * 믹스 화면(티켓 20261201_1042, 시나리오 C). 서버 페이지가 넘기던 props로 실제 `CombineClient`를 그대로 그린다.
+ * 재료 칸을 채우는 눌림은 주소가 아니라 capture.mjs의 클릭 단계로 만든다. overlay는 믹스 성공 뒤 결과 획득 연출이다.
+ */
+export function CombineCapture({ overlay = null, ...props }: CombineScreenProps & { overlay?: ReactNode }) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/inventory">
+      <CombineClient {...props} />
+      {overlay}
+    </CaptureShell>
+  )
+}
+
+/**
+ * 상단 바(동기화 알약)만 있는 화면(티켓 20261201_1042, 시나리오 C ㉒). 투데이는 소속 트라이브가 보이므로 쓰지 않는다.
+ * overlay는 동기화로 아이템 배지를 획득한 연출이다. 상단 바는 투데이와 같은 `TopNav`다.
+ */
+export function SyncBarCapture({ overlay = null }: { overlay?: ReactNode }) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/">
+      <div className="min-h-full text-foreground">
+        <TopNav logo syncStyle="pill" />
+      </div>
+      {overlay}
     </CaptureShell>
   )
 }

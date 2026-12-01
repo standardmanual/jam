@@ -17,6 +17,7 @@ import type { BadgeSlot } from '@/app/(main)/collections/[id]/SlotGrid'
 import type { PickupDrop } from '@/app/(main)/drops/BadgeDetailSheet'
 import type { RevealBadge } from '@/components/BadgeRevealOverlay'
 import type { InventoryGridItem } from '@/components/inventory/InventoryGrid'
+import type CombineClient from '@/app/(main)/combine/CombineClient'
 import type { NotificationView } from '@/lib/notifications/message'
 import type { NearbyPoi } from '@/types/drops'
 import type { ActivityFeedRow, BadgeRarity, BadgeRow, ItemBookRow, MissionRow, UserActivityBadgeRow } from '@/types/database'
@@ -36,7 +37,7 @@ import {
   DEMO_PROFILE_CHAPTER_NO,
   DEMO_RIGHT_STATUS,
 } from './demoUser'
-import { buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
+import { buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
 
 export interface TodayScreenProps {
   displayName: string
@@ -295,10 +296,21 @@ export function buildCollectionProps(content: IntroContent, collectionName: stri
   return { name: book?.name ?? collectionName, imageUrl: book?.image_url ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
 }
 
-/** 동기화로 얻은 체크인 배지 연출 항목(시나리오 D ⑭). 이름·그림·등급은 장소의 실제 체크인 배지 한 행에서 나오고, 설명만 시나리오 문구다 */
-export function buildRevealItems(content: IntroContent, placeName: string, description: string): RevealBadge[] {
-  const badge = findCheckinBadgeForPlace(content, placeName)
-  return [{ id: badge?.id ?? 'demo-checkin-badge', name: badge?.name ?? placeName, description, imageUrl: badge?.image_url ?? null, rarity: badge?.rarity ?? 'common' }]
+/** 획득 연출에 올릴 아이템 배지의 선택값: 컬렉션 id·이름·등급 후보로 실제 배지 행 하나를 찾는다(시나리오 C `reveal?badge=`) */
+export interface RevealPick {
+  bookId: string
+  name: string
+  rarities?: readonly BadgeRarity[]
+}
+
+/**
+ * 동기화로 얻은 배지 연출 항목. 기본은 장소의 체크인 배지(시나리오 D ⑭)이고, pick을 주면 그 아이템 배지 행이다(시나리오 C ㉒).
+ * 이름·그림·등급은 배지 한 행에서 나오고, 설명만 시나리오 문구다. 행이 없으면 다른 그림을 끌어오지 않고 이름만 둔다.
+ */
+export function buildRevealItems(content: IntroContent, placeName: string, description: string, pick?: RevealPick): RevealBadge[] {
+  const badge = pick ? findItemBadge(content, pick.bookId, pick.name, pick.rarities) : findCheckinBadgeForPlace(content, placeName)
+  const fallbackName = pick?.name ?? placeName
+  return [{ id: badge?.id ?? 'demo-checkin-badge', name: badge?.name ?? fallbackName, description, imageUrl: badge?.image_url ?? null, rarity: badge?.rarity ?? 'common' }]
 }
 
 /** 장소 카드에 드랍된 배지 하나: 이름과 컬렉션·등급 후보로 실제 아이템 배지 행을 찾는다 */
@@ -314,8 +326,9 @@ export interface PoiCardScreenProps {
 }
 
 /** 장소 카드 화면 값. pieces가 비면 «드랍된 배지 없음» 상태다. 드랍한 이름은 가공한 데모 닉네임이다 */
-export function buildPoiCardProps(content: IntroContent, placeName: string, pieces: readonly PoiPiece[], now: Date = new Date()): PoiCardScreenProps {
-  const fromContent = content.pois.find((p) => p.name === placeName)
+export function buildPoiCardProps(content: IntroContent, placeName: string, pieces: readonly PoiPiece[], now: Date = new Date(), poiId?: string): PoiCardScreenProps {
+  // 같은 이름의 장소가 여럿일 수 있어 id를 주면 그 행을 먼저 쓴다(시나리오 C)
+  const fromContent = (poiId ? content.pois.find((p) => p.id === poiId) : undefined) ?? content.pois.find((p) => p.name === placeName)
   const droppedAt = new Date(now.getTime() - 3_600_000).toISOString()
   return {
     poi: {
@@ -348,4 +361,59 @@ export function buildPoiCardProps(content: IntroContent, placeName: string, piec
       }
     }),
   }
+}
+
+// ── 시나리오 C 믹스 화면(티켓 20261201_1042) ────────────────────────────────────
+// `(main)/combine/page.tsx`가 DB를 읽어 넘기던 props를 내보낸 레시피·칸·배지 행과 데모 가방으로 만든다. 슬롯 후보와 보상 배지는 RARE 행만 둔다(Mystic·레드 면 없음).
+
+export type CombineScreenProps = ComponentProps<typeof CombineClient>
+/** 믹스 화면 캡처가 쓰는 꽂힌 칸 수(재료 0·1·3·5칸) */
+export const COMBINE_FILLED_STEPS = [0, 1, 3, 5] as const
+
+/** 실제 레시피 «녹음 부스의 셔터 소리»의 믹스 화면 값. 가방에는 칸마다 RARE 재료가 하나씩 있다. 레시피 행이 없으면 레시피 목록이 비어 있는 화면이다 */
+export function buildCombineProps(content: IntroContent, now: Date = new Date()): CombineScreenProps {
+  const recipe = content.recipes?.find((r) => r.id === SCENARIO_C_RECIPE_ID)
+  if (!recipe) return { items: [], publicRecipes: [], ownedConditionBadgeIds: [], pendingCount: 0 }
+  const rare = (id: string) => content.badges.find((b) => b.id === id && b.rarity === 'rare' && b.image_url) ?? null
+  const slotRows = (content.recipeSlots ?? []).filter((s) => s.recipe_id === recipe.id).sort((a, b) => a.slot_order - b.slot_order)
+  const slots = slotRows.map((s) => ({
+    id: s.id,
+    slot_order: s.slot_order,
+    badge_type: s.badge_type as CombineScreenProps['publicRecipes'][number]['slots'][number]['badge_type'],
+    candidates: s.allowed_badge_ids.flatMap((id) => {
+      const b = rare(id)
+      return b ? [{ id: b.id, name: b.name, image_url: b.image_url, rarity: b.rarity as BadgeRarity }] : []
+    }),
+  }))
+  const rewardBadges = recipe.reward_badge_ids.flatMap((id) => {
+    const b = rare(id)
+    return b ? [{ id: b.id, name: b.name, image_url: b.image_url, rarity: b.rarity as BadgeRarity, description: '' }] : []
+  })
+  const items = slots.flatMap((slot, i) => {
+    const c = slot.candidates[0]
+    return c
+      ? [{ id: `demo-item-${i}`, badge_id: c.id, serial_prefix: null, serial_number: i + 1, badge: { id: c.id, name: c.name, image_url: c.image_url, rarity: c.rarity ?? null } }]
+      : []
+  })
+  const publicRecipe: CombineScreenProps['publicRecipes'][number] = {
+    id: recipe.id,
+    name: recipe.name,
+    reward_points: recipe.reward_points,
+    reward_badge_ids: rewardBadges.map((b) => b.id),
+    valid_from: null,
+    valid_until: null,
+    description: recipe.description,
+    reward_locked: false,
+    allow_no_reward: false,
+    grade_mode: recipe.grade_mode === 'follow_materials' ? 'follow_materials' : 'fixed',
+    created_at: new Date(now.getTime() - 30 * DAY_MS).toISOString(),
+    slots,
+    rewardBadges,
+  }
+  return { items, publicRecipes: [publicRecipe], ownedConditionBadgeIds: [], pendingCount: 0 }
+}
+
+/** 믹스 결과(성공) 획득 연출 항목: 레시피 보상 RARE 배지 한 행. 실제 흐름은 배지 카드만 보여 준다(포인트는 믹스 화면 보상 행에 있다) */
+export function buildCombineResultItems(content: IntroContent): RevealBadge[] {
+  return buildCombineProps(content).publicRecipes[0]?.rewardBadges.map((b) => ({ id: b.id, name: b.name, description: b.description ?? '', imageUrl: b.image_url, rarity: b.rarity })) ?? []
 }

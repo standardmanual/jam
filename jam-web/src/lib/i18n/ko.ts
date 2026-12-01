@@ -2193,6 +2193,27 @@ export const ko = {
       completeWords: ['완성하면 한정 아이템 배지', '가장 높은 등급이면 파트너 브랜드 혜택'],
       collectionName: '무명을 쫓는 야식가들',
     },
+    /** 시나리오 C 마디 ㉑~㉔(티켓 20261201_1042). 레시피·재료·보상·장소 이름은 프로덕션 행과 같다. 판 안 글자는 실제 화면 캡처가 가진다 */
+    scenarioC: {
+      positionName: '레시피',
+      /** 레시피 «녹음 부스의 셔터 소리»(보상 포인트 50). 재료 칸 5개는 칸 순서다 */
+      recipeName: '녹음 부스의 셔터 소리',
+      materials: ['USB 메모리', '초시계', '팝필터', '방음 스펀지', '12장 달력'],
+      reward: '반셔터 간판',
+      rewardPoints: 50,
+      /** 장소 카드 두 곳과 장소마다 드랍된 재료(실제 체크인 장소, 분류 지하철) */
+      places: [
+        { name: '합정역', pieces: ['초시계', '팝필터'] },
+        { name: '홍대입구역', pieces: ['방음 스펀지', '12장 달력'] },
+      ],
+      /** 동기화로 획득하는 재료 한 장의 설명(획득 연출 카드에 붙는다) */
+      syncBadge: { name: 'USB 메모리', description: '아이템 배지 획득' },
+      gatherPhrase: '재료 다섯 개를 모으면',
+      syncPhrase: '하나는 동기화로',
+      placePhrase: '나머지는 장소에서',
+      completePhrase: '레시피를 완성하면,',
+      benefitWords: ['파트너 브랜드 혜택'],
+    },
   },
 } as const
 

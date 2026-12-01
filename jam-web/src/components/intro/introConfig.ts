@@ -125,3 +125,21 @@ export const MENU_PROFILE_CAPTURE_ANCHOR = { x: 0.5, y: 0.45 }
  */
 export const SCENARIO_GAUGE_ZOOM = 1.2
 export const SCENARIO_GAUGE_WINDOW_HEIGHT = 160
+
+/**
+ * 시나리오 C 마디 ㉑~㉔ 무대 값 (티켓 20261201_1042). 숫자만 둔다 — 색·글자 값은 캡처 이미지가 가진다.
+ */
+/** ㉑·㉓ 믹스 화면 캡처를 판 안에서 당기는 배율. 재료 칸 이름(실제 화면 12px)이 가로 휴대폰에서 화면 기준 12px 이상이면서, 칸 5개 이름이 좌우로 잘리지 않는 값이다(시험이 12px 이상을 계산한다) */
+export const SCENARIO_C_MIX_ZOOM = 1.05
+/** ㉒ 동기화 알약을 누르는 구간의 배율. 알약(실제 화면 높이 약 32px)이 화면 기준 44px 이상 터치 크기로 보이게 정했다(시험이 계산한다) */
+export const SCENARIO_C_PILL_ZOOM = 1.5
+/** ㉒ 알약이 판 창 안에서 놓일 위치 비율(오른쪽 위) */
+export const SCENARIO_C_PILL_ANCHOR = { x: 0.8, y: 0.25 }
+/** ㉒ 장소 카드 두 장이 놓이는 간격(판 좌표). 둘째 판이 패닝 전에 중경 무대 밖(오른쪽)에 있도록 정했다 */
+export const SCENARIO_C_PAN_STEP = 760
+/** ㉒ 장소 카드 패닝 시간(ms) */
+export const SCENARIO_C_PAN_MS = 1200
+/** ㉑ 원경에서 판 아래 큰 글자가 놓이는 위쪽 위치(무대 px) */
+export const SCENARIO_C_FAR_TEXT_TOP = 200
+/** ㉓ 믹스 단추로 확대 중심이 내려가는 시간(ms) */
+export const SCENARIO_C_MIX_PAN_MS = 1200
