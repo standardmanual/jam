@@ -243,7 +243,7 @@ describe('시나리오 D·B 캡처 화면 props (티켓 20261201_0201)', () => {
   const fixture: IntroContent = {
     exportedAt: null,
     itemBooks: [
-      { id: SCENARIO_COLLECTION_BOOK_ID, name: '무명을 쫓는 야식가들', image_url: '/books/night.webp' },
+      { id: SCENARIO_COLLECTION_BOOK_ID, name: '무명을 쫓는 야식가들', image_url: '/books/night.webp', cover_params: { bgHex: '#f31cb5' } },
       { id: SCENARIO_LIMITED_BOOK_ID, name: '시장 골목의 전설', image_url: '/books/market.webp' },
     ],
     badges: [
@@ -289,6 +289,8 @@ describe('시나리오 D·B 캡처 화면 props (티켓 20261201_0201)', () => {
     const six = buildCollectionProps(fixture, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, 6, now)
     expect(six.name).toBe('무명을 쫓는 야식가들')
     expect(six.imageUrl).toBe('/books/night.webp')
+    // 티켓색은 실제 페이지처럼 표지 배경색에서 정한다(무작위 팔레트로 레드가 나오지 않게)
+    expect(six.coverBgHex).toBe('#f31cb5')
     expect(six.slots).toHaveLength(9)
     expect(six.slots.filter((s) => s.slot).length).toBe(6)
     // 같은 이름의 다른 등급·다른 컬렉션 행이 섞이지 않는다
@@ -302,6 +304,7 @@ describe('시나리오 D·B 캡처 화면 props (티켓 20261201_0201)', () => {
     const empty = buildCollectionProps({ ...fixture, badges: [], itemBooks: [] }, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, 6, now)
     expect(empty.name).toBe(d.intro.scenarioB.collectionName)
     expect(empty.imageUrl).toBeNull()
+    expect(empty.coverBgHex).toBeNull()
     expect(empty.slots.every((s) => s.badge.image_url === null)).toBe(true)
   })
 
@@ -379,7 +382,7 @@ describe('캡처 스크립트', () => {
   it('요소 상자 이름은 알려진 대상 이름이다', () => {
     const names = new Set(config.targets.flatMap((t: { boxes?: Record<string, string> }) => Object.keys(t.boxes ?? {})))
     expect([...names].sort()).toEqual(
-      ['badgesTab.activity', 'badgesTab.checkin', 'badgesTab.collection', 'chapterGauge', 'checkinMarker', 'collectionGrid', 'inventoryEmptySlot', 'missionJoinButton', 'poiPickupButton', 'poiPieceRow', 'profileTribeLine', 'syncButton', 'todayFeedCard'].sort(),
+      ['badgesTab.activity', 'badgesTab.checkin', 'badgesTab.collection', 'chapterGauge', 'checkinMarker', 'collectionGrid', 'combineRecipeRow', 'combineSlotGrid', 'inventoryEmptySlot', 'missionJoinButton', 'mixButton', 'poiPickupButton', 'poiPieceRow', 'profileTribeLine', 'syncButton', 'todayFeedCard'].sort(),
     )
   })
 

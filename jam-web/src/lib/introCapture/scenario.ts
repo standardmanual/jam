@@ -21,6 +21,14 @@ export const SCENARIO_FEED_TITLE = `푸드트럭이 떴다! 이번 주는 ${SCEN
 export const SCENARIO_COLLECTION_BOOK_ID = '7ecbc840-6167-03a3-95b7-acca945951b1'
 export const SCENARIO_LIMITED_BOOK_ID = '91696f3a-beb7-66f3-03c0-9398596ad56e'
 
+/**
+ * 시나리오 C(티켓 20261201_1042): 프로덕션의 실제 레시피 «녹음 부스의 셔터 소리»(칸 5개, 보상 «반셔터 간판»·50포인트)와 재료 컬렉션 «삼십 초의 소리».
+ * 장소는 실제 체크인 장소 «합정역»·«홍대입구역»이고 순서는 `d.intro.scenarioC.places`와 같다. 재료·보상 배지는 이름·그림·등급이 한 행에서 나온다.
+ */
+export const SCENARIO_C_RECIPE_ID = '6048cb5c-43e4-47e7-8e1a-a90dbd47bb58'
+export const SCENARIO_C_BOOK_ID = '46557b9f-ebf9-58f6-33a7-47067847ced1'
+export const SCENARIO_C_POI_IDS = ['61f21513-81c9-4cd6-beda-8b5a443371a3', 'b0dec543-bca4-44ee-aa91-4d00e9f6422f'] as const
+
 const DAY_MS = 86_400_000
 
 /**

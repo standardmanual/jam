@@ -30,7 +30,7 @@ describe('내보내기 스크립트는 읽기 전용이다', () => {
     expect(rows.find((q) => q.key === 'badges')!.columns).toContain('item_book_id')
     expect(rows.find((q) => q.key === 'pois')!.columns).toContain('linked_badge_id')
     const merged = rows.filter((q) => q.mergeInto)
-    expect(merged.map((q) => q.mergeInto).sort()).toEqual(['badges', 'badges', 'pois'])
+    expect(merged.map((q) => q.mergeInto).sort()).toEqual(['badges', 'badges', 'pois', 'pois'])
     for (const q of rows) for (const [op] of q.filters) expect(['is', 'eq', 'not', 'in']).toContain(op)
     const ids = rows.find((q) => q.key === 'scenarioItemBadges')!.filters.find((f) => f[1] === 'item_book_id')![2]
     expect(ids).toEqual(['7ecbc840-6167-03a3-95b7-acca945951b1', '91696f3a-beb7-66f3-03c0-9398596ad56e'])
