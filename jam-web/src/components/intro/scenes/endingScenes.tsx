@@ -126,6 +126,9 @@ export function EndingScene({ t: time, reduced, actions }: SceneProps) {
           return (
             <div
               key={button.key}
+              // 아직 나오기 전이거나 사라지는 중에는 키보드 포커스·스크린리더도 막는다(opacity만으로는 Tab이 보이지 않는 단추에 닿는다)
+              inert={!shown || leaving}
+              aria-hidden={!shown || leaving}
               style={{
                 opacity: shown ? 1 : 0,
                 transform: `translateY(${shown ? 0 : ENDING_BUTTON_RISE_PX}px)`,

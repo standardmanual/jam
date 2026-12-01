@@ -43,4 +43,16 @@ describe('ENDING_SCENES', () => {
     expect(render(0, false)).toMatch(/opacity:0;transform:translateY\(10px\)/)
     expect(render(ENDING_ZOOM_AT, false)).toMatch(/scale\(9\)/)
   })
+
+  it('보이지 않는 동안 단추는 키보드 포커스와 스크린리더를 막는다(inert·aria-hidden)', () => {
+    // 아직 나오기 전(0초): 두 단추 감싸개가 모두 막혀 있다
+    const early = render(0, false)
+    expect(early.match(/inert=""/g)?.length).toBeGreaterThanOrEqual(2)
+    // 다 나온 뒤(5초): 두 단추 모두 막히지 않는다
+    expect(render(5000, false)).not.toMatch(/inert=""[^>]*aria-hidden="true"[^>]*opacity:1/)
+    // 확대로 사라지는 중: 다시 막힌다
+    expect(render(ENDING_ZOOM_AT, false).match(/inert=""/g)?.length).toBeGreaterThanOrEqual(2)
+    // 움직임 줄이기: 마지막 상태라 막지 않는다
+    expect(render(0, true)).not.toMatch(/inert=""[^>]*><button|inert=""[^>]*><a/)
+  })
 })
