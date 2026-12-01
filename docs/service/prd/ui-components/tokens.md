@@ -180,10 +180,10 @@ code:
 | `--btn-dark` | `var(--base-neutral-700)` | `#404040` | `*-btn-dark` | 0 | 2 | 0 | 2 | 1 | — |
 | `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 19 | 0 | 22 | 3 | — |
 | `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 20 | 13 | 0 | 21 | 2 | — |
-| `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 6 | 0 | 0 | 3 | 2 | — |
+| `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 7 | 0 | 0 | 4 | 2 | — |
 | `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 74 | 606 | 4 | 221 | 6 | — |
 | `--muted` | `var(--base-neutral-500)` | `#737373` | `*-muted` | 39 | 248 | 2 | 144 | 2 | — |
-| `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | `*-foreground-on-page` | 19 | 4 | 0 | 13 | 1 | — |
+| `--foreground-on-page` | `var(--snow)` | `#fcfcfc` | `*-foreground-on-page` | 21 | 4 | 0 | 14 | 1 | — |
 | `--muted-on-page` | `var(--muted-on-inverse)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-page` | 5 | 0 | 0 | 4 | 1 | — |
 | `--border-on-page` | `var(--base-neutral-700)` | `#404040` | `*-border-on-page` | 3 | 0 | 0 | 2 | 1 | — |
 | `--foreground-on-surface` | `var(--base-neutral-900)` | `#171717` | `*-foreground-on-surface` | 4 | 0 | 0 | 3 | 1 | — |

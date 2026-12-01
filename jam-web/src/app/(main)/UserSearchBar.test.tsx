@@ -1,6 +1,6 @@
 /**
  * UserSearchBar (티켓 20261128_1837) — 내 프로필의 팔로워·팔로잉 목록 위와 검색 결과 화면의 검색칸
- * 안내 글자(placeholder)·돋보기 아이콘이 없고, 입력칸은 테두리 대신 회색 면(Input `fill="filled"`)이며 안쪽 오른쪽에 «검색» 버튼이 있다.
+ * 안내 글자(placeholder)·돋보기 아이콘이 없고, 입력칸은 테두리 없이 바탕보다 조금 밝은 회색 면(`--surface-on-inverse`, 티켓 20261201_1120)이며 안쪽 오른쪽에 «검색» 버튼이 있다.
  * 제출하면 `/search?q=`로 이동한다. 크기 옵션(default·compact·mini)은 없다.
  *
  * 실행: cd jam-web && npx vitest run "src/app/(main)/UserSearchBar.test.tsx"
@@ -24,10 +24,20 @@ describe('UserSearchBar', () => {
     expect(html).toContain('aria-label="유저 검색"')
   })
 
-  it('입력칸 면은 회색(--background-secondary)이고 테두리는 투명이다', () => {
-    expect(html).toContain('background:var(--background-secondary)')
+  it('입력칸 면은 바탕보다 조금 밝은 회색(--surface-on-inverse)이고 테두리는 투명이다 (티켓 20261201_1120)', () => {
+    expect(html).toContain('background:var(--surface-on-inverse)')
+    expect(html).not.toContain('--background-secondary')
     expect(html).toContain('border:1px solid transparent')
     expect(html).not.toContain('--field-border')
+  })
+
+  it('입력 글자와 포커스 테두리는 밝은 글자색(--foreground-on-page)이다', () => {
+    expect(html).toContain('color:var(--foreground-on-page)')
+    expect(html).toContain('focus-within:[box-shadow:inset_0_0_0_1px_var(--foreground-on-page)]')
+  })
+
+  it('«검색» 버튼은 밝은 면 표식 안에 있어 어두운 면 위에서도 검정 알약이다(안 A)', () => {
+    expect(html).toMatch(/<span data-light-surface="true" class="contents"><button[^>]*>검색<\/button><\/span>/)
   })
 
   it('«검색» 버튼이 입력칸 안쪽 오른쪽에 있고 입력칸 높이는 48px이고 버튼은 xs다', () => {
