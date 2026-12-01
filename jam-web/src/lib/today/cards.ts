@@ -20,9 +20,9 @@ import { applyLaunchedItemBookFilter } from '@/lib/itembook/visibility'
 import { recipeReleaseState } from '@/lib/combine/visibility'
 import { rewardBadgeCountOf, representativeRewardBadges, resolveGradeMode } from '@/lib/combine/gradeMode'
 import type { BundleBadgeInput } from '@/lib/admin/recipe-grade-bundles'
-import { resourceOfTemplate } from './cardView'
+import { renderedBgKeyOf, resourceOfTemplate } from './cardView'
 import type { MissionConditionValues } from './feedValueChips'
-import { sortHomeCards } from './cardSelection'
+import { sortHomeCards, spreadSameBackground } from './cardSelection'
 import { pickCollectionItemBadges, type CollectionItemBadgeRow } from './collectionBurstBadges'
 import { kstDateString } from '@/lib/notifications/kst'
 /**
@@ -209,7 +209,7 @@ export async function getTodayCards(
     fetchCollectionsById(supabase, collectionIdsToResolve(cards), nowIso),
   ])
 
-  return cards.map((card) => {
+  const withHref = cards.map((card) => {
     const mission = card.mission_id ? missionsById.get(card.mission_id) : undefined
     return {
       ...card,
@@ -221,6 +221,8 @@ export async function getTodayCards(
       resolved_collection: card.item_book_id ? (collectionsById.get(card.item_book_id) ?? null) : null,
     }
   })
+  // 티켓 20261201_1119: 순서가 정해진 뒤 바로 이웃한 카드의 바탕색이 같지 않게 조정한다(화면이 그릴 색 기준, 저장값은 바꾸지 않는다).
+  return spreadSameBackground(withHref, (card) => renderedBgKeyOf(card, now))
 }
 
 /** ranking_board 카드가 가리키는 랭킹모드 id (중복 제거) */

@@ -89,3 +89,59 @@ export function sortHomeCards<T extends SortableHomeCard>(cards: readonly T[], o
   rest.sort((a, b) => a.key - b.key || tiebreak(a.card, b.card))
   return [...fresh, ...rest].map(({ card }) => card)
 }
+
+/**
+ * 홈 순서를 정한 뒤 바로 이웃한 두 카드의 바탕색이 같지 않게 순서를 조정한다 (티켓 20261201_1119).
+ * 등록 때 고른 색(`assignFeedColors`)은 등록 순서 기준이라, 유저·날짜마다 섞이는 홈 순서에서는 같은 색이 나란히 놓일 수 있다.
+ * 앞에서부터 훑다가 앞 카드와 색이 같으면, 가장 가까운 뒤 카드 중 색이 다른 첫 카드를 그 자리로 당긴다(최소 이동).
+ * 이미 이웃 색이 모두 다르면 순서는 그대로다. 피할 수 없으면 남은 연속은 두고 오류를 내지 않는다.
+ * `bgKeyOf`가 null·빈 문자열을 주면 «색 없음»이라 비교에서 뺀다. 결정적이며 입력을 바꾸지 않는다.
+ */
+export function spreadSameBackground<T>(cards: readonly T[], bgKeyOf: (card: T) => string | null | undefined): T[] {
+  const list = [...cards]
+  let retries = 0
+  const keyAt = (index: number) => bgKeyOf(list[index]) || null
+  for (let i = 1; i < list.length; i++) {
+    const prev = keyAt(i - 1)
+    if (prev === null || keyAt(i) !== prev) continue
+    // 당겨 오는 카드는 앞 카드와 색이 다른 가장 가까운 뒤 카드다(그 뒤에 이어질 원래 자리 i의 카드는 앞 카드와 같은 색이라 이것으로 충분하다).
+    let pick = -1
+    for (let j = i + 1; j < list.length; j++) {
+      if (keyAt(j) !== prev) {
+        pick = j
+        break
+      }
+    }
+    if (pick >= 0) {
+      const [moved] = list.splice(pick, 1)
+      list.splice(i, 0, moved)
+      continue
+    }
+    // 뒤에 당겨 올 카드가 없으면(꼬리) 이 카드를 앞쪽의, 양옆 색이 모두 다른 틈으로 옮기고 처음부터 다시 훑는다.
+    // 한 번 옮길 때마다 연속 쌍이 줄어드는 경우만 옮기므로 반복은 카드 수 안에서 끝난다.
+    const own = keyAt(i)
+    const [moved] = list.splice(i, 1)
+    const gap = findGap(list, own, bgKeyOf, i)
+    if (gap < 0) {
+      list.splice(i, 0, moved)
+    } else if (retries < list.length) {
+      retries++
+      list.splice(gap, 0, moved)
+      i = 0
+    } else {
+      list.splice(i, 0, moved)
+    }
+  }
+  return list
+}
+
+/** `list`에서 `own` 색 카드를 끼워도 양옆 색이 모두 다른 자리 가운데 `from`에서 앞쪽으로 가장 가까운 자리. 없으면 -1.
+ * 가까운 자리부터 보는 것은 새 카드 묶음(앞쪽) 순서를 될 수 있는 한 건드리지 않기 위해서다. */
+function findGap<T>(list: readonly T[], own: string | null, bgKeyOf: (card: T) => string | null | undefined, from: number): number {
+  if (own === null) return -1
+  const at = (index: number) => (index < 0 || index >= list.length ? null : bgKeyOf(list[index]) || null)
+  for (let p = Math.min(from, list.length); p >= 0; p--) {
+    if (at(p - 1) !== own && at(p) !== own) return p
+  }
+  return -1
+}
