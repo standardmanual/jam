@@ -3,13 +3,17 @@
  * /intro 화면 캡처 (티켓 20261130_2329 C-1, 20261201_0030 C-2, 20261201_1718 C-6)
  *
  * 실행(카리나): 먼저 jam-web에서 `npm run dev`로 개발 서버를 켠 뒤, 다른 터미널의 jam-web에서
- *   node scripts/intro-capture/capture.mjs --channel chrome [--base http://localhost:3000] [--only today,badges-activity]
+ *   node scripts/intro-capture/capture.mjs --channel chrome [--base http://localhost:3000] [--only today,badges-activity] [--no-mini]
  *   (--channel: 설치된 브라우저로 돌린다. chrome·msedge. 생략하면 Playwright가 받은 chromium을 쓴다)
+ *   (--no-mini: 미니 모드를 끄고 원본 화면 그대로 찍는다. 기본은 미니 모드다)
  *   (--help: 이 도움말)
  * 입력: scripts/intro-capture/targets.json (화면·단계·요소 상자 목록)
  * 출력: jam-web/public/intro/captures/{id}.webp (폭 390, 배율 3)와 targets.meta.json(이미지 크기와 요소 상자, 이미지 픽셀 기준).
  *       --only로 일부만 돌리면 meta는 그 id의 항목만 바꾸고 나머지는 그대로 둔다. 결과 파일을 커밋한다.
  *
+ * - 미니 모드(기본, 티켓 20261201_1850 C-7): 주소에 mini=1을 붙여, 화면이 그려진 뒤 글자를 막대로·배지 그림을 작게 바꾸는 변환(src/lib/introCapture/CaptureMini.tsx)을 켠다.
+ *   변환이 끝나면 <html data-mini-ready>가 붙고, 화면이 바뀌면(눌림 단계 등) 지워졌다가 다시 붙는다. 이 표식이 있을 때만 요소 상자를 재고 찍는다.
+ *   유지 글자(button·tab·h1·h2·header·nav·.jam-tabbar)는 그대로라 button:has-text(...) 선택자는 그대로 맞는다. 막대로 바뀐 글자도 textContent는 같다.
  * - 숨은 경로 /dev-sample/intro-capture/{screen}을 연다. 화면 상태 중 컴포넌트 안 상태(눌림)는 targets.json의 steps(클릭)로 만든다.
  * - /api/** 요청은 모두 끊고, 한 건이라도 나가거나 콘솔 오류가 있으면 실패로 끝낸다(동작 막기의 이중 방어).
  *   체크인 지도의 마커·장소는 화면 안에서 고정 응답(src/lib/introCapture/apiFixtures.ts)이 채우므로 네트워크로 나가지 않는다.
@@ -38,14 +42,16 @@ const HELP = `사용법: node scripts/intro-capture/capture.mjs --channel chrome
   --channel  설치된 브라우저로 돌린다(chrome, msedge). 생략하면 Playwright가 받은 chromium을 쓴다
   --base     개발 서버 주소(기본 http://localhost:3000)
   --only     쉼표로 이은 id만 캡처한다(targets.json의 id)
+  --no-mini  미니 모드를 끄고 원본 화면 그대로 찍는다(기본은 미니 모드)
   --help     이 도움말`
 
 function parseArgs(argv) {
-  const out = { base: 'http://localhost:3000', only: null, channel: null, help: false }
+  const out = { base: 'http://localhost:3000', only: null, channel: null, help: false, mini: true }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--base') out.base = argv[++i]
     else if (argv[i] === '--only') out.only = new Set(argv[++i].split(','))
     else if (argv[i] === '--channel') out.channel = argv[++i]
+    else if (argv[i] === '--no-mini') out.mini = false
     else if (argv[i] === '--help' || argv[i] === '-h') out.help = true
   }
   return out
@@ -55,6 +61,12 @@ function parseArgs(argv) {
 const HIDE_DEV_INDICATOR_CSS = `
   nextjs-portal, [data-nextjs-toast], [data-nextjs-dev-tools-button], [data-next-badge-root], #__next-build-watcher { display: none !important; }
 `
+
+/** 미니 변환이 끝났다는 표식(<html data-mini-ready>)을 기다린다. 화면이 바뀐 직후에는 표식이 지워지는 데 한 박자가 걸려 먼저 잠깐 쉰다 */
+async function waitMiniReady(page) {
+  await page.waitForTimeout(150)
+  await page.waitForSelector('html[data-mini-ready]', { timeout: 30000 })
+}
 
 /** selector(Playwright 문법) 요소의 아래면이 하단 탭바(.jam-tabbar) 위쪽에 margin만큼 떨어지게 스크롤한다. 끝내 가려지면 오류를 던진다. */
 async function scrollAboveTabBar(page, selector, margin = 16) {
@@ -142,19 +154,23 @@ async function main() {
       }
 
       try {
-        await page.goto(`${args.base}/dev-sample/intro-capture/${target.screen}`, { waitUntil: 'networkidle' })
+        const url = `${args.base}/dev-sample/intro-capture/${target.screen}`
+        await page.goto(args.mini ? `${url}${target.screen.includes('?') ? '&' : '?'}mini=1` : url, { waitUntil: 'networkidle' })
         await page.addStyleTag({ content: HIDE_DEV_INDICATOR_CSS })
         await page.evaluate(() => document.fonts.ready)
         for (const selector of [target.waitFor ?? []].flat()) await page.waitForSelector(selector, { timeout: 30000 })
+        if (args.mini) await waitMiniReady(page)
         for (const step of target.steps ?? []) {
           if (step.click) await page.click(step.click)
           if (step.press) await page.keyboard.press(step.press)
           if (step.waitFor) await page.waitForSelector(step.waitFor)
           if (step.scrollAboveTabBar) await scrollAboveTabBar(page, step.scrollAboveTabBar)
+          if (args.mini) await waitMiniReady(page)
         }
         // 진입 연출이 끝나고 정착한 화면을 잡는다.
         await page.waitForLoadState('networkidle')
         await page.waitForTimeout(target.settleMs ?? 800)
+        if (args.mini) await waitMiniReady(page)
 
         const fullPage = target.fullPage === true
         const boxes = await measureBoxes(page, target.boxes, scale, fullPage)
