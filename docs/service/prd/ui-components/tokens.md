@@ -163,8 +163,8 @@ code:
 | `--animate-spin` | `spin 1s linear infinite` | 〃 | `animate-spin` | 0 | 13 | 0 | 9 | 0 | — |
 | `--animate-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | 〃 | `animate-pulse` | 0 | 4 | 0 | 4 | 0 | — |
 | `--aspect-video` | `16 / 9` | 〃 | `aspect-video` | 0 | 2 | 0 | 1 | 0 | — |
-| `--default-transition-duration` | `150ms` | 〃 | `transition · transition-*` | 0 | 313 | 0 | 138 | 0 | — |
-| `--default-transition-timing-function` | `cubic-bezier(0.4, 0, 0.2, 1)` | 〃 | `transition · transition-*` | 0 | 313 | 0 | 138 | 0 | — |
+| `--default-transition-duration` | `150ms` | 〃 | `transition · transition-*` | 0 | 319 | 0 | 139 | 0 | — |
+| `--default-transition-timing-function` | `cubic-bezier(0.4, 0, 0.2, 1)` | 〃 | `transition · transition-*` | 0 | 319 | 0 | 139 | 0 | — |
 | `--default-font-family` | `var(--font-geist-sans)` | 〃 | — | 0 | 0 | 0 | 0 | 0 | Tailwind 기본 스타일이 읽음 |
 | `--default-mono-font-family` | `var(--font-geist-mono)` | 〃 | — | 0 | 0 | 0 | 0 | 0 | Tailwind 기본 스타일이 읽음 |
 

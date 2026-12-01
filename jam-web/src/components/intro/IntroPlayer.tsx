@@ -15,6 +15,7 @@ import {
 import { EASE_IN, EXIT_MS } from './introConfig'
 import ControlsOverlay, { type ChapterNavItem } from './player/ControlsOverlay'
 import { useScenePlayer } from './player/useScenePlayer'
+import { ENDING_SCENES } from './scenes/endingScenes'
 import { MENU_SCENES } from './scenes/menuScenes'
 import { OPEN_SCENES, type SceneDefinition } from './scenes/openScenes'
 import { PHILOSOPHY_SCENES } from './scenes/philosophyScenes'
@@ -23,7 +24,7 @@ import { SCENARIO_B_SCENES } from './scenes/scenarioBScenes'
 import { SCENARIO_C_SCENES } from './scenes/scenarioCScenes'
 import { SCENARIO_D_SCENES } from './scenes/scenarioDScenes'
 
-const SCENES: readonly SceneDefinition[] = [...OPEN_SCENES, ...PHILOSOPHY_SCENES, ...MENU_SCENES, ...SCENARIO_D_SCENES, ...SCENARIO_B_SCENES, ...SCENARIO_C_SCENES, ...SCENARIO_A_SCENES]
+const SCENES: readonly SceneDefinition[] = [...OPEN_SCENES, ...PHILOSOPHY_SCENES, ...MENU_SCENES, ...SCENARIO_D_SCENES, ...SCENARIO_B_SCENES, ...SCENARIO_C_SCENES, ...SCENARIO_A_SCENES, ...ENDING_SCENES]
 const CHAPTER_ORDER = ['open', 'philosophy', 'menu', 'scenario'] as const
 
 /**
@@ -125,7 +126,7 @@ export default function IntroPlayer() {
               transition: reduced ? 'none' : `opacity ${EXIT_MS}ms ${EASE_IN}`,
             }}
           >
-            <Scene t={player.elapsedMs} reduced={reduced} />
+            <Scene t={player.elapsedMs} reduced={reduced} actions={{ restart: () => player.goTo(0) }} />
           </div>
         </IntroStage>
       )}
