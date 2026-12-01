@@ -81,15 +81,16 @@ export default async function InventoryPage() {
             20261114: 버튼이 페이지 폭을 가득 채우도록 늘렸다(사용자 지시, 티켓 20261114_1544) */}
         {/* 20261128_1309: 등급 UP 입구를 믹스 버튼 오른쪽으로 옮겼다(사용자 지시) — 두 버튼은 같은 폭 */}
         {/* 20261129_1855: 슬롯 게이지와 믹스·등급 UP 버튼의 위치를 바꿨다(사용자 지시) — 버튼이 맨 위, 게이지가 그 아래 12(mt-3)다 */}
+        {/* 20261201_1045: 버튼 글자를 «MIX»·«UP»으로 바꿨다(사용자 지시). 화면 읽기 이름(aria-label)은 «믹스»·«등급 UP» 그대로다 */}
         {/* 20261130_1508: 두 버튼의 모양을 어두운 알약 + 오렌지 굵은 글자로 바꿨다(사용자 지시 2026-11-30, 첨부 시안). 면은 --background-inverse, 글자는 --point-text다. 아이콘은 글자색을 따른다 */}
         <div className="flex gap-2">
-          <Button href="/combine" variant="dim" fullWidth className="bg-background-inverse! text-point-text! font-bold! flex-1 min-w-0 whitespace-nowrap">
+          <Button href="/combine" variant="dim" fullWidth aria-label={d.inventory.combineButton} className="bg-background-inverse! text-point-text! font-bold! flex-1 min-w-0 whitespace-nowrap">
             <MixingBowlIcon className="w-5 h-5 shrink-0" />
-            {d.inventory.combineButton}
+            {d.inventory.topMixLabel}
           </Button>
-          <Button href="/combine?view=tier-up" variant="dim" fullWidth className="bg-background-inverse! text-point-text! font-bold! flex-1 min-w-0 whitespace-nowrap">
+          <Button href="/combine?view=tier-up" variant="dim" fullWidth aria-label={d.combine.tierUp.title} className="bg-background-inverse! text-point-text! font-bold! flex-1 min-w-0 whitespace-nowrap">
             <ArrowUpIcon className="w-5 h-5 shrink-0" />
-            {d.combine.tierUp.title}
+            {d.inventory.topTierUpLabel}
           </Button>
         </div>
 

@@ -242,9 +242,14 @@ describe('인벤토리 페이지 — 믹스·등급 UP 버튼 줄 (티켓 202611
     const tierUp = html.indexOf('href="/combine?view=tier-up"')
     expect(mix).toBeGreaterThan(-1)
     expect(tierUp).toBeGreaterThan(mix)
-    expect(html).toContain(`${d.inventory.combineButton}</a>`)
+    // 20261201_1045: 보이는 글자는 «MIX»·«UP», 화면 읽기 이름은 «믹스»·«등급 UP»이다
+    expect(html).toContain(`${d.inventory.topMixLabel}</a>`)
+    expect(html).toContain(`${d.inventory.topTierUpLabel}</a>`)
+    expect(d.inventory.topMixLabel).toBe('MIX')
+    expect(d.inventory.topTierUpLabel).toBe('UP')
+    expect(html).toContain(`aria-label="${d.inventory.combineButton}"`)
+    expect(html).toContain(`aria-label="${d.combine.tierUp.title}"`)
     expect(d.inventory.combineButton).toBe('믹스')
-    expect(html).toContain(`${d.combine.tierUp.title}</a>`)
     expect(html).not.toContain('믹스하기')
   })
 

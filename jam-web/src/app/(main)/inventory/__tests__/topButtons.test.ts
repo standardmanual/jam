@@ -15,7 +15,7 @@ const page = readFileSync(join(__dirname, '..', 'page.tsx'), 'utf8').replace(/\{
 
 describe('인벤토리 상단 버튼', () => {
   it('믹스·등급 UP 두 버튼이 같은 어두운 알약 + 오렌지 굵은 글자 클래스를 쓴다', () => {
-    const classes = [...page.matchAll(/<Button href="\/combine[^"]*" variant="dim" fullWidth className="([^"]+)">/g)].map((m) => m[1])
+    const classes = [...page.matchAll(/<Button href="\/combine[^"]*" variant="dim" fullWidth aria-label=\{[^}]+\} className="([^"]+)">/g)].map((m) => m[1])
     expect(classes).toHaveLength(2)
     for (const cls of classes) {
       expect(cls).toContain('bg-background-inverse!')
@@ -23,6 +23,13 @@ describe('인벤토리 상단 버튼', () => {
       expect(cls).toContain('font-bold!')
     }
     expect(classes[0]).toBe(classes[1])
+  })
+
+  it('보이는 글자는 MIX·UP 사전 키이고 화면 읽기 이름은 믹스·등급 UP 사전 키다(티켓 20261201_1045)', () => {
+    expect(page).toContain('{d.inventory.topMixLabel}')
+    expect(page).toContain('{d.inventory.topTierUpLabel}')
+    expect(page).toContain('aria-label={d.inventory.combineButton}')
+    expect(page).toContain('aria-label={d.combine.tierUp.title}')
   })
 
   it('이전 흰 면 덮어쓰기(bg-surface!)는 더 쓰지 않는다', () => {

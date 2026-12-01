@@ -506,6 +506,9 @@ export const ko = {
   inventory: {
     title: '인벤토리',
     combineButton: '믹스',
+    /** 상단 버튼에 보이는 짧은 영문 글자(티켓 20261201_1045). 화면 읽기 이름은 위 «믹스»와 `combine.tierUp.title`을 그대로 쓴다 */
+    topMixLabel: 'MIX',
+    topTierUpLabel: 'UP',
     // §1.3 "인벤토리" 항목 — 내부 명칭 「슬롯」은 사용자 노출 화면에 쓰지 않는다 (티켓 20260915_2243)
     // 20260916_0844: 슬래시 앞뒤 공백 제거(§3 표기 규칙, "Lv.3" 등과 통일)
     emptyTitle: '아직 아이템이 없어요',
