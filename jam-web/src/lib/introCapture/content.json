@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-01T01:05:45.855Z",
+  "exportedAt": "2026-12-01T02:23:41.796Z",
   "badges": [
     {
       "id": "9625b688-602a-4430-be64-d46f1f2eca12",
@@ -11605,9 +11605,336 @@
       "image_url": "/badges/poi/metro/946bb972-e7b5-4460-aedf-057ceac50309.png",
       "sort_order": 0,
       "item_book_id": null
+    },
+    {
+      "id": "05c72743-bb2c-4da1-be08-e188856264d4",
+      "name": "팝필터",
+      "type": "item",
+      "rarity": "mystic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/a6c200083385-e7ab390c-16c1-4861-a332-afc6a38ad16a.webp?v=1794561294053",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "1ae949dd-e140-4e05-9e15-3946214c8683",
+      "name": "팝필터",
+      "type": "item",
+      "rarity": "rare",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/a6c200083385-e7ab390c-16c1-4861-a332-afc6a38ad16a.webp?v=1794561294053",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "1bbc0fb0-153c-4d26-8ab1-23499c5dde60",
+      "name": "반셔터 간판",
+      "type": "item",
+      "rarity": "rare",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/31a58a77-acff-58c9-93b5-0d3ac046aaa6/5901c8f116fa-dec97865-9ac1-4de1-9d8a-fd05baaf157a.webp?v=1794557239486",
+      "sort_order": 0,
+      "item_book_id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6"
+    },
+    {
+      "id": "20881f33-2290-4bda-8521-72706c8a8731",
+      "name": "초시계",
+      "type": "item",
+      "rarity": "mystic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/c0e26239dd57-8574e68f-63da-4d5b-b18e-d8f2c7991d15.webp?v=1794561268029",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "26a092e0-daee-431d-a3f4-69be7935b5c8",
+      "name": "팝필터",
+      "type": "item",
+      "rarity": "epic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/a6c200083385-e7ab390c-16c1-4861-a332-afc6a38ad16a.webp?v=1794561294053",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "3d78a760-298e-48c3-ac47-de4ae8f0c0e8",
+      "name": "방음 스펀지",
+      "type": "item",
+      "rarity": "common",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/1fbd9b8de006-933b91c1-5528-4fc2-95d4-69385954e7ee.webp?v=1794561143792",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "425ea6f5-661a-4984-b9f0-dca94a0b5bcd",
+      "name": "반셔터 간판",
+      "type": "item",
+      "rarity": "epic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/31a58a77-acff-58c9-93b5-0d3ac046aaa6/5901c8f116fa-dec97865-9ac1-4de1-9d8a-fd05baaf157a.webp?v=1794557239486",
+      "sort_order": 0,
+      "item_book_id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6"
+    },
+    {
+      "id": "43b066eb-58aa-4d16-87a3-2529f363e14c",
+      "name": "USB 메모리",
+      "type": "item",
+      "rarity": "common",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/86c4170b63a1-cfd41300-f50c-4b4d-8975-0f9ac9d105af.webp?v=1794561321058",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "570e8172-92f9-4e08-93cf-3b9332df76d9",
+      "name": "초시계",
+      "type": "item",
+      "rarity": "epic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/c0e26239dd57-8574e68f-63da-4d5b-b18e-d8f2c7991d15.webp?v=1794561268029",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "6725ea43-46b9-41f2-b47b-89a0d30f4dbe",
+      "name": "초시계",
+      "type": "item",
+      "rarity": "rare",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/c0e26239dd57-8574e68f-63da-4d5b-b18e-d8f2c7991d15.webp?v=1794561268029",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "72bfb95b-89ff-4734-a335-01611f2d3576",
+      "name": "USB 메모리",
+      "type": "item",
+      "rarity": "epic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/86c4170b63a1-cfd41300-f50c-4b4d-8975-0f9ac9d105af.webp?v=1794561321058",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "93996bbf-c717-4255-b8a2-084778c864df",
+      "name": "초시계",
+      "type": "item",
+      "rarity": "common",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/c0e26239dd57-8574e68f-63da-4d5b-b18e-d8f2c7991d15.webp?v=1794561268029",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "9ab2a63a-f8d0-4e08-902e-0489d5d6b8f5",
+      "name": "반셔터 간판",
+      "type": "item",
+      "rarity": "common",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/31a58a77-acff-58c9-93b5-0d3ac046aaa6/5901c8f116fa-dec97865-9ac1-4de1-9d8a-fd05baaf157a.webp?v=1794557239486",
+      "sort_order": 0,
+      "item_book_id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6"
+    },
+    {
+      "id": "9f703718-2b4e-4cba-aa72-af19e10bf97e",
+      "name": "12장 달력",
+      "type": "item",
+      "rarity": "mystic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/cb99f18a1ce1-6b7e05a6-fdc7-4dbb-9592-f261a83d6ed7.webp?v=1794561028261",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "a3156c8c-e276-4050-afd2-5b898f811779",
+      "name": "12장 달력",
+      "type": "item",
+      "rarity": "rare",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/cb99f18a1ce1-6b7e05a6-fdc7-4dbb-9592-f261a83d6ed7.webp?v=1794561028261",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "a54982d6-ad45-44a3-b62f-6590b4e90796",
+      "name": "12장 달력",
+      "type": "item",
+      "rarity": "epic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/cb99f18a1ce1-6b7e05a6-fdc7-4dbb-9592-f261a83d6ed7.webp?v=1794561028261",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "c08d3fde-fbc7-44d8-834f-f5cf701fcb98",
+      "name": "반셔터 간판",
+      "type": "item",
+      "rarity": "mystic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/31a58a77-acff-58c9-93b5-0d3ac046aaa6/5901c8f116fa-dec97865-9ac1-4de1-9d8a-fd05baaf157a.webp?v=1794557239486",
+      "sort_order": 0,
+      "item_book_id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6"
+    },
+    {
+      "id": "cb8f6b24-770b-4ebf-9421-bcfd70cfbf72",
+      "name": "방음 스펀지",
+      "type": "item",
+      "rarity": "rare",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/1fbd9b8de006-933b91c1-5528-4fc2-95d4-69385954e7ee.webp?v=1794561143792",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "d2616d8f-a86e-48de-9d15-e90f7d2f05ca",
+      "name": "팝필터",
+      "type": "item",
+      "rarity": "common",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/a6c200083385-e7ab390c-16c1-4861-a332-afc6a38ad16a.webp?v=1794561294053",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "ddc3a0f6-376b-4d5c-842a-576dfa5f5edd",
+      "name": "12장 달력",
+      "type": "item",
+      "rarity": "common",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/cb99f18a1ce1-6b7e05a6-fdc7-4dbb-9592-f261a83d6ed7.webp?v=1794561028261",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "edbe89b5-fe32-4f51-a208-fb180f4a147b",
+      "name": "방음 스펀지",
+      "type": "item",
+      "rarity": "epic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/1fbd9b8de006-933b91c1-5528-4fc2-95d4-69385954e7ee.webp?v=1794561143792",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    },
+    {
+      "id": "ff7ea70d-6951-419b-9a9a-0dad788f3fd3",
+      "name": "USB 메모리",
+      "type": "item",
+      "rarity": "mystic",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/46557b9f-ebf9-58f6-33a7-47067847ced1/86c4170b63a1-cfd41300-f50c-4b4d-8975-0f9ac9d105af.webp?v=1794561321058",
+      "sort_order": 0,
+      "item_book_id": "46557b9f-ebf9-58f6-33a7-47067847ced1"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "6048cb5c-43e4-47e7-8e1a-a90dbd47bb58",
+      "name": "녹음 부스의 셔터 소리",
+      "reward_points": 50,
+      "reward_badge_ids": [
+        "9ab2a63a-f8d0-4e08-902e-0489d5d6b8f5",
+        "1bbc0fb0-153c-4d26-8ab1-23499c5dde60",
+        "425ea6f5-661a-4984-b9f0-dca94a0b5bcd",
+        "c08d3fde-fbc7-44d8-834f-f5cf701fcb98"
+      ],
+      "grade_mode": "follow_materials",
+      "description": "녹음 부스에 현상소 셔터 소리가 30초 담겼습니다. 소리가 난 현상소 간판에는 반셔터라고 파여 있습니다."
+    }
+  ],
+  "recipeSlots": [
+    {
+      "id": "10355b9b-ddb5-433a-b213-e49ef8674b85",
+      "recipe_id": "6048cb5c-43e4-47e7-8e1a-a90dbd47bb58",
+      "slot_order": 4,
+      "badge_type": "item",
+      "allowed_badge_ids": [
+        "9f703718-2b4e-4cba-aa72-af19e10bf97e",
+        "a3156c8c-e276-4050-afd2-5b898f811779",
+        "a54982d6-ad45-44a3-b62f-6590b4e90796",
+        "ddc3a0f6-376b-4d5c-842a-576dfa5f5edd"
+      ]
+    },
+    {
+      "id": "855b0fc6-39f8-4440-8f15-afa2ed2cd683",
+      "recipe_id": "6048cb5c-43e4-47e7-8e1a-a90dbd47bb58",
+      "slot_order": 3,
+      "badge_type": "item",
+      "allowed_badge_ids": [
+        "3d78a760-298e-48c3-ac47-de4ae8f0c0e8",
+        "aea314c8-7c1c-4ffa-a652-ba5d0037c44e",
+        "cb8f6b24-770b-4ebf-9421-bcfd70cfbf72",
+        "edbe89b5-fe32-4f51-a208-fb180f4a147b"
+      ]
+    },
+    {
+      "id": "09738214-48bc-4e21-a89c-778acd5f4f45",
+      "recipe_id": "6048cb5c-43e4-47e7-8e1a-a90dbd47bb58",
+      "slot_order": 2,
+      "badge_type": "item",
+      "allowed_badge_ids": [
+        "05c72743-bb2c-4da1-be08-e188856264d4",
+        "1ae949dd-e140-4e05-9e15-3946214c8683",
+        "26a092e0-daee-431d-a3f4-69be7935b5c8",
+        "d2616d8f-a86e-48de-9d15-e90f7d2f05ca"
+      ]
+    },
+    {
+      "id": "bd7ec772-66e6-4c2c-8ca1-e4603bffdfed",
+      "recipe_id": "6048cb5c-43e4-47e7-8e1a-a90dbd47bb58",
+      "slot_order": 1,
+      "badge_type": "item",
+      "allowed_badge_ids": [
+        "20881f33-2290-4bda-8521-72706c8a8731",
+        "570e8172-92f9-4e08-93cf-3b9332df76d9",
+        "6725ea43-46b9-41f2-b47b-89a0d30f4dbe",
+        "93996bbf-c717-4255-b8a2-084778c864df"
+      ]
+    },
+    {
+      "id": "37eae961-53ac-4405-8492-90f41af6909d",
+      "recipe_id": "6048cb5c-43e4-47e7-8e1a-a90dbd47bb58",
+      "slot_order": 0,
+      "badge_type": "item",
+      "allowed_badge_ids": [
+        "43b066eb-58aa-4d16-87a3-2529f363e14c",
+        "72bfb95b-89ff-4734-a335-01611f2d3576",
+        "c470131e-6d61-4133-a92d-f659b2e3fceb",
+        "ff7ea70d-6951-419b-9a9a-0dad788f3fd3"
+      ]
     }
   ],
   "pois": [
+    {
+      "id": "1ca2de39-9f16-4cbd-a165-05b98c074052",
+      "name": "부부약국",
+      "latitude": 37.6845374,
+      "longitude": 127.0435236,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
     {
       "id": "d1dc0960-ed97-4fda-87ad-0cb40a636e8f",
       "name": "태기산",
@@ -11615,6 +11942,14 @@
       "longitude": 128.2854701,
       "category": "mountain",
       "linked_badge_id": "83b7de44-0c1e-4299-a6c2-5b622a3bf330"
+    },
+    {
+      "id": "ff1d1f21-80d1-4d23-8d84-f8ae5828d5aa",
+      "name": "스누피부과의원",
+      "latitude": 37.5464469,
+      "longitude": 127.0490992,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "57672e02-7e7f-4c10-879b-b678647cf626",
@@ -11641,6 +11976,22 @@
       "linked_badge_id": "4669b528-f23e-4974-bad3-bdde0c05a8e9"
     },
     {
+      "id": "70e13853-4286-4bed-86aa-f306279c10c7",
+      "name": "명장지가 카페",
+      "latitude": 37.5749623,
+      "longitude": 126.9865684,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "7b0ef732-a3bd-44ea-867b-02185f50f8f1",
+      "name": "챱챱케이크 강남본점",
+      "latitude": 37.4915323,
+      "longitude": 127.0142896,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "f11fc5ea-c4ab-4bd5-9659-f1a0f33cb233",
       "name": "CU 남부터미널역점",
       "latitude": 37.4849305,
@@ -11649,11 +12000,115 @@
       "linked_badge_id": null
     },
     {
+      "id": "b3871a64-b33f-4501-9db7-c6e8cf6fcba0",
+      "name": "두리이비인후과의원",
+      "latitude": 37.5464338,
+      "longitude": 127.0491011,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "599a7bb2-0629-418b-a7f8-7aad67a63f3b",
+      "name": "자라다의원",
+      "latitude": 37.5511652,
+      "longitude": 127.0495006,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "49e20224-7701-4e55-8129-19eac67195fc",
+      "name": "희갤러리",
+      "latitude": 37.5742381,
+      "longitude": 126.9866203,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "62551b70-7860-42b9-8286-3f95a17978b1",
+      "name": "멜로우약국",
+      "latitude": 37.547007,
+      "longitude": 127.0443647,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "772c7cbb-5ab3-4b52-9ad7-e30ebb4e454f",
+      "name": "팀홀튼 서울시청점",
+      "latitude": 37.5657132,
+      "longitude": 126.9793104,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "33183ac9-aeee-4184-8146-01ebd71bc0eb",
+      "name": "성수서울숲약국",
+      "latitude": 37.5477206,
+      "longitude": 127.0446953,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "16e503c0-be20-457e-8e40-b2bf6af6a8e4",
+      "name": "코코온누리약국",
+      "latitude": 37.5463677,
+      "longitude": 127.0495015,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "c98f6933-22f1-42ca-9e56-ea0c94554cc0",
+      "name": "진진만두 시청점",
+      "latitude": 37.5653757,
+      "longitude": 126.9792023,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "c46f2787-1951-4dd0-b8c4-067350ad24b6",
+      "name": "타워약국",
+      "latitude": 37.5460694,
+      "longitude": 127.04836,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "ef456304-6643-4ff6-9ee8-15fd426d1ba9",
+      "name": "투썸플레이스 도봉산입구점",
+      "latitude": 37.6875673,
+      "longitude": 127.0416435,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "372c33fc-ceca-47ae-8665-35d44e63f8fa",
+      "name": "행복한예인치과의원",
+      "latitude": 37.566849,
+      "longitude": 126.979398,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "204db6bd-b8e6-40c7-83ad-3698a7a536af",
       "name": "서초1동 주민센터",
       "latitude": 37.4901186,
       "longitude": 127.0195082,
       "category": "government",
+      "linked_badge_id": null
+    },
+    {
+      "id": "b519fce1-88e8-4344-a2d2-a58a0cd60a9f",
+      "name": "소수의원",
+      "latitude": 37.5444765,
+      "longitude": 127.0492061,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "4a1373f4-93ad-4578-8cb1-c1d22c2461ba",
+      "name": "서초당약국",
+      "latitude": 37.4912383,
+      "longitude": 127.0138724,
+      "category": "hospital",
       "linked_badge_id": null
     },
     {
@@ -11705,6 +12160,14 @@
       "linked_badge_id": "d5014b72-5bb5-49bc-9a9b-493b570036c9"
     },
     {
+      "id": "357c9e24-e634-450d-a47e-bd3df1aa9a44",
+      "name": "봉구커피",
+      "latitude": 37.5761283,
+      "longitude": 126.9851822,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "099112d9-4b06-4cbd-8842-baf15658eedb",
       "name": "CU 서부이촌점",
       "latitude": 37.5232861,
@@ -11745,12 +12208,36 @@
       "linked_badge_id": "659d24eb-2e3b-491c-977d-b7d593fb6e8e"
     },
     {
+      "id": "5bdc437d-2e2b-4ac6-98aa-3063ed317595",
+      "name": "푸어재",
+      "latitude": 37.5742616,
+      "longitude": 126.9869423,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "180669fe-d1ca-4679-9049-415ba6b68eb5",
       "name": "임실역",
       "latitude": 35.6329088,
       "longitude": 127.289894,
       "category": "train_subway",
       "linked_badge_id": "ef86f784-1149-420d-917a-cc11303c852f"
+    },
+    {
+      "id": "c410406f-7c5f-47d0-b7f6-eb3327e7e33a",
+      "name": "도향",
+      "latitude": 37.5742913,
+      "longitude": 126.9866698,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "118e05cc-ef3d-4f24-bc3c-cecdb4c9f2b8",
+      "name": "군자역우리약국",
+      "latitude": 37.5567437,
+      "longitude": 127.079777,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "3dab4b95-9cee-499d-b963-22da87e7cde9",
@@ -11761,12 +12248,36 @@
       "linked_badge_id": null
     },
     {
+      "id": "ae8a6dfb-4ea2-48e9-a452-4ce32a1699fa",
+      "name": "시대약국",
+      "latitude": 37.567544,
+      "longitude": 127.0447877,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "8cb49c3c-ffb3-4e7d-90fc-747ee94b42b2",
       "name": "서문시장역",
       "latitude": 35.869681,
       "longitude": 128.5822396,
       "category": "train_subway",
       "linked_badge_id": "73bca396-b3a4-444c-8a39-3a589ee49bd3"
+    },
+    {
+      "id": "b522607b-41c2-4d77-8018-cf93f39b266c",
+      "name": "시오의원",
+      "latitude": 37.5479651,
+      "longitude": 127.0461606,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "1ba31864-1348-40d4-b26f-442122cc212f",
+      "name": "서울함 공원",
+      "latitude": 37.5536841,
+      "longitude": 126.8974158,
+      "category": "park",
+      "linked_badge_id": null
     },
     {
       "id": "b7f89af4-b414-4222-afaf-9fa7472bb2d7",
@@ -11782,6 +12293,14 @@
       "latitude": 37.6826071,
       "longitude": 127.0481234,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "2ea119da-0961-4e71-8366-551925747e3e",
+      "name": "망원 한강공원",
+      "latitude": 37.5553018,
+      "longitude": 126.8952798,
+      "category": "park",
       "linked_badge_id": null
     },
     {
@@ -11865,6 +12384,14 @@
       "linked_badge_id": null
     },
     {
+      "id": "a7960723-f11e-46c9-b1c7-e32f5520f96b",
+      "name": "유앤아이의원 잠실점",
+      "latitude": 37.5103654,
+      "longitude": 127.0968388,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "0d66c5e5-9346-4814-9899-cb72f4055567",
       "name": "월드마켓",
       "latitude": 37.5402951,
@@ -11878,6 +12405,14 @@
       "latitude": 37.5283757,
       "longitude": 127.0204855,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "0dea9f3c-2c58-4dbc-ad23-dc150a06a24e",
+      "name": "키자니아 서울",
+      "latitude": 37.5109098,
+      "longitude": 127.0965726,
+      "category": "tourist_attraction",
       "linked_badge_id": null
     },
     {
@@ -11903,6 +12438,14 @@
       "longitude": 128.4488158,
       "category": "mountain",
       "linked_badge_id": "1f8987d5-7df1-4ff1-9f93-5b591f75e515"
+    },
+    {
+      "id": "50865eaf-e56d-432e-b00e-de426522143c",
+      "name": "롯데월드 아쿠아리움",
+      "latitude": 37.5134504,
+      "longitude": 127.1047982,
+      "category": "tourist_attraction",
+      "linked_badge_id": null
     },
     {
       "id": "72d99e52-d43a-485d-8691-e17555522131",
@@ -11969,6 +12512,22 @@
       "linked_badge_id": "bd54226b-3549-481b-af6a-add69d609629"
     },
     {
+      "id": "8788b2e6-72a0-4f1a-9176-2f843ba2efb8",
+      "name": "잠실365약국",
+      "latitude": 37.5116539,
+      "longitude": 127.1008216,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "d3726036-7a5f-4937-a1bf-2cca9ee1067c",
+      "name": "성은약국",
+      "latitude": 37.5490822,
+      "longitude": 127.0479757,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "56a320c8-3b7c-40cb-b6c0-aaf445764452",
       "name": "자양4동주민센터",
       "latitude": 37.5341115,
@@ -11985,12 +12544,36 @@
       "linked_badge_id": null
     },
     {
+      "id": "427bf550-946d-4478-bcb4-3a813bf09cce",
+      "name": "SNPE 대치본점",
+      "latitude": 37.498527,
+      "longitude": 127.0520964,
+      "category": "stadium",
+      "linked_badge_id": null
+    },
+    {
       "id": "d5a67b46-f130-4f81-bffd-3765383bbd65",
       "name": "영등포구청역",
       "latitude": 37.5242198,
       "longitude": 126.8953433,
       "category": "train_subway",
       "linked_badge_id": "2bb14f97-d7bf-49d2-8309-1782d6e797aa"
+    },
+    {
+      "id": "7d49ee94-2775-49ce-8304-a93e06dc8ab6",
+      "name": "오르세정형외과의원",
+      "latitude": 37.6036128,
+      "longitude": 127.0234155,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "9294b10f-3433-4b69-977e-b48a49bc87a5",
+      "name": "굿모닝이비인후과의원",
+      "latitude": 37.6038013,
+      "longitude": 127.0234729,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "72ca850e-da38-438b-9c0f-ff362b38b957",
@@ -12009,6 +12592,14 @@
       "linked_badge_id": null
     },
     {
+      "id": "8fc3ee5b-0604-454e-8e24-3be84a40de5d",
+      "name": "길빛근린공원",
+      "latitude": 37.6097539,
+      "longitude": 127.0264342,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
       "id": "58eae6bf-1c3f-4e7c-baf6-cb231188e3fd",
       "name": "국통산",
       "latitude": 36.1997018,
@@ -12022,6 +12613,14 @@
       "latitude": 37.5196298,
       "longitude": 127.0933697,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "39523a1f-6ff3-4f4b-bda0-b72689b010e1",
+      "name": "월드타워약국",
+      "latitude": 37.5142726,
+      "longitude": 127.1042388,
+      "category": "hospital",
       "linked_badge_id": null
     },
     {
@@ -12073,11 +12672,35 @@
       "linked_badge_id": "d55d0ff2-84c6-4af2-8c4a-4e129821bf3f"
     },
     {
+      "id": "2419d2be-8a57-4847-9ebc-1af4d728ca8a",
+      "name": "환승센터약국",
+      "latitude": 37.5124521,
+      "longitude": 127.1010096,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "4df5f599-a51f-4581-8b68-0ee585b41b2e",
+      "name": "신천근린공원",
+      "latitude": 37.5158777,
+      "longitude": 127.1020754,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
       "id": "9f5cd4c0-e495-4a32-a08a-bb4d7d1f4883",
       "name": "서울숲 곤충식물원",
       "latitude": 37.5414557,
       "longitude": 127.0391864,
       "category": "nature",
+      "linked_badge_id": null
+    },
+    {
+      "id": "90db7622-e1af-4f6c-a883-041ad0f4fe51",
+      "name": "뚝섬유원지",
+      "latitude": 37.5298016,
+      "longitude": 127.0678972,
+      "category": "park",
       "linked_badge_id": null
     },
     {
@@ -12113,12 +12736,28 @@
       "linked_badge_id": "e559f38c-6901-41b8-a56d-9efa64e5135b"
     },
     {
+      "id": "567b58e5-b32e-4fc0-99be-516a55ad5538",
+      "name": "더이음치과의원",
+      "latitude": 37.5070119,
+      "longitude": 127.0635534,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "b878a1a5-6c00-4f9c-bd1a-1783a705e07b",
       "name": "성복역",
       "latitude": 37.3135389,
       "longitude": 127.0803311,
       "category": "train_subway",
       "linked_badge_id": "cfecdc1a-ad77-42fd-b428-79c748b77074"
+    },
+    {
+      "id": "307e115b-a452-4a8b-9edb-9fd96afc1c60",
+      "name": "종로본치과의원",
+      "latitude": 37.5737514,
+      "longitude": 126.9884156,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "01ec90a6-a5a3-47f3-a9bf-5378a8d7b942",
@@ -12143,6 +12782,22 @@
       "longitude": 128.5633664,
       "category": "mountain",
       "linked_badge_id": "16591cba-86cc-4071-aef5-d3839c3b4292"
+    },
+    {
+      "id": "c2bb688b-504d-4fba-a879-95261e445d03",
+      "name": "이강한의원",
+      "latitude": 37.5737914,
+      "longitude": 126.9879219,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "6aaa7dc3-57e2-42e2-8784-c5e56d358333",
+      "name": "성덕한의원",
+      "latitude": 37.5729172,
+      "longitude": 126.9887193,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "a9ebfd50-8600-4c9d-bf30-2a9fd2f13736",
@@ -12393,12 +13048,28 @@
       "linked_badge_id": "16ba13ab-73aa-4b05-b332-0716d1796b7d"
     },
     {
+      "id": "56d8b9b9-8e8b-495b-95f7-10391a2cf4aa",
+      "name": "스페이스피부과의원",
+      "latitude": 37.5429959,
+      "longitude": 127.0133515,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "851cc714-29da-4b0b-b3ca-cc5113651e3e",
       "name": "갓산",
       "latitude": 36.7466587,
       "longitude": 128.2316053,
       "category": "mountain",
       "linked_badge_id": "c4257933-2c00-47f2-8114-4d6b74b50935"
+    },
+    {
+      "id": "80cf2ca8-f370-49d7-a970-45abf3b58d9f",
+      "name": "연세바롬치과보존과치과의원",
+      "latitude": 37.543407,
+      "longitude": 127.014413,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "eed6e953-de17-44a0-97d0-bafebdce04af",
@@ -12503,6 +13174,22 @@
       "longitude": 126.9292929,
       "category": "train_subway",
       "linked_badge_id": "8b40ffc7-3855-4f2f-b110-9224ef0f18b7"
+    },
+    {
+      "id": "29fda865-77fc-4ca2-a36d-f7e098a99daf",
+      "name": "담미온 강남경찰서점",
+      "latitude": 37.5080967,
+      "longitude": 127.065148,
+      "category": "stadium",
+      "linked_badge_id": null
+    },
+    {
+      "id": "efc45768-79bc-42ca-975d-03f7144008ba",
+      "name": "힙스테틱 커피",
+      "latitude": 37.5266037,
+      "longitude": 127.0392378,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "d4baae27-8d22-42fd-baff-0f1dc59b9b07",
@@ -12703,6 +13390,14 @@
       "longitude": 127.0248712,
       "category": "train_subway",
       "linked_badge_id": "f5b05f1f-8b95-49f5-9578-5fb76e5dc4de"
+    },
+    {
+      "id": "8d74d70c-f08b-4a64-83e2-f4d4f0992a82",
+      "name": "홍대톡스앤필의원",
+      "latitude": 37.5564052,
+      "longitude": 126.9240191,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "d651e088-df6d-4ab2-97b4-fd8e5a3e47f0",
@@ -13289,6 +13984,14 @@
       "linked_badge_id": "34281627-6250-47ba-94b0-709084f86ec7"
     },
     {
+      "id": "86dcff74-89ee-41f1-bcb3-745d5b59f660",
+      "name": "제이약국",
+      "latitude": 37.498605,
+      "longitude": 127.028078,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "d3478fca-5f2f-4d92-9aeb-4dd3b7269373",
       "name": "연수역",
       "latitude": 37.417872,
@@ -13825,6 +14528,22 @@
       "linked_badge_id": "fb2e58c0-f97c-4535-a18f-7382947dc7f8"
     },
     {
+      "id": "d67f0416-06e0-4fcf-90ea-c0b2a2040de8",
+      "name": "제주 서귀포 밴스의원",
+      "latitude": 33.2476645,
+      "longitude": 126.5149057,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "fbd93dac-183b-4d72-8418-2b15b18fcbad",
+      "name": "오르노 성수점",
+      "latitude": 37.5408158,
+      "longitude": 127.0588465,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "d73ea0c5-768f-4563-ba79-0e130d4ba8e4",
       "name": "서울스카이",
       "latitude": 37.5125702,
@@ -13871,6 +14590,14 @@
       "longitude": 126.9156007,
       "category": "train_subway",
       "linked_badge_id": "260111c1-52ad-489d-ba83-93b9f0dc36fd"
+    },
+    {
+      "id": "83a5940a-152b-440a-b59f-5c6746f198ce",
+      "name": "화화돈 성수점",
+      "latitude": 37.5432368,
+      "longitude": 127.0548651,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "57a90dc9-ac45-4a45-866d-57d2a4d69420",
@@ -14393,6 +15120,14 @@
       "linked_badge_id": "b19962e0-25a8-470a-8207-1eed8656454e"
     },
     {
+      "id": "99571c64-884e-4703-8606-30f1da583e04",
+      "name": "타이시즌 성수직영점",
+      "latitude": 37.5446973,
+      "longitude": 127.0593788,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "d30ccb31-b7e3-45da-9fce-854784e072a4",
       "name": "진주역",
       "latitude": 35.1506899,
@@ -14449,6 +15184,14 @@
       "linked_badge_id": "54aab658-712e-498e-8e9f-e53324855e37"
     },
     {
+      "id": "8a108f3e-a467-4f03-8cf3-c67ff2b58677",
+      "name": "양원1번약국",
+      "latitude": 37.6067738,
+      "longitude": 127.1069831,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
       "id": "8e3e21cf-7b29-4f7e-a9df-93c97c4f06de",
       "name": "팔달역",
       "latitude": 35.8978518,
@@ -14479,6 +15222,14 @@
       "longitude": 127.1437884,
       "category": "train_subway",
       "linked_badge_id": "a8cdd189-a2aa-42d8-b655-f2713e9e4b8f"
+    },
+    {
+      "id": "6dcffcf5-c029-49ec-b9f7-adfab47389cd",
+      "name": "엠약국 공공심야약국",
+      "latitude": 37.6116161,
+      "longitude": 127.1017719,
+      "category": "pharmacy",
+      "linked_badge_id": null
     },
     {
       "id": "5139e10c-a029-4ff3-a9a1-dcf0da06d6be",
@@ -14647,6 +15398,14 @@
       "longitude": 128.2167562,
       "category": "mountain",
       "linked_badge_id": "64af6085-1403-4f39-8361-1eb81891fbee"
+    },
+    {
+      "id": "42ca23a5-1944-4971-9091-f39ec9933175",
+      "name": "365시티약국",
+      "latitude": 37.6106483,
+      "longitude": 127.1016391,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "d1dbc9ef-6122-4c15-a326-f386ca9a5090",
@@ -14953,6 +15712,14 @@
       "linked_badge_id": "bb4b0524-4e6b-47a0-84d4-7565478ea795"
     },
     {
+      "id": "d7d02b5d-cce8-4261-b324-e473057f44a1",
+      "name": "종로탑약국",
+      "latitude": 37.5711724,
+      "longitude": 126.9894058,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "dbc24ea7-e95f-4904-a64b-908f1b2d0f22",
       "name": "거제역",
       "latitude": 35.189646,
@@ -14969,12 +15736,28 @@
       "linked_badge_id": null
     },
     {
+      "id": "f6329699-6c61-4acb-8c29-192257179a5c",
+      "name": "양주병원마트",
+      "latitude": 37.8509959,
+      "longitude": 127.0416361,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "62de2977-9ce7-45d7-9775-713ac98539ad",
       "name": "검단사거리역",
       "latitude": 37.6017176,
       "longitude": 126.6566188,
       "category": "train_subway",
       "linked_badge_id": "ff569dde-0cf6-4f46-9e0e-f637e90f6429"
+    },
+    {
+      "id": "97c4115d-4851-4c82-90a7-75652406d4ad",
+      "name": "연세굿데이치과의원 수서점",
+      "latitude": 37.4881219,
+      "longitude": 127.103087,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "8c5045c1-8e01-45d0-aaab-e09e8c1bbfde",
@@ -15001,12 +15784,28 @@
       "linked_badge_id": "0654630c-a4c4-45e9-9c32-af6ff8189845"
     },
     {
+      "id": "c6ee0c57-261f-4cd7-a86e-8ce1230652c3",
+      "name": "폴 바셋 강남점",
+      "latitude": 37.5026323,
+      "longitude": 127.0259203,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "f2bf3ec5-36c9-4c8c-804f-5c830a72215b",
       "name": "둔덕산",
       "latitude": 36.6488748,
       "longitude": 127.964075,
       "category": "mountain",
       "linked_badge_id": "11ea1d16-7ee7-475c-bd76-f8c315236546"
+    },
+    {
+      "id": "9a6ae06e-3f64-466a-8ee1-2bff5e126667",
+      "name": "연남동수제모찌",
+      "latitude": 37.5604591,
+      "longitude": 126.9244308,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "f37baecf-f7c4-4219-b0e0-0410369471b1",
@@ -15081,12 +15880,52 @@
       "linked_badge_id": "5d7ca197-fef0-41c6-aedd-206cc0647847"
     },
     {
+      "id": "6f00f2b1-aee4-436b-8afb-6de12198b360",
+      "name": "윗잔다리어린이공원",
+      "latitude": 37.5571833,
+      "longitude": 126.926225,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
+      "id": "9b6e3e40-a553-4067-a398-e69b5d1fa7a0",
+      "name": "수서나을산부인과의원",
+      "latitude": 37.4874611,
+      "longitude": 127.1032001,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "acc73f6b-071c-4442-9931-d1504ce0fd37",
+      "name": "어퍼앤언더",
+      "latitude": 37.5027449,
+      "longitude": 127.0276848,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "4bfc6c86-5b88-425f-a600-7507e4dd4973",
       "name": "무학산",
       "latitude": 35.2083999,
       "longitude": 128.5342077,
       "category": "mountain",
       "linked_badge_id": "470f004d-3da5-4f07-a9a5-1639aa55d043"
+    },
+    {
+      "id": "29e40a5d-218f-4f39-b5b8-ef976194aa6f",
+      "name": "에이비카페",
+      "latitude": 37.5029457,
+      "longitude": 127.0278813,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "9ca271c5-84f7-4177-bb7e-4badd9347c5c",
+      "name": "춘천한옥집",
+      "latitude": 37.5029673,
+      "longitude": 127.0275956,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "4d54155d-8215-4359-a9e7-4101e30c5efc",
@@ -15111,6 +15950,14 @@
       "longitude": 126.705732,
       "category": "train_subway",
       "linked_badge_id": "42009b73-388d-4432-8c87-3bf3664dbe39"
+    },
+    {
+      "id": "4afd4a51-d416-4e78-b927-6b89a407b29d",
+      "name": "건강과행복이열리는약국",
+      "latitude": 37.4944182,
+      "longitude": 127.0153484,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "d3a16631-9fa2-4579-a511-bf28f6818ce1",
@@ -15385,6 +16232,14 @@
       "linked_badge_id": "ce522685-a58b-41de-84d7-8dab2d381cbd"
     },
     {
+      "id": "33a3ed65-2120-4c20-b9c2-fd237c82a115",
+      "name": "삼성서울병원",
+      "latitude": 37.4882976,
+      "longitude": 127.0851507,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "d509ffd6-ef5e-4879-a19c-1e6429e94355",
       "name": "무량산",
       "latitude": 34.9954325,
@@ -15407,6 +16262,14 @@
       "longitude": 127.0584664,
       "category": "mountain",
       "linked_badge_id": "72918854-523b-4eee-a4da-feefcf93bf78"
+    },
+    {
+      "id": "6de7d121-1f6d-4db3-9e52-fc110f3a5364",
+      "name": "파랑새약국",
+      "latitude": 37.48972,
+      "longitude": 127.08156,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "05477eef-c4bc-45e6-a766-5bedc8ed436a",
@@ -15689,6 +16552,14 @@
       "linked_badge_id": "ffd31e60-8508-4e8c-a6b8-b2f09c88a288"
     },
     {
+      "id": "edaba27c-87af-4c49-b6b7-22aec87013c2",
+      "name": "Orgasmvalley",
+      "latitude": 37.5255069,
+      "longitude": 127.0382379,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "ee01637f-2de0-4154-9270-749ea91b803f",
       "name": "무갑산",
       "latitude": 37.4046479,
@@ -15735,6 +16606,14 @@
       "longitude": 127.0165313,
       "category": "train_subway",
       "linked_badge_id": "c5151f87-8bf9-4fe1-adea-5ecfd9c80dc5"
+    },
+    {
+      "id": "b5c272bb-3596-4dee-be04-6bfd167ca587",
+      "name": "강남미즈힐산부인과의원",
+      "latitude": 37.4853682,
+      "longitude": 127.0340832,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "f91cb22e-67d8-49f3-9baa-2cc8d3a0c490",
@@ -15849,6 +16728,14 @@
       "linked_badge_id": "23748521-d854-4a36-b366-33c4d00f6a70"
     },
     {
+      "id": "d98b1c85-138d-479e-b955-c87058a84050",
+      "name": "도우레미 블랑제리",
+      "latitude": 37.4991214,
+      "longitude": 126.9971443,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "6090f420-0f34-470d-8fd0-68f423b8cf8c",
       "name": "방태산",
       "latitude": 37.8882617,
@@ -15897,12 +16784,36 @@
       "linked_badge_id": "958529a6-d3b5-4cb3-8d06-3444d6603edb"
     },
     {
+      "id": "c9eb394d-6ebe-4f6f-908a-565db45c79e7",
+      "name": "곤트란쉐리에 서초남부점",
+      "latitude": 37.4857715,
+      "longitude": 127.0127985,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "f9c613cc-0244-461d-98da-12899e9096f7",
       "name": "만수산",
       "latitude": 36.3376031,
       "longitude": 126.6961185,
       "category": "mountain",
       "linked_badge_id": "a2617f59-3cf9-4e40-88fa-d2354e1543ee"
+    },
+    {
+      "id": "b3d3aadf-3d41-446e-99eb-4d47d4abc862",
+      "name": "스타벅스 양주회정DT점",
+      "latitude": 37.8395836,
+      "longitude": 127.0547041,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "ae6dd153-d305-4b63-95a6-69eed472abf2",
+      "name": "클래스원의원",
+      "latitude": 37.497901,
+      "longitude": 127.0287089,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "b75e32b2-7a0d-4375-a715-32aa2b770206",
@@ -15945,6 +16856,14 @@
       "linked_badge_id": "e0b8e374-9e07-4002-9814-ef35217179f5"
     },
     {
+      "id": "4e0eb77f-55bb-4c67-983d-4107cb0b8711",
+      "name": "페슈의원",
+      "latitude": 37.4955498,
+      "longitude": 127.0292939,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "6d0e1c63-4b37-4cad-af09-7bf61b578d14",
       "name": "가양역",
       "latitude": 37.5614692,
@@ -15977,6 +16896,14 @@
       "linked_badge_id": "298daa56-288f-43de-a674-22f5b32ac231"
     },
     {
+      "id": "f91d2149-5c9c-4739-b134-c584f49b192f",
+      "name": "여름의원 강남",
+      "latitude": 37.4989745,
+      "longitude": 127.0265908,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "5e4da720-3b88-4471-8007-21e1399c96f6",
       "name": "가재울역",
       "latitude": 37.4841058,
@@ -15985,12 +16912,28 @@
       "linked_badge_id": "481b52c3-5034-461f-b471-c5cf8ee7c36a"
     },
     {
+      "id": "921577a6-3d08-422f-94db-315371ec8569",
+      "name": "역삼까치공원",
+      "latitude": 37.4972384,
+      "longitude": 127.0307586,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
       "id": "92917d03-7ec7-4a23-8c32-504b3f3be271",
       "name": "백적산",
       "latitude": 38.1329496,
       "longitude": 127.5964225,
       "category": "mountain",
       "linked_badge_id": "bc20dbb2-06a1-4b8a-a3c1-f9c3ce8b94d6"
+    },
+    {
+      "id": "271ad72f-1607-4140-8a8d-ce8caefb320b",
+      "name": "서울365mc병원",
+      "latitude": 37.4929814,
+      "longitude": 127.0141175,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "9056e967-de16-4a8a-afd2-2eb95283d96d",
@@ -16031,6 +16974,14 @@
       "longitude": 126.8826077,
       "category": "train_subway",
       "linked_badge_id": "fd8a8b9b-4c04-430c-a3fb-04c253a959a0"
+    },
+    {
+      "id": "1ea6e1d0-7b43-4e38-a29c-6a13308bf509",
+      "name": "뽕사부",
+      "latitude": 37.8351531,
+      "longitude": 127.0541274,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "4ae5f9fe-8d6c-409e-a3ee-89c903152e82",
@@ -16185,6 +17136,14 @@
       "linked_badge_id": "48f8e4ae-2385-4028-9d4c-3a77179e58d0"
     },
     {
+      "id": "b5fc7e77-8374-496f-8b6f-54c9b4745eab",
+      "name": "리서치앤유",
+      "latitude": 37.5494708,
+      "longitude": 127.0511879,
+      "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
       "id": "22204996-0fff-444f-801f-04681c9b4254",
       "name": "이마트에브리데이 길음점",
       "latitude": 37.6043358,
@@ -16321,11 +17280,43 @@
       "linked_badge_id": "42d7f43b-89c6-414b-85f3-d1f0be437f9e"
     },
     {
+      "id": "a11e8ede-71b2-4f6a-9e0c-cb5645d89fcb",
+      "name": "바나나랩",
+      "latitude": 37.5482042,
+      "longitude": 127.0434862,
+      "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "86713701-5db4-4d37-b1ff-7beac9ede0d7",
+      "name": "뚝도아리수정수센터 수도박물관",
+      "latitude": 37.5531515,
+      "longitude": 127.0463523,
+      "category": "tourist_attraction",
+      "linked_badge_id": null
+    },
+    {
+      "id": "af5bb53a-2b62-46b6-9f59-d0ffa546cc45",
+      "name": "이태리국시 성수",
+      "latitude": 37.5459976,
+      "longitude": 127.0466902,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "149c8f3b-ad9c-49a9-8205-cd5ba71c3a8c",
       "name": "CU 성동자이점",
       "latitude": 37.556423,
       "longitude": 127.038047,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "26787ff2-701b-491d-98da-85fc371cd195",
+      "name": "스트레치뱅 대치점",
+      "latitude": 37.5049975,
+      "longitude": 127.0637672,
+      "category": "stadium",
       "linked_badge_id": null
     },
     {
@@ -16350,6 +17341,14 @@
       "latitude": 37.5020926,
       "longitude": 127.0366515,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "7dca517a-16cd-4990-a307-fc6fcf472d02",
+      "name": "타이파",
+      "latitude": 37.5598306,
+      "longitude": 127.0413092,
+      "category": "food",
       "linked_badge_id": null
     },
     {
@@ -16391,6 +17390,14 @@
       "longitude": 127.4102685,
       "category": "mountain",
       "linked_badge_id": "022ee11e-8c83-4244-ad4b-5058fd14c325"
+    },
+    {
+      "id": "245d0c59-7179-4ec8-a268-fbc710ca5bf2",
+      "name": "오로라온누리약국",
+      "latitude": 37.5788809,
+      "longitude": 127.0501145,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "609b7ab7-8b10-4ba6-aa49-9c7b0d82dfb2",
@@ -16487,6 +17494,30 @@
       "longitude": 126.6102292,
       "category": "mountain",
       "linked_badge_id": "cad27d3a-67d6-47c8-b6e4-dce45f9f7fc2"
+    },
+    {
+      "id": "dff4df99-fd3b-4b6c-8262-8bd2c2b40eee",
+      "name": "고든마디재활의학과의원",
+      "latitude": 37.5418864,
+      "longitude": 127.0449128,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "dcd7f856-bf2e-4a90-a20b-becfcee9bd6a",
+      "name": "칸비뇨의학과의원",
+      "latitude": 37.5090892,
+      "longitude": 127.0219414,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "3cdac5cc-c028-45a5-bc56-6aaed96c7632",
+      "name": "아리계곡 왕십리 한양대점",
+      "latitude": 37.5591722,
+      "longitude": 127.0401503,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "5af5928f-6ed5-4183-9cb5-5f604e780101",
@@ -16761,6 +17792,30 @@
       "linked_badge_id": "f94a8ec8-d8ba-4747-938f-27b95670dce0"
     },
     {
+      "id": "52758b51-ad4b-4c9b-8f8b-adf1ebf5ffbf",
+      "name": "평화의공원",
+      "latitude": 37.5624469,
+      "longitude": 126.894659,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
+      "id": "298cf9aa-2d9a-48e9-b709-16b5af290b74",
+      "name": "원더스페이스 경주점",
+      "latitude": 35.8471679,
+      "longitude": 129.2829682,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
+      "id": "4010a0d3-8eac-42f2-b07e-d424bf904058",
+      "name": "연세이비인후과의원",
+      "latitude": 37.5668152,
+      "longitude": 126.9795087,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "e6bdaf9a-298b-4853-b9a5-68e89c3db64b",
       "name": "봉명산",
       "latitude": 35.0859191,
@@ -16855,6 +17910,14 @@
       "longitude": 128.2178867,
       "category": "mountain",
       "linked_badge_id": "5ba1bf0d-bc52-4fbe-a628-8efd1b51091a"
+    },
+    {
+      "id": "c1a29bd2-769f-4f24-8640-d5cce127e617",
+      "name": "톤즈의원 하남미사",
+      "latitude": 37.5630726,
+      "longitude": 127.1907309,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "c50323ec-082e-4b5e-bab5-0738e153d3db",
@@ -17033,6 +18096,14 @@
       "linked_badge_id": null
     },
     {
+      "id": "7c9f6d8f-7f87-4b14-acec-663fac56df58",
+      "name": "혼약국",
+      "latitude": 37.5421941,
+      "longitude": 127.0558703,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
       "id": "dd82a397-47f0-4556-98c1-9c3772167c9d",
       "name": "제이에스갤러리",
       "latitude": 37.5562773,
@@ -17169,6 +18240,14 @@
       "linked_badge_id": "f26e669d-9a2e-47b6-b5a6-be790b368250"
     },
     {
+      "id": "02afc9a6-37c8-4cbc-a42b-787be8522f4a",
+      "name": "오가나셀피부과의원 성수점",
+      "latitude": 37.5476731,
+      "longitude": 127.0451043,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "915cc8e8-4bfc-4d73-868e-b895bd149446",
       "name": "산방산",
       "latitude": 34.8615534,
@@ -17281,6 +18360,22 @@
       "linked_badge_id": null
     },
     {
+      "id": "6dbf550e-49ad-4a42-ac6e-259da05e670a",
+      "name": "평화공원",
+      "latitude": 37.5573335,
+      "longitude": 126.9298488,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
+      "id": "bbe74229-2fbe-458c-8078-2d20d652107f",
+      "name": "사당소화약국",
+      "latitude": 37.4772186,
+      "longitude": 126.9811573,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "519293b4-ef76-4271-a116-c55aefa2bb25",
       "name": "소요산",
       "latitude": 37.9385116,
@@ -17335,6 +18430,30 @@
       "longitude": 127.9051816,
       "category": "mountain",
       "linked_badge_id": "00eee2ee-d3aa-48d9-80ce-fd5a8138c457"
+    },
+    {
+      "id": "96775f5d-17c3-41a2-bfea-e410dafb1670",
+      "name": "파스텔약국",
+      "latitude": 37.5104312,
+      "longitude": 127.0100932,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
+      "id": "456947fe-27ca-4160-af0e-bfff1348458e",
+      "name": "오늘약국",
+      "latitude": 37.5134815,
+      "longitude": 127.0179943,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
+      "id": "d3417bfe-2a50-4031-ad93-8261e5081cc3",
+      "name": "반듯한정형외과의원 교대역점",
+      "latitude": 37.4943832,
+      "longitude": 127.0148166,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "4c6de18d-1430-4137-bf9d-15bc5555be6f",
@@ -17465,12 +18584,28 @@
       "linked_badge_id": null
     },
     {
+      "id": "242bc0ad-65f6-4374-a687-498c6cfe5c37",
+      "name": "공리",
+      "latitude": 37.5144609,
+      "longitude": 127.018828,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "674e42e0-af19-4260-aa7a-8c7469696e55",
       "name": "신어산",
       "latitude": 35.2701128,
       "longitude": 128.9204077,
       "category": "mountain",
       "linked_badge_id": "2f3c8803-7d34-4af4-b66f-ae773d4468c8"
+    },
+    {
+      "id": "91d45c38-6954-419b-a92b-38a4e3f8b7b8",
+      "name": "후레쉬빌 삼성역본점",
+      "latitude": 37.5082715,
+      "longitude": 127.0663314,
+      "category": "stadium",
+      "linked_badge_id": null
     },
     {
       "id": "a30ac514-2c26-4715-8383-88cdb8f07f3d",
@@ -17521,6 +18656,14 @@
       "linked_badge_id": null
     },
     {
+      "id": "49d250ff-2159-4dee-9277-8b2b70475b09",
+      "name": "사당만남의공원",
+      "latitude": 37.4769608,
+      "longitude": 126.9801154,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
       "id": "da81745c-f042-4497-8628-34907fe709d1",
       "name": "백운산",
       "latitude": 37.4938072,
@@ -17535,6 +18678,14 @@
       "longitude": 127.034689,
       "category": "train_subway",
       "linked_badge_id": "1f1eb703-1dd7-4b47-9eb3-04b566b88d14"
+    },
+    {
+      "id": "52e8afa4-a593-4f77-83e8-c5a6221643da",
+      "name": "다락원체육공원",
+      "latitude": 37.6920464,
+      "longitude": 127.0472048,
+      "category": "park",
+      "linked_badge_id": null
     },
     {
       "id": "dbda57af-42b6-4787-8c57-63b7b76c851a",
@@ -17559,6 +18710,14 @@
       "longitude": 126.7881279,
       "category": "train_subway",
       "linked_badge_id": "6b8e9484-1f19-47e4-bd74-d67732662958"
+    },
+    {
+      "id": "c50e27ef-6ede-4c99-a2f8-74175aa4d0c9",
+      "name": "신사에그의원",
+      "latitude": 37.5165312,
+      "longitude": 127.0190211,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "e62c5f27-dd20-4ff9-9c9a-c586384704ae",
@@ -17601,6 +18760,46 @@
       "linked_badge_id": "1de68426-9ffa-48e5-aa76-a50f71771d74"
     },
     {
+      "id": "bbbc64d7-9bc7-4933-b8da-3fcc9eaafd7c",
+      "name": "연세아산올케어정형외과의원",
+      "latitude": 37.5459605,
+      "longitude": 126.9459457,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "95dafd31-1c4f-4faf-a00e-e8565c29b33c",
+      "name": "프라나이비인후과의원",
+      "latitude": 37.5518239,
+      "longitude": 126.9469358,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "29eeab76-0d39-442f-ba0e-7b2a53fb2c53",
+      "name": "더이뻐의원",
+      "latitude": 37.5155079,
+      "longitude": 127.0184825,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "df585333-c307-44cb-8653-77fc942269f7",
+      "name": "전곡마을마당공원",
+      "latitude": 37.5806344,
+      "longitude": 127.0544885,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
+      "id": "9f9da4aa-105e-41e4-8ec0-4263e30b27c7",
+      "name": "밴스의원 신사역",
+      "latitude": 37.5150433,
+      "longitude": 127.0193368,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "4e224c62-a54b-4857-8b89-e5ec41c11fa1",
       "name": "위례산",
       "latitude": 36.8775813,
@@ -17615,6 +18814,38 @@
       "longitude": 126.9666425,
       "category": "train_subway",
       "linked_badge_id": "0af75580-bc77-4166-9534-f5183a47d692"
+    },
+    {
+      "id": "f4c1e229-86a7-4ed6-8127-fefd9834acd9",
+      "name": "공덕오케이약국",
+      "latitude": 37.5459182,
+      "longitude": 126.9460037,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "7b7c55b3-da79-42a9-a7bc-f4551972ccab",
+      "name": "마프자서울약국",
+      "latitude": 37.5521174,
+      "longitude": 126.9468955,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "a1c0b36a-7267-4658-90f7-70063e45fae4",
+      "name": "순플러스성형외과의원",
+      "latitude": 37.5142728,
+      "longitude": 127.0192725,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "167c929e-4c81-4c1f-8023-6500d72243f1",
+      "name": "튼튼약국",
+      "latitude": 37.5524123,
+      "longitude": 126.9468821,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "b682e2a3-2d1b-4913-a679-c6ac2f0a137f",
@@ -17633,6 +18864,14 @@
       "linked_badge_id": "61f2c66d-ece9-426f-b6a5-69c2ae444cf8"
     },
     {
+      "id": "650eb67d-8b61-48e8-8a90-5aad39a27087",
+      "name": "아이리스피부과의원 성수",
+      "latitude": 37.5463541,
+      "longitude": 127.049096,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "db515647-7a49-4f0e-9d9e-527b5566f18f",
       "name": "혜화역",
       "latitude": 37.5821476,
@@ -17649,6 +18888,22 @@
       "linked_badge_id": "d17d7392-7a99-4633-93ad-af1720442d4a"
     },
     {
+      "id": "dd4e6895-9121-49b8-8792-24b0d3c2ed16",
+      "name": "센터약국",
+      "latitude": 37.5648639,
+      "longitude": 126.9789623,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
+      "id": "5f5e169a-cbb8-43a6-80c3-6664a7842353",
+      "name": "브샤브샤 성수본점",
+      "latitude": 37.5472435,
+      "longitude": 127.0452651,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "7e7bb766-9d0e-42cb-aceb-b01be5fa2082",
       "name": "신불산",
       "latitude": 35.5393683,
@@ -17663,6 +18918,14 @@
       "longitude": 126.8520075,
       "category": "mountain",
       "linked_badge_id": "b723ebea-a73d-44d3-940f-816cfb2ed66b"
+    },
+    {
+      "id": "cd9ef676-74a8-4c20-9887-23e3dfce2517",
+      "name": "더그랜드롯데 서울 델리카한스",
+      "latitude": 37.5654272,
+      "longitude": 126.9816208,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "0c0e4144-9ae8-4bc7-9970-cd7fa0dc9033",
@@ -17687,6 +18950,14 @@
       "longitude": 127.1902815,
       "category": "train_subway",
       "linked_badge_id": "f9000f40-d9e4-4b52-b822-65896910eadd"
+    },
+    {
+      "id": "e3991d15-93ac-4f9a-a554-3ce4833dc8bb",
+      "name": "웰빙국내선약국 김포국제공항국내선청사점",
+      "latitude": 37.5585059,
+      "longitude": 126.8040226,
+      "category": "pharmacy",
+      "linked_badge_id": null
     },
     {
       "id": "5953d5de-0fca-4606-978c-e0aa80ab91a6",
@@ -17761,6 +19032,14 @@
       "linked_badge_id": null
     },
     {
+      "id": "ee70678f-b54d-40ff-9043-3f460a225e2d",
+      "name": "스타벅스 김포공항국내선점",
+      "latitude": 37.5591261,
+      "longitude": 126.8023925,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "df654037-0b78-4a01-a2fa-b8703c4b8c8b",
       "name": "암사역사공원역",
       "latitude": 37.5572183,
@@ -17769,12 +19048,52 @@
       "linked_badge_id": "beee5657-a922-4d7e-8ea5-24d82b6bd96a"
     },
     {
+      "id": "638edccc-8c91-45cb-b3ad-97d50bdf7c26",
+      "name": "유앤아이의원 하남미사점",
+      "latitude": 37.5625653,
+      "longitude": 127.1936812,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "89ec1cca-bf43-469a-916e-695f4d3e87b4",
+      "name": "타임리스피부과의원 마포본원",
+      "latitude": 37.5576798,
+      "longitude": 126.9547401,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "76bb4c29-55cd-448e-9567-e5bc3a9e930e",
+      "name": "연세천용민정형외과의원",
+      "latitude": 37.5576959,
+      "longitude": 126.9570524,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "720b6c3c-a139-4058-b370-323d8cc39dff",
+      "name": "오르세의원",
+      "latitude": 37.5576303,
+      "longitude": 126.9571234,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "d556da79-8031-47ea-a5fe-e458ef526bc2",
       "name": "아기산",
       "latitude": 36.540375,
       "longitude": 128.9376399,
       "category": "mountain",
       "linked_badge_id": "c51cbd09-a4d5-48db-892b-f70a2a8d24c4"
+    },
+    {
+      "id": "78791daf-277d-43a0-b3b7-9ce5c5c8fd81",
+      "name": "종로원치과의원",
+      "latitude": 37.5719696,
+      "longitude": 126.9892201,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "20445f25-5b01-4b53-b902-8ee37b3c494f",
@@ -17801,12 +19120,36 @@
       "linked_badge_id": "333e3a21-f1ec-4fc7-a7f2-f9cc10573b87"
     },
     {
+      "id": "4c1a053b-2694-4029-bb4b-a4ab428713b1",
+      "name": "센터약국",
+      "latitude": 37.5650108,
+      "longitude": 126.9788894,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
+      "id": "c7250173-ce44-49f5-a8c8-5842b2771689",
+      "name": "이매진한의원",
+      "latitude": 37.605033,
+      "longitude": 127.0222083,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "9493d451-cd79-43c5-b40f-9df24d005003",
       "name": "송공산",
       "latitude": 34.8519749,
       "longitude": 126.2547528,
       "category": "mountain",
       "linked_badge_id": "974c10d4-3778-4a8a-bc1b-8f3f71800bd2"
+    },
+    {
+      "id": "64fd0086-ecab-4215-91e5-5e2b4447e530",
+      "name": "산솔 신사본점",
+      "latitude": 37.5146694,
+      "longitude": 127.0174446,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "644f115b-e0bd-4c28-92a0-c22e51cb8929",
@@ -17871,6 +19214,14 @@
       "longitude": 127.3036674,
       "category": "train_subway",
       "linked_badge_id": "5f333abc-5866-48c6-bc34-0be9d5c5e977"
+    },
+    {
+      "id": "ccfa3d07-a482-4804-894e-d56477dbbb77",
+      "name": "돌랑돌랑카페 제주공항점",
+      "latitude": 33.5067662,
+      "longitude": 126.4927812,
+      "category": "food",
+      "linked_badge_id": null
     },
     {
       "id": "76e66ddd-817a-4f00-9ef7-00f992a49458",
@@ -17985,6 +19336,46 @@
       "linked_badge_id": "3c05da96-7397-4dec-82d5-2876b98d16fc"
     },
     {
+      "id": "f35e62d5-15c3-4b6c-9b9b-e7c708200bb4",
+      "name": "삼성맑은의원한의원",
+      "latitude": 37.6059161,
+      "longitude": 127.0217337,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "1b699617-d03b-48f5-a4e4-1af848d9fb6e",
+      "name": "온리약국",
+      "latitude": 37.6107342,
+      "longitude": 127.0194587,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "c2d55c62-8cba-4ed7-8b0c-4c14c7a3fc6f",
+      "name": "하남웰니스내과의원",
+      "latitude": 37.5536116,
+      "longitude": 127.2056142,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "95dfa42c-fb6d-4c48-9b1e-7f1ce52dac0f",
+      "name": "3호근린공원시각공원",
+      "latitude": 37.5523639,
+      "longitude": 127.2069617,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
+      "id": "db65a7fe-cb27-43f3-bdc8-93eee92e2e6d",
+      "name": "성수멜팅의원",
+      "latitude": 37.5446223,
+      "longitude": 127.0568309,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "09d8374d-6f4a-445f-906f-6034ad27e877",
       "name": "강남역",
       "latitude": 37.4979526,
@@ -17998,6 +19389,22 @@
       "latitude": 37.5525023,
       "longitude": 127.2084295,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "915879cf-89d1-4c08-8944-abfc3a516989",
+      "name": "세린의원",
+      "latitude": 37.5439516,
+      "longitude": 127.0574053,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "7347941d-05da-48b2-8619-acd289af88c1",
+      "name": "플로스파트2",
+      "latitude": 37.5540419,
+      "longitude": 127.2095421,
+      "category": "food",
       "linked_badge_id": null
     },
     {
@@ -18017,6 +19424,14 @@
       "linked_badge_id": "f90a8c80-1100-44f3-bf9a-5d2fac8df194"
     },
     {
+      "id": "38b29d86-f0ad-4bb2-ba4d-403cad39c06b",
+      "name": "프리미의원",
+      "latitude": 37.5450384,
+      "longitude": 127.0500367,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "e0fbc5e1-167d-46a4-8e39-ecce368ef63c",
       "name": "금남로4가역",
       "latitude": 35.1507901,
@@ -18033,11 +19448,35 @@
       "linked_badge_id": null
     },
     {
+      "id": "00bca493-c64d-4bf5-93ea-739e2a1ed701",
+      "name": "비로소커피",
+      "latitude": 33.501899,
+      "longitude": 126.4880604,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "bd924828-4b76-4497-9b5f-76df925a03c8",
+      "name": "The november 라운지 하남풍산점",
+      "latitude": 37.555179,
+      "longitude": 127.2057206,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "be0c6c01-8bc9-44c7-a430-23b1e6c9cd72",
       "name": "쌍용마트",
       "latitude": 37.5494256,
       "longitude": 127.0479073,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "29ecc534-e86d-40b3-80f7-eaa2ea7dd761",
+      "name": "오카페",
+      "latitude": 33.5017446,
+      "longitude": 126.4904155,
+      "category": "food",
       "linked_badge_id": null
     },
     {
@@ -18161,11 +19600,43 @@
       "linked_badge_id": null
     },
     {
+      "id": "d9070281-f20d-4d2d-a7b9-e5b8c8d6da27",
+      "name": "인크커피 하남미사 1호점",
+      "latitude": 37.5561473,
+      "longitude": 127.2065679,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "8c7ab1d7-bebc-4b07-9dd4-cc73da4497e7",
+      "name": "뚝섬1번약국",
+      "latitude": 37.5479845,
+      "longitude": 127.0460546,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
       "id": "0910d98a-8562-4793-a186-7f41c9b030db",
       "name": "GS25 서귀터미널점",
       "latitude": 33.2489239,
       "longitude": 126.5086001,
       "category": "convenience",
+      "linked_badge_id": null
+    },
+    {
+      "id": "8d5f783c-519a-460b-a829-c7e75e3d779c",
+      "name": "티브레이크 루프탑카페",
+      "latitude": 37.5545454,
+      "longitude": 127.2093303,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "0231d7bc-d2d6-43a8-8d84-a2a15adb5a5a",
+      "name": "미사리밀빛초계국수 본점",
+      "latitude": 37.5533051,
+      "longitude": 127.2109484,
+      "category": "food",
       "linked_badge_id": null
     },
     {
@@ -18193,6 +19664,30 @@
       "linked_badge_id": "b3a5c4ad-d480-4686-9c10-25a7720a503c"
     },
     {
+      "id": "e3477604-981f-495e-8506-e44e9396fe14",
+      "name": "흥부골 숯불돼지 왕갈비 덕풍점",
+      "latitude": 37.5520612,
+      "longitude": 127.2086384,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "41552f65-93a7-43b8-b03f-6449ad95358b",
+      "name": "정성고등어 하남미사본점",
+      "latitude": 37.5548214,
+      "longitude": 127.2077541,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "7fbbb565-b284-40f8-b035-74f558b897d9",
+      "name": "갑산면옥",
+      "latitude": 37.554723,
+      "longitude": 127.2084507,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "ee8c63b4-ad0b-4410-95c0-8a1361ec0bcf",
       "name": "대륜동주민센터",
       "latitude": 33.2479895,
@@ -18207,6 +19702,14 @@
       "longitude": 127.0293528,
       "category": "mountain",
       "linked_badge_id": "3bf0f93b-48b2-4f73-a11e-4ffd7349f00c"
+    },
+    {
+      "id": "a658dd87-c47f-4ba1-bee8-7ca6dac08dfe",
+      "name": "월드컵약국",
+      "latitude": 33.2485106,
+      "longitude": 126.5084465,
+      "category": "pharmacy",
+      "linked_badge_id": null
     },
     {
       "id": "ba7a5dc6-7d21-4f44-896c-ebf7587a0f4b",
@@ -18225,6 +19728,14 @@
       "linked_badge_id": "b071ce7f-b420-43fe-8f30-f0c3dc2bf12b"
     },
     {
+      "id": "41ca6554-bc3f-4897-8241-ec3054463bed",
+      "name": "혁신온누리약국",
+      "latitude": 33.2477414,
+      "longitude": 126.5143568,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
       "id": "f0a9f485-5ef6-4fc1-835d-5237a13c3792",
       "name": "시묘산",
       "latitude": 36.0333941,
@@ -18241,12 +19752,52 @@
       "linked_badge_id": "5aba65b3-a368-4ac1-bd4d-99d3e5e0706e"
     },
     {
+      "id": "32765653-3ea3-4db2-94c7-f97884b2d70b",
+      "name": "신세계온누리약국",
+      "latitude": 33.2490353,
+      "longitude": 126.5073656,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
+      "id": "8ab0c218-19a3-46c2-b801-7f3ff407515a",
+      "name": "써밋의원 광화문역",
+      "latitude": 37.5679455,
+      "longitude": 126.977968,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "a462d472-c3e7-4b33-b58f-78e2842995ec",
+      "name": "광화문선치과의원",
+      "latitude": 37.5688261,
+      "longitude": 126.9763175,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
       "id": "fa67736f-9a10-4888-8a5d-ac3dfc811758",
       "name": "쉰움산",
       "latitude": 37.4468946,
       "longitude": 129.0293274,
       "category": "mountain",
       "linked_badge_id": "54075b1c-e3f9-4097-8b53-1d6649edac28"
+    },
+    {
+      "id": "ec2524cc-e689-4319-8440-5534176d73df",
+      "name": "하버디안치과의원",
+      "latitude": 37.5684093,
+      "longitude": 126.9788387,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "a061dfbe-f7de-4fff-ae39-fd7b783929fa",
+      "name": "덕수한의원",
+      "latitude": 37.5671244,
+      "longitude": 126.9785276,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "d618fba1-8932-4421-83e5-d1ae2a41575a",
@@ -18271,6 +19822,54 @@
       "longitude": 126.9961548,
       "category": "michelin",
       "linked_badge_id": "d05cef4f-1a85-4dbb-809a-8e05a4152c18"
+    },
+    {
+      "id": "7cd371f7-a86c-4bf8-a22f-db5c2836091a",
+      "name": "손윤희치과의원",
+      "latitude": 37.5760116,
+      "longitude": 126.9854268,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "0f2bc01c-ff7e-4c32-9d2a-fd5a93ece7d2",
+      "name": "투썸플레이스 서귀포신시가지점",
+      "latitude": 33.2518179,
+      "longitude": 126.5104798,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "353397af-1505-41b5-badc-fb81cda81d39",
+      "name": "핑크베어 서귀포점",
+      "latitude": 33.25158,
+      "longitude": 126.5090352,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
+      "id": "7db00e55-445e-49c0-8cde-dc1cb7089eeb",
+      "name": "반포종로약국",
+      "latitude": 37.5052386,
+      "longitude": 126.9999449,
+      "category": "pharmacy",
+      "linked_badge_id": null
+    },
+    {
+      "id": "2cdb1df3-26dd-4ef6-86c4-7194805a0903",
+      "name": "하남스타의원 하남미사",
+      "latitude": 37.5456975,
+      "longitude": 127.2240184,
+      "category": "hospital",
+      "linked_badge_id": null
+    },
+    {
+      "id": "b76926f5-da82-4386-b2f8-64c50a2fd7d1",
+      "name": "하남스타약국",
+      "latitude": 37.5457935,
+      "longitude": 127.2237723,
+      "category": "hospital",
+      "linked_badge_id": null
     },
     {
       "id": "839a4661-52e9-4118-a235-004210216288",
@@ -18305,1148 +19904,28 @@
       "linked_badge_id": "c29e3c11-4402-4af1-9825-bb32b9b48d0c"
     },
     {
+      "id": "117176e2-0e0a-4a23-82db-50c4911dbd0a",
+      "name": "유니온파크",
+      "latitude": 37.5470676,
+      "longitude": 127.2194163,
+      "category": "park",
+      "linked_badge_id": null
+    },
+    {
+      "id": "62f31e96-e395-49ef-aa7b-7b8a7f00e2a1",
+      "name": "리프사운드",
+      "latitude": 37.5450652,
+      "longitude": 127.222606,
+      "category": "food",
+      "linked_badge_id": null
+    },
+    {
       "id": "00e6f560-ba09-44f9-8374-30d3d77bebb8",
       "name": "알라프리마",
       "latitude": 37.5134138,
       "longitude": 127.0260405,
       "category": "michelin",
       "linked_badge_id": "57bc4ed6-da29-47e6-a522-b34897f40ec0"
-    },
-    {
-      "id": "117896df-6050-4006-bdbe-e6726bbb2109",
-      "name": "소수헌",
-      "latitude": 37.5529456,
-      "longitude": 126.9634031,
-      "category": "michelin",
-      "linked_badge_id": "befd8112-2c7c-48dd-97c0-d51b4a9ec06d"
-    },
-    {
-      "id": "1bd78951-352d-4627-bb31-250525d3743a",
-      "name": "AOD 뮤지엄",
-      "latitude": 37.551702,
-      "longitude": 126.9191758,
-      "category": "tourist_attraction",
-      "linked_badge_id": null
-    },
-    {
-      "id": "3ddeb9e8-7fb2-49a3-bbfb-762c150e619f",
-      "name": "일렉트로마트 스타필드하남점",
-      "latitude": 37.5453862,
-      "longitude": 127.2255904,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "6b5e0f3e-bf5e-44ba-bf93-f015c8f63470",
-      "name": "미토우",
-      "latitude": 37.5221974,
-      "longitude": 127.0450306,
-      "category": "michelin",
-      "linked_badge_id": "df401da0-2011-40ce-99c2-bad76a06e51e"
-    },
-    {
-      "id": "7bc0550f-e52b-449c-8a64-d93e4c0b4ecc",
-      "name": "화원역",
-      "latitude": 35.8043347,
-      "longitude": 128.500412,
-      "category": "train_subway",
-      "linked_badge_id": "6ae766bd-defb-4210-bffb-3c54b1580520"
-    },
-    {
-      "id": "7c3e138c-3191-47d9-9c9c-79891baaa8b7",
-      "name": "정족산",
-      "latitude": 37.6319213,
-      "longitude": 126.4803006,
-      "category": "mountain",
-      "linked_badge_id": "9d9b8266-023a-4db3-adc0-8d38f57391e8"
-    },
-    {
-      "id": "7cff2f7b-7e14-410e-baf5-e6973c30af39",
-      "name": "캠퍼스타운역",
-      "latitude": 37.3882047,
-      "longitude": 126.6620845,
-      "category": "train_subway",
-      "linked_badge_id": "be1c03ba-a2e2-4bde-a98d-c22699003fdc"
-    },
-    {
-      "id": "7eed3fb3-c00f-4a06-872f-6540ce11c895",
-      "name": "신해운대역",
-      "latitude": 35.1819215,
-      "longitude": 129.1767611,
-      "category": "train_subway",
-      "linked_badge_id": "61abb633-0df3-48c7-b6f0-e8733ca59140"
-    },
-    {
-      "id": "801aba8f-0041-4070-84a1-8d0634151443",
-      "name": "팔용산",
-      "latitude": 37.0479844,
-      "longitude": 127.1206347,
-      "category": "mountain",
-      "linked_badge_id": "e7754a39-3ade-4dc0-967a-12a8da596a9b"
-    },
-    {
-      "id": "8fb16cae-7baf-435b-8c69-b8a846db5e40",
-      "name": "홍익문화공원",
-      "latitude": 37.5525112,
-      "longitude": 126.9236847,
-      "category": "park",
-      "linked_badge_id": null
-    },
-    {
-      "id": "8409a5bc-8f55-422e-9cef-5fa7ddc5cce4",
-      "name": "월대산",
-      "latitude": 37.7626677,
-      "longitude": 128.9210256,
-      "category": "mountain",
-      "linked_badge_id": "6a778263-8b00-41f8-bc87-09bacc12aa6d"
-    },
-    {
-      "id": "83610421-41d3-4225-a89e-ae13c993a721",
-      "name": "칠성시장역",
-      "latitude": 35.8761309,
-      "longitude": 128.6051251,
-      "category": "train_subway",
-      "linked_badge_id": "16e85191-c30d-4346-91d0-23415a026ee1"
-    },
-    {
-      "id": "867b3779-98fd-4814-b8e0-dae86d4554d3",
-      "name": "경찰병원역",
-      "latitude": 37.4957019,
-      "longitude": 127.1242114,
-      "category": "train_subway",
-      "linked_badge_id": "475a26ae-39c6-4d78-a911-407383ccd042"
-    },
-    {
-      "id": "93c90b6e-2c3b-4935-8aa1-37e6f75c6d26",
-      "name": "이마트24 트레이더스하남점",
-      "latitude": 37.5454365,
-      "longitude": 127.2237404,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "9f078696-1a1d-4235-8195-0901fcd4ca24",
-      "name": "GS25 홍대레드로드점",
-      "latitude": 37.5494388,
-      "longitude": 126.9206294,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "a8ad21a1-6ef3-43f2-a504-fa7fad54122a",
-      "name": "유니온타워",
-      "latitude": 37.5472329,
-      "longitude": 127.220438,
-      "category": "tourist_attraction",
-      "linked_badge_id": null
-    },
-    {
-      "id": "b35824d5-5af7-4941-a4d9-0913855cb919",
-      "name": "CU 홍대상상점",
-      "latitude": 37.5508988,
-      "longitude": 126.9201064,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "e39faa67-d7db-4cfc-9225-c80fdf8b6181",
-      "name": "서울교육대학교",
-      "latitude": 37.4903778,
-      "longitude": 127.0168606,
-      "category": "school",
-      "linked_badge_id": null
-    },
-    {
-      "id": "587a2012-8ecc-46f8-ac13-ba3ee9d36f7d",
-      "name": "성수2가제3동주민센터KIOSK무인민원발급기",
-      "latitude": 37.5481989,
-      "longitude": 127.0551461,
-      "category": "government",
-      "linked_badge_id": null
-    },
-    {
-      "id": "609f02d4-5be9-4d84-893e-92bfea84476f",
-      "name": "양각산",
-      "latitude": 36.2537343,
-      "longitude": 126.6556064,
-      "category": "mountain",
-      "linked_badge_id": "039a4048-a72f-43bc-8a8e-5214d2376bad"
-    },
-    {
-      "id": "e4e3e9c4-86e9-419a-ab0b-0a3c3ee88bc2",
-      "name": "박촌역",
-      "latitude": 37.5535369,
-      "longitude": 126.7449947,
-      "category": "train_subway",
-      "linked_badge_id": "f5d113a0-f47f-40f7-a41f-1129394ece03"
-    },
-    {
-      "id": "e64493a2-ebb2-4a5c-83a5-f6950f566b5e",
-      "name": "GS25 용인고매점",
-      "latitude": 37.2226596,
-      "longitude": 127.0990346,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "66898e24-583a-4dce-ab26-3af0366ac28c",
-      "name": "오도산",
-      "latitude": 35.6737699,
-      "longitude": 128.0752222,
-      "category": "mountain",
-      "linked_badge_id": "d96c96cf-c30a-48a1-a1e7-6393d2e5312b"
-    },
-    {
-      "id": "a3b3c29c-1158-42eb-b14b-31a45d1d2354",
-      "name": "은행나무터어린이공원",
-      "latitude": 37.5437917,
-      "longitude": 127.0533625,
-      "category": "park",
-      "linked_badge_id": null
-    },
-    {
-      "id": "6a006abf-08d9-48a8-9040-cf0c56101ba7",
-      "name": "안양산",
-      "latitude": 35.1005394,
-      "longitude": 127.0192717,
-      "category": "mountain",
-      "linked_badge_id": "f60edb3b-4bf6-41f8-847b-3cc0658fe929"
-    },
-    {
-      "id": "e9e88c03-dbd9-4db8-b895-95b3ed4b8e9a",
-      "name": "온지음",
-      "latitude": 37.5804867,
-      "longitude": 126.9733488,
-      "category": "michelin",
-      "linked_badge_id": "5cce690a-d29b-43f5-bc58-4c3f13a52ef7"
-    },
-    {
-      "id": "6b24bfc7-127a-48c7-b744-32550de31fcd",
-      "name": "안수산",
-      "latitude": 35.9541454,
-      "longitude": 127.2262501,
-      "category": "mountain",
-      "linked_badge_id": "5f867125-3a2c-4fce-b148-a2911d0d5a4f"
-    },
-    {
-      "id": "6b7f4c5b-e1f3-45b7-8ba9-c8c9a3dd262d",
-      "name": "약산",
-      "latitude": 36.4970051,
-      "longitude": 127.0548638,
-      "category": "mountain",
-      "linked_badge_id": "bae851d9-a922-4760-8519-f96cf15dff80"
-    },
-    {
-      "id": "21418e57-949a-4a30-92a5-53174b28292a",
-      "name": "GS25 성수세대점",
-      "latitude": 37.5436788,
-      "longitude": 127.0547593,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "6ba18a51-a393-4df6-abf2-a97d5abd2cf0",
-      "name": "앵산",
-      "latitude": 34.940589,
-      "longitude": 128.6139473,
-      "category": "mountain",
-      "linked_badge_id": "fc0a76b9-4d21-4613-a1af-6c20ea434f6b"
-    },
-    {
-      "id": "6e74d90c-7302-4051-b117-296e20055968",
-      "name": "염포산",
-      "latitude": 35.521073,
-      "longitude": 129.4092804,
-      "category": "mountain",
-      "linked_badge_id": "d0b24e20-238d-4b12-a3a5-73e9347f553b"
-    },
-    {
-      "id": "74eaa45f-8309-4b7e-bbf1-04896bb07f60",
-      "name": "연봉산",
-      "latitude": 35.9733837,
-      "longitude": 128.1504145,
-      "category": "mountain",
-      "linked_badge_id": "0f54da5d-dd93-424b-bfaa-2b05d41cdbc4"
-    },
-    {
-      "id": "8562f146-6165-4a0b-bf5e-25e8ff68f87c",
-      "name": "천주산",
-      "latitude": 35.271536,
-      "longitude": 128.5912133,
-      "category": "mountain",
-      "linked_badge_id": "d2b27fec-690d-4a57-8802-431dfde24988"
-    },
-    {
-      "id": "8e0f0ef1-611c-4170-8558-c2c87118a53f",
-      "name": "이태원역",
-      "latitude": 37.5345411,
-      "longitude": 126.9945906,
-      "category": "train_subway",
-      "linked_badge_id": "cd4d7f01-2b42-40f0-abd0-22ba4331ae8f"
-    },
-    {
-      "id": "8f2cb447-a595-405a-9cda-1d773ffdc91b",
-      "name": "어룡역",
-      "latitude": 37.7426961,
-      "longitude": 127.0852263,
-      "category": "train_subway",
-      "linked_badge_id": "301a53e2-93cf-4e35-a814-64d49f4e5aea"
-    },
-    {
-      "id": "8f43a5e3-6f7e-4356-9973-37063e1d5477",
-      "name": "중동역",
-      "latitude": 35.1666788,
-      "longitude": 129.1683317,
-      "category": "train_subway",
-      "linked_badge_id": "682134e4-a31f-4e0f-b2aa-e7b86146ba12"
-    },
-    {
-      "id": "8f6c254c-b9b2-428e-831c-511c3187624f",
-      "name": "GS25 뉴안녕인사동점(그라운드블루49)",
-      "latitude": 37.5740933,
-      "longitude": 126.9836829,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "a5a4d3a2-a10e-456a-8726-3be3e95a281b",
-      "name": "CU 성수디저트파크점",
-      "latitude": 37.5453795,
-      "longitude": 127.0518752,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "ebcb6353-7c0a-4dd3-8068-d185ae6ff5e7",
-      "name": "무니",
-      "latitude": 37.5219508,
-      "longitude": 127.0450292,
-      "category": "michelin",
-      "linked_badge_id": "ebb581a5-b434-46b8-96e1-844169ca9dfb"
-    },
-    {
-      "id": "ec196645-3dcc-45c9-8f3a-1d5bd6786886",
-      "name": "대곡산",
-      "latitude": 35.1899062,
-      "longitude": 128.5402717,
-      "category": "mountain",
-      "linked_badge_id": "6c062264-ff7c-480a-8ead-2f3efa097221"
-    },
-    {
-      "id": "ef0cfb0b-81da-440f-a3c3-851d095b6ca8",
-      "name": "트레이더스 홀세일클럽 스타필드 하남점",
-      "latitude": 37.5459343,
-      "longitude": 127.2239177,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "fdc04de6-4bb7-4a22-98a9-0dc2bc2ae758",
-      "name": "무오키",
-      "latitude": 37.5189698,
-      "longitude": 127.0422219,
-      "category": "michelin",
-      "linked_badge_id": "60bae734-665a-4089-84f9-4e894dcbbf01"
-    },
-    {
-      "id": "8ac95584-5969-40ae-a57a-e899bc4e7a54",
-      "name": "영취산",
-      "latitude": 35.5074141,
-      "longitude": 128.5768897,
-      "category": "mountain",
-      "linked_badge_id": "2b253c99-7c64-4365-947a-e8488ae19311"
-    },
-    {
-      "id": "8b78f4fb-5219-464f-832e-7a21a31b3575",
-      "name": "염창역",
-      "latitude": 37.5469768,
-      "longitude": 126.8748562,
-      "category": "train_subway",
-      "linked_badge_id": "ccf85392-d227-490d-8a27-9d6222359684"
-    },
-    {
-      "id": "141f118b-50a8-420f-a024-de4a06eb05f7",
-      "name": "윤서울",
-      "latitude": 37.5241019,
-      "longitude": 127.0390343,
-      "category": "michelin",
-      "linked_badge_id": "d56fde5b-da46-4744-93ae-2b5db8556ef3"
-    },
-    {
-      "id": "31d8193b-cb03-4328-877f-67a0945bc4e0",
-      "name": "레스토랑 산",
-      "latitude": 37.526329,
-      "longitude": 127.0339376,
-      "category": "michelin",
-      "linked_badge_id": "6c7686c1-a870-42ac-a184-8e7f73275064"
-    },
-    {
-      "id": "38487ca8-c4d7-4328-9f33-20c0fa847e82",
-      "name": "이타닉 가든",
-      "latitude": 37.5030426,
-      "longitude": 127.041588,
-      "category": "michelin",
-      "linked_badge_id": "b88632f4-0ace-4b2b-89de-973644f20307"
-    },
-    {
-      "id": "42cef096-13ca-4dad-b5e3-45591703bead",
-      "name": "기와강",
-      "latitude": 37.5210768,
-      "longitude": 127.0289385,
-      "category": "michelin",
-      "linked_badge_id": "f2b2f6c3-b172-4502-9f19-0e6c443e110a"
-    },
-    {
-      "id": "4ad13e9a-2253-49b4-89a3-a4e4e6630fda",
-      "name": "이스트",
-      "latitude": 37.5263299,
-      "longitude": 127.0355669,
-      "category": "michelin",
-      "linked_badge_id": "4ae40174-e76f-4598-9983-79fa367957bc"
-    },
-    {
-      "id": "728dba2d-e1fa-493d-a132-d87731f62b59",
-      "name": "제로컴플렉스",
-      "latitude": 37.5208176,
-      "longitude": 126.9929013,
-      "category": "michelin",
-      "linked_badge_id": "979901d5-7f19-4339-88d0-2d9833e953a3"
-    },
-    {
-      "id": "76cbcf59-5c4d-4187-8990-557c406a7f79",
-      "name": "억산",
-      "latitude": 35.63432,
-      "longitude": 128.9310252,
-      "category": "mountain",
-      "linked_badge_id": "0bd3b011-66e3-4639-8127-6dd4abf57fcc"
-    },
-    {
-      "id": "7e6837d5-bb4d-4a8a-9e85-b5bc599395ce",
-      "name": "양각산",
-      "latitude": 35.8392136,
-      "longitude": 127.9615429,
-      "category": "mountain",
-      "linked_badge_id": "a5f12693-6ba1-4be0-a616-404a47173bbd"
-    },
-    {
-      "id": "7e6a1cf4-d50d-4d36-babd-bb0c237793d3",
-      "name": "어룡산",
-      "latitude": 36.6442361,
-      "longitude": 128.1146058,
-      "category": "mountain",
-      "linked_badge_id": "d7f7f815-2705-43cf-9332-1d44ded111c4"
-    },
-    {
-      "id": "82d0a4ce-f405-4de2-bb16-af086f0f6b9b",
-      "name": "여분산",
-      "latitude": 35.4825212,
-      "longitude": 127.0568403,
-      "category": "mountain",
-      "linked_badge_id": "da47bd6c-9a1b-461a-927c-32423d72e3c4"
-    },
-    {
-      "id": "8629a6a9-5d21-4e7e-9491-e5233cbb49c7",
-      "name": "레귬",
-      "latitude": 37.519457,
-      "longitude": 127.0191187,
-      "category": "michelin",
-      "linked_badge_id": "a8a612ff-7d70-4a29-ac53-284a7daadbd3"
-    },
-    {
-      "id": "89259638-a409-4505-bcc3-40d324fcf28e",
-      "name": "매천시장역",
-      "latitude": 35.9044033,
-      "longitude": 128.5457444,
-      "category": "train_subway",
-      "linked_badge_id": "72b696df-991b-46ec-b83a-85c065cf2c34"
-    },
-    {
-      "id": "89603b14-a8d2-4196-9213-9143ecd3cd9e",
-      "name": "교대역 2호선",
-      "latitude": 37.4939732,
-      "longitude": 127.0146391,
-      "category": "train_subway",
-      "linked_badge_id": "0ed1c551-baf0-4b2c-91d2-b65f84d70a9e"
-    },
-    {
-      "id": "89af2ad6-d4c5-4624-a00d-dbd41d2c7742",
-      "name": "절개산",
-      "latitude": 37.324937,
-      "longitude": 128.4005804,
-      "category": "mountain",
-      "linked_badge_id": "6e65809a-19e9-4fe1-9d12-7eef0e6b99d0"
-    },
-    {
-      "id": "8f4ed5cb-a422-479c-9b75-54a8466debf6",
-      "name": "칠장산",
-      "latitude": 37.0311785,
-      "longitude": 127.3900425,
-      "category": "mountain",
-      "linked_badge_id": "44cc79e2-98aa-4a72-af69-41679d980781"
-    },
-    {
-      "id": "8fb74fce-a2ba-4add-8af3-115f9bee9fbc",
-      "name": "도락산",
-      "latitude": 36.8563025,
-      "longitude": 128.3113259,
-      "category": "mountain",
-      "linked_badge_id": "3751f60e-d612-4bef-a92d-3fa0d9dc491d"
-    },
-    {
-      "id": "906c8d13-182c-4bab-8c3d-047161806025",
-      "name": "강천산",
-      "latitude": 35.401929,
-      "longitude": 127.0483721,
-      "category": "mountain",
-      "linked_badge_id": "71e74b53-2823-4ba7-9ece-52a704a943c3"
-    },
-    {
-      "id": "926b9d3d-977e-4b3f-b6ce-979e34f33cdc",
-      "name": "여항산",
-      "latitude": 35.1961872,
-      "longitude": 128.4064026,
-      "category": "mountain",
-      "linked_badge_id": "b65a7b18-5067-48a7-8266-858391b9e255"
-    },
-    {
-      "id": "93ee10d3-9e1f-46ca-a1af-20b32a15c26d",
-      "name": "익스퀴진",
-      "latitude": 37.5210272,
-      "longitude": 127.049659,
-      "category": "michelin",
-      "linked_badge_id": "50ce9ac0-ef50-4b06-929f-14a2deb8220a"
-    },
-    {
-      "id": "968f13f8-b5ec-4939-992b-81ecb1ddd340",
-      "name": "아현역",
-      "latitude": 37.5573878,
-      "longitude": 126.9561319,
-      "category": "train_subway",
-      "linked_badge_id": "59ab1aa3-6a67-4600-a538-e8572b7ddde7"
-    },
-    {
-      "id": "97035102-1957-48dd-9146-d410bbd34c35",
-      "name": "명덕산",
-      "latitude": 36.428831,
-      "longitude": 127.1913711,
-      "category": "mountain",
-      "linked_badge_id": "2170b7e1-8b2c-49cb-83c6-7ff71b35b616"
-    },
-    {
-      "id": "98ac2324-cb0a-4e04-9f95-c4640f339a81",
-      "name": "지룡산",
-      "latitude": 35.6686868,
-      "longitude": 128.9745619,
-      "category": "mountain",
-      "linked_badge_id": "65891864-dc2d-45ae-a505-bffea883826d"
-    },
-    {
-      "id": "98f8913d-a904-404d-9c7f-5d6e644afa8e",
-      "name": "시흥시청역",
-      "latitude": 37.381486,
-      "longitude": 126.8059199,
-      "category": "train_subway",
-      "linked_badge_id": "96f732ff-abcc-4c74-a6f4-c60d3b45ec19"
-    },
-    {
-      "id": "9f35c77a-f84f-4847-ae75-514e6383ef4a",
-      "name": "어등산",
-      "latitude": 35.2058515,
-      "longitude": 126.7432526,
-      "category": "mountain",
-      "linked_badge_id": "7c8ccfd1-8186-4966-b23c-e2ed96c6272c"
-    },
-    {
-      "id": "9f3a9467-8726-4f12-8ae1-8224ae9e91e9",
-      "name": "예성산",
-      "latitude": 34.9347011,
-      "longitude": 126.9743113,
-      "category": "mountain",
-      "linked_badge_id": "c8f3c774-aa23-4833-940c-9977b6678606"
-    },
-    {
-      "id": "9f44070f-9452-439e-b5e0-cd447be365f5",
-      "name": "오갑산",
-      "latitude": 37.139159,
-      "longitude": 127.696892,
-      "category": "mountain",
-      "linked_badge_id": "5e9fd139-58bd-4771-9be7-0c23eb260b67"
-    },
-    {
-      "id": "a0dcbb00-e1b3-47f6-950f-e6db1201cb48",
-      "name": "개좌산",
-      "latitude": 35.2505437,
-      "longitude": 129.1454709,
-      "category": "mountain",
-      "linked_badge_id": "dcb5d48e-6b5d-451f-ac3f-534f71febc04"
-    },
-    {
-      "id": "a1c5362c-288c-4dac-9540-ef7677cc3d2d",
-      "name": "신천역",
-      "latitude": 37.4390349,
-      "longitude": 126.7867508,
-      "category": "train_subway",
-      "linked_badge_id": "78609436-bbc8-4181-8c86-cdff98113396"
-    },
-    {
-      "id": "ac5bd262-8587-40dd-85ea-f5750b904550",
-      "name": "양성산",
-      "latitude": 36.5146234,
-      "longitude": 127.4883666,
-      "category": "mountain",
-      "linked_badge_id": "e97d74bd-89ae-407f-9de1-1b590174125a"
-    },
-    {
-      "id": "af5fd55a-ed92-426b-a288-339856ee39a2",
-      "name": "하쿠시",
-      "latitude": 37.5241408,
-      "longitude": 127.0322736,
-      "category": "michelin",
-      "linked_badge_id": "eb03bb01-6650-4a4a-b418-3cf3524d812d"
-    },
-    {
-      "id": "b13adbb1-3c6c-4dcb-b290-6e75810d66e4",
-      "name": "세븐스 도어",
-      "latitude": 37.5223712,
-      "longitude": 127.0542979,
-      "category": "michelin",
-      "linked_badge_id": "039d8199-9798-4c64-a233-d01ac3faf27b"
-    },
-    {
-      "id": "92385767-19b4-4808-9bcb-9f5b2607e65b",
-      "name": "라망 시크레",
-      "latitude": 37.5598403,
-      "longitude": 126.9795134,
-      "category": "michelin",
-      "linked_badge_id": "6a260dae-7501-415c-b792-458f04b304d9"
-    },
-    {
-      "id": "fb3723af-7cdc-454b-a533-66bb44df4e9b",
-      "name": "가겐 by 최준호",
-      "latitude": 37.5245133,
-      "longitude": 127.0452367,
-      "category": "michelin",
-      "linked_badge_id": "89957f0f-7dad-4738-a2d7-5b7911499079"
-    },
-    {
-      "id": "b9a97988-79c6-4593-ad08-87cb1720b31a",
-      "name": "밍글스",
-      "latitude": 37.5253386,
-      "longitude": 127.0441452,
-      "category": "michelin",
-      "linked_badge_id": "2cc3352f-637f-4260-9e14-f410894850c8"
-    },
-    {
-      "id": "dba7ef00-a901-4ab4-837d-ab0a55087a89",
-      "name": "레스토랑 주은",
-      "latitude": 37.5727602,
-      "longitude": 126.9699196,
-      "category": "michelin",
-      "linked_badge_id": "24f7cd1e-7aef-4684-8583-f25b366a233b"
-    },
-    {
-      "id": "17578ef9-01de-40b7-8d03-8698320f9bea",
-      "name": "솔밤",
-      "latitude": 37.5157568,
-      "longitude": 127.0341109,
-      "category": "michelin",
-      "linked_badge_id": "967ad1a4-9f47-42ad-8994-ff8ae2949620"
-    },
-    {
-      "id": "18022d6f-f621-4cd9-8da2-f391f877bcbc",
-      "name": "비채나",
-      "latitude": 37.5126072,
-      "longitude": 127.1025386,
-      "category": "michelin",
-      "linked_badge_id": "dcebd802-770b-4f75-9ec5-299ec6af906d"
-    },
-    {
-      "id": "205b81c9-ef7c-4a92-bd17-db50b64bda69",
-      "name": "레스토랑 알렌",
-      "latitude": 37.5036006,
-      "longitude": 127.0418041,
-      "category": "michelin",
-      "linked_badge_id": "2554fb8a-2d40-4445-939e-e26987abb566"
-    },
-    {
-      "id": "3321a186-f510-42b5-a21a-2842143be796",
-      "name": "소설한남",
-      "latitude": 37.5352946,
-      "longitude": 127.0092129,
-      "category": "michelin",
-      "linked_badge_id": "bba72b74-03cc-4aa0-8020-10e6fd0b2b95"
-    },
-    {
-      "id": "df91b1fa-4f1e-40b4-a883-a9c0f498da73",
-      "name": "빈호",
-      "latitude": 37.5186361,
-      "longitude": 127.0381596,
-      "category": "michelin",
-      "linked_badge_id": "1247add4-a635-49de-afca-f8660632f791"
-    },
-    {
-      "id": "3547bab2-7651-4219-a512-46a263be2904",
-      "name": "라미띠에",
-      "latitude": 37.5259177,
-      "longitude": 127.0445553,
-      "category": "michelin",
-      "linked_badge_id": "3d246704-aa78-475a-ad51-5faadb6e8578"
-    },
-    {
-      "id": "41510b78-4f60-44f4-a421-430fc8504794",
-      "name": "기가스",
-      "latitude": 37.5569672,
-      "longitude": 126.9780934,
-      "category": "michelin",
-      "linked_badge_id": "d5009f84-77f5-4639-8da5-1bcd94ab997a"
-    },
-    {
-      "id": "44832f37-2a9c-4f10-9788-abce85764b59",
-      "name": "고료리 켄",
-      "latitude": 37.5229904,
-      "longitude": 127.0348126,
-      "category": "michelin",
-      "linked_badge_id": "7d233a84-2ee8-4126-b2ce-711ee7055fce"
-    },
-    {
-      "id": "4b76943e-7e37-4989-8527-af75c868ce35",
-      "name": "강민철 레스토랑",
-      "latitude": 37.5249753,
-      "longitude": 127.0436445,
-      "category": "michelin",
-      "linked_badge_id": "d01d02b8-1966-4544-a3b6-2ddad203e684"
-    },
-    {
-      "id": "532383df-e919-437e-bce3-ab9edb2e29ff",
-      "name": "송파역",
-      "latitude": 37.499678,
-      "longitude": 127.112275,
-      "category": "train_subway",
-      "linked_badge_id": "45559105-7cf6-4355-a04c-20c915b2403e"
-    },
-    {
-      "id": "6304e803-f461-4324-bcd4-691abd90ff29",
-      "name": "스시마츠모토",
-      "latitude": 37.5257571,
-      "longitude": 127.0456661,
-      "category": "michelin",
-      "linked_badge_id": "e019a82f-6615-4ba3-9029-a622a32aa40d"
-    },
-    {
-      "id": "6ed0f4b6-589e-4fe3-9a8a-128c65246953",
-      "name": "뛰뚜아멍",
-      "latitude": 37.5496704,
-      "longitude": 127.066647,
-      "category": "michelin",
-      "linked_badge_id": "6c12da8e-ee8e-43cf-bf93-ed2821662eda"
-    },
-    {
-      "id": "79f07d55-0fe1-4b5e-a984-54756cc771c7",
-      "name": "꼴라쥬",
-      "latitude": 37.5161887,
-      "longitude": 127.0309946,
-      "category": "michelin",
-      "linked_badge_id": "8899ce19-3dfa-4b07-99a7-3dde5d4908f2"
-    },
-    {
-      "id": "7ab03a05-3e77-423d-b629-d9256a9321db",
-      "name": "한성대입구역",
-      "latitude": 37.5884639,
-      "longitude": 127.0060916,
-      "category": "train_subway",
-      "linked_badge_id": "8dd844fd-c91f-4787-9e80-6abb63e253e6"
-    },
-    {
-      "id": "8f2e7968-e5ee-45f6-988a-304fd6cf88d7",
-      "name": "유 유안",
-      "latitude": 37.570896,
-      "longitude": 126.9754786,
-      "category": "michelin",
-      "linked_badge_id": "b390ddff-6555-4f94-a593-1f28de0965c3"
-    },
-    {
-      "id": "90493dc7-35f6-41f7-ab2f-af3dcc5c33c9",
-      "name": "에스콘디도",
-      "latitude": 37.5351551,
-      "longitude": 127.0104919,
-      "category": "michelin",
-      "linked_badge_id": "b83fac4b-723d-4765-bafe-1f4d54ff8bd9"
-    },
-    {
-      "id": "90a8dec5-8fd1-44aa-88c2-5175abe0fd5c",
-      "name": "잠두산",
-      "latitude": 37.5585244,
-      "longitude": 128.510507,
-      "category": "mountain",
-      "linked_badge_id": "39289505-bf9e-4bc5-bc24-5277997246a6"
-    },
-    {
-      "id": "92613d27-4516-4ba0-b86f-fd86f944b2f6",
-      "name": "수성구민운동장역",
-      "latitude": 35.8524261,
-      "longitude": 128.6251313,
-      "category": "train_subway",
-      "linked_badge_id": "f0ffb912-7c69-414a-b61d-541ceb6d090b"
-    },
-    {
-      "id": "93ef5e58-7151-47fc-b619-69318513ffe2",
-      "name": "망원역",
-      "latitude": 37.556068,
-      "longitude": 126.9101053,
-      "category": "train_subway",
-      "linked_badge_id": "8530cd66-8ee3-4dd0-ab90-8f80698f391b"
-    },
-    {
-      "id": "94507ab3-0a69-40b5-909f-8ff13e4b8910",
-      "name": "백화산",
-      "latitude": 36.767081,
-      "longitude": 126.3020574,
-      "category": "mountain",
-      "linked_badge_id": "66d75650-e910-43b5-a781-6c0913b8e329"
-    },
-    {
-      "id": "96843dbb-9478-4f4e-a67e-27cd7f202343",
-      "name": "회문산",
-      "latitude": 35.50476,
-      "longitude": 127.1048141,
-      "category": "mountain",
-      "linked_badge_id": "2852fb1a-8e96-485a-85b7-8fabb1cf52c3"
-    },
-    {
-      "id": "98dbe9db-2f61-4776-99ce-4e797dcafcfc",
-      "name": "서귀포시축협 하나로마트 신시가지점",
-      "latitude": 33.2503837,
-      "longitude": 126.5197132,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "9b0b236b-4c8e-42ba-8535-07d1b380937d",
-      "name": "삼산체육관역",
-      "latitude": 37.5064954,
-      "longitude": 126.7420132,
-      "category": "train_subway",
-      "linked_badge_id": "efd66c28-7afc-430b-b1ad-287338647173"
-    },
-    {
-      "id": "a0734a0c-6c5f-4a7b-95d1-a45f09c692ad",
-      "name": "소울다이닝",
-      "latitude": 37.5453354,
-      "longitude": 126.9844339,
-      "category": "michelin",
-      "linked_badge_id": "933f4531-527e-4585-a758-b0f8bc113bff"
-    },
-    {
-      "id": "aed6a3d4-af70-494e-958d-8cb89de119a1",
-      "name": "안산",
-      "latitude": 35.8101572,
-      "longitude": 128.6977132,
-      "category": "mountain",
-      "linked_badge_id": "780783f5-cbd7-4fdd-b1a6-f9aa16b3b811"
-    },
-    {
-      "id": "b00119b6-02ca-4e98-9a32-a80fa045e0ca",
-      "name": "어비산",
-      "latitude": 37.5753636,
-      "longitude": 127.5063969,
-      "category": "mountain",
-      "linked_badge_id": "c90f52a4-5f4c-4bd7-aece-ed68e68e9638"
-    },
-    {
-      "id": "b4cb2caa-3960-45a9-9f92-7fd88fbe9886",
-      "name": "오성산",
-      "latitude": 36.0139126,
-      "longitude": 126.7846278,
-      "category": "mountain",
-      "linked_badge_id": "537ae578-51d4-4f71-871e-94c6d63f44ca"
-    },
-    {
-      "id": "b67051f5-aa56-4d10-9ebe-146773984ba9",
-      "name": "석촌역",
-      "latitude": 37.5055675,
-      "longitude": 127.1068896,
-      "category": "train_subway",
-      "linked_badge_id": "6d8b8aae-ed0d-4e73-9785-b89e8843da35"
-    },
-    {
-      "id": "ba2b1e76-2cdf-4d41-91ea-d07965ff0764",
-      "name": "오정산",
-      "latitude": 36.6736472,
-      "longitude": 128.1631313,
-      "category": "mountain",
-      "linked_badge_id": "12a6d8d6-e8ff-4128-9f1c-9f9caca79560"
-    },
-    {
-      "id": "bb373b22-4364-4702-8b16-270703e1699c",
-      "name": "연화산",
-      "latitude": 35.071026,
-      "longitude": 128.2650601,
-      "category": "mountain",
-      "linked_badge_id": "2a3b5510-bf56-4a3f-91ed-750ec471d97d"
-    },
-    {
-      "id": "bd67eaaa-0e11-41bb-9b60-4e8e01519f29",
-      "name": "어답산",
-      "latitude": 37.5840269,
-      "longitude": 128.0694053,
-      "category": "mountain",
-      "linked_badge_id": "229b034a-f2b3-4d1a-97cf-ab5ca3d183cd"
-    },
-    {
-      "id": "f359ebda-c36d-481f-831a-d453e36f6ed3",
-      "name": "에빗",
-      "latitude": 37.5233759,
-      "longitude": 127.0362133,
-      "category": "michelin",
-      "linked_badge_id": "99493a21-19dc-4fcd-b95f-ef05d9e1b71b"
-    },
-    {
-      "id": "f500c609-ae32-4d37-9ff5-0f131d42f93e",
-      "name": "성수역",
-      "latitude": 37.5445687,
-      "longitude": 127.0559817,
-      "category": "train_subway",
-      "linked_badge_id": "20781c20-309c-46f3-9e8a-83ff09e05634"
-    },
-    {
-      "id": "fdfdf561-67bb-47ac-876c-7c779c3e4419",
-      "name": "히노츠키",
-      "latitude": 37.5091716,
-      "longitude": 127.0606392,
-      "category": "michelin",
-      "linked_badge_id": "bdd570f9-fa7b-4cdb-b253-af693426f3d6"
-    },
-    {
-      "id": "d594a52d-35c0-4e07-b954-0997f61b51b6",
-      "name": "오봉산",
-      "latitude": 38.0008082,
-      "longitude": 127.804145,
-      "category": "mountain",
-      "linked_badge_id": "358900ab-c48d-403c-a2ed-6b31272dc9a7"
-    },
-    {
-      "id": "b504efc3-099e-4480-823a-44da5c40cba9",
-      "name": "답십리역",
-      "latitude": 37.5670913,
-      "longitude": 127.052362,
-      "category": "train_subway",
-      "linked_badge_id": "d2d3d6bf-365a-46c7-8172-fdaeb9e5edad"
-    },
-    {
-      "id": "e11f09c8-2277-4052-8562-33ff73127278",
-      "name": "여계산",
-      "latitude": 37.1740517,
-      "longitude": 127.0391091,
-      "category": "mountain",
-      "linked_badge_id": "6a5abc69-51ad-4e27-bab6-f02785f4d859"
-    },
-    {
-      "id": "9733d66d-1ad4-4029-b947-4521b41691bb",
-      "name": "신답역",
-      "latitude": 37.5698003,
-      "longitude": 127.0470953,
-      "category": "train_subway",
-      "linked_badge_id": "e5e5841d-03ac-436f-9e4e-f0a9600247cf"
-    },
-    {
-      "id": "ef2a8a7b-bf92-4832-a0fb-bd3070296939",
-      "name": "어래산",
-      "latitude": 36.9393387,
-      "longitude": 127.792212,
-      "category": "mountain",
-      "linked_badge_id": "817eddf0-cf05-4f80-b4a9-f796d31896ce"
-    },
-    {
-      "id": "445cc222-ada1-4ebb-8a72-e8d01063a018",
-      "name": "CU 용두로드점",
-      "latitude": 37.627964,
-      "longitude": 126.890647,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "5546c404-f383-47b2-900e-f23a67a3f779",
-      "name": "나들가게 민우코사마트",
-      "latitude": 33.2509919,
-      "longitude": 126.5100379,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "82f1d2b0-7e2c-4ba7-a54a-33ade5a9ca78",
-      "name": "하나로마트 신도농협용두점",
-      "latitude": 37.6273539,
-      "longitude": 126.8897097,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "908843a4-8f0b-41c4-8afa-d19cffa0b5eb",
-      "name": "이마트 서귀포점",
-      "latitude": 33.2486509,
-      "longitude": 126.5093749,
-      "category": "convenience",
-      "linked_badge_id": null
-    },
-    {
-      "id": "9fac30ae-8260-440a-bf7d-d447d44414c1",
-      "name": "봉제산",
-      "latitude": 37.5431103,
-      "longitude": 126.8550957,
-      "category": "mountain",
-      "linked_badge_id": "2e31be62-26dd-43fb-93b0-ccfe6b7b0870"
-    },
-    {
-      "id": "a2336d47-6eac-4ce5-92a2-e0409b36d878",
-      "name": "인내산",
-      "latitude": 35.9201833,
-      "longitude": 129.1021059,
-      "category": "mountain",
-      "linked_badge_id": "f2222402-4eca-4da3-853d-cfe031deb5d5"
-    },
-    {
-      "id": "a2c3182d-fb62-42e6-99dc-052367d31721",
-      "name": "발왕산",
-      "latitude": 37.6070127,
-      "longitude": 128.6708843,
-      "category": "mountain",
-      "linked_badge_id": "4f765746-93da-4f65-a744-87abf7a5b306"
-    },
-    {
-      "id": "a3fd2886-1bbf-40c7-91be-6eb6b07b0343",
-      "name": "별내별가람역",
-      "latitude": 37.6677733,
-      "longitude": 127.1160665,
-      "category": "train_subway",
-      "linked_badge_id": "4b8a8741-1017-4e62-8aa7-15108b45326c"
-    },
-    {
-      "id": "a79f144c-9a85-450f-b74b-e658d92d9dd0",
-      "name": "압구정로데오역",
-      "latitude": 37.5273936,
-      "longitude": 127.0405719,
-      "category": "train_subway",
-      "linked_badge_id": "05e5635f-f4f5-4213-a864-64f57e434e98"
-    },
-    {
-      "id": "aa7b96e4-0edd-4655-8e9d-d335992c09e8",
-      "name": "왕산",
-      "latitude": 35.4279728,
-      "longitude": 127.8131966,
-      "category": "mountain",
-      "linked_badge_id": "6e9b9684-9085-42bf-8dc4-fcac1565c0fb"
-    },
-    {
-      "id": "ab228a74-0d24-4f0d-b579-b3f5af2be20f",
-      "name": "망우역",
-      "latitude": 37.5993045,
-      "longitude": 127.0923537,
-      "category": "train_subway",
-      "linked_badge_id": "86766d95-9ed2-48c4-8d94-b9732387caf2"
-    },
-    {
-      "id": "add911f2-6ea5-4f70-ada7-c067df062c5b",
-      "name": "초지역",
-      "latitude": 37.3205511,
-      "longitude": 126.8062462,
-      "category": "train_subway",
-      "linked_badge_id": "1c5a09ea-519b-43c2-a5c2-f764c415d464"
-    },
-    {
-      "id": "aea6ec8d-d480-428e-8a0d-647449fd5f43",
-      "name": "전대·에버랜드역",
-      "latitude": 37.285388,
-      "longitude": 127.2195316,
-      "category": "train_subway",
-      "linked_badge_id": "722cf96f-0f0b-4c97-acd4-d0a0fa41b588"
-    },
-    {
-      "id": "b76bf46a-2f4f-424a-b645-2a33dc006953",
-      "name": "을지로4가역",
-      "latitude": 37.5674054,
-      "longitude": 126.9980701,
-      "category": "train_subway",
-      "linked_badge_id": "2da257a0-51e0-4a96-84a8-d1f162cb91f6"
-    },
-    {
-      "id": "ef64817f-2616-4a30-b1d8-23f58c6815e6",
-      "name": "예봉산",
-      "latitude": 37.5591254,
-      "longitude": 127.2610582,
-      "category": "mountain",
-      "linked_badge_id": "7acc0015-85ef-42d0-9e10-fb8b032f7003"
-    },
-    {
-      "id": "f36669f7-9f61-4fdd-8d0f-d59751c114dc",
-      "name": "오음산",
-      "latitude": 37.6057131,
-      "longitude": 127.9226034,
-      "category": "mountain",
-      "linked_badge_id": "fcfcf800-56ae-42db-a3f3-3e09aad4e2d9"
-    },
-    {
-      "id": "f3949159-1890-42ce-8d3b-09d1116de7c4",
-      "name": "영대산",
-      "latitude": 35.612832,
-      "longitude": 127.3986601,
-      "category": "mountain",
-      "linked_badge_id": "8b283f6f-11be-4b8f-bdca-a6f2139f3bcf"
-    },
-    {
-      "id": "f91f552d-b410-43b9-976d-013fa2f8126c",
-      "name": "앵무산",
-      "latitude": 34.8828684,
-      "longitude": 127.5384421,
-      "category": "mountain",
-      "linked_badge_id": "b7c606d4-65c4-4dc0-998f-f15a7e578172"
-    },
-    {
-      "id": "f968450b-6013-418a-888f-ce8d318b054a",
-      "name": "연석산",
-      "latitude": 35.9073217,
-      "longitude": 127.3317415,
-      "category": "mountain",
-      "linked_badge_id": "1688b34c-9456-4aa3-8198-0fa190779501"
-    },
-    {
-      "id": "fa013acd-eccd-43da-b025-17355fcf790a",
-      "name": "안산",
-      "latitude": 38.1421474,
-      "longitude": 128.3256478,
-      "category": "mountain",
-      "linked_badge_id": "0fd2cba4-81b3-44c8-9154-29afabc27840"
-    },
-    {
-      "id": "fe28681d-4b57-4785-90df-db5483d6b01f",
-      "name": "연인산",
-      "latitude": 37.8987459,
-      "longitude": 127.4144041,
-      "category": "mountain",
-      "linked_badge_id": "8abc57cc-3cd8-4242-814a-e48b35ba21a2"
-    },
-    {
-      "id": "340bb201-b2cc-453e-b17b-47436ac6a0d1",
-      "name": "을지로입구역",
-      "latitude": 37.5660348,
-      "longitude": 126.9822412,
-      "category": "train_subway",
-      "linked_badge_id": "ae2cd2a9-8278-423e-b004-e7ee612bfdd3"
-    },
-    {
-      "id": "674c79ee-9698-47f4-a567-63b916cde7c4",
-      "name": "운문산",
-      "latitude": 35.615506,
-      "longitude": 128.9597252,
-      "category": "mountain",
-      "linked_badge_id": "4fd8ce0f-1531-4b2b-b30b-d86401b3944c"
-    },
-    {
-      "id": "4bf92334-4e51-40fc-be82-16824edb53b2",
-      "name": "용각산",
-      "latitude": 35.6985006,
-      "longitude": 128.7666462,
-      "category": "mountain",
-      "linked_badge_id": "c2158178-3bd4-4400-9386-1430ea2da9c0"
     },
     {
       "id": "ad3caad8-8b7a-4c0f-a3c2-52438c372192",
@@ -19463,150 +19942,6 @@
       "longitude": 127.0474047,
       "category": "train_subway",
       "linked_badge_id": "1012cd7c-6603-44c9-ac7a-9d93174cb6e8"
-    },
-    {
-      "id": "2be77042-4a07-4b81-ac2d-68af5996f4ad",
-      "name": "종로3가역",
-      "latitude": 37.5704368,
-      "longitude": 126.9921934,
-      "category": "train_subway",
-      "linked_badge_id": "7dca929b-076c-4ff9-93cb-c44a3459e5dd"
-    },
-    {
-      "id": "2e02f406-54c0-4f8c-9630-df5140393b27",
-      "name": "마장역",
-      "latitude": 37.566145,
-      "longitude": 127.0429833,
-      "category": "train_subway",
-      "linked_badge_id": "25f1983b-bbd3-43ff-8662-9886217bfa0c"
-    },
-    {
-      "id": "3403bbbf-4743-4e49-ac1a-f50f918e11d2",
-      "name": "성수1가1동주민센터",
-      "latitude": 37.542108,
-      "longitude": 127.04965,
-      "category": "government",
-      "linked_badge_id": null
-    },
-    {
-      "id": "5142912e-7737-4e0e-91e3-404fda4a032d",
-      "name": "운암산",
-      "latitude": 35.9882228,
-      "longitude": 127.2813141,
-      "category": "mountain",
-      "linked_badge_id": "b527c967-5b9f-403e-afae-cf5e3baff9b9"
-    },
-    {
-      "id": "5ef93e64-7319-40b5-90c6-8663aaa758ab",
-      "name": "우두산",
-      "latitude": 37.405264,
-      "longitude": 127.6443274,
-      "category": "mountain",
-      "linked_badge_id": "8793c751-98a9-4915-a810-82ec0a89dadb"
-    },
-    {
-      "id": "5fa73704-8c1a-4ed8-8c5a-4d174b675033",
-      "name": "운무산",
-      "latitude": 37.6502533,
-      "longitude": 128.2021124,
-      "category": "mountain",
-      "linked_badge_id": "ccd03db9-9e31-4623-a1f1-9733a356c0ae"
-    },
-    {
-      "id": "a22f0284-c3b3-4cf8-b1ce-b8397de686dc",
-      "name": "종남산",
-      "latitude": 35.4484745,
-      "longitude": 128.7221036,
-      "category": "mountain",
-      "linked_badge_id": "643c34a2-105a-4182-991e-af4f3b056e8d"
-    },
-    {
-      "id": "a2d86106-49f7-4bbe-9f2f-beb89499a980",
-      "name": "솔밭공원역",
-      "latitude": 37.6560474,
-      "longitude": 127.0132779,
-      "category": "train_subway",
-      "linked_badge_id": "72a90cd6-6678-4c5c-aae4-ff388a9c5b45"
-    },
-    {
-      "id": "a48d25d3-96c7-4302-baa9-72e8547c6743",
-      "name": "덕암산",
-      "latitude": 37.6590174,
-      "longitude": 127.1947022,
-      "category": "mountain",
-      "linked_badge_id": "6d60c901-d060-4bda-8e28-c2b8a193c742"
-    },
-    {
-      "id": "a5d9c906-17fd-4c29-8105-1252f2dd9938",
-      "name": "매곡산",
-      "latitude": 37.6220167,
-      "longitude": 127.4028876,
-      "category": "mountain",
-      "linked_badge_id": "46bd555e-92ee-4cc9-8329-95c3d075e6d1"
-    },
-    {
-      "id": "aa70cb81-0fef-41af-bfc8-b0b77c842a2e",
-      "name": "동탄역",
-      "latitude": 37.1998621,
-      "longitude": 127.0954914,
-      "category": "train_subway",
-      "linked_badge_id": "9360a372-14dc-41ef-8cf9-cf824e847408"
-    },
-    {
-      "id": "b04be045-8a67-4a86-9b08-d9218a0671f8",
-      "name": "칠락산",
-      "latitude": 34.6750867,
-      "longitude": 125.4273151,
-      "category": "mountain",
-      "linked_badge_id": "27d5459c-e1bb-4ac9-96da-00af55fc10ea"
-    },
-    {
-      "id": "b5c15d3d-faea-4653-a4cc-c712af6353cd",
-      "name": "아미산",
-      "latitude": 36.8454688,
-      "longitude": 126.6649085,
-      "category": "mountain",
-      "linked_badge_id": "f419e7e1-f3e0-4766-a4c1-af5e9dfc69c4"
-    },
-    {
-      "id": "9d176e30-15aa-46a5-a403-a4942bccb481",
-      "name": "운달산",
-      "latitude": 36.7563395,
-      "longitude": 128.1986593,
-      "category": "mountain",
-      "linked_badge_id": "7c4516c7-5a08-443b-b9cf-7105135f22a9"
-    },
-    {
-      "id": "7435ecb1-0f9a-4675-8824-ba8a73fcfe6c",
-      "name": "운악산",
-      "latitude": 37.8769094,
-      "longitude": 127.3250059,
-      "category": "mountain",
-      "linked_badge_id": "027c0793-10b3-4dbd-b611-80299d38a83c"
-    },
-    {
-      "id": "7f335a65-a90f-4ac5-986f-ad8b2b55017f",
-      "name": "용화산",
-      "latitude": 38.0381811,
-      "longitude": 127.7479918,
-      "category": "mountain",
-      "linked_badge_id": "758d9ae8-4735-461c-961a-4cd98f99e9b7"
-    },
-    {
-      "id": "82bf7efe-9cf9-491a-8ad1-0bea4c6b8241",
-      "name": "완택산",
-      "latitude": 37.2108803,
-      "longitude": 128.552398,
-      "category": "mountain",
-      "linked_badge_id": "a1d74445-9da6-4d8b-b261-92df8e3545be"
-    },
-    {
-      "id": "9071e68c-ebef-4d66-a178-a2cf1befa0b9",
-      "name": "용마산",
-      "latitude": 37.5711597,
-      "longitude": 127.0957337,
-      "category": "mountain",
-      "linked_badge_id": "03b5346e-50a1-4d76-923d-e548f98e432e"
     }
   ],
   "tribes": [
@@ -19841,77 +20176,287 @@
     {
       "id": "ad1a2ef7-4499-0773-f0c8-ba31e96087f2",
       "name": "노을 헌터의 기록",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/ad1a2ef7-4499-0773-f0c8-ba31e96087f2.webp?v=1795519343906"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/ad1a2ef7-4499-0773-f0c8-ba31e96087f2.webp?v=1795519343906",
+      "cover_params": {
+        "seed": "ad1a2ef7-4499-0773-f0c8-ba31e96087f2",
+        "bgHex": "#e38502",
+        "badgeId": "09e5a307-107a-4fac-b9b8-e39864568aaf",
+        "rerolls": 16,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:22:19.823Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#ffffff",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "af74bb10-30c7-603d-c6f9-cf7f95533f58",
       "name": "행운의 잡동사니",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/af74bb10-30c7-603d-c6f9-cf7f95533f58.webp?v=1795519265046"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/af74bb10-30c7-603d-c6f9-cf7f95533f58.webp?v=1795519265046",
+      "cover_params": {
+        "seed": "af74bb10-30c7-603d-c6f9-cf7f95533f58",
+        "bgHex": "#de7416",
+        "badgeId": "382e454d-c88f-4848-97c2-65654033a2f7",
+        "rerolls": 5,
+        "version": 1,
+        "bgSource": "auto",
+        "appliedAt": "2026-11-24T11:21:01.208Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#161412",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "76e66f30-a4a1-0f10-0b9d-ba256f4411c5",
       "name": "배터리 방전의 공포",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/76e66f30-a4a1-0f10-0b9d-ba256f4411c5.webp?v=1795519625244"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/76e66f30-a4a1-0f10-0b9d-ba256f4411c5.webp?v=1795519625244",
+      "cover_params": {
+        "seed": "76e66f30-a4a1-0f10-0b9d-ba256f4411c5",
+        "bgHex": "#daa3ff",
+        "badgeId": "53a25ded-f11f-41d2-983a-e4b83362a204",
+        "rerolls": 28,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:27:00.852Z",
+        "textColors": {
+          "join": "#161412",
+          "title": "#161412",
+          "tribe": "#161412"
+        }
+      }
     },
     {
       "id": "79ab7cbd-a18e-d9d3-d340-940bece93f32",
       "name": "길거리 우체통의 편지",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/79ab7cbd-a18e-d9d3-d340-940bece93f32.webp?v=1795519549641"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/79ab7cbd-a18e-d9d3-d340-940bece93f32.webp?v=1795519549641",
+      "cover_params": {
+        "seed": "79ab7cbd-a18e-d9d3-d340-940bece93f32",
+        "bgHex": "#d2df25",
+        "badgeId": "45eed2af-5554-4c37-ba10-48736a72b9f1",
+        "rerolls": 3,
+        "version": 1,
+        "bgSource": "auto",
+        "appliedAt": "2026-11-24T11:25:45.237Z",
+        "textColors": {
+          "join": "#161412",
+          "title": "#161412",
+          "tribe": "#161412"
+        }
+      }
     },
     {
       "id": "a92d8af5-78cc-9d19-738f-9b6897f0f6d7",
       "name": "창고의 문구 상자",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/a92d8af5-78cc-9d19-738f-9b6897f0f6d7.webp?v=1795519061117"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/a92d8af5-78cc-9d19-738f-9b6897f0f6d7.webp?v=1795519061117",
+      "cover_params": {
+        "seed": "a92d8af5-78cc-9d19-738f-9b6897f0f6d7",
+        "bgHex": "#409c63",
+        "badgeId": "46b01635-0bc7-4116-9e56-c59e97331d43",
+        "rerolls": 53,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:17:34.530Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#161412",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "46557b9f-ebf9-58f6-33a7-47067847ced1",
       "name": "삼십 초의 소리",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/46557b9f-ebf9-58f6-33a7-47067847ced1.webp?v=1795519700796"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/46557b9f-ebf9-58f6-33a7-47067847ced1.webp?v=1795519700796",
+      "cover_params": {
+        "seed": "46557b9f-ebf9-58f6-33a7-47067847ced1",
+        "bgHex": "#c6fb65",
+        "badgeId": "26a092e0-daee-431d-a3f4-69be7935b5c8",
+        "rerolls": 5,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:28:17.149Z",
+        "textColors": {
+          "join": "#161412",
+          "title": "#161412",
+          "tribe": "#161412"
+        }
+      }
     },
     {
       "id": "fb3adceb-50c2-9306-ea19-8fd49637d27f",
       "name": "비 오는 날의 기름 냄새",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/fb3adceb-50c2-9306-ea19-8fd49637d27f.webp?v=1795519165978"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/fb3adceb-50c2-9306-ea19-8fd49637d27f.webp?v=1795519165978",
+      "cover_params": {
+        "seed": "fb3adceb-50c2-9306-ea19-8fd49637d27f",
+        "bgHex": "#8195a2",
+        "badgeId": "216b71b3-4a46-4cf5-a7c9-b790759069e7",
+        "rerolls": 6,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:19:22.514Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#161412",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6",
       "name": "골목길 필름 스냅",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/31a58a77-acff-58c9-93b5-0d3ac046aaa6.webp?v=1795517564941"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/31a58a77-acff-58c9-93b5-0d3ac046aaa6.webp?v=1795517564941",
+      "cover_params": {
+        "seed": "31a58a77-acff-58c9-93b5-0d3ac046aaa6",
+        "bgHex": "#3e9e13",
+        "badgeId": "0ff317cb-8bb6-4bcf-b41f-b1938e109817",
+        "rerolls": 12,
+        "version": 1,
+        "bgSource": "auto",
+        "appliedAt": "2026-11-24T10:52:40.630Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#161412",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "321e6f64-f01d-d74e-9824-a80843e36d0e",
       "name": "매직 아워",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/321e6f64-f01d-d74e-9824-a80843e36d0e.webp?v=1795519745860"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/321e6f64-f01d-d74e-9824-a80843e36d0e.webp?v=1795519745860",
+      "cover_params": {
+        "seed": "321e6f64-f01d-d74e-9824-a80843e36d0e",
+        "bgHex": "#8a5314",
+        "badgeId": "bbad99cc-3858-4843-99c1-63d9dc6489c2",
+        "rerolls": 2,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:29:02.069Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#ffffff",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "7ecbc840-6167-03a3-95b7-acca945951b1",
       "name": "무명을 쫓는 야식가들",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/7ecbc840-6167-03a3-95b7-acca945951b1.webp?v=1795519485807"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/7ecbc840-6167-03a3-95b7-acca945951b1.webp?v=1795519485807",
+      "cover_params": {
+        "seed": "7ecbc840-6167-03a3-95b7-acca945951b1",
+        "bgHex": "#f31cb5",
+        "badgeId": "03ae3c88-49c6-4184-b29a-f46b9ad7c7a2",
+        "rerolls": 0,
+        "version": 1,
+        "bgSource": "auto",
+        "appliedAt": "2026-11-24T11:24:41.669Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#161412",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "75cb518f-77c2-b1af-4d11-e0843c7517e5",
       "name": "겨울잠의 안식처",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/75cb518f-77c2-b1af-4d11-e0843c7517e5.webp?v=1795519669483"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/75cb518f-77c2-b1af-4d11-e0843c7517e5.webp?v=1795519669483",
+      "cover_params": {
+        "seed": "75cb518f-77c2-b1af-4d11-e0843c7517e5",
+        "bgHex": "#fdc17c",
+        "badgeId": "9ed1e2a2-6cf9-47b6-a4fd-65268ce6ae43",
+        "rerolls": 0,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:27:44.700Z",
+        "textColors": {
+          "join": "#161412",
+          "title": "#161412",
+          "tribe": "#161412"
+        }
+      }
     },
     {
       "id": "91696f3a-beb7-66f3-03c0-9398596ad56e",
       "name": "시장 골목의 전설",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/91696f3a-beb7-66f3-03c0-9398596ad56e.webp?v=1795519467620"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/91696f3a-beb7-66f3-03c0-9398596ad56e.webp?v=1795519467620",
+      "cover_params": {
+        "seed": "91696f3a-beb7-66f3-03c0-9398596ad56e",
+        "bgHex": "#7d1b98",
+        "badgeId": "a3a20d21-052e-4737-93cb-2972f9775272",
+        "rerolls": 19,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:24:23.154Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#ffffff",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "9b6ac9a0-f665-923f-e778-3b82f6eb5bbe",
       "name": "짝 잃은 양말",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/9b6ac9a0-f665-923f-e778-3b82f6eb5bbe.webp?v=1795519115647"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/9b6ac9a0-f665-923f-e778-3b82f6eb5bbe.webp?v=1795519115647",
+      "cover_params": {
+        "seed": "9b6ac9a0-f665-923f-e778-3b82f6eb5bbe",
+        "bgHex": "#f5c222",
+        "badgeId": "e01582ba-d7a9-4a1b-946f-a76cc6fddec6",
+        "rerolls": 34,
+        "version": 1,
+        "bgSource": "auto",
+        "appliedAt": "2026-11-24T11:18:28.895Z",
+        "textColors": {
+          "join": "#161412",
+          "title": "#161412",
+          "tribe": "#161412"
+        }
+      }
     },
     {
       "id": "93c93225-cd68-8b93-a56d-f7494955ac01",
       "name": "아날로그 믹스테이프",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/93c93225-cd68-8b93-a56d-f7494955ac01.webp?v=1795519396380"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/93c93225-cd68-8b93-a56d-f7494955ac01.webp?v=1795519396380",
+      "cover_params": {
+        "seed": "93c93225-cd68-8b93-a56d-f7494955ac01",
+        "bgHex": "#e41111",
+        "badgeId": "ed7aa432-49b1-46b0-97d3-1925bfeeafab",
+        "rerolls": 11,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:23:12.480Z",
+        "textColors": {
+          "join": "#ffffff",
+          "title": "#04ff00",
+          "tribe": "#ffffff"
+        }
+      }
     },
     {
       "id": "cd526b91-4088-303d-f157-2db59e663f4d",
       "name": "유리 칸 닦는 아침",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/cd526b91-4088-303d-f157-2db59e663f4d.webp?v=1795519208183"
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/cd526b91-4088-303d-f157-2db59e663f4d.webp?v=1795519208183",
+      "cover_params": {
+        "seed": "cd526b91-4088-303d-f157-2db59e663f4d",
+        "bgHex": "#99fff3",
+        "badgeId": "7c760f48-e8c2-438b-9f9b-6e6a38ad1213",
+        "rerolls": 40,
+        "version": 1,
+        "bgSource": "manual",
+        "appliedAt": "2026-11-24T11:20:04.673Z",
+        "textColors": {
+          "join": "#161412",
+          "title": "#161412",
+          "tribe": "#161412"
+        }
+      }
     }
   ],
   "todayCards": [

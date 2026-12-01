@@ -295,7 +295,7 @@ export function buildCollectionProps(content: IntroContent, collectionName: stri
       slot: i < filled ? { id: `demo-slot-${i}`, slotted_at: slottedAt, inventory_item_id: `demo-item-${i}` } : null,
     }
   })
-  return { name: book?.name ?? collectionName, imageUrl: book?.image_url ?? null, coverBgHex: (book as { cover_params?: { bgHex?: string } | null } | undefined)?.cover_params?.bgHex ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
+  return { name: book?.name ?? collectionName, imageUrl: book?.image_url ?? null, coverBgHex: book?.cover_params?.bgHex ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
 }
 
 /** 획득 연출에 올릴 아이템 배지의 선택값: 컬렉션 id·이름·등급 후보로 실제 배지 행 하나를 찾는다(시나리오 C `reveal?badge=`) */

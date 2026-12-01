@@ -68,6 +68,8 @@ export interface ExportedItemBook {
   id: string
   name: string
   image_url: string | null
+  /** 표지 설정(`item_books.cover_params`). 티켓색은 `bgHex`로 정한다. 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+  cover_params?: { bgHex?: string } | null
 }
 
 /** 시나리오 C 레시피 한 행(`combination_recipes`, 화면에 필요한 열만). 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
