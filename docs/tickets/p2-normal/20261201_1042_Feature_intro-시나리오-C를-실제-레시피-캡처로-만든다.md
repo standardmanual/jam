@@ -2,7 +2,7 @@
 id: "20261201_1042"
 category: Feature
 priority: P2
-status: OPEN
+status: CLOSED
 created: 2026-12-01
 parent: "20261130_1514"
 ---
@@ -89,22 +89,42 @@ parent: "20261130_1514"
 
 ### 구현 내용 요약
 
+- 시나리오 B ⑳ 다음에 시나리오 C ㉑~㉔(9·12·12·5초 = 38초, 위치 표시 «레시피 · 1/4»~«4/4»)를 더했다. ㉔ 다음은 오픈 ①이다. 장면 정의는 `scenes/scenarioCScenes.tsx`, 문구는 `ko.ts`의 `intro.scenarioC`, 명세는 PRD 5-5-2절이다.
+- 판은 실제 화면 캡처 9장이다: 믹스 화면 재료 0·1·3·5칸(`combine-0|1|3|5`, 실제 `CombineClient`), 믹스 결과(`combine-result`, «반셔터 간판» RARE), 동기화 알약(`sync-pill`), 획득 연출(`sync-reveal-usb`, «USB 메모리» RARE), 장소 카드(`poi-hapjeong` 초시계·팝필터, `poi-hongdae` 방음 스펀지·12장 달력). 투데이·게이지는 쓰지 않아 소속 트라이브가 보이지 않는다.
+- 내보내기(`export-content.mjs`)에 레시피·칸·재료·보상 배지·장소 2곳의 읽기 전용 조회를 더했다.
+- 카리나 패치 ①: 재캡처 때 시나리오 B 컬렉션 9/9 캡처의 티켓 배경이 레드로 나왔다. 원인은 캡처 화면이 `deriveCoverTicketColor(undefined)`로 찍을 때마다 팔레트 색을 무작위로 고른 것이다. 실제 페이지처럼 `item_books.cover_params.bgHex`(«무명을 쫓는 야식가들» `#f31cb5`)를 내보내 쓰게 했다(타입·시험 포함). 6/9와 9/9가 같은 자홍색이 됐다.
+- 카리나 패치 ②: 미리보기에서 ㉒ 뒷부분 장소 카드가 보이지 않았다. 판 틀은 `width: 100%`인데 두 카드를 모두 absolute로 띄워 부모 폭이 0이었다(실측 0×363). 첫 카드를 흐름 안에 두고 둘째 카드에 폭을 줬다.
+
 ### 변경된 파일
 ```
--
+docs/service/prd/intro/PRD.md (5-5-2절)
+docs/service/prd/ui-components/tokens.md (자동 생성 사용량 표)
+jam-web/scripts/intro-capture/export-content.mjs, targets.json
+jam-web/src/app/dev-sample/intro-capture/[screen]/page.tsx
+jam-web/src/components/intro/IntroPlayer.tsx, introConfig.ts
+jam-web/src/components/intro/scenes/scenarioCScenes.tsx (신규)
+jam-web/src/components/intro/scenes/__tests__/scenarioCScenes.test.tsx (신규)
+jam-web/src/lib/i18n/ko.ts
+jam-web/src/lib/introCapture/CaptureScreens.tsx, buildProps.ts, captureMeta.ts, content.ts, scenario.ts, content.json
+jam-web/src/lib/introCapture/__tests__/introCaptureScenarioC.test.ts (신규), introCaptureScreens.test.ts 외 기대값 2개
+jam-web/public/intro/captures/ 새 9장 + collection-6·collection-9 + targets.meta.json (카리나 실행)
 ```
 
 ### 테스트 결과
-- [ ] 
+- [x] 프로덕션 읽기 전용 내보내기 확인: 레시피 «녹음 부스의 셔터 소리» 1건, 칸 5개, 재료 5개(USB 메모리·초시계·팝필터·방음 스펀지·12장 달력)와 보상 «반셔터 간판»이 모두 RARE이고 그림이 있다. 장소 «합정역»·«홍대입구역» 행이 들어 있다
+- [x] 캡처: 새 9장과 컬렉션 2장에서 고정 응답 밖 `/api` 0건, 콘솔 오류 0건. 지도 2장(checkin-map·checkin-card)은 네이버 지도 인증 401로 실패해 버렸다(C-2 대기 사항)
+- [x] 캡처 눈 확인: 믹스 화면 레시피 이름과 칸 5개 이름·그림이 잘리지 않는다. 레드 면·Mystic이 없다. 결과에 «반셔터 간판»이 나온다
+- [x] 미리보기(가로 844×390)에서 ㉑→㉔ 재생 확인: ㉑ 믹스 화면 펼침과 상승, ㉒ 동기화 알약→USB 메모리 획득→합정역→홍대입구역 패닝, ㉓ 칸 1→3→5 교차와 «믹스하기» 누름 뒤 «반셔터 간판», ㉔ 문구 교체
+- [x] 설치본 verify(staging과 리뷰 커밋 955b617ee를 detached로 합친 상태): 21단계 중 test만 실패. 실패 시험 2개 가운데 `lockedItemExclusion.test.ts`는 따로 돌리면 통과하고 전체 재실행에서도 통과했다(부하 때 일시 실패). `cardFacePairs.test.tsx`는 staging만으로도 실패한다(다른 세션의 검색창 색 변경 `28ff78355`, 티켓 20261201_1120에 시험 기대값이 따라가지 않음). 이번 변경과 관계없다
 
 ### UX Writing 검증 *(사용자 노출 텍스트가 있을 경우 필수)*
 **가이드:** `docs/service/writing/UX_WRITING_GUIDELINE.md` 참조
 
-- [ ] 용어 일관성: 고정 용어만 사용 (획득·드랍·픽업·체크인·포인트 등)
-- [ ] 톤앤매너: 상황에 맞는 톤 (배지=신남, 거래=단호, 오류=전문)
-- [ ] 에러 메시지: [현상] → [원인] → [해결책] 3단계 구조
-- [ ] 문장 규칙: 해요체, 간결함, 마침표 위치 정확
-- [ ] 표기 규칙: 날짜/시간/금액/기간 직관적 형식
+- [x] 용어 일관성: 고정 용어만 사용 (획득·드랍·픽업·체크인·포인트 등). 게이트 체크리스트 12번에서 확인
+- [x] 톤앤매너: 상황에 맞는 톤 (배지=신남, 거래=단호, 오류=전문)
+- [x] 에러 메시지: 해당 없음(새 오류 문구 없음)
+- [x] 문장 규칙: 해요체, 간결함, 마침표 위치 정확
+- [x] 표기 규칙: 날짜/시간/금액/기간 직관적 형식
 
 ### 배포 정보
 - 배포일: 
@@ -119,8 +139,11 @@ parent: "20261130_1514"
 
 | 실행 | 에이전트 | 전체 토큰 | 출력 토큰(아현 / 게이트) | 소요 | 도구 호출 |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-| 합계 |  |  |  |  |  |
+| 1차 | 4 | 412,179 | 71,418 / 20,010 | 30분 7초 | 114 |
+| 게이트만 재실행 1(FAIL) | 1 | 23,901 | 0 / 4,757 | 46초 | 6 |
+| 게이트만 재실행 2 | 1 | 26,285 | 0 / 2,891 | 30초 | 5 |
+| 게이트만 재실행 3 | 1 | 23,959 | 0 / 3,818 | 30초 | 4 |
+| 합계 | 7 | 486,324 | 71,418 / 31,476 | 31분 53초 | 129 |
 
 ### 주요 의사결정 / 핵심 메모
 
@@ -129,5 +152,12 @@ parent: "20261130_1514"
 - ㉔ 문구 «파트너 브랜드 혜택»: 판 밖 내레이션이고 시나리오 D·B와 같은 가상 마케팅 이벤트의 마무리라 그대로 둔다. 실제 레시피 보상(«반셔터 간판»·50P)은 ㉓ 결과 캡처가 보여 준다.
 - 계획 반환 면제: 예상 규모가 파일 약 12개·약 800줄로 `plan_only` 기준을 넘는다. 상위 티켓 「작업 분해」 C-3이 이 범위를 정했고, 사용자가 2026-12-01 «시나리오 C 진행»이라고 지시했다. 「구현 계획」을 파일 단위로 적고 이 근거로 면제한다.
 
+- 채원① 판정: 재사용. 새 컴포넌트·토큰 없음, 승인 필요 항목 없음.
+- 1차 결과: 게이트 WARN(캡처 미검증), 채원② 중대 문제 없음.
+- staging 이력 재작성(2026-12-01 10:50): 다른 세션이 `git pull --rebase origin staging` 뒤 `[배포]` push를 하면서, 아직 push하지 않았던 /intro 커밋들이 새 해시로 재배치돼 원격 staging에 올라갔다(내용 동일). 이 티켓의 리뷰 브랜치는 옛 base(bb80bf875)에서 갈라졌으므로, 카리나가 이 티켓 커밋 2개만 `git rebase --onto staging bb80bf875`로 새 staging 위에 옮겼다. 자동 생성 `tokens.md`는 충돌해 생성기로 다시 만들었다(커밋 040529a02).
+- 게이트만 재실행: 카리나 패치 ①(표지 색)은 파일 3개로 gateOnly 기준(파일 2개·10줄 이내)을 하나 넘었다. 로직 판단이 없는 좁은 수정이라 직접 패치했다. 첫 재판정은 FAIL이었다(커밋된 content.json에 cover_params가 없어 저장소만으로 재현되지 않음, 타입·시험 없음). 보완(content.json·타입·시험) 뒤 PASS. 패치 ②(㉒ 판 폭, 파일 1개 3줄)도 PASS.
+- 캡처 중 바뀐 기존 캡처 9장(today·sync-reveal 등)은 이전과 픽셀 수준 차이뿐이라 커밋하지 않았다.
+
 ### 잔여 이슈
--
+- staging에 이미 있는 실패 시험 `src/components/ui/__tests__/cardFacePairs.test.tsx`(UserSearchBar 기대값 `--background-secondary` ↔ 실제 `--surface-on-inverse`)는 티켓 20261201_1120 쪽에서 고쳐야 한다.
+- 믹스 화면 «유의사항» 문구에 «받지 못해요»·«받을 수 있어요»가 있다(실제 서비스 문구, 캡처에 보임). 고정 용어 정리는 서비스 쪽 문구 티켓에서 다룬다.

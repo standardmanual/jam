@@ -332,6 +332,160 @@
           "h": 1821
         }
       }
+    },
+    "combine-0": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "combineRecipeRow": {
+          "x": 0,
+          "y": 168,
+          "w": 1170,
+          "h": 312
+        },
+        "combineSlotGrid": {
+          "x": 48,
+          "y": 480,
+          "w": 1074,
+          "h": 897
+        },
+        "mixButton": {
+          "x": 255,
+          "y": 1533,
+          "w": 660,
+          "h": 150
+        }
+      }
+    },
+    "combine-1": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "combineRecipeRow": {
+          "x": 0,
+          "y": 168,
+          "w": 1170,
+          "h": 312
+        },
+        "combineSlotGrid": {
+          "x": 48,
+          "y": 480,
+          "w": 1074,
+          "h": 897
+        },
+        "mixButton": {
+          "x": 255,
+          "y": 1533,
+          "w": 660,
+          "h": 150
+        }
+      }
+    },
+    "combine-3": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "combineRecipeRow": {
+          "x": 0,
+          "y": 168,
+          "w": 1170,
+          "h": 312
+        },
+        "combineSlotGrid": {
+          "x": 48,
+          "y": 480,
+          "w": 1074,
+          "h": 897
+        },
+        "mixButton": {
+          "x": 255,
+          "y": 1533,
+          "w": 660,
+          "h": 150
+        }
+      }
+    },
+    "combine-5": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "combineRecipeRow": {
+          "x": 0,
+          "y": 168,
+          "w": 1170,
+          "h": 312
+        },
+        "combineSlotGrid": {
+          "x": 48,
+          "y": 480,
+          "w": 1074,
+          "h": 897
+        },
+        "mixButton": {
+          "x": 255,
+          "y": 1533,
+          "w": 660,
+          "h": 150
+        }
+      }
+    },
+    "combine-result": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "sync-pill": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "syncButton": {
+          "x": 616,
+          "y": 32,
+          "w": 206,
+          "h": 104
+        }
+      }
+    },
+    "sync-reveal-usb": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "poi-hapjeong": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 96,
+          "y": 510,
+          "w": 310,
+          "h": 502
+        },
+        "poiPieceRow": {
+          "x": 96,
+          "y": 510,
+          "w": 978,
+          "h": 1040
+        }
+      }
+    },
+    "poi-hongdae": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 96,
+          "y": 510,
+          "w": 310,
+          "h": 502
+        },
+        "poiPieceRow": {
+          "x": 96,
+          "y": 510,
+          "w": 978,
+          "h": 1040
+        }
+      }
     }
   }
 }
