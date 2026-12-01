@@ -15,6 +15,7 @@ const SPIN_CLASS = 'animate-[var(--animate-sync-spin)] motion-reduce:animate-non
  * - `-mr-1`: 종·아바타와 시각 간격을 12px로 맞춘다(NotificationBell과 같은 이유).
  * - 로딩: 아이콘만 돌린다(서클 전체가 흔들리지 않게). 모션 줄이기에서는 회전 대신 서클을 흐리게 한다.
  *   `aria-busy`는 모든 환경에서 켠다.
+ * - 아이콘은 좌우 반전해 그린다(사용자 지시 2026-12-01, 티켓 20261201_1138).
  * - 새 색·그림자·테두리 없음. 빨강 점은 종 전용이라 여기에는 쓰지 않는다.
  *
  * @summary 동기화를 누르는 아이콘 원형 버튼이다. 홈을 뺀 화면의 상단 바에서 쓴다.
@@ -50,12 +51,15 @@ export default function SyncIconButton({
           loading ? ' motion-reduce:opacity-60' : ''
         }`}
       >
-        <SyncIcon
-          className={`w-4 h-4${loading || spinning ? ` ${SPIN_CLASS}` : ''}`}
-          onAnimationIteration={() => {
-            if (!loading) setSpinning(false)
-          }}
-        />
+        {/* 20261201_1138: 아이콘을 좌우 반전했다(사용자 지시). 회전 애니메이션이 아이콘의 transform을 쓰므로 반전은 바깥 칸이 맡는다. 반전된 칸 안에서 돌기 때문에 도는 방향도 화살표를 따라 반대가 된다 */}
+        <span data-sync-flip="" className="flex -scale-x-100">
+          <SyncIcon
+            className={`w-4 h-4${loading || spinning ? ` ${SPIN_CLASS}` : ''}`}
+            onAnimationIteration={() => {
+              if (!loading) setSpinning(false)
+            }}
+          />
+        </span>
       </span>
     </button>
   )

@@ -36,6 +36,13 @@ describe('SyncIconButton', () => {
     expect(html).toContain('motion-reduce:opacity-60')
   })
 
+  it('아이콘은 좌우 반전한 칸 안에 있고, 회전은 반전 칸이 아니라 아이콘이 맡는다(티켓 20261201_1138)', () => {
+    const idle = renderToStaticMarkup(<SyncIconButton label="동기화" />)
+    expect(idle).toMatch(/<span data-sync-flip="" class="flex -scale-x-100"><svg/)
+    const busy = renderToStaticMarkup(<SyncIconButton label="동기화" loading />)
+    expect(busy).toMatch(/<span data-sync-flip="" class="flex -scale-x-100"><svg[^>]*animate-\[var\(--animate-sync-spin\)\]/)
+  })
+
   it('loading이 아니면 회전하지 않는다', () => {
     const html = renderToStaticMarkup(<SyncIconButton label="동기화" />)
     expect(html).not.toContain('animate-')
