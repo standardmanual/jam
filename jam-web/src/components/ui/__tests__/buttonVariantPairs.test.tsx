@@ -26,7 +26,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import ServiceButton from '../Button'
 
-type PairVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'subtle' | 'dim'
+type PairVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'subtle' | 'dim' | 'inverse'
 
 /** 변형별 토큰 표(sub 기준). */
 const PAIRS: ReadonlyArray<{
@@ -44,6 +44,8 @@ const PAIRS: ReadonlyArray<{
   { variant: 'subtle', face: 'border', text: 'foreground', border: 'transparent' },
   // 어두운 회색 알약(--btn-dark #404040 + 흰 글자): 주변 면과 상관없이 같다(티켓 20261129_1850)
   { variant: 'dim', face: 'btn-dark', text: 'snow', border: 'transparent' },
+  // 검정 알약(--background-inverse + 흰 글자): 자리와 상관없이 같다(티켓 20261201_1132)
+  { variant: 'inverse', face: 'background-inverse', text: 'snow', border: 'transparent' },
 ]
 
 const renderService = (variant: PairVariant, props: Record<string, unknown> = {}) =>
@@ -87,6 +89,13 @@ describe('dim — 어두운 회색 알약 (티켓 20261129_1850)', () => {
     const base = path.join(__dirname, '..', '..', '..', 'app/(main)')
     expect(readFileSync(path.join(base, 'badges/[id]/BadgeShareButton.tsx'), 'utf8')).toMatch(/variant="dim"/)
     expect(readFileSync(path.join(base, 'collections/[id]/SlotGrid.tsx'), 'utf8')).toMatch(/variant="dim"/)
+  })
+})
+
+describe('inverse — 검정 알약 (티켓 20261201_1132)', () => {
+  it('컬러 티켓 안쪽 구간의 «버튼은 잉크색 글자» 규칙이 inverse를 건너뛴다(흰 글자가 보여야 한다)', () => {
+    const css = readFileSync(path.join(__dirname, '..', '..', '..', 'app/(main)/badges/[id]/BadgeTicket.module.css'), 'utf8')
+    expect(css).toContain(':not(.bg-background-inverse)')
   })
 })
 

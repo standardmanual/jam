@@ -157,15 +157,14 @@ describe('SlidingTabs 팔레트 — 크림 바탕·흰 카드 위에서 라벨�
 describe('UserSearchBar — DS Input filled(회색 면 + 투명 1px 테두리 + 캡슐), 글자 --foreground', () => {
   it('흰 면·field 테두리가 없고 회색 면이며 포커스 표시가 있다', () => {
     const html = renderToStaticMarkup(<UserSearchBar />)
-    expect(html).toContain('background:var(--background-secondary)')
+    expect(html).toContain('background:var(--surface-on-inverse)')
     expect(html).toContain('border:1px solid transparent')
     expect(html).toContain('border-radius:var(--field-radius)')
-    expect(html).toContain('color:var(--foreground)')
-    expect(html).toContain('focus-within:[box-shadow:inset_0_0_0_1px_var(--foreground)]!')
+    expect(html).toContain('color:var(--foreground-on-page)')
+    expect(html).toContain('focus-within:[box-shadow:inset_0_0_0_1px_var(--foreground-on-page)]')
     expect(html).not.toContain('--field-border')
     expect(html).not.toContain('background:var(--surface)')
-    expect(html).not.toContain('bg-background-inverse')
-    expect(html).not.toContain('text-snow')
+    // 입력칸 면은 바탕보다 밝은 회색(티켓 20261201_1120), «검색» 버튼만 inverse 검정 알약이다(티켓 20261201_1132)
   })
 })
 

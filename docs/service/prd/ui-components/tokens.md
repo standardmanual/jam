@@ -178,7 +178,7 @@ code:
 | `--card-bg` | `var(--base-white)` | `#ffffff` | `*-card-bg` | 13 | 12 | 0 | 20 | 2 | — |
 | `--btn-secondary` | `var(--base-neutral-200)` | `#e5e5e5` | `*-btn-secondary` | 5 | 5 | 0 | 4 | 1 | — |
 | `--btn-dark` | `var(--base-neutral-700)` | `#404040` | `*-btn-dark` | 0 | 2 | 0 | 2 | 1 | — |
-| `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 19 | 0 | 22 | 3 | — |
+| `--background-inverse` | `var(--base-neutral-900)` | `#171717` | `*-background-inverse` | 15 | 21 | 0 | 24 | 3 | — |
 | `--surface` | `var(--base-white)` | `#ffffff` | `*-surface` | 20 | 13 | 0 | 21 | 2 | — |
 | `--surface-on-inverse` | `color-mix(in srgb, var(--snow) 15%, transparent)` | `color-mix(in srgb, #fcfcfc 15%, transparent)` | `*-surface-on-inverse` | 7 | 0 | 0 | 4 | 2 | — |
 | `--foreground` | `var(--base-neutral-900)` | `#171717` | `*-foreground` | 74 | 606 | 4 | 221 | 6 | — |
@@ -196,7 +196,7 @@ code:
 | `--action-on-surface` | `var(--base-neutral-900)` | `#171717` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--action-foreground-on-surface` | `var(--snow)` | `#fcfcfc` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--link` | `var(--base-neutral-900)` | `#171717` | `*-link` | 5 | 11 | 3 | 16 | 1 | — |
-| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 43 | 34 | 0 | 45 | 11 | — |
+| `--snow` | `var(--base-snow)` | `#fcfcfc` | `*-snow` | 43 | 35 | 0 | 45 | 11 | — |
 | `--muted-on-inverse` | `color-mix(in srgb, var(--snow) 70%, transparent)` | `color-mix(in srgb, #fcfcfc 70%, transparent)` | `*-muted-on-inverse` | 5 | 9 | 0 | 7 | 3 | — |
 | `--overlay-foreground` | `var(--base-white)` | `#ffffff` | — | 1 | 0 | 0 | 1 | 0 | — |
 | `--accent` | `var(--base-neutral-900)` | `#171717` | `*-accent` | 14 | 16 | 0 | 21 | 1 | — |

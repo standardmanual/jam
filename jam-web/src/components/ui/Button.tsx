@@ -16,6 +16,8 @@ import { ButtonHTMLAttributes, forwardRef, type CSSProperties } from 'react'
  *                 면 위에서는 연한 회색 + 검정 글자다(티켓 20261129_1632, 사용자 지시 2026-11-29. 프로필 «편집»)
  * - `dim`       : --btn-dark / --snow / 투명. 바탕·카드·컬러 티켓 어디서나 같은 어두운 회색(#404040) 알약 + 흰 글자다(티켓 20261129_1850, 사용자 지시 2026-11-29.
  *                 배지 상세 «공유하기»·컬렉션 상세 «모두 빼기»). 주변 면에 따라 값이 바뀌지 않는다
+ * - `inverse`   : --background-inverse / --snow / 투명. 자리와 상관없이 검정(#171717) 알약 + 흰 글자다(티켓 20261201_1132). 어두운 회색 면(`--surface-on-inverse` 입력칸 등) 안의 주 행동용이다.
+ *                 서비스 바탕 위 주 행동은 `main`(흰 알약)이다
  * - `ghost`     : 투명 / --link / 투명
  * - `arrow`     : 화살표(→) 접두 텍스트 버튼. 배경·테두리 없음(투명 테두리), --foreground
  *
@@ -33,7 +35,7 @@ import { ButtonHTMLAttributes, forwardRef, type CSSProperties } from 'react'
  *
  * @summary 변형·크기·면을 고르는 기본 버튼이다. 로그인·팔로우·배지 상세 등 거의 모든 화면에서 쓴다.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'arrow' | 'subtle' | 'dim'
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'arrow' | 'subtle' | 'dim' | 'inverse'
 
 export type ButtonSurface = 'main' | 'sub' | 'dark'
 /**
@@ -65,6 +67,7 @@ const colorClasses: Record<Exclude<ButtonVariant, 'primary'>, string> = {
   outline: 'text-foreground bg-btn-secondary border-transparent',
   subtle: 'text-foreground bg-border border-transparent',
   dim: 'text-snow bg-btn-dark border-transparent',
+  inverse: 'text-snow bg-background-inverse border-transparent',
   ghost: 'text-link bg-transparent border-transparent',
   arrow: 'text-foreground bg-transparent border-transparent',
 }
@@ -99,6 +102,7 @@ const shapeClasses: Record<ButtonVariant, string> = {
   outline: pillShape,
   subtle: pillShape,
   dim: pillShape,
+  inverse: pillShape,
   ghost: pillShape,
   arrow: 'rounded-full px-6 text-2xl',
 }
