@@ -64,6 +64,13 @@ export default function ItemBookForm({
   const [name, setName] = useState(book?.name ?? '')
   const [description, setDescription] = useState(book?.description ?? '')
   const [imageUrl, setImageUrl] = useState(book?.image_url ?? '')
+  // 같은 화면의 대표 이미지 생성기가 «적용»으로 image_url을 바꾸고 화면을 다시 읽으면 새 값으로 맞춘다.
+  // 맞추지 않으면 폼 «저장»이 옛 이미지를 다시 써서 적용한 표지를 덮어쓴다 (티켓 20261201_1444)
+  const [syncedImageUrl, setSyncedImageUrl] = useState(book?.image_url ?? '')
+  if ((book?.image_url ?? '') !== syncedImageUrl) {
+    setSyncedImageUrl(book?.image_url ?? '')
+    setImageUrl(book?.image_url ?? '')
+  }
   const [requiredActivityBadgeId, setRequiredActivityBadgeId] = useState(
     book?.required_activity_badge_id ?? ''
   )
