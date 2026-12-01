@@ -88,9 +88,6 @@ export const MENU_NEAR_CENTER_X = (STAGE_WIDTH / 2 - CAMERA.near.x) / CAMERA.nea
 export const SCENARIO_BIG_LEFT = 48
 /** ⑮⑲ 판 오른쪽 챕터 게이지 캡처 자리(무대 px) */
 export const SCENARIO_GAUGE_BOX = { left: 478, width: 330 }
-/** 누름 기법: 대상이 눌리는 배율과 시간(ms) */
-export const SCENARIO_PRESS_SCALE = 0.96
-export const SCENARIO_PRESS_MS = 120
 
 /**
  * 시나리오 B 마디 ⑰~⑳ 무대 값 (티켓 20261130_2217).

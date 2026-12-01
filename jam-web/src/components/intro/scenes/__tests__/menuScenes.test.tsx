@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { d } from '@/lib/i18n'
 import { MENU_PAN_FROM_X, MENU_PAN_TO_X } from '../../introConfig'
-import { DEMO_MENU_BADGES } from '../../demoData'
 import { MENU_SCENES } from '../menuScenes'
 
 describe('MENU_SCENES', () => {
@@ -18,13 +17,6 @@ describe('MENU_SCENES', () => {
 
   it('패닝은 왼쪽으로 흘러 끝 위치가 시작보다 작다', () => {
     expect(MENU_PAN_TO_X).toBeLessThan(MENU_PAN_FROM_X)
-  })
-
-  it('판 안 배지 그림이 3번 이상 나란히 나오지 않는다', () => {
-    for (let i = 2; i < DEMO_MENU_BADGES.length; i++) {
-      const [a, b, c] = [DEMO_MENU_BADGES[i - 2], DEMO_MENU_BADGES[i - 1], DEMO_MENU_BADGES[i]]
-      expect(a.imageUrl === b.imageUrl && b.imageUrl === c.imageUrl).toBe(false)
-    }
   })
 
   it.each([0, 1, 2, 3, 4, 5, 6])('움직임 줄이기에서 마디 %i이 에러 없이 그려진다', (i) => {

@@ -2124,15 +2124,6 @@ export const ko = {
       inventoryBig: '모으고, 꽂고, 섞어요',
       profileBig: '나의 이야기가 쌓이는 곳',
       profileName: '러너',
-      statusLabel: '오늘 현황',
-      statusRows: [
-        { id: 'status-1', text: '배지를 획득했어요', rarity: 'rare' },
-        { id: 'status-2', text: '광화문역에서 체크인했어요', rarity: null },
-        { id: 'status-3', text: '미션을 완료했어요', rarity: null },
-        { id: 'status-4', text: '아이템 배지를 픽업했어요', rarity: 'epic' },
-        { id: 'status-5', text: '남산에서 체크인했어요', rarity: null },
-      ],
-      badgeNames: ['푸른 도토리', '초록 잎사귀', '주황 도토리', '하늘색 장갑', '빨간 나무통', '빨간 빨대'],
       collections: [
         { id: 'book-1', name: '숲속 도감', collected: 5, total: 8 },
         { id: 'book-2', name: '가을 도감', collected: 3, total: 6 },

@@ -58,14 +58,3 @@ const DEMO_TRIBE_IMAGES = [
 
 /** 철학 마디 ⑤ 트라이브 카드 5장(2026-11-30 서비스 실제 트라이브 이름·한 줄 소개) */
 export const DEMO_TRIBES = d.intro.philosophy.tribes.map((tribe, i) => ({ ...tribe, imageSrc: DEMO_TRIBE_IMAGES[i] }))
-
-/** 메뉴 마디 ⑧⑩⑪ 판 안 배지 칸. 그림 6장을 섞어 돌려 쓰고 같은 그림이 3번 이상 나란히 나오지 않는다 */
-const MENU_BADGE_ORDER = [0, 3, 1, 4, 2, 5, 4, 1, 5, 2, 0, 3] as const
-const MENU_BADGE_RARITIES = ['common', 'rare', 'common', 'epic', 'common', 'rare'] as const
-export const DEMO_MENU_BADGES = MENU_BADGE_ORDER.map((imageIndex, i) => ({
-  id: `menu-badge-${i}`,
-  name: d.intro.menu.badgeNames[imageIndex],
-  imageUrl: DEMO_SLOT_IMAGES[imageIndex],
-  rarity: MENU_BADGE_RARITIES[(i + imageIndex) % MENU_BADGE_RARITIES.length],
-  visitCount: (i % 3) + 1,
-}))
