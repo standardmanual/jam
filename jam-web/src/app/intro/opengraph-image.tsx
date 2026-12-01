@@ -28,13 +28,11 @@ export default async function Image() {
     (
       <div style={{ display: 'flex', width: '100%', height: '100%', background: SHARE_BACKGROUND, color: SHARE_FOREGROUND, fontFamily: 'Pretendard' }}>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', width: 560, paddingLeft: 80 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- 사유: ImageResponse 안에서는 next/image를 쓸 수 없다 */}
           <img src={logo} alt="" width={180} height={60} style={{ marginBottom: 40 }} />
           <div style={{ fontSize: 56, lineHeight: 1.3, wordBreak: 'keep-all' }}>{d.intro.share.imageLine}</div>
         </div>
         <div style={{ display: 'flex', flex: 1, position: 'relative' }}>
           {captures.map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- 사유: ImageResponse 안에서는 next/image를 쓸 수 없다
             <img
               key={SHARE_CAPTURES[i]}
               src={src}
