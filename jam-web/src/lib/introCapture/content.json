@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-01T02:23:41.796Z",
+  "exportedAt": "2026-12-01T04:32:08.783Z",
   "badges": [
     {
       "id": "9625b688-602a-4430-be64-d46f1f2eca12",
@@ -11607,6 +11607,17 @@
       "item_book_id": null
     },
     {
+      "id": "f7c3c7b2-8fb6-48fc-900c-78c68b241238",
+      "name": "종이 버스표",
+      "type": "item",
+      "rarity": "rare",
+      "level": null,
+      "family_key": null,
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/badges/item/af74bb10-30c7-603d-c6f9-cf7f95533f58/072d871f0b84-b520b23a-45a5-468b-ad3e-711c68ded18b.webp?v=1795506385915",
+      "sort_order": 0,
+      "item_book_id": "af74bb10-30c7-603d-c6f9-cf7f95533f58"
+    },
+    {
       "id": "05c72743-bb2c-4da1-be08-e188856264d4",
       "name": "팝필터",
       "type": "item",
@@ -19944,6 +19955,26 @@
       "linked_badge_id": "1012cd7c-6603-44c9-ac7a-9d93174cb6e8"
     }
   ],
+  "missionDetails": [
+    {
+      "id": "e66f802f-dd8c-4d4f-97f2-3cd1cec2a3cf",
+      "title": "드랍하고, 픽업하고, 이어가기",
+      "description": "아이템 배지를 장소에 드랍하면 다음에 들를 누군가에게 작은 선물이 돼요. 다른 사람이 드랍한 배지를 픽업하면 내 하루에도 뜻밖의 만남이 이어져요.",
+      "mission_type": "engine_condition",
+      "condition_json": {
+        "sync_count": 1,
+        "drop_item_count": 1,
+        "pickup_item_count": 1
+      },
+      "condition_text": null,
+      "reward_points": 10,
+      "reward_badge_ids": [],
+      "status_display_type": "achievement",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/ops-inbox/missions/38727a82-7d51-4497-b1b3-4eb1c2b705d3.webp?v=1793611200290",
+      "starts_at": "2026-11-02T09:27:17.096294+00:00",
+      "ends_at": "2026-11-08T14:59:59+00:00"
+    }
+  ],
   "tribes": [
     {
       "id": "3a21440f-59a4-4eee-820a-cbd74db43275",
@@ -21459,6 +21490,23 @@
       "description": "아이템 배지를 드랍하고 픽업하며 누군가와 슬쩍 이어지는 하루예요.",
       "cover_image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/ops-inbox/today_cards/6377b1b0-527b-4911-ab3c-7289f3f2318e.webp?v=1793611212547",
       "region_label": null
+    }
+  ],
+  "metricLabels": [
+    {
+      "metric_key": "drop_item_count",
+      "label_ko": "아이템 배지 드랍",
+      "unit_ko": "회"
+    },
+    {
+      "metric_key": "pickup_item_count",
+      "label_ko": "아이템 배지 픽업",
+      "unit_ko": "회"
+    },
+    {
+      "metric_key": "sync_count",
+      "label_ko": "동기화",
+      "unit_ko": "회"
     }
   ]
 }

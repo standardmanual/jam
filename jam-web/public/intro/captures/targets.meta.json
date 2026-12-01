@@ -486,6 +486,132 @@
           "h": 1040
         }
       }
+    },
+    "relay-mission-default": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "missionJoinButton": {
+          "x": 48,
+          "y": 2133,
+          "w": 1074,
+          "h": 174
+        }
+      }
+    },
+    "relay-mission-pressed": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "missionJoinButton": {
+          "x": 597,
+          "y": 1347,
+          "w": 477,
+          "h": 150
+        }
+      }
+    },
+    "relay-poi-namsan-empty": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPieceRow": {
+          "x": 0,
+          "y": 0,
+          "w": 1170,
+          "h": 1862
+        }
+      }
+    },
+    "relay-poi-namsan": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 96,
+          "y": 510,
+          "w": 310,
+          "h": 502
+        },
+        "poiPieceRow": {
+          "x": 96,
+          "y": 510,
+          "w": 978,
+          "h": 1040
+        }
+      }
+    },
+    "relay-pickup-sheet": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiSerial": {
+          "x": 614,
+          "y": 1235,
+          "w": 289,
+          "h": 120
+        },
+        "poiSheetButton": {
+          "x": 72,
+          "y": 2322,
+          "w": 1026,
+          "h": 150
+        }
+      }
+    },
+    "relay-poi-bukak-empty": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPieceRow": {
+          "x": 0,
+          "y": 0,
+          "w": 1170,
+          "h": 1862
+        }
+      }
+    },
+    "relay-drop-sheet": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiDropCandidate": {
+          "x": 422,
+          "y": 1948,
+          "w": 326,
+          "h": 512
+        }
+      }
+    },
+    "relay-poi-bukak-mine": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 96,
+          "y": 510,
+          "w": 310,
+          "h": 502
+        },
+        "poiPieceRow": {
+          "x": 96,
+          "y": 510,
+          "w": 978,
+          "h": 1040
+        }
+      }
+    },
+    "relay-news": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "newsTopRow": {
+          "x": 48,
+          "y": 312,
+          "w": 1074,
+          "h": 216
+        }
+      }
     }
   }
 }
