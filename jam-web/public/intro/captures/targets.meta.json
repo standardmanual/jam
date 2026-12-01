@@ -650,6 +650,114 @@
       "width": 1170,
       "height": 2532,
       "targets": {}
+    },
+    "today-strava": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "todayStatusLeft": {
+          "x": 48,
+          "y": 888,
+          "w": 513,
+          "h": 324
+        }
+      }
+    },
+    "feed-friends": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "feedList": {
+          "x": 48,
+          "y": 558,
+          "w": 1074,
+          "h": 1212
+        },
+        "feedRow1": {
+          "x": 48,
+          "y": 558,
+          "w": 1074,
+          "h": 270
+        },
+        "feedRow3": {
+          "x": 48,
+          "y": 1140,
+          "w": 1074,
+          "h": 270
+        }
+      }
+    },
+    "tribe-pick-0": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "tribeList": {
+          "x": 72,
+          "y": 516,
+          "w": 1026,
+          "h": 1236
+        }
+      }
+    },
+    "tribe-pick-1": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "tribeList": {
+          "x": 72,
+          "y": 516,
+          "w": 1026,
+          "h": 1236
+        }
+      }
+    },
+    "tribe-pick-2": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "tribeList": {
+          "x": 72,
+          "y": 516,
+          "w": 1026,
+          "h": 1236
+        }
+      }
+    },
+    "tribe-pick-3": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "tribeList": {
+          "x": 72,
+          "y": 516,
+          "w": 1026,
+          "h": 1236
+        }
+      }
+    },
+    "tribe-pick-4": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "tribeList": {
+          "x": 72,
+          "y": 516,
+          "w": 1026,
+          "h": 1236
+        }
+      }
+    },
+    "tribe-pick-5": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "tribeList": {
+          "x": 72,
+          "y": 516,
+          "w": 1026,
+          "h": 1236
+        }
+      }
     }
   }
 }
