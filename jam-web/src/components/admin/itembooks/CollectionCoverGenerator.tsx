@@ -464,28 +464,41 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
     }
   }, [])
 
+  // 요청한 글꼴 키(진행 중·완료·실패)를 기억해 다른 글꼴이 로드돼도 같은 글꼴을 다시 요청하지 않는다
+  const requestedFontsRef = useRef<Set<string>>(new Set())
+  const failedFontsRef = useRef<Set<string>>(new Set())
+  const neededFontsRef = useRef(neededFonts)
   useEffect(() => {
-    let alive = true
+    neededFontsRef.current = neededFonts
+    // 실패한 글꼴은 더 이상 고르지 않은 뒤에 다시 고를 때만 재요청하도록 기억에서 지운다
+    for (const key of failedFontsRef.current) {
+      if (neededFonts.has(key)) continue
+      failedFontsRef.current.delete(key)
+      requestedFontsRef.current.delete(key)
+    }
     for (const [key, font] of neededFonts) {
-      if (loadedFonts.has(key)) continue
+      if (requestedFontsRef.current.has(key)) continue
+      requestedFontsRef.current.add(key)
       loadFontInBrowser({ family: font.family, weight: font.weight })
         .then(() => {
           // 늦게 끝난 이전 로드도 «불러온 글꼴»로는 남기고, 오류 표시는 지금 필요한 글꼴만 따른다
           setLoadedFonts((prev) => new Set(prev).add(key))
-          if (alive) setFontError((e) => (e?.key === key ? null : e))
+          setFontError((e) => (e?.key === key ? null : e))
         })
         .catch(() => {
-          if (!alive) return
+          if (!neededFontsRef.current.has(key)) {
+            // 이미 고르지 않은 글꼴의 실패: 다시 고르면 재요청한다
+            requestedFontsRef.current.delete(key)
+            return
+          }
+          failedFontsRef.current.add(key)
           setFontError({
             key,
             message: `[현상] 글꼴을 불러오지 못했어요.\n[원인] "${font.family}" 글꼴에 굵기 ${font.weight}이 없거나 네트워크 요청이 실패했어요.\n[해결책] 다른 굵기나 글꼴을 골라 주세요.`,
           })
         })
     }
-    return () => {
-      alive = false
-    }
-  }, [neededFonts, loadedFonts])
+  }, [neededFonts])
 
   useEffect(() => {
     if (!badge?.image_url) return
