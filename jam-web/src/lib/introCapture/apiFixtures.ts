@@ -35,7 +35,7 @@ const MARKER_RADIUS_M = 900
 /** 체크인 배지 마커로 쓰는 장소 분류(상호가 아닌 것만). 병원·약국·편의점·음식점·학교는 쓰지 않는다 */
 const MARKER_CATEGORIES = new Set(['train_subway', 'park', 'tourist_attraction', 'mountain', 'nature', 'stadium'])
 /** 가공한 데모 닉네임(실제 유저 이름이 아니다) */
-const DEMO_DROPPER_NAMES = ['잼러너A', '잼러너B', '잼러너C', '잼러너D']
+export const DEMO_DROPPER_NAMES = ['김서연', '이도현', '최지우', '정하윤']
 
 export function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180

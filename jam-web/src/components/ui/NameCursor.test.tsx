@@ -12,7 +12,7 @@ const TONES: NameCursorTone[] = ['blue', 'purple', 'yellow', 'green', 'red']
 
 describe('NameCursor', () => {
   it.each(TONES)('%s는 같은 이름의 강조색 변수로 면을 칠한다', (tone) => {
-    const html = renderToStaticMarkup(<NameCursor tone={tone} name="하루" />)
+    const html = renderToStaticMarkup(<NameCursor tone={tone} name="이하루" />)
     expect(html).toContain(`background:var(--jam-${tone})`)
     expect(html).toContain(`fill="var(--jam-${tone})"`)
   })

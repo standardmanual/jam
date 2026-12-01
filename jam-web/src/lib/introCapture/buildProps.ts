@@ -23,6 +23,7 @@ import type { NotificationView } from '@/lib/notifications/message'
 import type { NearbyPoi } from '@/types/drops'
 import type { ActivityFeedRow, BadgeRarity, BadgeRow, ItemBookRow, MissionRow, UserActivityBadgeRow } from '@/types/database'
 import { pickTextFreeImages, type IntroContent } from './content'
+import { DEMO_DROPPER_NAMES } from './apiFixtures'
 import {
   buildDemoChapter,
   DEMO_CHAPTER_NO,
@@ -348,7 +349,7 @@ export interface PoiPiece {
   name: string
   bookId: string
   rarities?: readonly BadgeRarity[]
-  /** 드랍한 사람 이름(데모 닉네임). 없으면 «잼러너A» 식 데모 이름이다 */
+  /** 드랍한 사람 이름(데모 닉네임). 없으면 «김서연» 식 가상 이름이다 */
   dropper?: string
   /** 개체 일련번호(시나리오 A). 없으면 일련번호가 없는 드랍이다 */
   serial?: { prefix: string; number: number }
@@ -386,7 +387,7 @@ export function buildPoiCardProps(content: IntroContent, placeName: string, piec
         badge_name: badge?.name ?? piece.name,
         badge_rarity: (badge?.rarity as string) ?? 'rare',
         badge_image_url: badge?.image_url ?? null,
-        dropper_name: piece.dropper ?? `잼러너${String.fromCharCode(65 + (i % 4))}`,
+        dropper_name: piece.dropper ?? DEMO_DROPPER_NAMES[i % DEMO_DROPPER_NAMES.length],
         dropped_at: droppedAt,
         serial: piece.serial ? formatSerial(piece.serial.prefix, piece.serial.number) : null,
         serial_prefix: piece.serial?.prefix ?? null,
@@ -453,7 +454,7 @@ export function buildCombineResultItems(content: IntroContent): RevealBadge[] {
 }
 
 // ── 시나리오 A 캡처 화면(티켓 20261201_1256) ────────────────────────────────────
-// 실제 미션·장소·아이템 행으로 만든다. 레드 면(Mystic)·배지 보상 행은 없다. 사람 이름 «민»·«소»는 데모 닉네임이다(실제 유저가 아니다).
+// 실제 미션·장소·아이템 행으로 만든다. 레드 면(Mystic)·배지 보상 행은 없다. 사람 이름 «박민준»·«정소윤»는 데모 닉네임이다(실제 유저가 아니다).
 
 /** 실제 시트의 일련번호 표기: 4자리 prefix + 6자리 zero-pad 숫자 */
 export const formatSerial = (prefix: string, n: number) => `${prefix}${String(n).padStart(6, '0')}`
@@ -497,14 +498,14 @@ const relayPiece = (dropper?: string): PoiPiece => ({
 
 export type RelayCardState = 'empty' | 'dropped'
 
-/** 시나리오 A 장소 카드 값: place는 0=남산, 1=북악산. dropped는 «민»이 드랍한(남산) 또는 내가 드랍한(북악산) 종이 버스표가 놓인 상태다 */
+/** 시나리오 A 장소 카드 값: place는 0=남산, 1=북악산. dropped는 «박민준»이 드랍한(남산) 또는 내가 드랍한(북악산) 종이 버스표가 놓인 상태다 */
 export function buildRelayPoiCardProps(content: IntroContent, place: 0 | 1, state: RelayCardState, poiId: string): PoiCardScreenProps {
   const a = d.intro.scenarioA
   const dropper = place === 0 ? a.people.dropper : undefined
   return buildPoiCardProps(content, a.places[place], state === 'dropped' ? [relayPiece(dropper)] : [], undefined, poiId)
 }
 
-/** 픽업 시트의 드랍 한 건(«민»이 드랍한 종이 버스표, 일련번호 보임) */
+/** 픽업 시트의 드랍 한 건(«박민준»이 드랍한 종이 버스표, 일련번호 보임) */
 export function buildRelayPickupDrop(content: IntroContent, poiId: string): PickupDrop {
   const [drop] = buildRelayPoiCardProps(content, 0, 'dropped', poiId).drops
   return drop
@@ -560,7 +561,7 @@ export function buildStravaTodayProps(content: IntroContent): TodayScreenProps {
   return { ...buildOpenTodayProps(content), status: { left: STRAVA_LEFT_STATUS, right: OPEN_RIGHT_STATUS } }
 }
 
-/** ④ 친구 활동 피드 행의 가공 친구 id. 실제 유저 id가 아니다. 이름 «하루»·«민»은 화면에 없고 `/intro`가 이름표로 얹는다 */
+/** ④ 친구 활동 피드 행의 가공 친구 id. 실제 유저 id가 아니다. 이름 «이하루»·«박민준»은 화면에 없고 `/intro`가 이름표로 얹는다 */
 export const FEED_FRIEND_IDS = ['demo-friend-1', 'demo-friend-2', 'demo-friend-3', 'demo-friend-4'] as const
 
 export interface FeedScreenProps {

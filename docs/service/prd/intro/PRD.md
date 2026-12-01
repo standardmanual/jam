@@ -102,7 +102,7 @@ code:
 | 마디 | 무대 | 글자 | 기법 |
 |---|---|---|---|
 | ③ | 판 밖 가운데 창(카메라 없음)에 실제 투데이 캡처(`today-strava`: 챕터 게이지 아랫부분 + «진행» 칸 «Strava 동기화하면 시작해요» + 팔로잉 칸)가 흐림에서 들어와 약 1초 선명하다가 흐려지며 물러난다(opacity 0.25·scale 0.92·blur 6, 1.0초부터 1초) | 창 위 가운데 «새 운동 습관은»(1.2~3.0초) → «필요 없어요»(3.0초~), 같은 자리 | 흐림 등장, 교체 |
-| ④ | 친구 활동 피드 캡처(`feed-friends`, 행 4개: 배지 획득(Rare)·미션 완료·배지 획득(Epic)·아이템 픽업, 제목·필터는 위로 잘라냄)가 중경 판 창에 한 번에 흐림에서 들어오고, 이름표 커서 «하루»(1.5초)·«민»(1.9초)가 판 아래에서 올라와 각각 첫째·셋째 행 상자 오른쪽 끝 안쪽을 가리킨다 | 판 오른쪽 «겨루지 않고, 함께 봐요»(0.5초) | 흐림 등장, 이름표 |
+| ④ | 친구 활동 피드 캡처(`feed-friends`, 행 4개: 배지 획득(Rare)·미션 완료·배지 획득(Epic)·아이템 픽업, 제목·필터는 위로 잘라냄)가 중경 판 창에 한 번에 흐림에서 들어오고, 이름표 커서 «이하루»(1.5초)·«박민준»(1.9초)가 판 아래에서 올라와 각각 첫째·셋째 행 상자 오른쪽 끝 안쪽을 가리킨다 | 판 오른쪽 «겨루지 않고, 함께 봐요»(0.5초) | 흐림 등장, 이름표 |
 | ⑤ | 트라이브 선택 화면 캡처(`tribe-pick-0`~`5`, 카드 5장이 세로로 한 화면, 그림 자리 없음, 하단 탭바 없음)가 중경에서 판 폭보다 좁은 창에 들어온다. 0~1.6초 선택 없음, 1.6초부터 0.6초마다 `tribe-pick-1`→`5`가 앞 층 위에서 불투명도(500ms)로 나타난다 | 판 오른쪽 열(④와 같은 자리)에 «다섯 트라이브, / 다섯 이야기»(0.5초) 두 줄과 그 아래 트라이브 이름 한 줄이 1.6초부터 0.6초마다 선택과 같은 순서로 바뀐다 | 흐림 등장, 교체 |
 
 ④의 행 4개는 캡처 안에 이미 있어 «0.3초 간격으로 나온다»는 연출은 없다(캡처 한 장으로 불가능, 사용자 결정 «실제 화면만»의 결과). 이름표가 박자를 맡는다. ⑤의 부채꼴 펼침·카드별 밝아짐·카드 그림도 없다(실제 트라이브에 이미지가 없어 실제 화면에는 그림이 없다. 이미지가 생기면 같은 방법으로 다시 찍는다). ⑤ 큰 글자를 판 위쪽에서 오른쪽 열로 옮긴 것은 사용자 승인(2026-12-01)이다(세로로 쌓인 카드 5장이 한 줄 소개 12px 이상으로 한 화면에 들어가려면 무대 높이 대부분이 필요하다).
@@ -115,7 +115,7 @@ code:
 - 새 이미지 id 8개: `today-strava`(좌표 `todayStatusLeft`)·`feed-friends`(좌표 `feedList`·`feedRow1`·`feedRow3`)·`tribe-pick-0`~`tribe-pick-5`(좌표 `tribeList`).
 - 숨은 경로 새 화면 값: `today?strava=none`(«진행» 칸이 Strava 안내, 상단 바도 미연동 모양, 카드는 오픈 ②와 같은 실제 홈 피드 카드), `feed`(실제 `FeedSection`에 행 4개), `tribe?pick=0..5`(실제 `TribeStep`, 0은 선택 없음). 트라이브 화면은 캡처 틀 `CaptureShell`의 `frame="onboarding"`(탭바 없음, `PAGE_GRADIENT_BACKGROUND`)로 그린다. 피드 행의 배지는 액티비티 배지 행 하나(이름·그림·등급), 미션은 실제 미션 행, 픽업 장소는 실제 장소 행이다. 친구 이름은 화면에 없고 `/intro`가 이름표로 얹는다. 유저 정보는 없고 user id는 가공 값이다.
 - 가로 휴대폰(844×390) 글자: ③ 창(`PHILOSOPHY_TODAY_WINDOW`·`PHILOSOPHY_TODAY_ZOOM`)은 물러난 scale 0.92에서도, ④(`PHILOSOPHY_FEED_ZOOM`)는 실제 12px가, ⑤(`PHILOSOPHY_TRIBE_ZOOM`)는 한 줄 소개 14px가 화면 기준 12px 이상이다. 시험이 `screenTextPx`로 계산한다. 캡처가 meta에 들어오면 행 목록·카드 목록 상자가 판 창 높이에 들어가는지도 시험이 확인한다(안 들어가면 글자를 줄이지 않고 판 구성을 고친다).
-- 정리: 철학 판 조립(가짜 Strava 카드·피드 행·부채꼴 카드)과 `demoData.ts`의 `DEMO_FEED_*`·`DEMO_TRIBE*`, `public/intro/badges/tribes/`, `ko.ts`의 `strava`·`feedRows`·`tribes`·`menu`의 `collections`·`pois`·`missions`·`profileName`을 지웠다. 오픈 ①이 쓰는 `SyncPill`·`BadgeThumb`·`PANEL_FRAME_CLASS`·`frameStyle`(`menuPanels.tsx`), `DEMO_SLOT_IMAGES`·`OPEN_SLOT_IMAGES`와 `public/intro/badges/` 바로 아래 그림, `people`(«하루»·«민»)은 쓰는 곳이 있어 남겼다.
+- 정리: 철학 판 조립(가짜 Strava 카드·피드 행·부채꼴 카드)과 `demoData.ts`의 `DEMO_FEED_*`·`DEMO_TRIBE*`, `public/intro/badges/tribes/`, `ko.ts`의 `strava`·`feedRows`·`tribes`·`menu`의 `collections`·`pois`·`missions`·`profileName`을 지웠다. 오픈 ①이 쓰는 `SyncPill`·`BadgeThumb`·`PANEL_FRAME_CLASS`·`frameStyle`(`menuPanels.tsx`), `DEMO_SLOT_IMAGES`·`OPEN_SLOT_IMAGES`와 `public/intro/badges/` 바로 아래 그림, `people`(«이하루»·«박민준»)은 쓰는 곳이 있어 남겼다.
 
 ## 5-3. 메뉴 마디 ⑥~⑫ (33초)
 
@@ -157,7 +157,7 @@ code:
 |---|---|---|---|
 | ⑰ | 8초 | 0–3초 판 없음 / 3–8초 원경 지도 캡처(`map-pins`, 9곳 핀)가 판 창 안에서 천천히 넘어감. 지도 캡처가 없으면 빈 판 틀 | «도시에 흩어진 [그림 슬롯]»→«9조각» |
 | ⑱ | 11초 | 0–6초 «서울숲역» 장소 카드 캡처(`poi-piece-1`, 장소 카드의 조각도 같은 컬렉션 배지, 지도 캡처 `map-poi-piece-1`이 있으면 그것)에서 점이 조각을 누름 / 6–11초 컬렉션 «무명을 쫓는 야식가들» 상세 캡처 6/9(`collection-6`, 칸은 그 컬렉션 RARE 배지 9개의 실제 이름·그림 순서) | «장소마다 한 조각씩»(앞 6초) |
-| ⑲ | 13초 | 0–7초 «뚝섬역» 장소 카드(`poi-piece-2-empty` → 이름표 커서 «하루»(`--jam-blue`)가 7번 조각을 내려놓으면 `poi-piece-2`로 교차, 점이 조각을 누름) / 7–13초 컬렉션 상세 9/9 완성(`collection-9`), 오른쪽 챕터 게이지 캡처 `gauge-start`→`gauge-risen`(상승) | «남는 건 두고,»→«필요한 건 가져와요»(앞 7초) |
+| ⑲ | 13초 | 0–7초 «뚝섬역» 장소 카드(`poi-piece-2-empty` → 이름표 커서 «이하루»(`--jam-blue`)가 7번 조각을 내려놓으면 `poi-piece-2`로 교차, 점이 조각을 누름) / 7–13초 컬렉션 상세 9/9 완성(`collection-9`), 오른쪽 챕터 게이지 캡처 `gauge-start`→`gauge-risen`(상승) | «남는 건 두고,»→«필요한 건 가져와요»(앞 7초) |
 | ⑳ | 6초 | 없음 | «완성하면 한정 아이템 배지»→«가장 높은 등급이면 파트너 브랜드 혜택» |
 
 바뀐 점: 이전 코드 판의 ⑰ 핀 이름표 9개 레이어와 ⑲ 완성 카드(`CollectionGridCard`)는 뺐다(핀·이름은 지도 캡처가, 완성은 컬렉션 상세 캡처의 «컬렉션 완성!» 알림이 보인다). 칸이 하나씩 차는 단계(6→9)는 두 캡처의 교차로 대신한다. 판 안 글자 12px 규칙: 중경 판은 캡처를 `MENU_CAPTURE_ZOOM`(1.25)만큼 당겨 12px 글자가 13.6px이고, 판 밖 게이지 캡처 창은 `SCENARIO_GAUGE_ZOOM`(1.2)로 13px 이상이다(시험이 계산한다). 움직임 줄이기: ⑰은 «9조각»+지도 판, ⑱은 `collection-6`, ⑲는 `collection-9`+`gauge-risen`, ⑳은 마지막 문구로 정지하고 손가락 점·커서는 그리지 않는다.
@@ -182,13 +182,13 @@ code:
 
 ## 5-5-3. 시나리오 A «이어달리기» 마디 ㉕~㉘ (38초)
 
-티켓 `20261201_1256`(사용자 결정 2026-12-01 «실제 화면만»). ㉔의 다음이 ㉕이고 ㉘의 다음은 오픈 ①이다. 위치 표시는 «이어달리기 · 1/4»~«이어달리기 · 4/4»이고 앞 시나리오 표시는 그대로다. 실제 서비스에 없는 화면(«23명의 손을 거쳤어요» 홈 피드 카드·레드 면·배지 보상 행)은 만들지 않는다. 미션 «드랍하고, 픽업하고, 이어가기»(보상 10포인트), 장소 «남산»·«북악산»(분류 산), 아이템 «종이 버스표»(RARE, 컬렉션 «행운의 잡동사니»)는 프로덕션 행 그대로다. id는 `scenario.ts`와 `export-content.mjs` 상단에 있다. 일련번호는 데모 값 42를 실제 시트 형식(4자리 prefix + 6자리 숫자, 예 `JAMR000042`)으로 쓰고 prefix는 데모 값이다. «민»(`--jam-purple`)·«소»(`--jam-yellow`)는 데모 닉네임이다.
+티켓 `20261201_1256`(사용자 결정 2026-12-01 «실제 화면만»). ㉔의 다음이 ㉕이고 ㉘의 다음은 오픈 ①이다. 위치 표시는 «이어달리기 · 1/4»~«이어달리기 · 4/4»이고 앞 시나리오 표시는 그대로다. 실제 서비스에 없는 화면(«23명의 손을 거쳤어요» 홈 피드 카드·레드 면·배지 보상 행)은 만들지 않는다. 미션 «드랍하고, 픽업하고, 이어가기»(보상 10포인트), 장소 «남산»·«북악산»(분류 산), 아이템 «종이 버스표»(RARE, 컬렉션 «행운의 잡동사니»)는 프로덕션 행 그대로다. id는 `scenario.ts`와 `export-content.mjs` 상단에 있다. 일련번호는 데모 값 42를 실제 시트 형식(4자리 prefix + 6자리 숫자, 예 `JAMR000042`)으로 쓰고 prefix는 데모 값이다. «박민준»(`--jam-purple`)·«정소윤»(`--jam-yellow`)는 데모 닉네임이다.
 
 | 마디 | 길이 | 판 | 큰 글자(판 밖) |
 |---|---|---|---|
 | ㉕ | 8초 | 0–4초 없음 / 4–8초 미션 상세(`relay-mission-default`), 점이 «참가»를 누르면 `relay-mission-pressed` | «혼자 이기는 달리기 말고,»→«함께 잇는 달리기»(왼쪽, 앞 3.6초, 움직임 줄이기는 판 오른쪽 열) |
-| ㉖ | 12초 | 0–6초 «남산» 빈 카드(`relay-poi-namsan-empty`)→«민»이 드랍한 카드(`relay-poi-namsan`)→픽업 시트(`relay-pickup-sheet`, 일련번호 근경)→점이 픽업을 누르면 빈 카드 / 6–12초 옆 패닝으로 «북악산» 빈 카드(`relay-poi-bukak-empty`)→드랍 개체 선택 시트(`relay-drop-sheet`)→점이 «종이 버스표»를 고르면 내 아이템 카드(`relay-poi-bukak-mine`) | «내가 달린 만큼 더 멀리»(패닝 뒤) |
-| ㉗ | 10초 | 북악산 카드에 «소»가 와서 점이 픽업을 누르면 빈 카드로 교차, 5.2초부터 소식(`relay-news`, 맨 위 줄 «소님이 종이 버스표를 픽업했어요») | 없음 |
+| ㉖ | 12초 | 0–6초 «남산» 빈 카드(`relay-poi-namsan-empty`)→«박민준»이 드랍한 카드(`relay-poi-namsan`)→픽업 시트(`relay-pickup-sheet`, 일련번호 근경)→점이 픽업을 누르면 빈 카드 / 6–12초 옆 패닝으로 «북악산» 빈 카드(`relay-poi-bukak-empty`)→드랍 개체 선택 시트(`relay-drop-sheet`)→점이 «종이 버스표»를 고르면 내 아이템 카드(`relay-poi-bukak-mine`) | «내가 달린 만큼 더 멀리»(패닝 뒤) |
+| ㉗ | 10초 | 북악산 카드에 «정소윤»이 와서 점이 픽업을 누르면 빈 카드로 교차, 5.2초부터 소식(`relay-news`, 맨 위 줄 «정소윤님이 종이 버스표를 픽업했어요») | 없음 |
 | ㉘ | 8초 | 없음 | «가장 길게 이어진 이어달리기의 주자 모두에게»→«파트너 브랜드 혜택»→«그중 몇 명은,»→«브랜드 앰버서더로.»(마지막 약 3초) |
 
 - 캡처 id(스크립트가 만든다): `relay-mission-default`·`relay-mission-pressed`·`relay-poi-namsan-empty`·`relay-poi-namsan`·`relay-pickup-sheet`·`relay-poi-bukak-empty`·`relay-drop-sheet`·`relay-poi-bukak-mine`·`relay-news`. 새 대상 이름: `poiSerial`·`poiSheetButton`·`poiDropCandidate`·`newsTopRow`(`missionJoinButton`·`poiPickupButton`·`poiPieceRow`는 재사용).

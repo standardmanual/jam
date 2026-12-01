@@ -81,7 +81,7 @@ describe('SCENARIO_A_SCENES', () => {
     expect(render(1)).not.toContain('<svg')
   })
 
-  it('㉖ 재생: 빈 카드 → «민»이 드랍한 카드 → 픽업 시트 → 빈 카드 → 북악산 빈 카드 → 드랍 시트 → 내 아이템 카드 순서다', () => {
+  it('㉖ 재생: 빈 카드 → «박민준»이 드랍한 카드 → 픽업 시트 → 빈 카드 → 북악산 빈 카드 → 드랍 시트 → 내 아이템 카드 순서다', () => {
     const at = (t: number) => shown(render(1, t, false))
     expect(at(200)).toContain('relay-poi-namsan-empty')
     expect(at(2200)).toContain('relay-poi-namsan')
@@ -92,7 +92,7 @@ describe('SCENARIO_A_SCENES', () => {
     expect(at(10000)).toContain('relay-poi-bukak-mine')
   })
 
-  it('㉖ 이름표 «민»은 카드 위에 나타났다 사라지고 판 폭이 0이 되지 않게 첫 카드가 흐름 안에 있다', () => {
+  it('㉖ 이름표 «박민준»은 카드 위에 나타났다 사라지고 판 폭이 0이 되지 않게 첫 카드가 흐름 안에 있다', () => {
     expect(render(1, 1200, false)).toContain(s.people.dropper)
     expect(render(1, 4000, false)).not.toContain(s.people.dropper)
     const html = render(1, 7000, false)

@@ -82,7 +82,7 @@ describe('미션 상세 props', () => {
 })
 
 describe('장소 카드·시트 props', () => {
-  it('남산: 드랍된 종이 버스표는 RARE 행의 이름·그림 짝이고 «민»이 드랍했고 일련번호가 실제 시트 형식이다', () => {
+  it('남산: 드랍된 종이 버스표는 RARE 행의 이름·그림 짝이고 «박민준»이 드랍했고 일련번호가 실제 시트 형식이다', () => {
     const card = buildRelayPoiCardProps(fixture, 0, 'dropped', SCENARIO_A_POI_IDS[0])
     expect(card.poi.id).toBe(SCENARIO_A_POI_IDS[0])
     expect(card.poi.name).toBe(a.places[0])

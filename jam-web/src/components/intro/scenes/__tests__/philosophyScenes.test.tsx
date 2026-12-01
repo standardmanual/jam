@@ -154,7 +154,7 @@ describe('④ 친구 활동 피드와 이름표 커서', () => {
     expect(min.y - haru.y).toBeGreaterThan(80)
   })
 
-  it('재생: 하루 1.5초, 민 1.9초에 출발하고 출발 전에는 판 아래에서 inert이다', () => {
+  it('재생: 이하루 1.5초, 박민준 1.9초에 출발하고 출발 전에는 판 아래에서 inert이다', () => {
     const before = cursors(render(1, 1000, false))
     expect(before.map((c) => c.inert)).toEqual([true, true])
     expect(before.map((c) => c.y)).toEqual([450, 450])

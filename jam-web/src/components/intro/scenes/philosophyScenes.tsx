@@ -105,7 +105,7 @@ const RIGHT_COLUMN: CSSProperties = { ...bigText, position: 'absolute', top: 0, 
 // ── 마디 ④ (0–5초): 실제 친구 활동 피드가 흐림에서 들어오고 이름표 커서가 자기 행의 오른쪽 끝을 가리킨다 ──
 const S4_CURSOR_MS = 800
 const S4_HARU_AT = 1500
-const S4_MIN_AT = 1900 // 하루 뒤 0.4초
+const S4_MIN_AT = 1900 // 이하루 뒤 0.4초
 const S4_TEXT_AT = 500
 const S4_CURSOR_START_Y = 450 // 판 아래쪽 바깥(판 px)
 const S4_CURSOR_OFFSET_Y = 6 // 행 위쪽에서 화살표 끝까지(판 px)
