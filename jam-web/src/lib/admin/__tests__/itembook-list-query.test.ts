@@ -45,12 +45,12 @@ function conditionsOf(rawStatus: string | undefined) {
 }
 
 describe('parseItemBookListParams', () => {
-  it('빈 파라미터는 상태 전체·최근 등록순이다(기존 화면과 같은 기본 동작)', () => {
+  it('빈 파라미터는 상태 전체·이름 내림차순이다(기존 화면과 같은 기본 동작)', () => {
     expect(parseItemBookListParams({})).toEqual({
       q: '',
       tribe: undefined,
       status: 'all',
-      sort: 'created_desc',
+      sort: 'name_desc',
       imageSource: undefined,
     })
   })
@@ -64,7 +64,7 @@ describe('parseItemBookListParams', () => {
   it('알 수 없는 상태·정렬 값은 기본값으로 떨어진다', () => {
     const parsed = parseItemBookListParams({ status: 'archived', sort: 'weird' })
     expect(parsed.status).toBe('all')
-    expect(parsed.sort).toBe('created_desc')
+    expect(parsed.sort).toBe('name_desc')
   })
 
   it("트라이브 'all'은 필터 없음으로 본다", () => {

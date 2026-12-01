@@ -23,7 +23,7 @@ export type ItemBookStatusFilter = 'visible' | 'out_of_period' | 'inactive' | 'a
 export type ItemBookListSort = 'created_desc' | 'created_asc' | 'name_asc' | 'name_desc'
 
 export const DEFAULT_ITEM_BOOK_STATUS: ItemBookStatusFilter = 'all'
-export const DEFAULT_ITEM_BOOK_SORT: ItemBookListSort = 'created_desc'
+export const DEFAULT_ITEM_BOOK_SORT: ItemBookListSort = 'name_desc'
 
 export const ITEM_BOOK_STATUS_OPTIONS: { value: ItemBookStatusFilter; label: string }[] = [
   { value: 'visible', label: '노출 중' },
