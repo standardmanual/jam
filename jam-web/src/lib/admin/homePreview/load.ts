@@ -20,7 +20,8 @@ import type { TodayCardRow } from '@/types/database'
 import type { Json } from '@/types/database.generated'
 import { fetchMissionsById, type TodayCardWithHref } from '@/lib/today/cards'
 import { isMissionExposed, type MissionExposureInput } from '@/lib/missions/visibility'
-import { cardIsLiveDuring, cardMatchesTags, sortHomeCards } from '@/lib/today/cardSelection'
+import { cardIsLiveDuring, cardMatchesTags, sortHomeCards, spreadSameBackground } from '@/lib/today/cardSelection'
+import { renderedBgKeyOf } from '@/lib/today/cardView'
 import { isClosedToViewerTribe, virtualExposureTags, type VirtualViewer } from '@/lib/today/virtualViewer'
 import { resolveFeedType, usableListItems } from '@/lib/today/feedType'
 import { specialDayTags, type SpecialDayTag } from '@/lib/inputs/special-days-config'
@@ -300,10 +301,14 @@ export async function loadHomePreview(params: LoadHomePreviewParams): Promise<{ 
         { seed: `preview:${date}`, now: baseTime },
       ).map(({ entry }) => entry)
 
-      const entries: PreviewEntry[] = [
-        ...resolved.map((card): PreviewEntry => ({ source: 'live', id: card.id, card, rationale: [] })),
-        ...pendingToday,
-      ]
+      // 홈과 같은 «같은 바탕 이웃 피하기» 단계(티켓 20261201_1119)
+      const entries: PreviewEntry[] = spreadSameBackground(
+        [
+          ...resolved.map((card): PreviewEntry => ({ source: 'live', id: card.id, card, rationale: [] })),
+          ...pendingToday,
+        ],
+        (entry) => renderedBgKeyOf(entry.card, baseTime),
+      )
       return {
         date,
         entries,

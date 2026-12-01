@@ -436,3 +436,11 @@ export function attachChipPlans<V extends FeedCardView>(views: readonly V[]): { 
 export function toCardViews(cards: readonly TodayCardWithHref[], options: ToCardViewOptions = {}): CardView[] {
   return attachChipPlans(cards.map((card) => toCardView(card, options))).views
 }
+
+/**
+ * 카드가 홈에서 실제로 그리는 바탕색 키 — `toCardView`가 내는 `look.colors.bg`와 같은 값이다(저장된 `bg_color_key`가 있으면 그것, 없으면 자동 배정).
+ * 홈 순서 뒤 «같은 바탕 이웃 피하기»(`spreadSameBackground`)가 쓴다(티켓 20261201_1119).
+ */
+export function renderedBgKeyOf(card: TodayCardWithHref, now?: Date): string | null {
+  return toCardView(card, now ? { now } : {}).look.colors.bg || null
+}
