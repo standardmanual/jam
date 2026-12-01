@@ -80,6 +80,7 @@ created: 2026-12-01
 ### 주요 의사결정 / 핵심 메모
 
 - 사용자 승인: 2026-12-01 — 정본 Button에 자리와 상관없이 검정 알약으로 고정되는 primary 변형 추가(«어두운 버튼을 적용한걸 DS에 등록해»)
+- 사용자 승인: 2026-12-01 — 변형 이름 `variant="inverse"`(채원 제안 `ink`·`inverse`·`fixedDark` 가운데 사용자 선택). 채원① 판정: 정본 변형 추가, `surface`가 아니라 `variant`(선례 `dim`), 면 `--background-inverse` + 글자 `--snow`, `BadgeTicket.module.css` 잉크색 글자 규칙에서 제외
 
 ### 잔여 이슈
 -
