@@ -122,7 +122,7 @@ const S26_DOT2_OUT_AT = 9400
 
 export function ScenarioScene26({ t: time, reduced }: SceneProps) {
   const panned = reduced || time >= S26_PAN_AT
-  // 남산 카드: 빈 카드 → «민»이 종이 버스표를 드랍 → 픽업 시트(일련번호) → 픽업 단추를 누르면 빈 카드
+  // 남산 카드: 빈 카드 → «박민준»이 종이 버스표를 드랍 → 픽업 시트(일련번호) → 픽업 단추를 누르면 빈 카드
   const picked = time >= S26_PICKED_AT
   const sheet1 = !reduced && time >= S26_SHEET_AT && !picked
   const namsanCard = midView(NAMSAN, { id: 'relay-poi-namsan', name: 'poiPickupButton' })

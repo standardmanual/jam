@@ -16,7 +16,7 @@ const meta: Meta<typeof NameCursor> = {
       },
     },
   },
-  args: { tone: 'blue', name: '하루' },
+  args: { tone: 'blue', name: '이하루' },
 };
 export default meta;
 type Story = StoryObj<typeof NameCursor>;
@@ -26,7 +26,7 @@ export const Blue: Story = {};
 export const FiveTones: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 24, background: 'var(--background)', padding: 24 }}>
-      <NameCursor tone="blue" name="하루" />
+      <NameCursor tone="blue" name="이하루" />
       <NameCursor tone="purple" name="민" />
       <NameCursor tone="yellow" name="소" />
       <NameCursor tone="green" name="무리" />

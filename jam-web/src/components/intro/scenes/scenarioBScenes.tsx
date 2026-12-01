@@ -177,7 +177,7 @@ export function ScenarioScene19({ t: time, reduced }: SceneProps) {
         )}
         dots={
           <>
-            {/* 하루가 조각을 내려놓고 떠나면 손가락 점이 그 조각을 픽업한다 */}
+            {/* 이하루가 조각을 내려놓고 떠나면 손가락 점이 그 조각을 픽업한다 */}
             {!reduced && time >= S19_CURSOR_AT && time < S19_CURSOR_GONE_AT && (
               <BlurIn show={time < S19_CURSOR_OUT_AT} reduced={reduced} style={{ position: 'absolute', left: 0, top: 0 }}>
                 <div

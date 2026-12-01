@@ -46,7 +46,7 @@ describe('SCENARIO_B_SCENES', () => {
     expect(html(1, 6500, false)).not.toMatch(visible)
   })
 
-  it('⑲ 하루 커서는 --jam-blue이고 사라진 뒤 DOM에 없다', () => {
+  it('⑲ 이하루 커서는 --jam-blue이고 사라진 뒤 DOM에 없다', () => {
     expect(html(2, 1000, false)).toContain('var(--jam-blue)')
     expect(html(2, 1000, false)).toContain(d.intro.philosophy.people.haru)
     expect(html(2, 4000, false)).not.toContain(d.intro.philosophy.people.haru)

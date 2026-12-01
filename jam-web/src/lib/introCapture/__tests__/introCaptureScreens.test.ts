@@ -22,7 +22,7 @@ import {
 } from '../buildProps'
 import { buildDemoChapter, DEMO_CHAPTER_NO, DEMO_LOCATION } from '../demoUser'
 import { buildScenarioMission, findItemBadge, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_FEED_TITLE, SCENARIO_FOOD_PLACE, SCENARIO_LIMITED_BOOK_ID } from '../scenario'
-import { buildApiFixtures, resolveApiFixture, setActiveFixtures } from '../apiFixtures'
+import { buildApiFixtures, DEMO_DROPPER_NAMES, resolveApiFixture, setActiveFixtures } from '../apiFixtures'
 import { blockCaptureSideEffects } from '../CaptureShell'
 import {
   CAPTURE_IDS,
@@ -200,11 +200,17 @@ describe('고정 응답과 동작 막기', () => {
     expect(JSON.stringify(fixtures)).not.toMatch(/username|user_id|email/)
   })
 
+  it('사람 이름(드랍 닉네임·이름표)은 모두 한글 3글자 가상 이름이다', () => {
+    const names = [...DEMO_DROPPER_NAMES, ...Object.values(d.intro.philosophy.people), ...Object.values(d.intro.scenarioA.people)]
+    expect(names).toHaveLength(4 + 2 + 2)
+    for (const name of names) expect(name).toMatch(/^[가-힣]{3}$/)
+  })
+
   it('장소 카드: 드랍된 아이템 배지가 몇 개 있고 드랍한 이름은 가공한 데모 닉네임이다', () => {
     const drops = fixtures.poiDrops.drops
     expect(drops.length).toBeGreaterThan(0)
     for (const drop of drops) {
-      expect(drop.dropper_name).toMatch(/^잼러너[A-Z]$/)
+      expect(DEMO_DROPPER_NAMES).toContain(drop.dropper_name)
       expect(drop.badge_rarity).not.toBe('mystic')
       expect(drop.badge_image_url).toBeTruthy()
     }
@@ -313,7 +319,7 @@ describe('시나리오 D·B 캡처 화면 props (티켓 20261201_0201)', () => {
     expect(props.poi.name).toBe('뚝섬역')
     expect(props.poi.latitude).toBeCloseTo(37.5472058)
     expect(props.drops.map((x) => [x.badge_name, x.badge_image_url])).toEqual([[b.pieces[6], `/rare/${b.pieces[6]}.png`]])
-    for (const drop of props.drops) expect(drop.dropper_name).toMatch(/^잼러너[A-Z]$/)
+    for (const drop of props.drops) expect(DEMO_DROPPER_NAMES).toContain(drop.dropper_name)
     expect(buildPoiCardProps(fixture, '빈 곳', [], now).drops).toEqual([])
   })
 
