@@ -31,9 +31,9 @@ vi.mock('../../../../../public/intro/captures/targets.meta.json', () => {
   }
 })
 
-import { captureView } from '@/lib/introCapture/captureView'
-import { MENU_CAPTURE_ANCHOR, MENU_CAPTURE_ZOOM, MENU_MID_PANEL_HEIGHT, MENU_PANEL_WIDTH } from '../../introConfig'
+import { PHONE_BEZEL, PHONE_SCALE, PHONE_SCREEN_HEIGHT, PHONE_SCREEN_WIDTH, PHONE_TOP } from '../../introConfig'
 import { MENU_SCENES } from '../menuScenes'
+import { phoneLeft } from '../sceneKit'
 
 /** 장면 html에서 이미지 층 {id → 보이는지} */
 function layers(html: string): Record<string, boolean> {
@@ -95,25 +95,37 @@ describe('메뉴 장면은 캡처 이미지로 판을 그린다', () => {
     }
   })
 
-  it('⑦ 스크롤: 시작은 맨 위, 정착하면 위로 넘어가 있다', () => {
+  it('⑦ 스크롤: 시작은 맨 위, 정착하면 폰 화면 안에서 위로 넘어가 아래 끝이 화면 아래에 닿는다', () => {
     const panelShift = (html: string) => html.slice(html.indexOf('data-capture-panel')).match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/)
     const start = panelShift(render(1, 0, false))
     const end = panelShift(render(1, 1300, false))
     expect(Number(start?.[2])).toBe(0)
-    expect(Number(end?.[2])).toBeLessThan(0)
+    // 시작·끝 모두 이미지가 화면을 가득 채운다: 이미지 높이 = 폰 화면 폭 × (6000/1170), 끝 위치 = 화면 높이 − 이미지 높이
+    const imageHeight = PHONE_SCREEN_WIDTH * (6000 / 1170)
+    expect(Number(end?.[2])).toBeCloseTo(PHONE_SCREEN_HEIGHT - imageHeight, 3)
   })
 
-  it('⑨ 손가락 점은 마커 좌표(meta 비율)에서 계산한 자리로 간다', () => {
-    const view = captureView({
-      winW: MENU_PANEL_WIDTH,
-      winH: MENU_MID_PANEL_HEIGHT,
-      aspect: 2532 / 1170,
-      zoom: MENU_CAPTURE_ZOOM,
-      focus: { x: 500 / 1170, y: 250 / 2532 },
-      anchor: MENU_CAPTURE_ANCHOR,
-    })
-    const at = view.at({ x: 500 / 1170, y: 250 / 2532 })
+  it('⑨ 손가락 점은 마커 좌표(meta 비율)에서 계산한 폰 화면 위 자리로 간다', () => {
+    // 폰 화면 배율(PHONE_SCALE)로 줄어든 이미지 위의 마커 자리: 이미지 비율 좌표 × 화면 크기 + 폰 위치 + 베젤
+    const at = { x: phoneLeft('left') + PHONE_BEZEL + (500 / 1170) * PHONE_SCREEN_WIDTH, y: PHONE_TOP + PHONE_BEZEL + (250 / 2532) * (PHONE_SCREEN_WIDTH * (2532 / 1170)) }
+    expect(PHONE_SCALE).toBeCloseTo(PHONE_SCREEN_WIDTH / 390, 6)
     const pairs = [...render(3, 1000 + 900, false).matchAll(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/g)].map((m) => [Number(m[1]), Number(m[2])])
     expect(pairs.some(([x, y]) => Math.abs(x - (at.x - 9)) < 0.01 && Math.abs(y - (at.y - 9)) < 0.01)).toBe(true)
+  })
+
+  it('⑫ 프로필: 폰 한 대 위에서 «트라이브 · 챕터 N» 줄 좌표(rect 400,200)에 점이 놓인다', () => {
+    const at = { x: phoneLeft('left') + PHONE_BEZEL + (500 / 1170) * PHONE_SCREEN_WIDTH, y: PHONE_TOP + PHONE_BEZEL + (250 / 2532) * (PHONE_SCREEN_WIDTH * (2532 / 1170)) }
+    const pairs = [...render(6, 3000, false).matchAll(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/g)].map((m) => [Number(m[1]), Number(m[2])])
+    expect(pairs.some(([x, y]) => Math.abs(x - (at.x - 9)) < 0.01 && Math.abs(y - (at.y - 9)) < 0.01)).toBe(true)
+    // 움직임 줄이기에서는 점을 그리지 않는다
+    expect(render(6)).not.toMatch(/pointer-events-none absolute left-0 top-0/)
+  })
+
+  it('⑦~⑫는 폰 자리를 옮기지 않는다: 같은 마디 안에서 폰은 왼쪽 한 곳이다', () => {
+    for (const i of [1, 2, 3, 4, 5, 6]) {
+      const html = render(i, 3000, false)
+      expect(html.match(/data-phone-mockup/g)).toHaveLength(1)
+      expect(html).toContain(`left:${phoneLeft('left')}px;top:${PHONE_TOP}px`)
+    }
   })
 })

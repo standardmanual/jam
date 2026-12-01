@@ -22,22 +22,8 @@ vi.mock('../../../../../public/intro/captures/targets.meta.json', () => {
 
 import { d } from '@/lib/i18n'
 import { targetRect } from '@/lib/introCapture/captureMeta'
-import { captureView, screenTextPx } from '@/lib/introCapture/captureView'
-import {
-  CAMERA,
-  CAPTURE_MIN_TEXT_PX,
-  CAPTURE_VIEWPORT_WIDTH,
-  ENTER_MS,
-  MENU_MID_PANEL_HEIGHT,
-  MENU_PANEL_WIDTH,
-  PHILOSOPHY_FEED_ANCHOR,
-  PHILOSOPHY_FEED_ZOOM,
-  PHILOSOPHY_TODAY_WINDOW,
-  PHILOSOPHY_TODAY_ZOOM,
-  PHILOSOPHY_TRIBE_WIDTH,
-  STAGE_HEIGHT,
-  STAGE_WIDTH,
-} from '../../introConfig'
+import { ENTER_MS, PHONE_HEIGHT, PHONE_WIDTH, STAGE_HEIGHT } from '../../introConfig'
+import { phoneLeft, phoneTextBox, phoneView, screenPoint } from '../sceneKit'
 import { PHILOSOPHY_SCENES, S3_RECEDED, S5_PICK_AT, S5_PICK_STEP_MS, tribePickIndex } from '../philosophyScenes'
 
 const p = d.intro.philosophy
@@ -80,12 +66,20 @@ describe('PHILOSOPHY_SCENES', () => {
     }
   })
 
-  it('판 틀 폭이 0이 되지 않는다: 판 틀(width 100%)은 폭이 정해진 감싸개 안에 있다', () => {
-    const { width } = PHILOSOPHY_TODAY_WINDOW
-    expect(render(0)).toContain(`width:${width}px;height:${PHILOSOPHY_TODAY_WINDOW.height}px`)
-    expect(render(2)).toContain(`width:${PHILOSOPHY_TRIBE_WIDTH}px;margin-left:${MENU_PANEL_WIDTH - PHILOSOPHY_TRIBE_WIDTH}px`)
-    // ④ 판은 카메라 자식(폭 var(--app-max-width))의 흐름 안에 있다
-    expect(render(1)).toContain('data-capture-panel')
+  it('폰 틀 폭·높이가 고정이다: 이미지가 늦게 떠도 레이아웃이 밀리지 않는다', () => {
+    for (const i of [0, 1, 2]) {
+      const html = render(i)
+      expect(html).toContain(`width:${PHONE_WIDTH}px;height:${PHONE_HEIGHT}px`)
+      expect(html).toContain('data-phone-mockup')
+      expect(html).toContain('data-capture-panel')
+    }
+  })
+
+  it('③은 폰이 오른쪽·큰 글자가 왼쪽, ④⑤는 폰이 왼쪽·큰 글자가 오른쪽이고 한 마디 안에서 폰은 한 대뿐이다', () => {
+    expect(render(0)).toContain(`left:${phoneLeft('right')}px`)
+    expect(render(1)).toContain(`left:${phoneLeft('left')}px`)
+    expect(render(2)).toContain(`left:${phoneLeft('left')}px`)
+    for (const i of [0, 1, 2]) expect(render(i).match(/data-phone-mockup/g)).toHaveLength(1)
   })
 })
 
@@ -123,15 +117,8 @@ describe('④ 친구 활동 피드와 이름표 커서', () => {
   const feed = () => {
     const rect1 = targetRect('feed-friends', 'feedRow1')!
     const rect3 = targetRect('feed-friends', 'feedRow3')!
-    const view = captureView({
-      winW: MENU_PANEL_WIDTH,
-      winH: MENU_MID_PANEL_HEIGHT,
-      aspect: 2532 / 1170,
-      zoom: PHILOSOPHY_FEED_ZOOM,
-      focus: { x: (48 + 1074 / 2) / 1170, y: (560 + 1100 / 2) / 2532 },
-      anchor: PHILOSOPHY_FEED_ANCHOR,
-    })
-    return { view, p1: view.at({ x: rect1.x + rect1.w, y: rect1.y }), p3: view.at({ x: rect3.x + rect3.w, y: rect3.y }) }
+    const view = phoneView(['feed-friends'])
+    return { p1: screenPoint('left', view, { x: rect1.x + rect1.w, y: rect1.y }), p3: screenPoint('left', view, { x: rect3.x + rect3.w, y: rect3.y }) }
   }
 
   it('움직임 줄이기는 피드 캡처, 이름표 둘이 최종 위치, 오른쪽 글자이고 숨은 요소가 없다', () => {
@@ -147,31 +134,33 @@ describe('④ 친구 활동 피드와 이름표 커서', () => {
   it('이름표는 첫째·셋째 행 상자의 오른쪽 끝 안쪽, 위쪽에서 조금 내려온 한 점에 놓이고 서로 겹치지 않는다', () => {
     const { p1, p3 } = feed()
     const [haru, min] = cursors(render(1, 3000, false))
-    expect(haru.y).toBeCloseTo(p1.y + 6)
-    expect(min.y).toBeCloseTo(p3.y + 6)
-    expect(haru.x).toBeCloseTo(p1.x - 96)
-    expect(haru.x).toBeLessThan(MENU_PANEL_WIDTH)
-    expect(min.y - haru.y).toBeGreaterThan(80)
+    expect(haru.y).toBeCloseTo(p1.y + 4)
+    expect(min.y).toBeCloseTo(p3.y + 4)
+    expect(haru.x).toBeCloseTo(p1.x - 80)
+    // 이름표(약 76px)가 폰 화면 오른쪽 끝 안에 머문다
+    expect(haru.x).toBeGreaterThan(phoneLeft('left'))
+    expect(haru.x + 76).toBeLessThanOrEqual(phoneLeft('left') + PHONE_WIDTH)
+    expect(min.y - haru.y).toBeGreaterThan(40)
   })
 
-  it('재생: 이하루 1.5초, 박민준 1.9초에 출발하고 출발 전에는 판 아래에서 inert이다', () => {
+  it('재생: 이하루 1.5초, 박민준 1.9초에 출발하고 출발 전에는 폰 아래에서 inert이다', () => {
     const before = cursors(render(1, 1000, false))
     expect(before.map((c) => c.inert)).toEqual([true, true])
-    expect(before.map((c) => c.y)).toEqual([450, 450])
+    expect(before.every((c) => c.y > STAGE_HEIGHT)).toBe(true)
     const mid = cursors(render(1, 1700, false))
     expect(mid.map((c) => c.inert)).toEqual([false, true])
     const after = cursors(render(1, 2500, false))
     expect(after.map((c) => c.inert)).toEqual([false, false])
-    expect(after[0].y).toBeLessThan(450)
-    expect(after[1].y).toBeLessThan(450)
+    expect(after[0].y).toBeLessThan(STAGE_HEIGHT)
+    expect(after[1].y).toBeLessThan(STAGE_HEIGHT)
   })
 
   it('판은 0.06초에 들어오고(그 전에는 inert) 오른쪽 열 글자는 0.5초에 나온다', () => {
-    expect(render(1, 0, false)).toMatch(/<div inert="" aria-hidden="true"><div data-capture-panel/)
-    expect(render(1, 200, false)).not.toMatch(/<div inert="" aria-hidden="true"><div data-capture-panel/)
+    expect(render(1, 0, false)).toMatch(/<div inert="" aria-hidden="true"><div style="opacity:0;/)
+    expect(render(1, 200, false)).not.toMatch(/<div inert="" aria-hidden="true"><div style="opacity:0;/)
     expect(render(1, 200, false)).toMatch(new RegExp(`inert="" aria-hidden="true" class="flex h-full items-center text-2xl font-extrabold break-keep">${p.bigTogether}`))
     expect(render(1, 800, false)).toMatch(new RegExp(`<div class="flex h-full items-center text-2xl font-extrabold break-keep">${p.bigTogether}`))
-    expect(render(1, 800, false)).toContain('left:400px;width:216px')
+    expect(render(1, 800, false)).toContain(`left:${phoneTextBox('left').left}px;width:${phoneTextBox('left').width}px`)
   })
 })
 
@@ -214,7 +203,7 @@ describe('⑤ 트라이브 선택이 0.6초 박자로 옮겨 가고 이름이 �
     expect(render(2, 1000, false)).toMatch(/inert="" aria-hidden="true" class="mt-2 text-2xl font-bold whitespace-nowrap break-keep"/)
     expect(render(2, 2000, false)).not.toMatch(/inert="" aria-hidden="true" class="mt-2/)
     expect(render(2, 2000, false)).toContain('class="text-2xl font-extrabold break-keep"')
-    expect(render(2, 2000, false)).toContain('left:400px;width:216px')
+    expect(render(2, 2000, false)).toContain(`left:${phoneTextBox('left').left}px;width:${phoneTextBox('left').width}px`)
   })
 
   it('큰 글자는 위쪽 가운데가 아니라 판 오른쪽 열에 있다(위쪽 큰 글자 클래스가 없다)', () => {
@@ -252,23 +241,5 @@ describe('캡처가 없을 때', () => {
     // 가리킬 곳이 없으면 이름표를 그리지 않는다
     const Feed = scenes[1].Component
     expect(renderToStaticMarkup(<Feed t={4000} reduced={false} />)).not.toContain(p.people.haru)
-  })
-})
-
-describe('가로 휴대폰(844×390) 크기: 판 안 글자가 화면 기준 12px 이상이다', () => {
-  const stageToScreen = Math.min(844 / STAGE_WIDTH, 390 / STAGE_HEIGHT)
-  it('③ 물러난 투데이(scale 0.92): 실제 12px 글자', () => {
-    const panelScale = PHILOSOPHY_TODAY_WINDOW.width / CAPTURE_VIEWPORT_WIDTH
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, PHILOSOPHY_TODAY_ZOOM, S3_RECEDED.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
-  })
-
-  it('④ 친구 활동 피드(중경): 실제 12px 글자(eyebrow·시간)', () => {
-    const panelScale = MENU_PANEL_WIDTH / CAPTURE_VIEWPORT_WIDTH
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, PHILOSOPHY_FEED_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
-  })
-
-  it('⑤ 트라이브 카드(중경): 실제 14px 한 줄 소개', () => {
-    const panelScale = PHILOSOPHY_TRIBE_WIDTH / CAPTURE_VIEWPORT_WIDTH
-    expect(screenTextPx(14, panelScale, 1, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
   })
 })

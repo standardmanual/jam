@@ -33,8 +33,8 @@ import {
   validateCaptureMeta,
   type CaptureMeta,
 } from '../captureMeta'
-import { captureView, screenTextPx } from '../captureView'
-import { CAMERA, CAPTURE_DEFAULT_TARGET, CAPTURE_MIN_TEXT_PX, CAPTURE_VIEWPORT_WIDTH, MENU_CAPTURE_ZOOM, MENU_PANEL_WIDTH, STAGE_HEIGHT, STAGE_WIDTH } from '@/components/intro/introConfig'
+import { captureView } from '../captureView'
+import { CAPTURE_DEFAULT_TARGET } from '@/components/intro/introConfig'
 
 const webRoot = path.join(__dirname, '..', '..', '..', '..')
 
@@ -102,19 +102,6 @@ describe('판 창 안 캡처 위치', () => {
     const at = v.at(targetRatio('badges-collection', 'badgesTab.collection', sample))
     expect(at.x).toBeGreaterThan(0)
     expect(at.x).toBeLessThan(430)
-  })
-})
-
-describe('가로 휴대폰(844×390) 글자 크기', () => {
-  const stageToScreen = Math.min(844 / STAGE_WIDTH, 390 / STAGE_HEIGHT)
-  const panelScale = MENU_PANEL_WIDTH / CAPTURE_VIEWPORT_WIDTH
-
-  it('중경 ⑦~⑪: 판 안 가장 작은 글자가 화면 기준 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, MENU_CAPTURE_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
-  })
-
-  it('근경 ⑫: 확대 없이도 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, 1, CAMERA.near.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
   })
 })
 

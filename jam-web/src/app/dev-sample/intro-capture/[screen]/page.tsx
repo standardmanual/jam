@@ -53,6 +53,7 @@ import {
   TodayCapture,
 } from '@/lib/introCapture/CaptureScreens'
 import { isIntroCaptureOpen } from '@/lib/introCapture/access'
+import CaptureMini from '@/lib/introCapture/CaptureMini'
 import { DEMO_TOP_NAV_NO_STRAVA } from '@/lib/introCapture/demoUser'
 import { OPEN_REVEAL_JAM, SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID } from '@/lib/introCapture/scenario'
 
@@ -74,16 +75,34 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function IntroCapturePage({
-  params,
-  searchParams,
-}: {
+type PageProps = {
   params: Promise<{ screen: string }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+}
+
+/**
+ * `?mini=1`(티켓 20261201_1850 C-7)이면 같은 화면을 미니 모드로 바꾸는 클라이언트 부품(`CaptureMini`)을 함께 놓는다.
+ * 서비스 화면 컴포넌트는 그대로이고, 글자를 막대로·배지 그림을 작게 바꾸는 일은 화면이 그려진 뒤 이 부품이 한다.
+ */
+export default async function IntroCapturePage(props: PageProps) {
   if (!isIntroCaptureOpen()) notFound()
+  const screen = await renderScreen(props)
+  const { mini } = await props.searchParams
+  return mini === '1' ? (
+    <>
+      {screen}
+      <CaptureMini />
+    </>
+  ) : (
+    screen
+  )
+}
+
+async function renderScreen({ params, searchParams }: PageProps) {
   const { screen } = await params
-  const { tab, gauge, sync, v, n, filled, badge, recipe, relay, open, strava, pick, poi } = await searchParams
+  const { tab, gauge, sync, v, n, filled, badge, recipe, relay, open, strava, pick, poi, mini } = await searchParams
+  // 주소를 바꿔 보내는 곳(redirect)에서도 미니 모드를 이어 간다
+  const keepMini = mini === '1' ? '&mini=1' : ''
   // 오픈 마디 ②(티켓 20261201_1443): 시나리오와 무관한 실제 홈 피드 카드가 있는 투데이(today?open=1)와 그 위의 획득 연출(reveal?open=1, 배지 카드 3장 + JAM 카드).
   // 카드 번호는 주소가 아니라 capture.mjs의 «방향키 누르기» 단계로 만든다(획득 연출은 시작 카드 번호를 받지 않는다)
   if (screen === 'today' && open === '1') return <TodayCapture {...buildOpenTodayProps(introContent)} />
@@ -120,7 +139,7 @@ export default async function IntroCapturePage({
     const count = Number(typeof filled === 'string' ? filled : 0)
     if (!result && !(COMBINE_FILLED_STEPS as readonly number[]).includes(count)) notFound()
     // 믹스 화면은 주소의 ?recipe=로 레시피 상세를 연다(실제 화면과 같다). 없으면 시나리오 레시피 주소로 보낸다
-    if (recipe !== SCENARIO_C_RECIPE_ID) redirect(`/dev-sample/intro-capture/${screen}?recipe=${SCENARIO_C_RECIPE_ID}${result ? '' : `&filled=${count}`}`)
+    if (recipe !== SCENARIO_C_RECIPE_ID) redirect(`/dev-sample/intro-capture/${screen}?recipe=${SCENARIO_C_RECIPE_ID}${result ? '' : `&filled=${count}`}${keepMini}`)
     const overlay = result ? <CaptureRevealOverlay items={buildCombineResultItems(introContent)} /> : null
     return <CombineCapture {...buildCombineProps(introContent)} overlay={overlay} />
   }
@@ -184,7 +203,7 @@ export default async function IntroCapturePage({
     const sceneId = MAP_SCENE_IDS.find((id) => id === (typeof v === 'string' ? v : 'map'))
     if (!sceneId) notFound()
     const scene = buildMapScene(introContent, sceneId)
-    if (scene.poi && poi !== scene.poi.id) redirect(`/dev-sample/intro-capture/checkin?v=${sceneId}&poi=${scene.poi.id}`)
+    if (scene.poi && poi !== scene.poi.id) redirect(`/dev-sample/intro-capture/checkin?v=${sceneId}&poi=${scene.poi.id}${keepMini}`)
     return <CheckinCapture fixtures={scene.fixtures} map={scene.map} focusPoi={scene.poi} />
   }
   if (screen === 'missions') return <MissionsCapture {...buildMissionsListProps(introContent)} />

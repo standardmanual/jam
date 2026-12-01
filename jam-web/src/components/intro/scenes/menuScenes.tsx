@@ -1,59 +1,37 @@
 'use client'
 
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { d } from '@/lib/i18n'
-import { captureAspect, firstAvailable, targetRatio, type CaptureId, type CaptureTargetName } from '@/lib/introCapture/captureMeta'
-import { captureView, type CaptureView } from '@/lib/introCapture/captureView'
-import { Camera } from '../IntroStage'
+import { firstAvailable, targetRatio, type CaptureId, type CaptureTargetName } from '@/lib/introCapture/captureMeta'
+import type { CaptureView } from '@/lib/introCapture/captureView'
 import {
-  CAMERA,
   EASE_OUT,
-  MENU_CAPTURE_ANCHOR,
   MENU_CAPTURE_SCROLL_MS,
-  MENU_CAPTURE_ZOOM,
-  MENU_FAR_PANEL_HEIGHT,
+  MENU_FAR_GAP,
+  MENU_FAR_SCALE,
   MENU_FAR_TOP,
-  MENU_MID_PANEL_HEIGHT,
-  MENU_NEAR_CENTER_X,
   MENU_PAN_FROM_X,
   MENU_PAN_TO_X,
-  MENU_PANEL_GAP,
-  MENU_PANEL_WIDTH,
-  MENU_PROFILE_CAPTURE_ANCHOR,
-  MENU_PROFILE_PANEL_HEIGHT,
-  MENU_TEXT_BOX,
+  PHONE_WIDTH,
 } from '../introConfig'
 import { BlurIn } from '../motion/BlurIn'
 import { TapDot } from '../motion/TapDot'
-import { CapturePanel } from './CapturePanel'
+import { CapturePanel, type CaptureLayer } from './CapturePanel'
 import type { SceneDefinition, SceneProps } from './openScenes'
+import { BIG_CLASS, DOT_MOVE, FILL, PANEL_IN_AT, PhoneSlot, bigText, phoneView, screenPoint, textBoxStyle, type PhoneSide } from './sceneKit'
 
 /**
- * 메뉴 마디 ⑥~⑫(티켓 20261130_1843, 판 내용은 실제 화면 캡처로 교체 — 티켓 20261201_0030 C-2).
+ * 메뉴 마디 ⑥~⑫(티켓 20261130_1843, 판 내용은 실제 화면 캡처로 교체 — 티켓 20261201_0030 C-2, 폰 목업 — 티켓 20261201_1850 C-7).
  * 시간축은 상위 티켓 20261130_1514 스토리보드 «메뉴 (33초)» 표다(⑥ 4초, ⑦~⑪ 5초, ⑫ 4초).
- * 판은 캡처 이미지(`public/intro/captures`)와 그 좌표(`targets.meta.json`)로 그리고, 이 파일은 시각에 따른 상태·점·확대 중심·큰 글자 자리만 정한다.
- * 점과 확대 중심은 손으로 맞추지 않고 meta 비율 좌표에서 계산한다. 캡처가 없으면 글자 없는 빈 판 틀과 판 가운데 좌표로 물러선다.
+ * 서비스 화면은 폰 목업 안에 캡처 한 장을 폭 100%로 통째로 놓는다. 이 파일은 시각에 따른 상태·점·큰 글자 자리만 정한다.
+ * ⑥ 원경은 폰 다섯 대를 줄여 옆으로 흘리고, ⑦~⑫는 같은 자리(왼쪽)의 폰 한 대 안에서 캡처만 바뀐다. 큰 글자는 폰 반대편(오른쪽)이다.
+ * 점은 손으로 맞추지 않고 meta 비율 좌표에서 계산한다. 캡처가 없으면 글자 없는 빈 폰 화면과 화면 가운데 좌표로 물러선다.
  * 큰 글자는 판 밖 레이어(--foreground-on-page)이고, 시각 값은 정본이 정한다.
  */
 
-const bigText: CSSProperties = { color: 'var(--foreground-on-page)', lineHeight: 1.3 }
-const FILL = { position: 'absolute', inset: 0 } as const
-const BIG_CLASS = 'flex flex-col justify-center text-2xl font-extrabold whitespace-nowrap break-keep'
-const PANEL_IN_AT = 60
 const TEXT_AT = 500
-
-/** 중경 판 창(⑦~⑪)의 캡처 위치. focus 대상이 anchor 자리에 오고, 대상이 없으면 위쪽 가운데에 붙는다 */
-function midView(id: CaptureId | null, focus: { id: CaptureId; name: CaptureTargetName } | null, scrollY = 0): CaptureView {
-  return captureView({
-    winW: MENU_PANEL_WIDTH,
-    winH: MENU_MID_PANEL_HEIGHT,
-    aspect: captureAspect(id ?? 'today'),
-    zoom: MENU_CAPTURE_ZOOM,
-    focus: focus ? targetRatio(focus.id, focus.name) : { x: 0.5, y: 0 },
-    anchor: focus ? MENU_CAPTURE_ANCHOR : { x: 0.5, y: 0 },
-    scrollY,
-  })
-}
+/** ⑦~⑫ 폰 자리(고정) */
+const SIDE: PhoneSide = 'left'
 
 // ── ⑥ 원경 패닝 (0–4초) ─────────────────────────────────────────────────────
 const PAN_AT = 50
@@ -71,42 +49,25 @@ const FAR_TABS = [
 export function MenuScene6({ t: time, reduced }: SceneProps) {
   const shift = reduced || time >= PAN_AT ? MENU_PAN_TO_X : MENU_PAN_FROM_X
   const transition = reduced ? 'none' : `transform ${PAN_MS}ms ${EASE_OUT}`
-  const h = MENU_FAR_PANEL_HEIGHT
-  const slot = (i: number): CSSProperties => ({ position: 'absolute', left: i * (MENU_PANEL_WIDTH + MENU_PANEL_GAP), top: 0, width: MENU_PANEL_WIDTH })
+  // 폰 사이 간격은 줄이기 전 폰 px이고, 한 줄 전체를 MENU_FAR_SCALE로 줄인다(폰 전체를 줄이는 패닝 — 잘림 연출이 아니다)
+  const step = PHONE_WIDTH + MENU_FAR_GAP
   return (
     <div style={FILL}>
-      <Camera distance="far" reduced={reduced}>
-        <div style={{ position: 'absolute', left: 0, top: 0, transform: `translate(${shift}px, ${MENU_FAR_TOP / CAMERA.far.scale}px)`, transition }}>
-          {FAR_TABS.map((tab, i) => {
-            const view = captureView({
-              winW: MENU_PANEL_WIDTH,
-              winH: h,
-              aspect: captureAspect(tab.capture),
-              zoom: 1,
-              focus: { x: 0.5, y: 0 },
-              anchor: { x: 0.5, y: 0 },
-            })
-            return (
-              <div key={tab.href} style={slot(i)}>
-                <CapturePanel width={MENU_PANEL_WIDTH} height={h} layers={[{ id: firstAvailable([tab.capture]), visible: true }]} view={view} reduced={reduced} />
-              </div>
-            )
-          })}
-        </div>
-      </Camera>
+      <div style={{ position: 'absolute', left: 0, top: MENU_FAR_TOP, transformOrigin: '0 0', transform: `translate(${shift}px, 0px) scale(${MENU_FAR_SCALE})`, transition }}>
+        {FAR_TABS.map((tab, i) => (
+          <div key={tab.href} style={{ position: 'absolute', left: i * step, top: 0 }}>
+            <CapturePanel layers={[{ id: firstAvailable([tab.capture]), visible: true }]} view={phoneView([tab.capture])} reduced={reduced} />
+          </div>
+        ))}
+      </div>
 
-      {/* 판 위쪽 탭 이름: 판과 같은 속도로 흐른다(판 밖 무대 글자) */}
-      <div style={{ position: 'absolute', left: 0, top: 0, transform: `translateX(${CAMERA.far.x + CAMERA.far.scale * shift}px)`, transition }}>
+      {/* 폰 위쪽 탭 이름: 폰과 같은 속도로 흐른다(판 밖 무대 글자) */}
+      <div style={{ position: 'absolute', left: 0, top: 0, transform: `translateX(${shift}px)`, transition }}>
         {FAR_TABS.map((tab, i) => (
           <span
             key={tab.href}
             className="absolute text-2xl font-bold whitespace-nowrap break-keep"
-            style={{
-              ...bigText,
-              left: CAMERA.far.scale * (i * (MENU_PANEL_WIDTH + MENU_PANEL_GAP) + MENU_PANEL_WIDTH / 2),
-              top: LABEL_TOP,
-              transform: 'translateX(-50%)',
-            }}
+            style={{ ...bigText, left: MENU_FAR_SCALE * (i * step + PHONE_WIDTH / 2), top: LABEL_TOP, transform: 'translateX(-50%)' }}
           >
             {tab.name}
           </span>
@@ -116,49 +77,38 @@ export function MenuScene6({ t: time, reduced }: SceneProps) {
   )
 }
 
-// ── ⑦~⑪ 중경: 왼쪽 판, 오른쪽 큰 글자(자리 고정) ───────────────────────────
+// ── ⑦~⑪ 중경: 왼쪽 폰, 오른쪽 큰 글자(자리 고정) ───────────────────────────
 interface MidStageProps {
   reduced: boolean
   time: number
-  panel: ReactNode
-  /** 손가락 점(판 좌표). 판 레이어 안에 놓인다 */
+  layers: readonly CaptureLayer[]
+  view: CaptureView
+  moveMs?: number
+  /** 손가락 점(무대 좌표) */
   dots?: ReactNode
   text: ReactNode
 }
 
-function MidStage({ reduced, time, panel, dots, text }: MidStageProps) {
+function MidStage({ reduced, time, layers, view, moveMs, dots, text }: MidStageProps) {
   return (
     <div style={FILL}>
-      <Camera distance="mid" reduced={reduced}>
-        <BlurIn show={reduced || time >= PANEL_IN_AT} reduced={reduced}>
-          {panel}
-        </BlurIn>
-        {dots}
-      </Camera>
-      <BlurIn
-        show={reduced || time >= TEXT_AT}
-        reduced={reduced}
-        className={BIG_CLASS}
-        style={{ ...bigText, position: 'absolute', top: 0, bottom: 0, ...MENU_TEXT_BOX }}
-      >
+      <PhoneSlot side={SIDE} show={reduced || time >= PANEL_IN_AT} reduced={reduced} layers={layers} view={view} moveMs={moveMs} />
+      {dots}
+      <BlurIn show={reduced || time >= TEXT_AT} reduced={reduced} className={BIG_CLASS} style={textBoxStyle(SIDE)}>
         {text}
       </BlurIn>
     </div>
   )
 }
 
-const midPanel = (layers: { id: CaptureId | null; visible: boolean }[], view: CaptureView, reduced: boolean, moveMs?: number) => (
-  <CapturePanel width={MENU_PANEL_WIDTH} height={MENU_MID_PANEL_HEIGHT} layers={layers} view={view} reduced={reduced} moveMs={moveMs} />
-)
-
 // ⑦ 투데이: 긴 캡처가 위로 넘어간다
 const S7_SCROLL_AT = 1200
 
 export function MenuScene7({ t: time, reduced }: SceneProps) {
-  const id = firstAvailable(['today-full', 'today'])
-  const maxScroll = midView(id, null).maxScroll
-  const view = midView(id, null, reduced || time >= S7_SCROLL_AT ? maxScroll : 0)
-  return <MidStage reduced={reduced} time={time} panel={midPanel([{ id, visible: true }], view, reduced)} text={d.intro.menu.todayBig} />
+  const ids = ['today-full', 'today'] as const
+  const id = firstAvailable(ids)
+  const view = phoneView(ids, reduced || time >= S7_SCROLL_AT ? phoneView(ids).maxScroll : 0)
+  return <MidStage reduced={reduced} time={time} layers={[{ id, visible: true }]} view={view} text={d.intro.menu.todayBig} />
 }
 
 // ⑧ 배지: 손가락 점이 탭 3개를 차례로 누른다(움직임 → 물건 → 장소). 탭마다 그 탭이 선택된 캡처로 바뀌어 끼워진다
@@ -181,9 +131,8 @@ export function MenuScene8({ t: time, reduced }: SceneProps) {
   const arrived = TAPS.filter((_, k) => time >= tapStart(k) + S8_TAP_MOVE).length - 1
   const active = reduced ? TAPS.length - 1 : arrived
   const words = d.intro.menu.badgeBigWords
-  // 확대 중심은 가운데 탭(컬렉션)이다. 세 탭이 모두 창 안에 들어온다
-  const view = midView('badges-collection', { id: 'badges-collection', name: 'badgesTab.collection' })
-  const points = TAPS.map((tap) => view.at(targetRatio(tap.capture, tap.target)))
+  const view = phoneView(['badges-collection'])
+  const points = TAPS.map((tap) => screenPoint(SIDE, view, targetRatio(tap.capture, tap.target)))
   const dots = reduced
     ? null
     : TAPS.map((tap, k) => {
@@ -198,11 +147,8 @@ export function MenuScene8({ t: time, reduced }: SceneProps) {
     <MidStage
       reduced={reduced}
       time={time}
-      panel={midPanel(
-        TAPS.map((tap, k) => ({ id: firstAvailable([tap.capture]), visible: k === shown })),
-        view,
-        reduced,
-      )}
+      layers={TAPS.map((tap, k) => ({ id: firstAvailable([tap.capture]), visible: k === shown }))}
+      view={view}
       dots={dots}
       text={
         <span>
@@ -235,20 +181,17 @@ const S9_DOT_FROM_OFFSET = { x: 80, y: 120 }
 export function MenuScene9({ t: time, reduced }: SceneProps) {
   const pressAt = S9_DOT_AT + S9_DOT_MOVE
   const cardUp = reduced || time >= pressAt + S9_CARD_DELAY
-  const view = midView('checkin-map', { id: 'checkin-map', name: 'checkinMarker' })
-  const to = view.at(targetRatio('checkin-map', 'checkinMarker'))
+  const view = phoneView(['checkin-map'])
+  const to = screenPoint(SIDE, view, targetRatio('checkin-map', 'checkinMarker'))
   return (
     <MidStage
       reduced={reduced}
       time={time}
-      panel={midPanel(
-        [
-          { id: firstAvailable(['checkin-map']), visible: !cardUp },
-          { id: firstAvailable(['checkin-card']), visible: cardUp },
-        ],
-        view,
-        reduced,
-      )}
+      layers={[
+        { id: firstAvailable(['checkin-map']), visible: !cardUp },
+        { id: firstAvailable(['checkin-card']), visible: cardUp },
+      ]}
+      view={view}
       dots={
         reduced ? null : (
           <TapDot
@@ -272,15 +215,17 @@ const S10_SCROLL_1_AT = 2000
 const S10_SCROLL_2_AT = 3500
 
 export function MenuScene10({ t: time, reduced }: SceneProps) {
-  const id = firstAvailable(['missions-full', 'missions'])
-  const maxScroll = midView(id, null).maxScroll
+  const ids = ['missions-full', 'missions'] as const
+  const id = firstAvailable(ids)
   const step = reduced ? 2 : time >= S10_SCROLL_2_AT ? 2 : time >= S10_SCROLL_1_AT ? 1 : 0
-  const view = midView(id, null, (maxScroll * step) / 2)
+  const view = phoneView(ids, (phoneView(ids).maxScroll * step) / 2)
   return (
     <MidStage
       reduced={reduced}
       time={time}
-      panel={midPanel([{ id, visible: true }], view, reduced, MENU_CAPTURE_SCROLL_MS / 2)}
+      layers={[{ id, visible: true }]}
+      view={view}
+      moveMs={MENU_CAPTURE_SCROLL_MS / 2}
       text={d.intro.menu.missionBigLines.map((line) => (
         <span key={line}>{line}</span>
       ))}
@@ -297,20 +242,17 @@ const S11_FILL_AT = S11_DOT_AT + S11_DOT_MOVE + 200
 
 export function MenuScene11({ t: time, reduced }: SceneProps) {
   const filled = reduced || time >= S11_FILL_AT
-  const view = midView('inventory-empty', { id: 'inventory-empty', name: 'inventoryEmptySlot' })
-  const to = view.at(targetRatio('inventory-empty', 'inventoryEmptySlot'))
+  const view = phoneView(['inventory-empty'])
+  const to = screenPoint(SIDE, view, targetRatio('inventory-empty', 'inventoryEmptySlot'))
   return (
     <MidStage
       reduced={reduced}
       time={time}
-      panel={midPanel(
-        [
-          { id: firstAvailable(['inventory-empty']), visible: !filled },
-          { id: firstAvailable(['inventory-filled']), visible: filled },
-        ],
-        view,
-        reduced,
-      )}
+      layers={[
+        { id: firstAvailable(['inventory-empty']), visible: !filled },
+        { id: firstAvailable(['inventory-filled']), visible: filled },
+      ]}
+      view={view}
       dots={
         reduced ? null : (
           <TapDot
@@ -327,39 +269,21 @@ export function MenuScene11({ t: time, reduced }: SceneProps) {
   )
 }
 
-// ⑫ 프로필(근경): 카메라가 «트라이브 · 챕터 N» 줄로 확대된다. 줄이 무대 가운데(MENU_NEAR_CENTER_X)에 오도록 캡처를 옮긴다
-const S12_ZOOM_AT = 300
-const S12_TEXT_AT = 1200
-const S12_TEXT_TOP = 306
+// ⑫ 프로필: 같은 폰에서 손가락 점이 «트라이브 · 챕터 N» 줄 위에 놓인다
+const S12_DOT_AT = 600
 
 export function MenuScene12({ t: time, reduced }: SceneProps) {
-  const near = reduced || time >= S12_ZOOM_AT
-  const winW = MENU_PANEL_WIDTH
-  const view = captureView({
-    winW,
-    winH: MENU_PROFILE_PANEL_HEIGHT,
-    aspect: captureAspect('profile'),
-    zoom: 1,
-    focus: targetRatio('profile', 'profileTribeLine'),
-    anchor: MENU_PROFILE_CAPTURE_ANCHOR,
-    clamp: false,
-  })
+  const view = phoneView(['profile'])
+  const to = screenPoint(SIDE, view, targetRatio('profile', 'profileTribeLine'))
   return (
-    <div style={FILL}>
-      <Camera distance={near ? 'near' : 'mid'} reduced={reduced}>
-        <div style={{ position: 'absolute', left: MENU_NEAR_CENTER_X - winW * MENU_PROFILE_CAPTURE_ANCHOR.x, top: 0, width: winW }}>
-          <CapturePanel width={winW} height={MENU_PROFILE_PANEL_HEIGHT} layers={[{ id: firstAvailable(['profile']), visible: true }]} view={view} reduced={reduced} />
-        </div>
-      </Camera>
-      <BlurIn
-        show={reduced || time >= S12_TEXT_AT}
-        reduced={reduced}
-        className="flex justify-center text-2xl font-extrabold whitespace-nowrap break-keep"
-        style={{ ...bigText, position: 'absolute', left: 0, right: 0, top: S12_TEXT_TOP }}
-      >
-        {d.intro.menu.profileBig}
-      </BlurIn>
-    </div>
+    <MidStage
+      reduced={reduced}
+      time={time}
+      layers={[{ id: firstAvailable(['profile']), visible: true }]}
+      view={view}
+      dots={reduced ? null : <TapDot elapsedMs={time - S12_DOT_AT} from={{ x: to.x + 20, y: to.y + 120 }} to={to} moveMs={DOT_MOVE} reduced={reduced} />}
+      text={d.intro.menu.profileBig}
+    />
   )
 }
 

@@ -15,8 +15,8 @@ vi.mock('../../../../../public/intro/captures/targets.meta.json', () => {
 })
 
 import { d } from '@/lib/i18n'
-import { screenTextPx } from '@/lib/introCapture/captureView'
-import { CAMERA, CAPTURE_MIN_TEXT_PX, CAPTURE_VIEWPORT_WIDTH, MENU_CAPTURE_ZOOM, MENU_PANEL_WIDTH, SCENARIO_A_NEWS_ZOOM, STAGE_HEIGHT, STAGE_WIDTH } from '../../introConfig'
+import { PHONE_PAN_STEP, STAGE_WIDTH } from '../../introConfig'
+import { phoneLeft } from '../sceneKit'
 import { SCENARIO_A_SCENES } from '../scenarioAScenes'
 import { SCENARIO_B_SCENES } from '../scenarioBScenes'
 import { SCENARIO_C_SCENES } from '../scenarioCScenes'
@@ -92,13 +92,17 @@ describe('SCENARIO_A_SCENES', () => {
     expect(at(10000)).toContain('relay-poi-bukak-mine')
   })
 
-  it('㉖ 이름표 «박민준»은 카드 위에 나타났다 사라지고 판 폭이 0이 되지 않게 첫 카드가 흐름 안에 있다', () => {
+  it('㉖ 이름표 «박민준»은 카드 위에 나타났다 사라지고, 장소 카드는 폰 두 대가 통째로 옆으로 넘어간다', () => {
     expect(render(1, 1200, false)).toContain(s.people.dropper)
     expect(render(1, 4000, false)).not.toContain(s.people.dropper)
-    const html = render(1, 7000, false)
-    // 둘째 카드만 absolute: 흐름 안 감싸개(<div>)에 첫 판이, absolute 감싸개에 둘째 판이 든다
-    const absolutes = html.match(/position:absolute;left:760px;top:0;width:100%/g) ?? []
-    expect(absolutes).toHaveLength(1)
+    const before = render(1, 5000, false)
+    expect(before.match(/data-phone-mockup/g)).toHaveLength(2)
+    // 둘째 폰은 첫 폰 자리에서 무대 폭만큼 오른쪽(무대 밖)에 있고, 패닝 전에는 폰 묶음이 움직이지 않는다
+    expect(before).toContain(`left:${phoneLeft('left') + PHONE_PAN_STEP}px`)
+    expect(phoneLeft('left') + PHONE_PAN_STEP).toBeGreaterThanOrEqual(STAGE_WIDTH)
+    expect(before).toContain('transform:translateX(0px)')
+    // 패닝 뒤에는 묶음이 한 칸만큼 왼쪽으로 가 둘째 폰이 첫 폰 자리에 온다(폰 안 화면은 고정)
+    expect(render(1, 7000, false)).toContain(`transform:translateX(${-PHONE_PAN_STEP}px)`)
   })
 
   it('㉖ 큰 글자는 2초 뒤에 나오지 않고 7.4초부터 나온다', () => {
@@ -136,19 +140,5 @@ describe('SCENARIO_A_SCENES', () => {
 
   it('고정 용어: 받다·줍다를 쓰지 않는다', () => {
     for (const text of [...s.openWords, ...s.closingWords, s.farPhrase, s.missionTitle]) expect(text).not.toMatch(/받|줍/)
-  })
-})
-
-describe('가로 휴대폰(844×390) 크기', () => {
-  const stageToScreen = Math.min(844 / STAGE_WIDTH, 390 / STAGE_HEIGHT)
-  const panelScale = MENU_PANEL_WIDTH / CAPTURE_VIEWPORT_WIDTH
-  it('㉕·㉖ 미션·장소 카드·시트: 가장 작은 글자(12px)가 화면 기준 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, MENU_CAPTURE_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
-  })
-  it('㉗ 소식: 줄 글자(12px)가 화면 기준 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, SCENARIO_A_NEWS_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
-  })
-  it('손가락 점이 누르는 실제 단추(높이 약 50px)가 화면 기준 44px 이상으로 보인다', () => {
-    expect(screenTextPx(50, panelScale, MENU_CAPTURE_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(44)
   })
 })

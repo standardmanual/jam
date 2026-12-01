@@ -21,9 +21,8 @@ vi.mock('../../../../../public/intro/captures/targets.meta.json', () => {
   return { default: { version: 1, images } }
 })
 
-import { captureView } from '@/lib/introCapture/captureView'
-import { CAMERA, CAPTURE_MIN_TEXT_PX, CAPTURE_VIEWPORT_WIDTH, MENU_CAPTURE_ANCHOR, MENU_CAPTURE_ZOOM, MENU_MID_PANEL_HEIGHT, MENU_PANEL_WIDTH, SCENARIO_GAUGE_BOX, SCENARIO_GAUGE_WINDOW_HEIGHT, SCENARIO_GAUGE_ZOOM, STAGE_HEIGHT, STAGE_WIDTH } from '../../introConfig'
-import { screenTextPx } from '@/lib/introCapture/captureView'
+import { PHONE_BEZEL, PHONE_SCREEN_WIDTH, PHONE_TOP } from '../../introConfig'
+import { phoneLeft } from '../sceneKit'
 import { SCENARIO_B_SCENES } from '../scenarioBScenes'
 import { SCENARIO_D_SCENES } from '../scenarioDScenes'
 
@@ -85,9 +84,8 @@ describe('시나리오 D 장면은 캡처 이미지로 판을 그린다', () => 
     }
   })
 
-  it('⑬ 손가락 점은 «참가» 버튼 좌표(meta 비율)에서 계산한 자리로 간다', () => {
-    const view = captureView({ winW: MENU_PANEL_WIDTH, winH: MENU_MID_PANEL_HEIGHT, aspect: 2532 / 1170, zoom: MENU_CAPTURE_ZOOM, focus: { x: 500 / 1170, y: 1050 / 2532 }, anchor: MENU_CAPTURE_ANCHOR })
-    const at = view.at({ x: 500 / 1170, y: 1050 / 2532 })
+  it('⑬ 손가락 점은 «참가» 버튼 좌표(meta 비율)에서 계산한 폰 화면 위 자리로 간다', () => {
+    const at = { x: phoneLeft('left') + PHONE_BEZEL + (500 / 1170) * PHONE_SCREEN_WIDTH, y: PHONE_TOP + PHONE_BEZEL + (1050 / 2532) * (PHONE_SCREEN_WIDTH * (2532 / 1170)) }
     const pairs = [...renderD(0, 9400 + 500, false).matchAll(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/g)].map((m) => [Number(m[1]), Number(m[2])])
     expect(pairs.some(([x, y]) => Math.abs(x - (at.x - 9)) < 0.01 && Math.abs(y - (at.y - 9)) < 0.01)).toBe(true)
   })
@@ -126,21 +124,26 @@ describe('시나리오 B 장면은 캡처 이미지로 판을 그린다', () => 
   })
 })
 
-describe('가로 휴대폰(844×390) 글자 크기', () => {
-  const stageToScreen = Math.min(844 / STAGE_WIDTH, 390 / STAGE_HEIGHT)
-  const panelScale = MENU_PANEL_WIDTH / CAPTURE_VIEWPORT_WIDTH
-
-  it('중경 판(⑬~⑲): 판 안 가장 작은 글자가 화면 기준 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, MENU_CAPTURE_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
+describe('폰 목업 배치', () => {
+  it('⑭는 확대 없이 같은 폰에서 투데이 → 동기화 진행 중 → 획득 연출로 바뀐다(폰은 한 대, 자리 고정)', () => {
+    for (const t of [4000, 5000, 7000]) {
+      const html = renderD(1, t, false)
+      expect(html.match(/data-phone-mockup/g)).toHaveLength(1)
+      expect(html).toContain(`left:${phoneLeft('left')}px`)
+    }
   })
 
-  it('근경 ⑭ 동기화: 확대 없이도 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, MENU_CAPTURE_ZOOM, CAMERA.near.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
+  it('⑮ 6초부터 같은 자리 폰 옆에 챕터 게이지 폰이 나온다(폰 두 대, 두 번째는 첫 폰 오른쪽)', () => {
+    expect(renderD(2, 3000, false).match(/data-phone-mockup/g)).toHaveLength(2)
+    const html = renderD(2, 8000, false)
+    expect(html).toContain(`left:${phoneLeft('left')}px`)
+    expect(html).toContain(`left:${phoneLeft('left', 1)}px`)
+    expect(phoneLeft('left', 1)).toBeGreaterThan(phoneLeft('left'))
   })
 
-  it('챕터 게이지 창(판 밖, 카메라 없음): 12px 이상이다', () => {
-    const scale = SCENARIO_GAUGE_BOX.width / CAPTURE_VIEWPORT_WIDTH
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, scale, SCENARIO_GAUGE_ZOOM, 1) * stageToScreen).toBeGreaterThanOrEqual(12)
-    expect(SCENARIO_GAUGE_WINDOW_HEIGHT).toBeLessThanOrEqual(STAGE_HEIGHT)
+  it('⑰ 폰은 오른쪽, ⑱⑲ 폰은 왼쪽이고 ⑲ 7초부터 게이지 폰이 옆에 나온다', () => {
+    expect(renderB(0, 4000, false)).toContain(`left:${phoneLeft('right')}px`)
+    expect(renderB(1, 3000, false)).toContain(`left:${phoneLeft('left')}px`)
+    expect(renderB(2, 8000, false)).toContain(`left:${phoneLeft('left', 1)}px`)
   })
 })

@@ -15,8 +15,8 @@ vi.mock('../../../../../public/intro/captures/targets.meta.json', () => {
 })
 
 import { d } from '@/lib/i18n'
-import { screenTextPx } from '@/lib/introCapture/captureView'
-import { CAMERA, CAPTURE_MIN_TEXT_PX, CAPTURE_VIEWPORT_WIDTH, MENU_PANEL_WIDTH, SCENARIO_C_MIX_ZOOM, SCENARIO_C_PILL_ZOOM, STAGE_HEIGHT, STAGE_WIDTH } from '../../introConfig'
+import { PHONE_PAN_STEP } from '../../introConfig'
+import { phoneLeft } from '../sceneKit'
 import { SCENARIO_B_SCENES } from '../scenarioBScenes'
 import { SCENARIO_C_SCENES } from '../scenarioCScenes'
 import { SCENARIO_D_SCENES } from '../scenarioDScenes'
@@ -96,16 +96,19 @@ describe('SCENARIO_C_SCENES', () => {
   })
 })
 
-describe('가로 휴대폰(844×390) 크기', () => {
-  const stageToScreen = Math.min(844 / STAGE_WIDTH, 390 / STAGE_HEIGHT)
-  const panelScale = MENU_PANEL_WIDTH / CAPTURE_VIEWPORT_WIDTH
-  it('㉑·㉓ 믹스 화면: 가장 작은 글자(12px)가 화면 기준 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, SCENARIO_C_MIX_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
+describe('폰 목업 배치', () => {
+  it('㉑은 폰이 오른쪽, ㉒㉓은 폰이 왼쪽이고 마디 안에서 자리를 옮기지 않는다', () => {
+    expect(render(0, 2000, false)).toContain(`left:${phoneLeft('right')}px`)
+    expect(render(1, 2000, false)).toContain(`left:${phoneLeft('left')}px`)
+    expect(render(2, 6000, false)).toContain(`left:${phoneLeft('left')}px`)
+    expect(render(0, 2000, false).match(/data-phone-mockup/g)).toHaveLength(1)
+    expect(render(2, 6000, false).match(/data-phone-mockup/g)).toHaveLength(1)
   })
-  it('㉒ 동기화 알약(실제 높이 32px)이 화면 기준 44px 이상으로 보인다', () => {
-    expect(screenTextPx(32, panelScale, SCENARIO_C_PILL_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(44)
-  })
-  it('㉓ «믹스» 단추(실제 높이 48px)가 화면 기준 44px 이상으로 보인다', () => {
-    expect(screenTextPx(48, panelScale, SCENARIO_C_MIX_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(44)
+
+  it('㉒ 장소 카드 폰 두 대가 통째로 옆으로 넘어간다: 패닝 전 0, 패닝 뒤 한 칸 왼쪽', () => {
+    expect(render(1, 6000, false).match(/data-phone-mockup/g)).toHaveLength(2)
+    expect(render(1, 6000, false)).toContain('transform:translateX(0px)')
+    expect(render(1, 9000, false)).toContain(`transform:translateX(${-PHONE_PAN_STEP}px)`)
+    expect(render(1)).toContain(`transform:translateX(${-PHONE_PAN_STEP}px)`)
   })
 })

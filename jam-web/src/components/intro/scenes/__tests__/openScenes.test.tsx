@@ -13,9 +13,9 @@ vi.mock('../../../../../public/intro/captures/targets.meta.json', () => {
 })
 
 import { d } from '@/lib/i18n'
-import { screenTextPx } from '@/lib/introCapture/captureView'
-import { CAMERA, CAPTURE_MIN_TEXT_PX, CAPTURE_VIEWPORT_WIDTH, MENU_PANEL_WIDTH, MENU_TEXT_BOX, OPEN_TODAY_ZOOM, STAGE_HEIGHT, STAGE_WIDTH } from '../../introConfig'
+import { PHONE_HEIGHT, PHONE_TOP } from '../../introConfig'
 import { OPEN_SCENES } from '../openScenes'
+import { phoneLeft, phoneTextBox } from '../sceneKit'
 
 const o = d.intro.open
 /** 손가락 점 묶음(TapDot)이 그려졌는지, 그리고 보이는지(opacity 1) */
@@ -65,8 +65,9 @@ describe('OPEN_SCENES', () => {
     const after = render(3500, false)
     expect(after).not.toMatch(/inert=""[^>]*class="flex h-full items-center"/)
     expect(after).toContain(o.receivedPhrase)
-    expect(after).toContain(`left:${MENU_TEXT_BOX.left}px`)
-    expect(after).toContain(`width:${MENU_TEXT_BOX.width}px`)
+    // 폰은 왼쪽, 큰 글자는 폰 반대편(오른쪽) 열이다
+    expect(after).toContain(`left:${phoneTextBox('left').left}px`)
+    expect(after).toContain(`width:${phoneTextBox('left').width}px`)
     const slotImgs = after.match(/\/intro\/badges\/open-[a-z]+\.webp/g) ?? []
     expect(slotImgs).toHaveLength(3)
   })
@@ -114,10 +115,11 @@ describe('오픈 ② 캡처가 없을 때', () => {
   })
 })
 
-describe('가로 휴대폰(844×390) 크기', () => {
-  const stageToScreen = Math.min(844 / STAGE_WIDTH, 390 / STAGE_HEIGHT)
-  const panelScale = MENU_PANEL_WIDTH / CAPTURE_VIEWPORT_WIDTH
-  it('② 투데이 화면: 가장 작은 글자(12px)가 화면 기준 12px 이상이다', () => {
-    expect(screenTextPx(CAPTURE_MIN_TEXT_PX, panelScale, OPEN_TODAY_ZOOM, CAMERA.mid.scale) * stageToScreen).toBeGreaterThanOrEqual(12)
+describe('오픈 ② 폰 목업', () => {
+  it('폰은 왼쪽 한 곳에 놓이고 정착하면 올라온 자리(위 여백 16)에 있다', () => {
+    const html = render(4000, false)
+    expect(html.match(/data-phone-mockup/g)).toHaveLength(1)
+    expect(html).toContain(`left:${phoneLeft('left')}px;top:${PHONE_TOP}px;width:`)
+    expect(html).toContain(`height:${PHONE_HEIGHT}px;transform:translateY(0px)`)
   })
 })
