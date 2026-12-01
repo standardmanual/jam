@@ -94,8 +94,13 @@ export interface BottomLayout {
   top: number;
 }
 
-export function layoutBottom(measure: MeasureFn, tribeEn: string): BottomLayout {
-  const joinPx = (100 * (W * 0.385)) / inkW(measure(JOIN_TEXT, 100));
+/** `measureJoin`은 JOIN AND MOVE만 다른 글꼴로 잴 때 쓴다. 생략하면 `measure`를 같이 쓴다 */
+export function layoutBottom(
+  measure: MeasureFn,
+  tribeEn: string,
+  measureJoin: MeasureFn = measure
+): BottomLayout {
+  const joinPx = (100 * (W * 0.385)) / inkW(measureJoin(JOIN_TEXT, 100));
   const tribePx = Math.min(joinPx * 1.875, (100 * (W * 0.9)) / inkW(measure(tribeEn, 100)));
   const joinY = H - 64;
   const tribeY = joinY - joinPx * 0.75 - joinPx * 0.42;

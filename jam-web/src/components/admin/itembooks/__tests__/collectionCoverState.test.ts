@@ -51,6 +51,38 @@ describe('parseCoverParams', () => {
   })
 })
 
+describe('글자별 글꼴(fonts)', () => {
+  const lobster = { family: 'Lobster', weight: 400 }
+  const result = { bgHex: '#336699', bgSource: 'generated' as const, textColors: saved.textColors }
+  const base = { rerolls: 1, badgeId: 'b1', bgManual: null, bgSaved: null, textOverrides: {} }
+
+  it('fonts가 없는 기존 설정은 그대로 받고 세 글자 모두 기본 글꼴로 연다', () => {
+    expect(parseCoverParams(saved)?.fonts).toEqual({})
+    expect(initialCoverState(parseCoverParams(saved), [badge('b2', 'B')]).fonts).toEqual({})
+  })
+
+  it('잘못된 항목은 그 키만 버리고 나머지는 살린다', () => {
+    const p = parseCoverParams({
+      ...saved,
+      fonts: { title: lobster, tribe: { family: 'Lobster', weight: 450 }, join: { family: '', weight: 400 }, x: lobster },
+    })
+    expect(p?.fonts).toEqual({ title: lobster })
+    expect(parseCoverParams({ ...saved, fonts: 'bad' })?.fonts).toEqual({})
+  })
+
+  it('저장된 fonts로 상태를 복원한다', () => {
+    const p = parseCoverParams({ ...saved, fonts: { join: lobster } })
+    expect(initialCoverState(p, [badge('b2', 'B')]).fonts).toEqual({ join: lobster })
+  })
+
+  it('고른 글꼴은 저장 본문에 담고, 고르지 않았으면 fonts 칸을 생략한다', () => {
+    const withFont = buildCoverParams({ ...base, fonts: { title: lobster } }, 'c1', result, 't')
+    expect(withFont.fonts).toEqual({ title: lobster })
+    const none = buildCoverParams({ ...base, fonts: {} }, 'c1', result, 't')
+    expect('fonts' in none).toBe(false)
+  })
+})
+
 describe('pickDefaultBadge', () => {
   it('삭제됐거나 이미지가 없는 배지는 건너뛰고 sort_order → 이름 → id 순으로 고른다', () => {
     const list = [
@@ -68,7 +100,7 @@ describe('pickDefaultBadge', () => {
 describe('initialCoverState', () => {
   const badges = [badge('b1', '가'), badge('b2', '나')]
   it('cover_params가 없으면 다시 뽑기 0회·자동 배경·첫 배지', () => {
-    expect(initialCoverState(null, badges)).toEqual({ rerolls: 0, badgeId: 'b1', bgManual: null, bgSaved: null, textOverrides: {} })
+    expect(initialCoverState(null, badges)).toEqual({ rerolls: 0, badgeId: 'b1', bgManual: null, bgSaved: null, textOverrides: {}, fonts: {} })
   })
   it('저장 값이 있으면 그대로 열고, 기본 규칙과 같은 글자색은 자동으로 연다', () => {
     const s = initialCoverState({ ...saved, textColors: { ...saved.textColors, join: '#ff0000' } }, badges)
@@ -89,7 +121,7 @@ describe('initialCoverState', () => {
 describe('buildCoverParams', () => {
   it('override는 manual로 옮겨 저장한다', () => {
     const p = buildCoverParams(
-      { rerolls: 1, badgeId: 'b1', bgManual: '#336699', bgSaved: null, textOverrides: {} },
+      { rerolls: 1, badgeId: 'b1', bgManual: '#336699', bgSaved: null, textOverrides: {}, fonts: {} },
       'c1',
       { bgHex: '#336699', bgSource: 'override', textColors: saved.textColors },
       '2026-11-24T00:00:00.000Z'
@@ -97,13 +129,13 @@ describe('buildCoverParams', () => {
     expect(p).toMatchObject({ version: 1, seed: 'c1', rerolls: 1, badgeId: 'b1', bgSource: 'manual', appliedAt: '2026-11-24T00:00:00.000Z' })
   })
   it('저장된 색(bgSaved)으로 그렸으면 저장된 출처를 유지한다', () => {
-    const st = { rerolls: 3, badgeId: 'b2', bgManual: null, bgSaved: '#336699', textOverrides: {} }
+    const st = { rerolls: 3, badgeId: 'b2', bgManual: null, bgSaved: '#336699', textOverrides: {}, fonts: {} }
     const r = { bgHex: '#336699', bgSource: 'override' as const, textColors: saved.textColors }
     expect(buildCoverParams(st, 'c1', r, 't', 'auto').bgSource).toBe('auto')
     expect(buildCoverParams(st, 'c1', r, 't', 'manual').bgSource).toBe('manual')
   })
   it('저장 색도 직접 지정도 아니면 자동 결과는 auto', () => {
-    const st = { rerolls: 4, badgeId: 'b2', bgManual: null, bgSaved: null, textOverrides: {} }
+    const st = { rerolls: 4, badgeId: 'b2', bgManual: null, bgSaved: null, textOverrides: {}, fonts: {} }
     expect(buildCoverParams(st, 'c1', { bgHex: '#336699', bgSource: 'generated', textColors: saved.textColors }, 't').bgSource).toBe('auto')
   })
 })

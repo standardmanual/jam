@@ -77,6 +77,42 @@ describe('renderCollectionCover', () => {
   });
 });
 
+describe('글자별 글꼴', () => {
+  it('fonts로 준 글자만 그 글꼴·굵기로 재고 그리고, 나머지는 800 Sour Gummy다', () => {
+    const preparedBadge = prepareCoverBadge(makeBadge() as unknown as CoverCanvasLike, factory);
+    const target = createCanvas(1024, 1024);
+    const ctx = target.getContext('2d');
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ctx), 'font');
+    const log: string[] = [];
+    Object.defineProperty(ctx, 'font', {
+      configurable: true,
+      get: () => proto!.get!.call(ctx),
+      set: (v: string) => {
+        log.push(v);
+        proto!.set!.call(ctx, v);
+      },
+    });
+    createCoverRenderer({ createCanvas: factory }).render(target as unknown as CoverCanvasLike, {
+      titleEn: 'ALLEY FILM SNAPS',
+      tribeEn: 'CLICK CREW',
+      preparedBadge,
+      bgHex: '#224466',
+      bgSource: 'override',
+      relaxStep: null,
+      textColors: { title: '#ffffff', tribe: '#ffffff', join: '#ffffff' },
+      fonts: { title: { family: 'Lobster', weight: 400 } },
+      grain: 'skip',
+    });
+    expect(log.length).toBeGreaterThan(0);
+    expect(log.some((f) => /^400 [\d.]+px "Lobster"$/.test(f))).toBe(true);
+    expect(log.some((f) => /^800 [\d.]+px "Sour Gummy"$/.test(f))).toBe(true);
+    // 마지막 두 대입(트라이브·JOIN)은 기본 글꼴
+    expect(log.slice(-2).every((f) => /^800 [\d.]+px "Sour Gummy"$/.test(f))).toBe(true);
+    // 제목을 그리는 대입(마지막 측정 뒤 첫 대입)은 Lobster
+    expect(log.slice(-3)[0]).toMatch(/^400 [\d.]+px "Lobster"$/);
+  });
+});
+
 describe('prepareCoverBadge · createCoverRenderer (캐시 재사용)', () => {
   it('투명 픽셀뿐인 배지는 예외를 낸다', () => {
     const empty = createCanvas(32, 32) as unknown as CoverCanvasLike;

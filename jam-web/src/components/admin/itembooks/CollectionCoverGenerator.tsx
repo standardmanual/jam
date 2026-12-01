@@ -30,6 +30,8 @@ import {
   type PreparedCoverDrawInput,
   type TextColors,
 } from '@/lib/collection-cover'
+import { loadFontInBrowser } from '@/app/admin/asset-generator/assetGeneratorHelpers'
+import CoverFontField from './CoverFontField'
 import {
   applyCollectionCover,
   buildCoverParams,
@@ -37,6 +39,8 @@ import {
   normalizeHex,
   parseCoverParams,
   type CoverBadge,
+  type CoverFont,
+  type CoverFonts,
   type CoverState,
 } from './collectionCoverState'
 
@@ -51,6 +55,12 @@ const TEXT = 'break-keep wrap-break-word'
 const PARAGRAPH = `${TEXT} text-balance`
 const LABEL = `${TEXT} whitespace-nowrap`
 const TEXT_KEYS = ['title', 'tribe', 'join'] as const
+const FONT_LABELS: Record<(typeof TEXT_KEYS)[number], string> = {
+  title: '제목 글꼴',
+  tribe: '트라이브 글꼴',
+  join: 'JOIN AND MOVE 글꼴',
+}
+const fontKey = (f: CoverFont) => `${f.weight}\0${f.family}`
 const TEXT_LABELS: Record<(typeof TEXT_KEYS)[number], string> = {
   title: '제목 글자색',
   tribe: '트라이브 글자색',
@@ -86,6 +96,10 @@ export interface CoverViewProps {
   onBgManual: (hex: string) => void
   onTextColor: (key: keyof TextColors, hex: string | null) => void
   onReset: () => void
+  fonts: CoverFonts
+  onFont: (key: keyof TextColors, font: CoverFont | null) => void
+  /** 고른 구글폰트를 불러오지 못했으면 true. 적용을 막는다 */
+  fontFailed?: boolean
   /** 1024 미리보기 <canvas>. 요소와 ref는 컨테이너가 만든다 */
   canvas: React.ReactNode
   applying: boolean
@@ -183,7 +197,7 @@ export function CollectionCoverGeneratorView(p: CoverViewProps) {
   const nameMissing = p.nameEn.trim() === ''
   const tribeMissing = !p.tribeNameEn
   const blocked = !hasBadge || tribeMissing
-  const canApply = !blocked && !nameMissing && !p.loading && !p.applying && !!p.result
+  const canApply = !blocked && !nameMissing && !p.loading && !p.applying && !p.fontFailed && !!p.result
 
   return (
     <section className="space-y-6">
@@ -298,6 +312,18 @@ export function CollectionCoverGeneratorView(p: CoverViewProps) {
             })}
           </div>
 
+          <div className="space-y-3">
+            <p className={`${TEXT} text-sm font-medium`}>글꼴</p>
+            {TEXT_KEYS.map((k) => (
+              <CoverFontField
+                key={k}
+                label={FONT_LABELS[k]}
+                value={p.fonts[k] ?? null}
+                onChange={(font) => p.onFont(k, font)}
+              />
+            ))}
+          </div>
+
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" className={LABEL} disabled={p.applying} onClick={p.onReset}>
               기본값으로 되돌리기
@@ -385,7 +411,17 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
   const blocked = !badge || !tribeNameEn
   // 배지를 바꾸면 새 이미지가 준비될 때까지 이전 배지를 쓰지 않는다
   const preparedBadge = loaded && loaded.src === badge?.image_url ? loaded.prepared : null
-  const canRender = fontReady && !!preparedBadge && !!tribeNameEn && titleEn !== ''
+  // 고른 구글폰트: 굵기+이름 키로 로드 상태를 따라간다(같은 글꼴을 여러 글자가 써도 한 번만 로드)
+  const neededFonts = useMemo(() => {
+    const map = new Map<string, CoverFont>()
+    for (const f of Object.values(state.fonts)) if (f) map.set(fontKey(f), f)
+    return map
+  }, [state.fonts])
+  const [loadedFonts, setLoadedFonts] = useState<ReadonlySet<string>>(() => new Set())
+  const [fontError, setFontError] = useState<{ key: string; message: string } | null>(null)
+  const fontsReady = [...neededFonts.keys()].every((k) => loadedFonts.has(k))
+  const fontFailed = !!fontError && neededFonts.has(fontError.key)
+  const canRender = fontReady && fontsReady && !fontFailed && !!preparedBadge && !!tribeNameEn && titleEn !== ''
 
   // 배경색은 배지·시드·다시 뽑기·직접 지정이 바뀔 때만 계산한다(글자색·제목 변경 시 재실행 없음)
   const bgOverride = state.bgManual ?? state.bgSaved ?? undefined
@@ -429,6 +465,29 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
   }, [])
 
   useEffect(() => {
+    let alive = true
+    for (const [key, font] of neededFonts) {
+      if (loadedFonts.has(key)) continue
+      loadFontInBrowser({ family: font.family, weight: font.weight })
+        .then(() => {
+          // 늦게 끝난 이전 로드도 «불러온 글꼴»로는 남기고, 오류 표시는 지금 필요한 글꼴만 따른다
+          setLoadedFonts((prev) => new Set(prev).add(key))
+          if (alive) setFontError((e) => (e?.key === key ? null : e))
+        })
+        .catch(() => {
+          if (!alive) return
+          setFontError({
+            key,
+            message: `[현상] 글꼴을 불러오지 못했어요.\n[원인] "${font.family}" 글꼴에 굵기 ${font.weight}이 없거나 네트워크 요청이 실패했어요.\n[해결책] 다른 굵기나 글꼴을 골라 주세요.`,
+          })
+        })
+    }
+    return () => {
+      alive = false
+    }
+  }, [neededFonts, loadedFonts])
+
+  useEffect(() => {
     if (!badge?.image_url) return
     let alive = true
     const src = badge.image_url
@@ -464,6 +523,7 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
       bgSource: resolvedBg.bg.bgSource,
       relaxStep: resolvedBg.bg.relaxStep,
       textColors,
+      fonts: state.fonts,
     }
     drawInputRef.current = drawInput
     grainAppliedRef.current = false
@@ -495,9 +555,9 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
       cancelAnimationFrame(rafId)
       if (grainTimer !== null) clearTimeout(grainTimer)
     }
-  }, [canvas, canRender, preparedBadge, tribeNameEn, titleEn, resolvedBg, textColors])
+  }, [canvas, canRender, preparedBadge, tribeNameEn, titleEn, resolvedBg, textColors, state.fonts])
 
-  const loading = !blocked && (!fontReady || !preparedBadge)
+  const loading = !blocked && (!fontReady || !preparedBadge || (!fontsReady && !fontFailed))
 
   const onReset = useCallback(() => {
     setState(initialCoverState(null, badges))
@@ -506,6 +566,15 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
 
   const onBgManual = useCallback((hex: string) => {
     setState((s) => (s.bgManual === hex && s.bgSaved === null ? s : { ...s, bgManual: hex, bgSaved: null }))
+  }, [])
+
+  const onFont = useCallback((key: keyof TextColors, font: CoverFont | null) => {
+    setState((s) => {
+      const next = { ...s.fonts }
+      if (font === null) delete next[key]
+      else next[key] = font
+      return { ...s, fonts: next }
+    })
   }, [])
 
   const onTextColor = useCallback((key: keyof TextColors, hex: string | null) => {
@@ -557,7 +626,7 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
     }
   }, [applying, canvas, collectionId, savedSource, colorResult, router, state, titleEn])
 
-  const displayedError = error ?? (resolvedBg && !resolvedBg.ok ? resolvedBg.message : null)
+  const displayedError = error ?? (fontFailed ? fontError.message : null) ?? (resolvedBg && !resolvedBg.ok ? resolvedBg.message : null)
 
   return (
     <>
@@ -576,6 +645,9 @@ export function CollectionCoverGenerator(props: CollectionCoverGeneratorProps) {
         onBgManual={onBgManual}
         onTextColor={onTextColor}
         onReset={onReset}
+        fonts={state.fonts}
+        onFont={onFont}
+        fontFailed={fontFailed}
         canvas={
           <canvas
             ref={setCanvas}

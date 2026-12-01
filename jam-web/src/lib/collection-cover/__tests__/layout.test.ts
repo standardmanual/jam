@@ -55,6 +55,15 @@ describe('layoutBottom·placeBadge', () => {
     expect(b.tribeY).toBeLessThan(b.joinY);
   });
 
+  it('measureJoin을 생략하면 measure와 같고, 주면 JOIN 크기만 달라진다', () => {
+    const same = layoutBottom(measure, 'CLICK CREW');
+    expect(layoutBottom(measure, 'CLICK CREW', measure)).toEqual(same);
+    const wide: MeasureFn = (t, px) => measure(t, px * 2);
+    const diff = layoutBottom(measure, 'CLICK CREW', wide);
+    expect(diff.joinPx).toBeCloseTo(same.joinPx / 2, 2);
+    expect(diff.tribePx).toBeCloseTo(diff.joinPx * 1.875, 5);
+  });
+
   it('배지는 긴 변 450, 공간이 모자라면 하단 글씨 위에 붙어 제목을 가린다', () => {
     const roomy = placeBadge(200, 100, 300, 900);
     expect(Math.max(roomy.width, roomy.height)).toBe(450);

@@ -32,6 +32,8 @@ function view(over: Partial<CoverViewProps> = {}): string {
     onBgManual: noop,
     onTextColor: noop,
     onReset: noop,
+    fonts: {},
+    onFont: noop,
     canvas: <canvas width={1024} height={1024} />,
     applying: false,
     error: null,
@@ -88,6 +90,21 @@ describe('CollectionCoverGeneratorView', () => {
     const html = view({ error: '[현상] 올리지 못했어요.\n[원인] 서버\n[해결책] 다시 해 보세요.' })
     expect(html).toContain('적용하지 못했어요')
     expect(html).toContain('[원인] 서버')
+  })
+
+  it('글꼴 구역에 세 글자의 글꼴 선택과 굵기 선택이 보인다', () => {
+    const html = view()
+    expect(html).toContain('>글꼴<')
+    for (const l of ['제목 글꼴', '트라이브 글꼴', 'JOIN AND MOVE 글꼴']) {
+      expect(html).toContain(`aria-label="${l}"`)
+      expect(html).toContain(`aria-label="${l} 굵기"`)
+    }
+    expect(html).toContain('기본 글꼴(Sour Gummy)')
+  })
+
+  it('고른 구글폰트 이름이 보이고, 글꼴 로드에 실패하면 적용이 막힌다', () => {
+    expect(view({ fonts: { title: { family: 'Lobster', weight: 400 } } })).toContain('Lobster')
+    expect(applyDisabled(view({ fontFailed: true }))).toBe(true)
   })
 
   it('직접 지정한 글자색만 «자동» 버튼이 눌리지 않은 채로 보인다', () => {

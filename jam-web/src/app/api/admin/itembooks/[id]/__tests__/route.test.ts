@@ -250,6 +250,22 @@ describe('/api/admin/itembooks/[id] PATCH — 영문 이름·표지 설정(티�
     expect(state.updates).toEqual([{ cover_params: null }])
   })
 
+  it('올바른 fonts는 통과하고 잘못된 fonts는 400이다', async () => {
+    const fonts = { title: { family: 'Lobster', weight: 400 }, join: { family: 'Roboto', weight: 900 } }
+    expect((await patch({ cover_params: { ...params, fonts } })).status).toBe(200)
+    expect(state.updates).toEqual([{ cover_params: { ...params, fonts } }])
+    state.updates = []
+    const bad = [
+      { title: { family: '없는 글꼴 XYZ', weight: 400 } },
+      { title: { family: 'Lobster', weight: 450 } },
+      { title: { family: 'Lobster', weight: 1000 } },
+      { extra: { family: 'Lobster', weight: 400 } },
+      'title',
+    ]
+    for (const f of bad) expect((await patch({ cover_params: { ...params, fonts: f } })).status).toBe(400)
+    expect(state.updates).toEqual([])
+  })
+
   it('모양이 틀린 값은 400이고 쓰지 않는다', async () => {
     expect((await patch({ name_en: 'X'.repeat(61) })).status).toBe(400)
     expect((await patch({ name_en: 3 })).status).toBe(400)

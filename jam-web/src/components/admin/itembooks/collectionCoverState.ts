@@ -4,6 +4,22 @@
  */
 import { defaultTextColors, hexToRgb, type CollectionCoverResult, type TextColors } from '@/lib/collection-cover'
 
+export type TextKey = keyof TextColors
+
+/** 글자 하나의 구글폰트. 키가 없으면 기본 글꼴(Sour Gummy 800) */
+export interface CoverFont {
+  family: string
+  weight: number
+}
+
+export type CoverFonts = Partial<Record<TextKey, CoverFont>>
+
+const TEXT_KEYS: readonly TextKey[] = ['title', 'tribe', 'join']
+
+export function isValidCoverWeight(w: unknown): w is number {
+  return typeof w === 'number' && Number.isInteger(w) && w >= 100 && w <= 900 && w % 100 === 0
+}
+
 export interface CoverParams {
   version: 1
   seed: string
@@ -12,6 +28,8 @@ export interface CoverParams {
   bgHex: string
   bgSource: 'auto' | 'manual'
   textColors: TextColors
+  /** 글자별 구글폰트. 없거나 빈 객체면 세 글자 모두 기본 글꼴 */
+  fonts?: CoverFonts
   appliedAt?: string
 }
 
@@ -32,6 +50,8 @@ export interface CoverState {
   /** 저장된 자동 배경색(#rrggbb). 다시 열 때 시드로 다시 계산하지 않고 이 색으로 그린다. null이면 새로 계산 */
   bgSaved: string | null
   textOverrides: Partial<TextColors>
+  /** 글자별 구글폰트. 키가 없으면 기본 글꼴 */
+  fonts: CoverFonts
 }
 
 const HEX = /^#[0-9a-f]{6}$/
@@ -41,6 +61,20 @@ export function normalizeHex(raw: string): string | null {
   const v = raw.trim().toLowerCase()
   const withHash = v.startsWith('#') ? v : `#${v}`
   return HEX.test(withHash) ? withHash : null
+}
+
+/** 잘못된 항목은 그 키만 버린다 */
+function parseFonts(raw: unknown): CoverFonts {
+  const out: CoverFonts = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
+  const o = raw as Record<string, unknown>
+  for (const k of TEXT_KEYS) {
+    const f = o[k] as Record<string, unknown> | null | undefined
+    if (!f || typeof f !== 'object') continue
+    if (typeof f.family !== 'string' || !f.family.trim() || !isValidCoverWeight(f.weight)) continue
+    out[k] = { family: f.family, weight: f.weight }
+  }
+  return out
 }
 
 /** 저장된 cover_params가 생성기 모양이 아니면 null */
@@ -65,6 +99,7 @@ export function parseCoverParams(raw: unknown): CoverParams | null {
     bgHex: o.bgHex,
     bgSource: o.bgSource,
     textColors: { title: tc.title as string, tribe: tc.tribe as string, join: tc.join as string },
+    fonts: parseFonts(o.fonts),
     appliedAt: typeof o.appliedAt === 'string' ? o.appliedAt : undefined,
   }
 }
@@ -82,7 +117,7 @@ export function pickDefaultBadge<T extends CoverBadge>(badges: readonly T[]): T 
 export function initialCoverState(params: CoverParams | null, badges: readonly CoverBadge[]): CoverState {
   const fallback = pickDefaultBadge(badges)
   if (!params) {
-    return { rerolls: 0, badgeId: fallback?.id ?? null, bgManual: null, bgSaved: null, textOverrides: {} }
+    return { rerolls: 0, badgeId: fallback?.id ?? null, bgManual: null, bgSaved: null, textOverrides: {}, fonts: {} }
   }
   const saved = badges.find((b) => b.id === params.badgeId && !b.deleted_at && !!b.image_url)
   const defaults = defaultTextColors(hexToRgb(params.bgHex))
@@ -96,6 +131,7 @@ export function initialCoverState(params: CoverParams | null, badges: readonly C
     bgManual: params.bgSource === 'manual' ? params.bgHex : null,
     bgSaved: params.bgSource === 'manual' ? null : params.bgHex,
     textOverrides,
+    fonts: { ...params.fonts },
   }
 }
 
@@ -121,6 +157,8 @@ export function buildCoverParams(
     bgHex: result.bgHex,
     bgSource,
     textColors: result.textColors,
+    // 기본 글꼴만 쓰면 fonts 칸을 생략한다(기존 cover_params와 같은 모양)
+    ...(Object.keys(state.fonts).length > 0 ? { fonts: state.fonts } : {}),
     appliedAt,
   }
 }
