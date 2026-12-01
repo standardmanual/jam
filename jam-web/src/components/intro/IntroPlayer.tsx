@@ -18,11 +18,12 @@ import { useScenePlayer } from './player/useScenePlayer'
 import { MENU_SCENES } from './scenes/menuScenes'
 import { OPEN_SCENES, type SceneDefinition } from './scenes/openScenes'
 import { PHILOSOPHY_SCENES } from './scenes/philosophyScenes'
+import { SCENARIO_A_SCENES } from './scenes/scenarioAScenes'
 import { SCENARIO_B_SCENES } from './scenes/scenarioBScenes'
 import { SCENARIO_C_SCENES } from './scenes/scenarioCScenes'
 import { SCENARIO_D_SCENES } from './scenes/scenarioDScenes'
 
-const SCENES: readonly SceneDefinition[] = [...OPEN_SCENES, ...PHILOSOPHY_SCENES, ...MENU_SCENES, ...SCENARIO_D_SCENES, ...SCENARIO_B_SCENES, ...SCENARIO_C_SCENES]
+const SCENES: readonly SceneDefinition[] = [...OPEN_SCENES, ...PHILOSOPHY_SCENES, ...MENU_SCENES, ...SCENARIO_D_SCENES, ...SCENARIO_B_SCENES, ...SCENARIO_C_SCENES, ...SCENARIO_A_SCENES]
 const CHAPTER_ORDER = ['open', 'philosophy', 'menu', 'scenario'] as const
 
 /**

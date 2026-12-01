@@ -29,6 +29,17 @@ export const SCENARIO_C_RECIPE_ID = '6048cb5c-43e4-47e7-8e1a-a90dbd47bb58'
 export const SCENARIO_C_BOOK_ID = '46557b9f-ebf9-58f6-33a7-47067847ced1'
 export const SCENARIO_C_POI_IDS = ['61f21513-81c9-4cd6-beda-8b5a443371a3', 'b0dec543-bca4-44ee-aa91-4d00e9f6422f'] as const
 
+/**
+ * 시나리오 A(티켓 20261201_1256): 프로덕션의 실제 미션 «드랍하고, 픽업하고, 이어가기», 실제 체크인 장소 «남산»·«북악산»(순서는 `d.intro.scenarioA.places`와 같다),
+ * 이어지는 아이템 «종이 버스표» RARE(컬렉션 «행운의 잡동사니»). 이름·그림·등급은 한 행에서 나온다.
+ */
+export const SCENARIO_A_MISSION_ID = 'e66f802f-dd8c-4d4f-97f2-3cd1cec2a3cf'
+export const SCENARIO_A_POI_IDS = ['fa4c2e26-0179-4b3d-a1e3-4c46c91af5f5', 'f4048d0d-5980-4b65-9b68-4b67809d0a67'] as const
+export const SCENARIO_A_BADGE_ID = 'f7c3c7b2-8fb6-48fc-900c-78c68b241238'
+export const SCENARIO_A_BOOK_ID = 'af74bb10-30c7-603d-c6f9-cf7f95533f58'
+/** 데모 일련번호 prefix(실제 시트 형식은 4자리 prefix + 6자리 숫자). 실제 개체의 값이 아니다 */
+export const SCENARIO_A_SERIAL_PREFIX = 'JAMR'
+
 const DAY_MS = 86_400_000
 
 /**

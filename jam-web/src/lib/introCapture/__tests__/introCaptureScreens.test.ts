@@ -382,7 +382,7 @@ describe('캡처 스크립트', () => {
   it('요소 상자 이름은 알려진 대상 이름이다', () => {
     const names = new Set(config.targets.flatMap((t: { boxes?: Record<string, string> }) => Object.keys(t.boxes ?? {})))
     expect([...names].sort()).toEqual(
-      ['badgesTab.activity', 'badgesTab.checkin', 'badgesTab.collection', 'chapterGauge', 'checkinMarker', 'collectionGrid', 'combineRecipeRow', 'combineSlotGrid', 'inventoryEmptySlot', 'missionJoinButton', 'mixButton', 'poiPickupButton', 'poiPieceRow', 'profileTribeLine', 'syncButton', 'todayFeedCard'].sort(),
+      ['badgesTab.activity', 'badgesTab.checkin', 'badgesTab.collection', 'chapterGauge', 'checkinMarker', 'collectionGrid', 'combineRecipeRow', 'combineSlotGrid', 'inventoryEmptySlot', 'missionJoinButton', 'mixButton', 'newsTopRow', 'poiDropCandidate', 'poiPickupButton', 'poiPieceRow', 'poiSerial', 'poiSheetButton', 'profileTribeLine', 'syncButton', 'todayFeedCard'].sort(),
     )
   })
 

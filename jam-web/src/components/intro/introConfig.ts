@@ -143,3 +143,23 @@ export const SCENARIO_C_PAN_MS = 1200
 export const SCENARIO_C_FAR_TEXT_TOP = 200
 /** ㉓ 믹스 단추로 확대 중심이 내려가는 시간(ms) */
 export const SCENARIO_C_MIX_PAN_MS = 1200
+
+/**
+ * 시나리오 A 마디 ㉕~㉘ 무대 값 (티켓 20261201_1256). 숫자만 둔다 — 색·글자 값은 캡처 이미지가 가진다.
+ */
+/** ㉕ 큰 글자 «혼자 이기는 달리기 말고,» → «함께 잇는 달리기»가 바뀌는 간격(ms) */
+export const SCENARIO_A_OPEN_SWAP_MS = 1800
+/** ㉘ 큰 글자 네 단계가 바뀌는 간격(ms). 마지막 문구가 약 3초 머문다 */
+export const SCENARIO_A_CLOSE_SWAP_MS = 1600
+/** ㉖ 장소 카드 두 장이 놓이는 간격(판 좌표)과 옆으로 넘어가는 시간(ms). 둘째 판이 패닝 전에 중경 무대 밖(오른쪽)에 있도록 정했다 */
+export const SCENARIO_A_PAN_STEP = 760
+export const SCENARIO_A_PAN_MS = 1200
+/** ㉖㉗ 이름표 커서가 카드 위 아이템 자리로 옮겨 가는 시간(ms) */
+export const SCENARIO_A_CURSOR_MS = 800
+/** ㉖ 픽업 시트에서 일련번호가 놓이는 판 창 안 위치 비율. 아래 단추가 같은 창 안에 들어오도록 위쪽에 둔다 */
+export const SCENARIO_A_SERIAL_ANCHOR = { x: 0.5, y: 0.25 }
+/** ㉖ 시트의 픽업·드랍 대상(아래쪽)이 놓이는 판 창 안 위치 비율 */
+export const SCENARIO_A_SHEET_ANCHOR = { x: 0.5, y: 0.7 }
+/** ㉗ 소식 화면을 당기는 배율과 맨 위 줄이 놓이는 위치 비율. 줄 글자(실제 화면 12px)가 가로 휴대폰에서 화면 기준 12px 이상이고 줄이 왼쪽부터 보이는 값이다(시험이 12px 이상을 계산한다) */
+export const SCENARIO_A_NEWS_ZOOM = 1.1
+export const SCENARIO_A_NEWS_ANCHOR = { x: 0.75, y: 0.3 }
