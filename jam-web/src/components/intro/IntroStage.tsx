@@ -1,36 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, PointerEventHandler, ReactNode } from 'react'
-import { CAMERA, EASE_OUT, PANEL_HEIGHT, STAGE_HEIGHT, STAGE_WIDTH, type CameraDistance } from './introConfig'
-
-interface CameraProps {
-  distance: CameraDistance
-  children: ReactNode
-  /** 카메라가 한 단계에서 다른 단계로 옮겨 가는 시간(ms) */
-  moveMs?: number
-  reduced?: boolean
-}
-
-/**
- * 카메라 거리 3단계(티켓 20261130_1518). 판 레이어 하나에 translate·scale만 건다. 판은 서비스 열 폭(`--app-max-width`) 기준으로 그린다.
- * 안의 요소는 눌리지 않는다(pointer-events none).
- */
-export function Camera({ distance, children, moveMs = 700, reduced = false }: CameraProps) {
-  const { x, y, scale } = CAMERA[distance]
-  const style: CSSProperties = {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 'var(--app-max-width)',
-    height: PANEL_HEIGHT,
-    transformOrigin: '0 0',
-    transform: `translate(${x}px, ${y}px) scale(${scale})`,
-    transition: reduced ? 'none' : `transform ${moveMs}ms ${EASE_OUT}`,
-    pointerEvents: 'none',
-  }
-  return <div style={style}>{children}</div>
-}
+import type { PointerEventHandler, ReactNode } from 'react'
+import { STAGE_HEIGHT, STAGE_WIDTH } from './introConfig'
 
 interface IntroStageProps {
   /** 무대 좌표(640×360)로 그린 장면 */

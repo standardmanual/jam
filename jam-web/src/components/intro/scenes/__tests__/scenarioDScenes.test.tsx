@@ -38,7 +38,9 @@ describe('SCENARIO_D_SCENES', () => {
 
   it('⑮ 0~6초는 «그 자리에서만», 6초부터는 소식·게이지 판 두 장이다', () => {
     expect(html(2, 3000, false)).toContain(d.intro.scenarioD.onlyThere)
-    expect(html(2, 7000, false)).not.toContain(d.intro.scenarioD.onlyThere)
+    // 6초부터 큰 글자는 흐려지며 빠진다(보이지 않는 상태: opacity 0)
+    expect(html(2, 7000, false)).toMatch(new RegExp(`opacity:0;[^"]*"[^>]*>${d.intro.scenarioD.onlyThere}`))
+    expect(html(2, 3000, false)).toMatch(new RegExp(`opacity:1;[^"]*"[^>]*>${d.intro.scenarioD.onlyThere}`))
     expect(html(2, 0, true).match(/data-capture-panel/g)).toHaveLength(2)
   })
 

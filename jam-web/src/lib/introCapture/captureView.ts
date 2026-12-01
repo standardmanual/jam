@@ -56,8 +56,3 @@ export function captureView({ winW, winH, aspect, zoom, focus, anchor, scrollY =
     maxScroll: Math.max(0, height - winH),
   }
 }
-
-/** 화면 기준 글자 크기(px) = 실제 화면 글자 × 판 배율 × 판 안 확대 × 카메라 배율 */
-export function screenTextPx(realPx: number, panelScale: number, zoom: number, cameraScale: number): number {
-  return realPx * panelScale * zoom * cameraScale
-}

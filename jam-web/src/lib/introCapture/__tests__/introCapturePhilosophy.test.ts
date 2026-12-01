@@ -11,12 +11,11 @@ import { describe, expect, it } from 'vitest'
 import TodayStatusStrip from '@/app/(main)/TodayStatusStrip'
 import { eventLabelText, feedImageOf, feedTitle } from '@/app/(main)/FeedSection'
 import { d } from '@/lib/i18n'
-import { CAPTURE_VIEWPORT_WIDTH, MENU_MID_PANEL_HEIGHT, MENU_PANEL_WIDTH, PHILOSOPHY_FEED_ANCHOR, PHILOSOPHY_FEED_MAX_CLIP_PX, PHILOSOPHY_FEED_ZOOM, PHILOSOPHY_TRIBE_WIDTH } from '@/components/intro/introConfig'
 import { introContent, type ExportedBadge, type IntroContent } from '../content'
 import { buildFeedProps, buildStravaTodayProps, buildTribeOptions, buildTribeProps, FEED_FRIEND_IDS } from '../buildProps'
 import { DEMO_TOP_NAV, DEMO_TOP_NAV_NO_STRAVA } from '../demoUser'
 import { FEED_BADGE_IDS, pickFeedBadge, SCENARIO_A_BOOK_ID, SCENARIO_A_MISSION_ID, SCENARIO_A_POI_IDS } from '../scenario'
-import { CAPTURE_IDS, captureMeta, targetRect } from '../captureMeta'
+import { CAPTURE_IDS, captureMeta } from '../captureMeta'
 import { TribeCapture } from '../CaptureScreens'
 import { CaptureTribeStep } from '../CaptureClientParts'
 
@@ -225,31 +224,12 @@ describe('철학 캡처 설정', () => {
 })
 
 /**
- * 실제 캡처가 meta에 들어온 뒤에만 도는 점검이다(캡처 전에는 건너뛴다). 값이 어긋나면 글자를 12px 아래로 줄이지 않고 배율·판 구성을 고쳐야 한다.
+ * 실제 캡처가 meta에 들어온 뒤에만 도는 점검이다(캡처 전에는 건너뛴다). 폰 목업은 캡처를 통째로 보이므로, 같은 장면에서 겹치는 캡처들은 크기가 같아야 크로스페이드에서 어긋나지 않는다.
  */
-describe('실제 캡처 좌표가 판 창에 들어가는지(캡처 후)', () => {
-  const cssToPanel = (panelWidth: number, zoom: number) => (panelWidth * zoom) / CAPTURE_VIEWPORT_WIDTH
-  const SCALE = 3
-
-  it('④ 행 목록(행 4개)이 중경 판 창 높이에 들어가거나 아래만 조금 잘린다', () => {
-    const rect = targetRect('feed-friends', 'feedList', captureMeta)
-    const entry = captureMeta.images['feed-friends']
-    if (!rect || !entry) return
-    const listPanelPx = (rect.h * entry.height) / SCALE * cssToPanel(MENU_PANEL_WIDTH, PHILOSOPHY_FEED_ZOOM)
-    // 목록이 창보다 길면 아래만 잘린다(첫 행은 앵커가 위에서 온전히 보이게 한다). 잘림은 넷째 행의 등급 칩 줄 안쪽까지만 허용한다
-    expect(listPanelPx).toBeLessThanOrEqual(MENU_MID_PANEL_HEIGHT + PHILOSOPHY_FEED_MAX_CLIP_PX)
-    const overflow = listPanelPx - MENU_MID_PANEL_HEIGHT
-    const shiftDown = (PHILOSOPHY_FEED_ANCHOR.y - 0.5) * MENU_MID_PANEL_HEIGHT
-    // 위쪽 잘림 = 넘친 높이의 절반 − 아래로 민 만큼. 0 이하여야 첫 행 윗줄이 보인다
-    expect(overflow / 2 - shiftDown).toBeLessThanOrEqual(0)
-  })
-
-  it('⑤ 카드 목록(카드 5장)이 판 창 높이에 들어간다', () => {
-    const rect = targetRect('tribe-pick-0', 'tribeList', captureMeta)
+describe('실제 캡처 크기가 겹치는 층끼리 같은지(캡처 후)', () => {
+  it('⑤ 트라이브 선택 캡처 0~5의 크기가 모두 같다', () => {
     const entry = captureMeta.images['tribe-pick-0']
-    if (!rect || !entry) return
-    const listPanelPx = (rect.h * entry.height) / SCALE * (PHILOSOPHY_TRIBE_WIDTH / CAPTURE_VIEWPORT_WIDTH)
-    expect(listPanelPx).toBeLessThanOrEqual(MENU_MID_PANEL_HEIGHT)
+    if (!entry) return
     for (let n = 1; n <= 5; n++) expect(captureMeta.images[`tribe-pick-${n}`]?.height).toBe(entry.height)
   })
 })
