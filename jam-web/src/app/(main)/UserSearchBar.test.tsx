@@ -36,8 +36,9 @@ describe('UserSearchBar', () => {
     expect(html).toContain('focus-within:[box-shadow:inset_0_0_0_1px_var(--foreground-on-page)]')
   })
 
-  it('«검색» 버튼은 밝은 면 표식 안에 있어 어두운 면 위에서도 검정 알약이다(안 A)', () => {
-    expect(html).toMatch(/<span data-light-surface="true" class="contents"><button[^>]*>검색<\/button><\/span>/)
+  it('«검색» 버튼은 inverse 변형(검정 알약)이고 밝은 면 표식 감싸기가 없다 (티켓 20261201_1132)', () => {
+    expect(html).not.toContain('data-light-surface')
+    expect(html).toMatch(/<button[^>]*bg-background-inverse[^>]*>검색<\/button>/)
   })
 
   it('«검색» 버튼이 입력칸 안쪽 오른쪽에 있고 입력칸 높이는 48px이고 버튼은 xs다', () => {

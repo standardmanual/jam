@@ -171,6 +171,21 @@ export const Dim: Story = {
   args: { variant: 'dim', fullWidth: true, children: d.badges.shareButtonLabel },
 };
 
+/** 검정 알약(--background-inverse + 흰 글자) — 자리와 상관없이 같다(티켓 20261201_1132). 서비스 바탕 위에서는 알약이 묻히니 그 자리 주 행동은 `main`(흰 알약)을 쓴다. */
+export const Inverse: Story = {
+  name: '검정 알약 — 자리와 상관없이 고정',
+  render: (args) => (
+    <div className="flex flex-col gap-3" style={{ width: 320 }}>
+      <div className="rounded-2xl p-4" style={{ background: 'var(--background)' }}><Button {...args} /></div>
+      <div className="rounded-2xl bg-white p-4"><Button {...args} /></div>
+      <div className="rounded-2xl p-4" style={{ background: 'var(--surface-on-inverse)' }}><Button {...args} /></div>
+      <div className="rounded-2xl p-4" style={{ background: 'var(--surface-on-inverse)' }}><Button {...args} loading /></div>
+      <div className="rounded-2xl p-4" style={{ background: 'var(--surface-on-inverse)' }}><Button {...args} disabled /></div>
+    </div>
+  ),
+  args: { variant: 'inverse', size: 'xs', children: d.today.searchButton },
+};
+
 /** 알림 서클과 같은 면(--border)의 작은 보조 알약 — 프로필 «편집»(티켓 20261129_1632). 바탕 위에서는 한 단계 밝은 회색 + 흰 글자다. */
 export const Subtle: Story = {
   name: '보조 알약 — 알림 서클과 같은 면',

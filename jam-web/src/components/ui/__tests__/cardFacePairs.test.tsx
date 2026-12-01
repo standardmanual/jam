@@ -165,8 +165,7 @@ describe('UserSearchBar — 바탕보다 조금 밝은 어두운 회색 면(--su
     expect(html).toContain('focus-within:[box-shadow:inset_0_0_0_1px_var(--foreground-on-page)]')
     expect(html).not.toContain('--field-border')
     expect(html).not.toContain('background:var(--surface)')
-    expect(html).not.toContain('bg-background-inverse')
-    expect(html).not.toContain('text-snow')
+    // 입력칸 면은 바탕보다 밝은 회색(티켓 20261201_1120), «검색» 버튼만 inverse 검정 알약이다(티켓 20261201_1132)
   })
 })
 

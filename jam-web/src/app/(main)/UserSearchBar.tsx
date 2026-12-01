@@ -50,12 +50,10 @@ export default function UserSearchBar({ defaultValue = '' }: UserSearchBarProps)
         containerClassName={FIELD_FOCUS_CLASS}
         style={INPUT_TEXT_STYLE}
         trailing={
-          // 어두운 면 위 primary는 page-base 규칙으로 흰 알약이 된다. 사용자가 검정 알약 유지(안 A)를 골라 밝은 면 표식으로 검정 알약을 지킨다(티켓 20261201_1120)
-          <span data-light-surface className="contents">
-            <Button type="submit" variant="primary" surface="sub" size="xs" className="shrink-0">
-              {d.today.searchButton}
-            </Button>
-          </span>
+          // 어두운 면 위에서도 검정 알약을 지키는 inverse 변형(티켓 20261201_1132)
+          <Button type="submit" variant="inverse" size="xs" className="shrink-0">
+            {d.today.searchButton}
+          </Button>
         }
       />
     </form>
