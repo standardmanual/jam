@@ -105,6 +105,7 @@ export interface CollectionCoverInput {
   /** 지정하면 생성 대신 이 색(#rrggbb)을 쓴다 */
   bgOverride?: string;
   textColorOverrides?: Partial<TextColors>;
+  fonts?: Partial<Record<keyof TextColors, CoverTextFont>>;
 }
 
 export interface CollectionCoverResult {
@@ -128,6 +129,12 @@ export interface PreparedCoverBadge {
   haloPad: number;
 }
 
+/** 글자 하나에 쓰는 글꼴. 구글폰트 이름과 굵기(100~900) */
+export interface CoverTextFont {
+  family: string;
+  weight: number;
+}
+
 export interface PreparedCoverDrawInput {
   titleEn: string;
   tribeEn: string;
@@ -136,6 +143,8 @@ export interface PreparedCoverDrawInput {
   bgSource: 'generated' | 'override';
   relaxStep: number | null;
   textColors: TextColors;
+  /** 글자별 글꼴. 없는 키는 deps.fontFamily(기본 Sour Gummy)와 굵기 800 */
+  fonts?: Partial<Record<keyof TextColors, CoverTextFont>>;
   /** 'skip': 드래그 중 빠른 GPU 합성, 'exact': 정착·저장용 정밀 그레인 포함(기본값) */
   grain?: 'skip' | 'exact';
 }
@@ -147,6 +156,7 @@ export interface CoverRenderer {
 const W = COVER_SIZE;
 const H = COVER_SIZE;
 const ANALYZE_MAX = 128;
+const DEFAULT_WEIGHT = 800;
 
 /**
  * 배지 이미지당 1회만 수행하는 무거운 분석·여백·외곽 마스크 준비 단계(티켓 20261124_2159).
@@ -309,10 +319,17 @@ export function createCoverRenderer(deps: CoverDeps): CoverRenderer {
       targetCtx.drawImage(bgSnap, 0, 0);
 
       const { bounds, badgeCanvas, haloMaskCanvas, haloPad } = input.preparedBadge;
-      const layoutKey = `${input.titleEn}\0${input.tribeEn}\0${bounds.w}\0${bounds.h}`;
+      const fontOf = (key: keyof TextColors) => {
+        const f = input.fonts?.[key] ?? { family: fontFamily, weight: DEFAULT_WEIGHT };
+        return (px: number) => `${f.weight} ${px}px "${f.family}"`;
+      };
+      const titleFont = fontOf('title');
+      const tribeFont = fontOf('tribe');
+      const joinFont = fontOf('join');
+      const layoutKey = `${input.titleEn}\0${input.tribeEn}\0${bounds.w}\0${bounds.h}\0${titleFont(0)}\0${tribeFont(0)}\0${joinFont(0)}`;
       if (!layoutCache || layoutCache.key !== layoutKey) {
-        const measure = (text: string, px: number): InkMetrics => {
-          targetCtx.font = `${px}px "${fontFamily}"`;
+        const measureWith = (fontStr: (px: number) => string) => (text: string, px: number): InkMetrics => {
+          targetCtx.font = fontStr(px);
           targetCtx.textAlign = 'left';
           const m = targetCtx.measureText(text);
           return {
@@ -322,8 +339,8 @@ export function createCoverRenderer(deps: CoverDeps): CoverRenderer {
             descent: m.actualBoundingBoxDescent,
           };
         };
-        const title = layoutTitle(measure, input.titleEn);
-        const bottom = layoutBottom(measure, input.tribeEn);
+        const title = layoutTitle(measureWith(titleFont), input.titleEn);
+        const bottom = layoutBottom(measureWith(tribeFont), input.tribeEn, measureWith(joinFont));
         const badge = placeBadge(bounds.w, bounds.h, title.bottom, bottom.top);
         layoutCache = { key: layoutKey, title, bottom, badge };
       }
@@ -333,16 +350,16 @@ export function createCoverRenderer(deps: CoverDeps): CoverRenderer {
       targetCtx.fillStyle = input.textColors.title;
       targetCtx.textAlign = 'left';
       targetCtx.textBaseline = 'alphabetic';
-      targetCtx.font = `${title.fontPx}px "${fontFamily}"`;
+      targetCtx.font = titleFont(title.fontPx);
       for (const line of title.lines) targetCtx.fillText(line.text, line.x, line.y);
 
       // 하단(트라이브 이름 + JOIN AND MOVE)
       targetCtx.textAlign = 'center';
       targetCtx.fillStyle = input.textColors.tribe;
-      targetCtx.font = `${bottom.tribePx}px "${fontFamily}"`;
+      targetCtx.font = tribeFont(bottom.tribePx);
       targetCtx.fillText(input.tribeEn, W / 2, bottom.tribeY);
       targetCtx.fillStyle = input.textColors.join;
-      targetCtx.font = `${bottom.joinPx}px "${fontFamily}"`;
+      targetCtx.font = joinFont(bottom.joinPx);
       targetCtx.fillText(JOIN_TEXT, W / 2, bottom.joinY);
 
       // 대표 배지: 캐시된 외곽 마스크로 바탕 사본을 잘라 덮은 뒤 배지를 올린다
@@ -411,6 +428,7 @@ export function renderCollectionCover(
     bgSource: bg.bgSource,
     relaxStep: bg.relaxStep,
     textColors,
+    fonts: input.fonts,
     grain: 'exact',
   });
 }

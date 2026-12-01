@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase/server'
 import { getAdminUser } from '@/lib/admin/auth'
 import { collectItemBookReferences, ITEM_BOOK_REFERENCE_SOURCES, summarizeReference } from '@/lib/admin/reference-guards'
 import { imageSourceReset, imageUrlTypeError } from '@/lib/admin/imageSourceReset'
+import { GOOGLE_FONT_CATALOG } from '@/lib/admin/googleFonts'
 import type { ItemBookRow } from '@/types/database'
 import type { Json } from '@/types/database.generated'
 
@@ -86,6 +87,24 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
  * 관리된다.
  */
 const HEX6 = /^#[0-9a-f]{6}$/
+const COVER_FONT_KEYS = ['title', 'tribe', 'join']
+let catalogFamilies: Set<string> | null = null
+/** fonts 칸(선택). 알려진 키만, 카탈로그에 있는 family와 100 단위 weight만 허용한다 */
+function isValidCoverFonts(v: unknown): boolean {
+  if (v === undefined) return true
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false
+  catalogFamilies ??= new Set(GOOGLE_FONT_CATALOG.map((e) => e.family))
+  return Object.entries(v as Record<string, unknown>).every(([k, f]) => {
+    if (!COVER_FONT_KEYS.includes(k)) return false
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return false
+    const { family, weight } = f as Record<string, unknown>
+    return (
+      typeof family === 'string' && catalogFamilies!.has(family) &&
+      typeof weight === 'number' && Number.isInteger(weight) && weight >= 100 && weight <= 900 && weight % 100 === 0
+    )
+  })
+}
+
 /** 표지 생성기 설정 모양(version 1). DB는 모양을 강제하지 않으므로 여기서 거른다 */
 function isValidCoverParams(v: unknown): boolean {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false
@@ -97,7 +116,8 @@ function isValidCoverParams(v: unknown): boolean {
     typeof o.bgHex === 'string' && HEX6.test(o.bgHex) &&
     (o.bgSource === 'auto' || o.bgSource === 'manual') &&
     !!tc && typeof tc === 'object' &&
-    ['title', 'tribe', 'join'].every((k) => typeof tc[k] === 'string' && HEX6.test(tc[k] as string))
+    ['title', 'tribe', 'join'].every((k) => typeof tc[k] === 'string' && HEX6.test(tc[k] as string)) &&
+    isValidCoverFonts(o.fonts)
   )
 }
 
