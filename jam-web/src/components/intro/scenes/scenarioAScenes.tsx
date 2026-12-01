@@ -77,8 +77,10 @@ const S25_DOT_OUT_AT = 7400
 export function ScenarioScene25({ t: time, reduced }: SceneProps) {
   const pressed = reduced || time >= S25_PRESSED_AT
   const join = targetRatio('relay-mission-default', 'missionJoinButton')
-  const v = view(MISSION_DEFAULT, join, MENU_CAPTURE_ZOOM, MENU_CAPTURE_ANCHOR)
-  const joinAt = v.at(join)
+  const joinView = view(MISSION_DEFAULT, join, MENU_CAPTURE_ZOOM, MENU_CAPTURE_ANCHOR)
+  const joinAt = joinView.at(join)
+  // 누르면 «참가 확정» 칸이 펼쳐져 페이지가 더 내려간다. 눌림 캡처에서는 같은 이름(missionJoinButton)으로 기록한 «참가 확정» 단추를 비춘다
+  const v = pressed ? view(MISSION_PRESSED, targetRatio('relay-mission-pressed', 'missionJoinButton'), MENU_CAPTURE_ZOOM, MENU_CAPTURE_ANCHOR) : joinView
   return (
     <div style={FILL}>
       {/* 0–4초: 판 없이 큰 글자가 왼쪽에서 바뀐다. 4초부터 판이 올라오고 큰 글자는 물러난다. 움직임 줄이기는 판 오른쪽 열에 둔다 */}

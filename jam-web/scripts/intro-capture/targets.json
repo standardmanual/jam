@@ -367,7 +367,9 @@
           "scrollAboveTabBar": "button:has-text('참가 확정')"
         }
       ],
-      "boxes": {}
+      "boxes": {
+        "missionJoinButton": "button:has-text('참가 확정')"
+      }
     },
     {
       "id": "relay-poi-namsan-empty",
