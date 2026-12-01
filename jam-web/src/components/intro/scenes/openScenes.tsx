@@ -7,6 +7,7 @@ import { TabBarStatic } from '@/components/ui/TabBar'
 import { EASE_OUT, PHONE_HEIGHT, PHONE_TOP, PHONE_WIDTH } from '../introConfig'
 import { OPEN_SLOT_IMAGES } from '../demoData'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { ImageSlot } from '../motion/ImageSlot'
 import { TypeText } from '../motion/TypeText'
 import { WordSwap } from '../motion/WordSwap'
@@ -120,7 +121,9 @@ export function OpenScene2({ t: time, reduced }: SceneProps) {
       {/* 판 밖 오른쪽 열: «오늘 획득한 [배지 그림 슬롯]», 왼쪽 정렬. 보이지 않는 동안은 탭 순서에도 읽기에도 잡히지 않는다 */}
       <BlurIn show={result} reduced={reduced} className="text-2xl font-extrabold whitespace-nowrap break-keep" style={textBoxStyle(SIDE)}>
         <div inert={!result} aria-hidden={result ? undefined : true} className="flex h-full items-center" style={{ gap: 10 }}>
-          <span>{d.intro.open.receivedPhrase}</span>
+          <span>
+            <EmphasisText text={d.intro.open.receivedPhrase} />
+          </span>
           <ImageSlot
             frames={OPEN_SLOT_IMAGES.map((src) => (
               <BadgeThumb key={src} src={src} size={40} />

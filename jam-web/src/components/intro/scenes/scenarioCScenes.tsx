@@ -5,6 +5,7 @@ import { d } from '@/lib/i18n'
 import { targetRatio, type CaptureId } from '@/lib/introCapture/captureMeta'
 import { EASE_OUT, PHONE_PAN_STEP, SCENARIO_C_PAN_MS } from '../introConfig'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { WordSwap } from '../motion/WordSwap'
 import type { SceneDefinition, SceneProps } from './openScenes'
 import { BIG_CLASS, DOT_FROM_OFFSET, DOT_MOVE, Dot, FILL, PANEL_IN_AT, PhoneSlot, bigText, layer, phoneView, screenPoint, textBoxStyle, type PhoneSide, type Point } from './sceneKit'
@@ -36,7 +37,7 @@ export function ScenarioScene21({ t: time, reduced }: SceneProps) {
     <div style={FILL}>
       {/* 0–4초: 폰(오른쪽) 반대편에 큰 글자. 4초에 큰 글자는 물러나고 폰은 그대로 남는다. 움직임 줄이기는 큰 글자를 계속 둔다 */}
       <BlurIn show={reduced || (time >= S21_TEXT_AT && time < S21_TEXT_OUT_AT)} reduced={reduced} className={BIG_CLASS} style={textBoxStyle('right')}>
-        {s.gatherPhrase}
+        <EmphasisText text={s.gatherPhrase} />
       </BlurIn>
       <PhoneSlot side="right" show={reduced || time >= PANEL_IN_AT} reduced={reduced} layers={[layer(MIX_0, true)]} view={phoneView(MIX_0)} />
     </div>
@@ -76,10 +77,10 @@ export function ScenarioScene22({ t: time, reduced }: SceneProps) {
     <div style={FILL}>
       {/* 폰 뒤에 깔리는 큰 글자. 장소 카드 폰이 옆으로 넘어올 때 폰이 글자 위를 지나간다 */}
       <BlurIn show={!reduced && time >= S22_TEXT_AT && time < S22_TEXT_OUT_AT} reduced={reduced} className={BIG_CLASS} style={textBoxStyle(SIDE)}>
-        {s.syncPhrase}
+        <EmphasisText text={s.syncPhrase} />
       </BlurIn>
       <BlurIn show={reduced || time >= S22_TEXT2_AT} reduced={reduced} className={BIG_CLASS} style={textBoxStyle(SIDE)}>
-        {s.placePhrase}
+        <EmphasisText text={s.placePhrase} />
       </BlurIn>
 
       {/* 0–4초: 같은 폰에서 동기화 알약을 누르면 USB 메모리 획득 연출. 4–12초: «합정역» 장소 카드에서 픽업을 누르고, 폰 전체가 옆으로 넘어가 «홍대입구역» 장소 카드에서 픽업을 누른다 */}

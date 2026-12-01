@@ -7,11 +7,12 @@ import { describe, expect, it } from 'vitest'
 import { d } from '@/lib/i18n'
 import { ENDING_ZOOM_AT, ENDING_ZOOM_MS } from '../../introConfig'
 import { ENDING_SCENES, ENDING_TAB_HREFS, endingActiveHref } from '../endingScenes'
+import { plain, unwrapEmphasis } from './emphasisHelpers'
 
 const e = d.intro.ending
 const render = (t: number, reduced: boolean) => {
   const Scene = ENDING_SCENES[0].Component
-  return renderToStaticMarkup(<Scene t={t} reduced={reduced} actions={{ restart: () => {} }} />)
+  return unwrapEmphasis(renderToStaticMarkup(<Scene t={t} reduced={reduced} actions={{ restart: () => {} }} />))
 }
 
 describe('ENDING_SCENES', () => {
@@ -31,7 +32,7 @@ describe('ENDING_SCENES', () => {
 
   it('움직임 줄이기: 마지막 문구·탭바·두 단추를 그린다', () => {
     const html = render(0, true)
-    expect(html).toContain(e.lines[1])
+    expect(html).toContain(plain(e.lines[1]))
     expect(html).toContain(e.start)
     expect(html).toContain(e.replay)
     expect(html).toContain('jam-tabbar')

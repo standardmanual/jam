@@ -7,10 +7,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { d } from '@/lib/i18n'
 import { SCENARIO_D_SCENES } from '../scenarioDScenes'
+import { plain, unwrapEmphasis } from './emphasisHelpers'
 
 const html = (i: number, t: number, reduced: boolean) => {
   const Scene = SCENARIO_D_SCENES[i].Component
-  return renderToStaticMarkup(<Scene t={t} reduced={reduced} />)
+  return unwrapEmphasis(renderToStaticMarkup(<Scene t={t} reduced={reduced} />))
 }
 
 describe('SCENARIO_D_SCENES', () => {
@@ -33,21 +34,21 @@ describe('SCENARIO_D_SCENES', () => {
 
   it('⑬ 0~3초는 «푸드트럭이 떴다!» 큰 글자가 나온다', () => {
     expect(html(0, 1500, false)).toContain('var(--foreground-on-page)')
-    expect(html(0, 1500, false)).toContain(d.intro.scenarioD.titleBig)
+    expect(html(0, 1500, false)).toContain(plain(d.intro.scenarioD.titleBig))
   })
 
   it('⑮ 0~6초는 «그 자리에서만», 6초부터는 소식·게이지 판 두 장이다', () => {
-    expect(html(2, 3000, false)).toContain(d.intro.scenarioD.onlyThere)
+    expect(html(2, 3000, false)).toContain(plain(d.intro.scenarioD.onlyThere))
     // 6초부터 큰 글자는 흐려지며 빠진다(보이지 않는 상태: opacity 0)
-    expect(html(2, 7000, false)).toMatch(new RegExp(`opacity:0;[^"]*"[^>]*>${d.intro.scenarioD.onlyThere}`))
-    expect(html(2, 3000, false)).toMatch(new RegExp(`opacity:1;[^"]*"[^>]*>${d.intro.scenarioD.onlyThere}`))
+    expect(html(2, 7000, false)).toMatch(new RegExp(`opacity:0;[^"]*"[^>]*>${plain(d.intro.scenarioD.onlyThere)}`))
+    expect(html(2, 3000, false)).toMatch(new RegExp(`opacity:1;[^"]*"[^>]*>${plain(d.intro.scenarioD.onlyThere)}`))
     expect(html(2, 0, true).match(/data-capture-panel/g)).toHaveLength(2)
   })
 
   it('⑯ 움직임 줄이기는 «파트너 브랜드 혜택»이고 브랜드 이름이 없다', () => {
     const out = html(3, 0, true)
     expect(out).toContain(d.intro.scenarioD.meetPhrase)
-    expect(out).toContain(d.intro.scenarioD.benefitWords[0])
+    expect(out).toContain(plain(d.intro.scenarioD.benefitWords[0]))
     expect(out).toContain('var(--foreground-on-page)')
   })
 

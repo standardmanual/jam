@@ -21,11 +21,12 @@ import { SCENARIO_A_SCENES } from '../scenarioAScenes'
 import { SCENARIO_B_SCENES } from '../scenarioBScenes'
 import { SCENARIO_C_SCENES } from '../scenarioCScenes'
 import { SCENARIO_D_SCENES } from '../scenarioDScenes'
+import { plain, unwrapEmphasis } from './emphasisHelpers'
 
 const s = d.intro.scenarioA
 const render = (i: number, t = 0, reduced = true) => {
   const Scene = SCENARIO_A_SCENES[i].Component
-  return renderToStaticMarkup(<Scene t={t} reduced={reduced} />)
+  return unwrapEmphasis(renderToStaticMarkup(<Scene t={t} reduced={reduced} />))
 }
 function shown(html: string): string[] {
   const out: string[] = []
@@ -63,12 +64,12 @@ describe('SCENARIO_A_SCENES', () => {
 
   it('㉕ 움직임 줄이기는 «참가» 눌림 미션 상세와 큰 글자 «함께 잇는 달리기»이고 점이 없다', () => {
     expect(shown(render(0))).toEqual(['relay-mission-pressed'])
-    expect(render(0)).toContain(s.openWords[1])
+    expect(render(0)).toContain(plain(s.openWords[1]))
     expect(render(0)).not.toMatch(/border-radius:50%|jam-blue/)
   })
 
   it('㉕ 재생: 0~4초 큰 글자 «혼자 이기는 달리기 말고,» → «함께 잇는 달리기»가 왼쪽에, 4초부터 미션 상세, 점이 «참가»를 누르면 눌림 캡처로 바뀐다', () => {
-    expect(render(0, 1000, false)).toContain(s.openWords[0])
+    expect(render(0, 1000, false)).toContain(plain(s.openWords[0]))
     expect(render(0, 1000, false)).toContain('left:48px')
     expect(shown(render(0, 4500, false))).toEqual(['relay-mission-default'])
     expect(shown(render(0, 6500, false))).toEqual(['relay-mission-pressed'])
@@ -77,7 +78,7 @@ describe('SCENARIO_A_SCENES', () => {
   it('㉖ 움직임 줄이기는 드랍 뒤 내 아이템이 놓인 «북악산» 카드이고 큰 글자 «내가 달린 만큼 더 멀리»가 있다', () => {
     expect(shown(render(1))).toContain('relay-poi-bukak-mine')
     expect(shown(render(1))).not.toContain('relay-drop-sheet')
-    expect(render(1)).toContain(s.farPhrase)
+    expect(render(1)).toContain(plain(s.farPhrase))
     expect(render(1)).not.toContain('<svg')
   })
 
@@ -106,7 +107,7 @@ describe('SCENARIO_A_SCENES', () => {
   })
 
   it('㉖ 큰 글자는 2초 뒤에 나오지 않고 7.4초부터 나온다', () => {
-    const visible = new RegExp(`opacity:1;[^"]*">${s.farPhrase}`)
+    const visible = new RegExp(`opacity:1;[^"]*">${plain(s.farPhrase)}`)
     expect(render(1, 3000, false)).not.toMatch(visible)
     expect(render(1, 8000, false)).toMatch(visible)
   })
@@ -125,10 +126,10 @@ describe('SCENARIO_A_SCENES', () => {
 
   it('㉘ 큰 글자 네 단계가 바뀌고 움직임 줄이기는 마지막 문구이며 판이 없다', () => {
     const out = render(3)
-    expect(out).toContain(s.closingWords[3])
+    expect(out).toContain(plain(s.closingWords[3]))
     expect(shown(out)).toEqual([])
-    expect(render(3, 1000, false)).toContain(s.closingWords[0])
-    expect(s.closingWords).toEqual(['가장 길게 이어진 이어달리기의 주자 모두에게', '파트너 브랜드 혜택', '그중 몇 명은,', '브랜드 앰버서더로.'])
+    expect(render(3, 1000, false)).toContain(plain(s.closingWords[0]))
+    expect(s.closingWords).toEqual(['가장 길게 이어진 이어달리기의 주자 모두에게', '{{파트너 브랜드 혜택}}', '그중 몇 명은,', '{{브랜드 앰버서더}}로.'])
     expect(render(3, 1000, false)).toContain('left:48px')
   })
 

@@ -213,7 +213,7 @@ code:
 | `--default` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default` | 5 | 1 | 0 | 2 | 2 | — |
 | `--default-soft` | `var(--base-neutral-200)` | `#e5e5e5` | `*-default-soft` | 8 | 1 | 0 | 5 | 1 | — |
 | `--opacity-disabled` | `0.4` | 〃 | — | 2 | 0 | 0 | 2 | 0 | — |
-| `--point-text` | `var(--base-point-orange)` | `#ff4400` | `*-point-text` | 1 | 6 | 0 | 4 | 1 | — |
+| `--point-text` | `var(--base-point-orange)` | `#ff4400` | `*-point-text` | 1 | 7 | 0 | 5 | 1 | — |
 | `--field-radius` | `100px` | 〃 | — | 3 | 0 | 0 | 2 | 0 | — |
 | `--layout-card-padding` | `var(--spacing-24)` | `24px` | — | 3 | 0 | 0 | 3 | 0 | — |
 | `--layout-section-gap` | `var(--spacing-48)` | `48px` | — | 1 | 0 | 0 | 1 | 0 | — |
@@ -536,6 +536,7 @@ code:
 | `--accent-foreground` | `--accent` | 17.47 | 4.5 | 통과 | — |
 | `--danger-text` | `--card-bg` | 5.15 | 4.5 | 통과 | — |
 | `--point-text` | `--card-bg` | 3.45 | 4.5 | 4.5 미만 | 값 보존 결정(상위 티켓 20261125_1923, 사용자 결정) |
+| `--point-text` | `--intro-stage-background` | 6.08 | 4.5 | 통과 | /intro 큰 글자 오렌지 강조(티켓 20261201_1851) |
 | `--rarity-common-foreground` | `--rarity-common` | 4.74 | 4.5 | 통과 | — |
 | `--rarity-rare-foreground` | `--rarity-rare` | 9.92 | 4.5 | 통과 | — |
 | `--rarity-epic-foreground` | `--rarity-epic` | 10.12 | 4.5 | 통과 | — |

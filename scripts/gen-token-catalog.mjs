@@ -348,6 +348,7 @@ export const CONTRAST_PAIRS = [
   { fg: '--accent-foreground', bg: '--accent' },
   { fg: '--danger-text', bg: '--card-bg' },
   { fg: '--point-text', bg: '--card-bg', note: '값 보존 결정(상위 티켓 20261125_1923, 사용자 결정)' },
+  { fg: '--point-text', bg: '--intro-stage-background', note: '/intro 큰 글자 오렌지 강조(티켓 20261201_1851)' },
   ...['common', 'rare', 'epic', 'mystic'].map((n) => ({ fg: `--rarity-${n}-foreground`, bg: `--rarity-${n}` })),
   ...['red', 'yellow', 'green', 'purple', 'blue', 'pink', 'sky', 'chip-white'].map((n) => ({ fg: '--foreground', bg: `--jam-${n}` })),
   { fg: '--snow', bg: '--jam-green-deep', note: '짙은 초록 위 글자 예외(primitive.css 주석)' },

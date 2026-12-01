@@ -7,6 +7,7 @@ import { firstAvailable, targetRatio, type CaptureId } from '@/lib/introCapture/
 import { EASE_OUT, PHONE_TOP, PHONE_WIDTH, SCENARIO_B_PAN_MS, SCENARIO_BIG_LEFT } from '../introConfig'
 import { DEMO_SLOT_IMAGES } from '../demoData'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { ImageSlot } from '../motion/ImageSlot'
 import { WordSwap } from '../motion/WordSwap'
 import { BadgeThumb, type SceneDefinition, type SceneProps } from './openScenes'
@@ -103,7 +104,7 @@ export function ScenarioScene18({ t: time, reduced }: SceneProps) {
       />
       <Dot time={time} start={S18_DOT_AT} end={S18_DOT_OUT_AT} from={{ x: to.x + DOT_FROM_OFFSET.x, y: to.y + DOT_FROM_OFFSET.y }} to={to} moveMs={DOT_MOVE} reduced={reduced} />
       <BlurIn show={!reduced && time >= S18_TEXT_AT && time < S18_CARD_OUT_AT} reduced={reduced} className={BIG_CLASS} style={textBoxStyle(SIDE)}>
-        {s.onePerPlace}
+        <EmphasisText text={s.onePerPlace} />
       </BlurIn>
     </div>
   )

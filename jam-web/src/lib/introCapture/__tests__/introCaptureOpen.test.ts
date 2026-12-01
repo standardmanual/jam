@@ -6,6 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parseEmphasis } from '@/components/intro/motion/emphasis'
 import { d } from '@/lib/i18n'
 import { introContent, type ExportedTodayCard, type IntroContent } from '../content'
 import { buildOpenRevealItems, buildOpenTodayProps } from '../buildProps'
@@ -102,7 +103,7 @@ describe('오픈 획득 카드 3장', () => {
 
   it('«받다»가 들어간 새 문구가 없다', () => {
     expect([o.receivedPhrase, o.revealDescription, ...o.revealBadgeNames].join(' ')).not.toMatch(/받/)
-    expect(o.receivedPhrase).toBe('오늘 획득한')
+    expect(parseEmphasis(o.receivedPhrase).text).toBe('오늘 획득한')
   })
 })
 
