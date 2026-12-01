@@ -352,7 +352,7 @@
     {
       "id": "relay-mission-default",
       "screen": "mission?relay=1",
-      "steps": [],
+      "steps": [{ "scrollAboveTabBar": "button:has-text('참가하기')" }],
       "boxes": {
         "missionJoinButton": "button:has-text('참가하기')"
       }

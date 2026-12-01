@@ -130,7 +130,7 @@ async function main() {
         await page.evaluate(() => document.fonts.ready)
         if (target.waitFor) await page.waitForSelector(target.waitFor, { timeout: 30000 })
         for (const step of target.steps ?? []) {
-          await page.click(step.click)
+          if (step.click) await page.click(step.click)
           if (step.waitFor) await page.waitForSelector(step.waitFor)
           if (step.scrollAboveTabBar) await scrollAboveTabBar(page, step.scrollAboveTabBar)
         }
