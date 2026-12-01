@@ -202,3 +202,22 @@ export const ENDING_ZOOM_SCALE = 9
 export const OPEN_TODAY_ZOOM = 1.15
 /** 투데이에서 동기화 알약(확대 중심)이 판 창 안에서 놓일 위치 비율. 위쪽에 두어 아래 카드가 같이 보이게 한다 */
 export const OPEN_TODAY_ANCHOR = { x: 0.5, y: 0.2 }
+
+/**
+ * 철학 마디 ③④⑤ 캡처 판 값 (티켓 20261201_1446 C-5b). 숫자만 둔다 — 색·글자 값은 캡처 이미지가 가진다.
+ * 캡처가 아직 없어 추정한 값이라, 캡처를 내보낸 뒤 눈으로 보고 맞춘다. 12px 이상 기준과 높이가 들어가는지는 시험이 계산한다.
+ */
+/** ③ 판 밖 가운데 창 크기(무대 px)와 투데이 캡처 배율(창 폭 대비 이미지 폭). 챕터 게이지 아랫부분과 «진행»·«팔로잉» 두 칸이 한 창에 들어오고, 물러난 판(scale 0.92)에서도 실제 12px 글자가 화면 기준 12px 이상이 되는 값이다 */
+export const PHILOSOPHY_TODAY_WINDOW = { width: 372, height: 184 }
+export const PHILOSOPHY_TODAY_ZOOM = 1.07
+/** ③ «진행» 칸(확대 중심)이 창 안에서 놓일 위치 비율. 두 칸이 창 가운데에 오고 위쪽에 게이지 아랫부분이 보인다 */
+export const PHILOSOPHY_TODAY_ANCHOR = { x: 0.25, y: 0.7 }
+/** ④ 친구 활동 피드 캡처를 중경 판 창 안에서 당기는 배율. 행의 가장 작은 글자(12px)가 화면 기준 12px 이상이 되는 가장 작은 값에 가깝다(높이가 가장 많이 보인다) */
+export const PHILOSOPHY_FEED_ZOOM = 1.03
+/** ④ 행 목록 상자(확대 중심)가 판 창 안에서 놓일 위치 비율: 가운데 */
+export const PHILOSOPHY_FEED_ANCHOR = { x: 0.5, y: 0.5 }
+/** ⑤ 트라이브 선택 캡처 배율(판 폭 대비 이미지 폭)과 그 판 폭(판 px). 카드 5장이 세로로 쌓여 판 창 높이에 들어가야 해 판 폭보다 조금 좁게 둔다. 한 줄 소개(실제 14px)가 화면 기준 12px 이상이다 */
+export const PHILOSOPHY_TRIBE_ZOOM = 0.9
+export const PHILOSOPHY_TRIBE_WIDTH = Math.round(MENU_PANEL_WIDTH * PHILOSOPHY_TRIBE_ZOOM)
+/** ⑤ 카드 목록 상자(확대 중심)가 판 창 안에서 놓일 위치 비율: 가운데 */
+export const PHILOSOPHY_TRIBE_ANCHOR = { x: 0.5, y: 0.5 }

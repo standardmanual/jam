@@ -73,6 +73,15 @@ export const CAPTURE_IDS = [
   'reveal-open-2',
   'reveal-open-3',
   'reveal-open-jam',
+  // 철학 마디 ③④⑤(티켓 20261201_1446 C-5b): Strava 미연동 투데이, 친구 활동 피드, 트라이브 선택 화면(선택 없음 0, 트라이브 1~5 선택)
+  'today-strava',
+  'feed-friends',
+  'tribe-pick-0',
+  'tribe-pick-1',
+  'tribe-pick-2',
+  'tribe-pick-3',
+  'tribe-pick-4',
+  'tribe-pick-5',
   // 지도 캡처 자리(예약). 파일·meta 항목은 사용자가 준다 — 같은 id로 들어오면 코드 수정 없이 지도 없는 장소 카드를 대신한다
   'map-pins',
   'map-poi-limited',
@@ -104,6 +113,12 @@ export const CAPTURE_TARGET_NAMES = [
   'poiSheetButton',
   'poiDropCandidate',
   'newsTopRow',
+  // 철학 마디: ③ 투데이의 «진행» 칸, ④ 친구 활동 피드의 행 목록과 첫째·셋째 행, ⑤ 트라이브 카드 목록
+  'todayStatusLeft',
+  'feedList',
+  'feedRow1',
+  'feedRow3',
+  'tribeList',
 ] as const
 export type CaptureTargetName = (typeof CAPTURE_TARGET_NAMES)[number]
 
@@ -205,6 +220,14 @@ export function targetRatio(id: CaptureId, name: CaptureTargetName, meta: Captur
   const rect = entry?.targets[name]
   if (!entry || !rect) return CAPTURE_DEFAULT_TARGET
   return { x: (rect.x + rect.w / 2) / entry.width, y: (rect.y + rect.h / 2) / entry.height }
+}
+
+/** 대상 요소 상자(이미지 픽셀)를 이미지 폭·높이로 나눈 비율. 이미지·대상이 없으면 null이라 호출부가 «가리킬 곳 없음»으로 다룬다 */
+export function targetRect(id: CaptureId, name: CaptureTargetName, meta: CaptureMeta = captureMeta): { x: number; y: number; w: number; h: number } | null {
+  const entry = captureEntry(id, meta)
+  const rect = entry?.targets[name]
+  if (!entry || !rect) return null
+  return { x: rect.x / entry.width, y: rect.y / entry.height, w: rect.w / entry.width, h: rect.h / entry.height }
 }
 
 /** 이미지 높이/폭. 이미지가 없으면 빈 판 틀 크기를 따른다 */

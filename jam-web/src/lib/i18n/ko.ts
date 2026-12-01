@@ -2090,26 +2090,9 @@ export const ko = {
       bigNone: '필요 없어요',
       bigTogether: '겨루지 않고, 함께 봐요',
       bigTribes: '다섯 트라이브, 다섯 이야기',
-      strava: {
-        chip: 'Strava 동기화',
-        title: 'Strava를 연결해 주세요',
-        body: '운동 기록이 자동으로 배지가 돼요',
-        button: '연결하기',
-      },
       people: { haru: '하루', min: '민' },
-      feedRows: [
-        { id: 'feed-1', text: '하루님이 배지를 획득했어요', rarity: 'rare' },
-        { id: 'feed-2', text: '서아님이 미션을 완료했어요', rarity: null },
-        { id: 'feed-3', text: '민님이 배지를 획득했어요', rarity: 'epic' },
-        { id: 'feed-4', text: '도윤님이 아이템 배지를 픽업했어요', rarity: null },
-      ],
-      tribes: [
-        { id: 'tribe-1', name: '한입만 연구회', tagline: '미식 · 남은 재료로 차린 시끄러운 식탁' },
-        { id: 'tribe-2', name: '찰칵단', tagline: '사진 · 흔들린 한 장도 그대로 두는 사람들' },
-        { id: 'tribe-3', name: '비사이드 레코즈', tagline: '음악 · 12명이면 꽉 차는 음반 가게 뒷방' },
-        { id: 'tribe-4', name: '소나무 잡화점', tagline: '물건 덕후 · 소나무 아래 100개의 유리 칸' },
-        { id: 'tribe-5', name: '혼자들', tagline: '내향인 · 필요한 말만 적는 빨래방 단골들' },
-      ],
+      /** 마디 ⑤ 오른쪽 열에서 바뀌는 트라이브 이름(티켓 20261201_1446). 내보낸 활성 트라이브(`content.json`)의 순서·철자와 같고 시험이 맞춘다 — `/intro`가 content.json(약 2만 줄)을 직접 읽지 않게 이름만 둔다 */
+      tribeNames: ['찰칵단', '소나무 잡화점', '한입만 연구회', '비사이드 레코즈', '혼자들'],
     },
     /** 메뉴 마디 ⑥~⑫(티켓 20261130_1843). 판 안 데모 문구는 서비스 고정 용어를 쓴다. 탭 이름은 `d.nav`를 그대로 쓴다 */
     menu: {
@@ -2120,24 +2103,6 @@ export const ko = {
       missionBigLines: ['기간 안에 목표를', '채우는 도전'],
       inventoryBig: '모으고, 꽂고, 섞어요',
       profileBig: '나의 이야기가 쌓이는 곳',
-      profileName: '러너',
-      collections: [
-        { id: 'book-1', name: '숲속 도감', collected: 5, total: 8 },
-        { id: 'book-2', name: '가을 도감', collected: 3, total: 6 },
-        { id: 'book-3', name: '장비 도감', collected: 2, total: 5 },
-      ],
-      pois: [
-        { id: 'poi-1', name: '광화문역', distance: 120 },
-        { id: 'poi-2', name: '남산', distance: 240 },
-        { id: 'poi-3', name: '북악산', distance: 310 },
-        { id: 'poi-4', name: '뚝섬역', distance: 420 },
-      ],
-      missions: [
-        { id: 'mission-1', title: '가을 숲 달리기', rarity: 'rare', points: 300, current: 3, total: 5 },
-        { id: 'mission-2', title: '남산 정상 도전', rarity: 'epic', points: 500, current: 1, total: 4 },
-        { id: 'mission-3', title: '이번 주 체크인 3곳', rarity: 'common', points: 150, current: 2, total: 3 },
-        { id: 'mission-4', title: '도토리 모으기', rarity: 'rare', points: 200, current: 4, total: 6 },
-      ],
     },
     /** 시나리오 D 마디 ⑬~⑯(티켓 20261130_1926). 판 안 데모 문구는 서비스 고정 용어(획득·드랍·픽업·체크인)를 쓴다 */
     scenarioD: {

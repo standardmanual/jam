@@ -5,7 +5,7 @@ import { ToastProvider } from '@/components/ui/Toast'
 import { TabBarStatic } from '@/components/ui/TabBar'
 import Footer from '@/components/ui/Footer'
 import { TopNavDataProvider, type TopNavData } from '@/lib/topNavData'
-import { MAIN_PAGE_BACKGROUND } from '@/lib/pageBackground'
+import { MAIN_PAGE_BACKGROUND, PAGE_GRADIENT_BACKGROUND } from '@/lib/pageBackground'
 import { getActiveFixtures, resolveApiFixture, setActiveFixtures, SYNC_PATH, type ApiFixtures } from './apiFixtures'
 
 /**
@@ -53,14 +53,22 @@ export default function CaptureShell({
   topNav,
   activeHref,
   fixtures = null,
+  frame = 'main',
   children,
 }: {
   topNav: TopNavData
   activeHref: string
   /** 클라이언트 GET `/api`에 돌려줄 고정 응답. 자식의 이펙트보다 먼저 등록돼야 해 첫 렌더에서 한 번 넣는다 */
   fixtures?: ApiFixtures | null
+  /**
+   * 화면이 놓이는 레이아웃. `main`은 (main) 레이아웃(어두운 바탕·하단 탭바), `onboarding`은 (onboarding) 레이아웃(`PAGE_GRADIENT_BACKGROUND`, 탭바 없음)이다.
+   * 트라이브 선택 화면에는 탭바가 없으므로 이 값이 없으면 서비스에 없는 «탭바가 있는 선택 화면»이 찍힌다(티켓 20261201_1446).
+   */
+  frame?: 'main' | 'onboarding'
   children: ReactNode
 }) {
+  const onboarding = frame === 'onboarding'
+  const background = onboarding ? PAGE_GRADIENT_BACKGROUND : MAIN_PAGE_BACKGROUND
   useState(() => {
     setActiveFixtures(fixtures)
     return null
@@ -70,17 +78,19 @@ export default function CaptureShell({
       <TopNavDataProvider value={topNav}>
         <div
           data-page-base=""
-          className="min-h-dvh flex flex-col w-full max-w-[var(--app-max-width)] mx-auto relative bg-background"
-          style={MAIN_PAGE_BACKGROUND}
+          className={`min-h-dvh flex flex-col w-full max-w-[var(--app-max-width)] mx-auto relative ${onboarding ? 'text-foreground' : 'bg-background'}`}
+          style={background}
         >
-          <main className="flex-1 overflow-y-auto" style={MAIN_PAGE_BACKGROUND}>
+          <main className={onboarding ? 'flex-1 pb-[var(--spacing-safe-bottom)]' : 'flex-1 overflow-y-auto'} style={onboarding ? undefined : background}>
             <div className="min-h-dvh">{children}</div>
             {/* 실제 (main) 레이아웃과 같다: 하단 여백은 따로 두지 않고 푸터가 콘텐츠 아래를 채워, 끝까지 스크롤하면 탭바가 푸터 위에 겹친다 */}
             <Footer />
           </main>
-          <div className="fixed inset-x-0 bottom-[var(--tabbar-bottom)] z-40 flex justify-center">
-            <TabBarStatic activeHref={activeHref} />
-          </div>
+          {!onboarding && (
+            <div className="fixed inset-x-0 bottom-[var(--tabbar-bottom)] z-40 flex justify-center">
+              <TabBarStatic activeHref={activeHref} />
+            </div>
+          )}
         </div>
       </TopNavDataProvider>
     </ToastProvider>
