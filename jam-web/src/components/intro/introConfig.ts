@@ -88,9 +88,6 @@ export const MENU_NEAR_CENTER_X = (STAGE_WIDTH / 2 - CAMERA.near.x) / CAMERA.nea
 export const SCENARIO_BIG_LEFT = 48
 /** ⑮⑲ 판 오른쪽 챕터 게이지 캡처 자리(무대 px) */
 export const SCENARIO_GAUGE_BOX = { left: 478, width: 330 }
-/** 누름 기법: 대상이 눌리는 배율과 시간(ms) */
-export const SCENARIO_PRESS_SCALE = 0.96
-export const SCENARIO_PRESS_MS = 120
 
 /**
  * 시나리오 B 마디 ⑰~⑳ 무대 값 (티켓 20261130_2217).
@@ -163,3 +160,37 @@ export const SCENARIO_A_SHEET_ANCHOR = { x: 0.5, y: 0.7 }
 /** ㉗ 소식 화면을 당기는 배율과 맨 위 줄이 놓이는 위치 비율. 줄 글자(실제 화면 12px)가 가로 휴대폰에서 화면 기준 12px 이상이고 줄이 왼쪽부터 보이는 값이다(시험이 12px 이상을 계산한다) */
 export const SCENARIO_A_NEWS_ZOOM = 1.1
 export const SCENARIO_A_NEWS_ANCHOR = { x: 0.75, y: 0.3 }
+
+/**
+ * 마무리 마디 ㉙ 무대 값 (티켓 20261201_1257). 숫자만 둔다.
+ */
+/** 큰 글자 첫 줄 타자가 시작하는 시각(ms) */
+export const ENDING_TYPE_AT = 300
+/** 첫 줄이 같은 자리에서 둘째 줄로 바뀌는 시각(ms)과 바뀌는 시간(ms) */
+export const ENDING_SWAP_AT = 2000
+export const ENDING_SWAP_FADE_MS = 400
+/** 큰 글자 한 덩이의 가운데가 놓이는 무대 높이 위치(무대 높이의 1/3) */
+export const ENDING_TEXT_CENTER_Y = STAGE_HEIGHT / 3
+/** 탭바가 나타나는 시각(ms), 켜진 칸이 첫 칸에서 시작하는 시각(ms)과 칸당 간격(ms) */
+export const ENDING_TABBAR_AT = 3000
+export const ENDING_TAB_STEP_AT = 3200
+export const ENDING_TAB_STEP_MS = 450
+/** 탭바 아래 끝이 무대 아래에서 떨어진 거리(무대 px) */
+export const ENDING_TABBAR_BOTTOM = 20
+/** 탭바 최대 폭(--floating-bar-max-width)과 같다 */
+export const ENDING_TABBAR_WIDTH = 388
+/** 탭바 가운데에서 투데이 칸 가운데까지의 거리(무대 px). 확대 중심을 투데이 칸에 둔다 */
+export const ENDING_TODAY_OFFSET = 151
+/** 두 단추가 나타나는 시각(ms), 위·아래 단추 사이 시차(ms), 아래에서 올라오는 거리(무대 px) */
+export const ENDING_BUTTONS_AT = 3800
+export const ENDING_BUTTON_STAGGER_MS = 60
+export const ENDING_BUTTON_RISE_PX = 10
+/** 두 단추의 폭·간격(무대 px). 높이는 Button이 정한다(44px 이상) */
+export const ENDING_BUTTON_WIDTH = 200
+export const ENDING_BUTTON_GAP = 12
+/** 단추 묶음의 윗자리(무대 px). 글자와 탭바 사이에 놓인다 */
+export const ENDING_BUTTONS_TOP = 164
+/** 글자·단추가 빠지고 투데이 칸이 커지기 시작하는 시각(ms), 커지는 시간(ms)과 배율 */
+export const ENDING_ZOOM_AT = 6000
+export const ENDING_ZOOM_MS = 1800
+export const ENDING_ZOOM_SCALE = 9

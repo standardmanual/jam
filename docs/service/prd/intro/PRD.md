@@ -201,6 +201,20 @@ code:
 - 새 대상 이름: `todayFeedCard`·`missionJoinButton`·`syncButton`·`poiPickupButton`·`poiPieceRow`·`chapterGauge`·`collectionGrid`.
 - 새 화면 값(숨은 경로): `today?gauge=start|full|next|risen`(챕터 게이지 상태)·`today?sync=1`(동기화 알약을 누르면 요청 없이 «진행 중»에 머문다)·`reveal`(획득 연출)·`poi-card?v=limited|piece-1|piece-2-empty|piece-2`(지도 없는 장소 카드)·`news?n=1..4`·`collection?filled=6|9`. 실제 화면 컴포넌트는 고치지 않고 props와 GET 고정 응답만 바꾼다.
 
+## 5-7. 마무리 마디 ㉙와 링크 공유 미리보기 (8초)
+
+티켓 `20261201_1257`(사용자 지시 2026-12-01 «C-4 진행해»). ㉘의 다음이 ㉙이고 ㉙의 다음은 오픈 ①이다. 위치 표시는 «마무리 · 1/1»이며 챕터 이동 단추 줄에는 마무리를 더하지 않는다(챕터 소속은 시나리오, 위치 이름만 «마무리»).
+
+| 초 | 무대 | 글자 | 기법 |
+|---|---|---|---|
+| 0–3 | 없음 | «오늘 움직인 만큼,» → «JAM에 쌓여요»(같은 자리, 무대 높이 1/3 가운데) | 타자, 불투명도 교체 |
+| 3–6 | 실제 탭바(`TabBarStatic`) 칸이 투데이→배지→체크인→미션→보관함 순으로 켜지고, 글자와 탭바 사이에 «JAM 시작하기»(위, 흰 알약)와 «다시 보기»(아래, 회색 알약)가 세로로 쌓여 나타남 | | 차례 |
+| 6–8 | 누르지 않으면 글자·단추가 빠지고 투데이 칸을 중심으로 탭바가 커지며 오픈 ①로 이어짐 | | 확대, 마디 전환 페이드 |
+
+«JAM 시작하기»는 서비스 첫 화면(`/`, 로그인 전이면 기존 로그인 흐름)으로 같은 탭에서 이동하고, «다시 보기»는 오픈 ①부터 다시 재생한다. 두 단추는 정본 `Button`이고 폭이 같으며 터치 영역 44px 이상, 간격 12px이다. 움직임 줄이기에서는 «JAM에 쌓여요»·탭바(투데이 켜짐)·두 단추 상태로 정지하고 자동으로 넘어가지 않는다. 문구는 `ko.ts` `intro.ending`에 있다. «JAM»은 서비스 이름이라 파트너 브랜드 이름 금지 규칙의 대상이 아니다.
+
+링크 공유 미리보기: `app/intro/page.tsx`의 `metadata`가 `og:title`·`og:description`·`og:type=website`와 `twitter:card=summary_large_image`를 선언하고, `app/intro/opengraph-image.tsx`가 `og:image`(1200×630 PNG)를 만든다(트위터 카드도 같은 그림, 별도 `twitter-image` 없음). 그림은 검정(#000000) 바탕에 실제 화면 캡처 두 장(`today.webp`·`badges-collection.webp`, 기기 틀 없이 모서리만 둥글게)을 오른쪽에, JAM 로고(`jam-logo-white.png`)와 한 줄 문구를 왼쪽에 둔다. satori가 webp를 풀지 못해 `sharp`로 PNG로 바꿔 쓰고, 한글 글자꼴은 `jam-web/scripts/badge-image-gen/fonts/Pretendard-Bold.ttf`를 읽는다. 모두 같은 출처 파일이라 외부 요청이 없고, 캡처 파일이 없으면 빌드가 실패한다(`lib/introShare/shareAssets.ts`).
+
 ## 6. 정본 변형
 
 `/intro`를 위해 정본에 더한 것은 모두 사용자 승인(2026-11-30, 티켓 `20261130_1518` 「주요 의사결정」)을 받았고 스토리 케이스가 있다. 기존 기본 동작은 바뀌지 않는다.

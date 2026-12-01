@@ -2124,15 +2124,6 @@ export const ko = {
       inventoryBig: '모으고, 꽂고, 섞어요',
       profileBig: '나의 이야기가 쌓이는 곳',
       profileName: '러너',
-      statusLabel: '오늘 현황',
-      statusRows: [
-        { id: 'status-1', text: '배지를 획득했어요', rarity: 'rare' },
-        { id: 'status-2', text: '광화문역에서 체크인했어요', rarity: null },
-        { id: 'status-3', text: '미션을 완료했어요', rarity: null },
-        { id: 'status-4', text: '아이템 배지를 픽업했어요', rarity: 'epic' },
-        { id: 'status-5', text: '남산에서 체크인했어요', rarity: null },
-      ],
-      badgeNames: ['푸른 도토리', '초록 잎사귀', '주황 도토리', '하늘색 장갑', '빨간 나무통', '빨간 빨대'],
       collections: [
         { id: 'book-1', name: '숲속 도감', collected: 5, total: 8 },
         { id: 'book-2', name: '가을 도감', collected: 3, total: 6 },
@@ -2232,6 +2223,19 @@ export const ko = {
       farPhrase: '내가 달린 만큼 더 멀리',
       /** ㉘ 큰 글자 네 단계 */
       closingWords: ['가장 길게 이어진 이어달리기의 주자 모두에게', '파트너 브랜드 혜택', '그중 몇 명은,', '브랜드 앰버서더로.'],
+    },
+    /** 마무리 마디 ㉙(티켓 20261201_1257). 위치 표시는 «마무리 · 1/1» */
+    ending: {
+      positionName: '마무리',
+      /** 큰 글자: 첫 줄이 타자로 찍힌 뒤 같은 자리에서 둘째 줄로 바뀐다 */
+      lines: ['오늘 움직인 만큼,', 'JAM에 쌓여요'],
+      start: 'JAM 시작하기',
+      replay: '다시 보기',
+    },
+    /** 링크 공유 미리보기(티켓 20261201_1257). 그림은 `app/intro/opengraph-image`가 캡처와 로고·한 줄 문구로 만든다 */
+    share: {
+      imageAlt: 'JAM! 앱 화면과 로고, 오늘 움직인 만큼 JAM에 쌓여요',
+      imageLine: '오늘 움직인 만큼, JAM에 쌓여요',
     },
   },
 } as const
