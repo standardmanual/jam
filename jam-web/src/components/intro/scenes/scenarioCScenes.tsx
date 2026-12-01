@@ -152,8 +152,9 @@ export function ScenarioScene22({ t: time, reduced }: SceneProps) {
         reduced={reduced}
         panel={
           <div style={{ position: 'relative', transform: `translateX(${panned ? -SCENARIO_C_PAN_STEP : 0}px)`, transition: reduced ? 'none' : `transform ${SCENARIO_C_PAN_MS}ms ${EASE_OUT}` }}>
-            <div style={{ position: 'absolute', left: 0, top: 0 }}>{midPanel([layer(HAP_IDS, places)], hapView, reduced)}</div>
-            <div style={{ position: 'absolute', left: SCENARIO_C_PAN_STEP, top: 0 }}>{midPanel([layer(HONG_IDS, places)], hongView, reduced)}</div>
+            {/* 판 틀은 width 100%라 부모 폭이 있어야 보인다: 첫 카드는 흐름 안에 두어 감싸개에 크기를 주고, 둘째 카드는 같은 폭으로 옆에 띄운다 */}
+            <div>{midPanel([layer(HAP_IDS, places)], hapView, reduced)}</div>
+            <div style={{ position: 'absolute', left: SCENARIO_C_PAN_STEP, top: 0, width: '100%' }}>{midPanel([layer(HONG_IDS, places)], hongView, reduced)}</div>
           </div>
         }
         dots={
