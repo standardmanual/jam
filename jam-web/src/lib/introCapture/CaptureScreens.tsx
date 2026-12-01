@@ -12,7 +12,8 @@ import BadgeTicket, { TicketTone } from '@/app/(main)/badges/[id]/BadgeTicket'
 import { TicketTitleBoxesView } from '@/app/(main)/badges/[id]/TicketTitleBoxes'
 import { deriveCoverTicketColor } from '@/lib/badgeTicket/ticketColor'
 import CombineClient from '@/app/(main)/combine/CombineClient'
-import { CaptureDropSheet, CapturePickupSheet, CapturePoiCard } from './CaptureClientParts'
+import { CaptureDropSheet, CapturePickupSheet, CapturePoiCard, CaptureTribeStep } from './CaptureClientParts'
+import FeedSection from '@/app/(main)/FeedSection'
 import BadgesClient from '@/app/(main)/badges/BadgesClient'
 import DropsClient from '@/app/(main)/drops/DropsClient'
 import MissionsListClient from '@/app/(main)/missions/MissionsListClient'
@@ -25,10 +26,13 @@ import { MixingBowlIcon, ArrowDownIcon, ArrowUpIcon } from '@/components/ui/icon
 import { d } from '@/lib/i18n'
 import CaptureShell from './CaptureShell'
 import { DEMO_TOP_NAV } from './demoUser'
+import type { TopNavData } from '@/lib/topNavData'
 import type { ApiFixtures } from './apiFixtures'
 import type {
   BadgesScreenProps,
   CombineScreenProps,
+  FeedScreenProps,
+  TribeScreenProps,
   CollectionScreenProps,
   InventoryScreenProps,
   MissionsListScreenProps,
@@ -42,16 +46,24 @@ import type {
  * 캡처 화면 두 가지. 서버 페이지가 하던 배치(`(main)/page.tsx` 100~147행)를 같은 클래스로 따른다.
  * 서버 컴포넌트다. 클라이언트 경계는 CaptureShell 하나이고, 동작 막기가 거기서 모듈 맨 위에 걸린다.
  */
-export function TodayCapture({ fixtures = null, overlay = null, ...props }: TodayScreenProps & { fixtures?: ApiFixtures | null; overlay?: ReactNode }) {
+export function TodayCapture({
+  fixtures = null,
+  overlay = null,
+  topNav = DEMO_TOP_NAV,
+  ...props
+}: TodayScreenProps & { fixtures?: ApiFixtures | null; overlay?: ReactNode; /** 상단 바 값. Strava 미연동 화면(철학 ③)만 바꾼다 */ topNav?: TopNavData }) {
   return (
-    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/" fixtures={fixtures}>
+    <CaptureShell topNav={topNav} activeHref="/" fixtures={fixtures}>
       <div className="min-h-full text-foreground">
         <TopNav logo syncStyle="pill" />
         <div className="px-4 pt-4 pb-6 flex flex-col gap-5">
           <TodayGreeting displayName={props.displayName} />
           <div className="flex flex-col gap-3">
             <ChapterGaugeSection chapter={props.chapter} blocked={null} />
-            <TodayStatusStrip {...props.status} />
+            {/* 캡처가 «진행» 칸 자리 좌표를 재는 감싸개(화면에는 영향이 없다) */}
+            <div data-capture="today-status">
+              <TodayStatusStrip {...props.status} />
+            </div>
             {/* 캡처가 카드 자리 좌표를 재는 감싸개(화면에는 영향이 없다) */}
             <div data-capture="today-cards">
               <TodayCardStack cards={props.cards} />
@@ -249,6 +261,34 @@ export function SyncBarCapture({ overlay = null }: { overlay?: ReactNode }) {
         <TopNav logo syncStyle="pill" />
       </div>
       {overlay}
+    </CaptureShell>
+  )
+}
+
+/**
+ * 친구 활동 피드(티켓 20261201_1446, 철학 ④). `(main)/feed/page.tsx`의 배치(TopNav·`px-4 pt-4 pb-6`·`FeedSection`)를 같은 클래스로 따르고 DB를 읽는 부분만 props로 대신한다.
+ * 탭바는 실제처럼 어느 탭도 켜지지 않는다(`/feed`는 탭 주소가 아니다). 캡처가 행 목록 좌표를 재는 감싸개 `data-capture="feed"`는 화면에 영향이 없다.
+ */
+export function FeedCapture({ feedItems, friendProfileHrefs }: FeedScreenProps) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/feed">
+      <div className="min-h-full text-foreground">
+        <TopNav title={d.feed.friendFeedTitle} />
+        <div className="px-4 pt-4 pb-6">
+          <div data-capture="feed">
+            <FeedSection feedItems={feedItems} title={d.feed.friendFeedTitle} friendProfileHrefs={friendProfileHrefs} />
+          </div>
+        </div>
+      </div>
+    </CaptureShell>
+  )
+}
+
+/** 온보딩 트라이브 고르기(티켓 20261201_1446, 철학 ⑤). 실제 (onboarding) 레이아웃처럼 하단 탭바가 없고 배경이 다르다 */
+export function TribeCapture({ tribes, selectedTribeId }: TribeScreenProps) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="" frame="onboarding">
+      <CaptureTribeStep tribes={tribes} selectedTribeId={selectedTribeId} />
     </CaptureShell>
   )
 }

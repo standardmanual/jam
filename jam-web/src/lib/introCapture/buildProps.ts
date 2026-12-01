@@ -18,6 +18,7 @@ import type { PickupDrop } from '@/app/(main)/drops/BadgeDetailSheet'
 import type { RevealBadge } from '@/components/BadgeRevealOverlay'
 import type { InventoryGridItem } from '@/components/inventory/InventoryGrid'
 import type CombineClient from '@/app/(main)/combine/CombineClient'
+import type { TribeOption } from '@/app/(onboarding)/onboarding/TribeStep'
 import type { NotificationView } from '@/lib/notifications/message'
 import type { NearbyPoi } from '@/types/drops'
 import type { ActivityFeedRow, BadgeRarity, BadgeRow, ItemBookRow, MissionRow, UserActivityBadgeRow } from '@/types/database'
@@ -38,8 +39,9 @@ import {
   DEMO_RIGHT_STATUS,
   OPEN_LEFT_STATUS,
   OPEN_RIGHT_STATUS,
+  STRAVA_LEFT_STATUS,
 } from './demoUser'
-import { buildOpenFeedCard, buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, OPEN_REVEAL_PICKS, pickOpenFeedCard, SCENARIO_A_BOOK_ID, SCENARIO_A_MISSION_ID, SCENARIO_A_SERIAL_PREFIX, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
+import { buildOpenFeedCard, buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, OPEN_REVEAL_PICKS, pickFeedBadge, pickOpenFeedCard, SCENARIO_A_BOOK_ID, SCENARIO_A_MISSION_ID, SCENARIO_A_POI_IDS, SCENARIO_A_SERIAL_PREFIX, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
 import { buildConditionBullets, conditionBulletKeys } from '@/lib/missions/conditionBullets'
 import { d } from '@/lib/i18n'
 
@@ -545,4 +547,80 @@ export function buildRelayNewsProps(content: IntroContent, now: Date = new Date(
     warning: false,
   }
   return { initialItems: [item], initialCursor: null, initialFailed: false, seenAtSnapshot: null }
+}
+
+// ── 철학 마디 ③④⑤ 캡처 화면(티켓 20261201_1446 C-5b) ─────────────────────────────
+// 실제 화면 컴포넌트(TodayStatusStrip·FeedSection·TribeStep)에 넘길 props만 만든다. 행을 못 찾으면 다른 행의 값을 끌어오지 않고 그 행을 뺀다. Mystic은 후보가 아니다.
+
+/**
+ * ③ Strava를 아직 동기화하지 않은 사람의 투데이. 카드는 오픈 ②와 같은 실제 홈 피드 카드이고, «진행» 칸은 `d.todayStatus.stravaCta`,
+ * 오른쪽 칸은 신규 유저가 보는 «팔로잉» 시작 안내다.
+ */
+export function buildStravaTodayProps(content: IntroContent): TodayScreenProps {
+  return { ...buildOpenTodayProps(content), status: { left: STRAVA_LEFT_STATUS, right: OPEN_RIGHT_STATUS } }
+}
+
+/** ④ 친구 활동 피드 행의 가공 친구 id. 실제 유저 id가 아니다. 이름 «하루»·«민»은 화면에 없고 `/intro`가 이름표로 얹는다 */
+export const FEED_FRIEND_IDS = ['demo-friend-1', 'demo-friend-2', 'demo-friend-3', 'demo-friend-4'] as const
+
+export interface FeedScreenProps {
+  feedItems: ActivityFeedRow[]
+  friendProfileHrefs: Record<string, string>
+}
+
+/**
+ * ④ 친구 활동 피드: 배지 획득(Rare) · 미션 완료 · 배지 획득(Epic) · 아이템 픽업 순이다.
+ * 배지 이름·그림·등급은 배지 한 행에서, 미션 제목·보상·표지는 실제 미션 행 하나에서, 픽업 장소 이름은 실제 장소 행에서 온다.
+ * 시각은 기준 시각에서 위 행일수록 가까운 상대 값이다(화면은 «n분 전»으로 그린다).
+ */
+export function buildFeedProps(content: IntroContent, now: Date = new Date()): FeedScreenProps {
+  const MINUTE_MS = 60_000
+  const at = (row: number) => new Date(now.getTime() - (row + 1) * 7 * MINUTE_MS).toISOString()
+  const row = (i: number, event_type: ActivityFeedRow['event_type'], metadata: Record<string, unknown>): ActivityFeedRow => ({
+    id: `demo-feed-friend-${i}`,
+    user_id: FEED_FRIEND_IDS[i],
+    event_type,
+    event_at: at(i),
+    created_at: at(i),
+    strava_activity_id: null,
+    metadata,
+  })
+  const earned = (i: number, rarity: 'rare' | 'epic'): ActivityFeedRow[] => {
+    const badge = pickFeedBadge(content, rarity)
+    return badge ? [row(i, 'badge_earned', { badge_id: badge.id, badge_name: badge.name, badge_image_url: badge.image_url, rarity: badge.rarity })] : []
+  }
+  const missionRow =
+    [...(content.missionDetails ?? []), ...content.missions].find((m) => m.id === SCENARIO_A_MISSION_ID) ??
+    content.missions.find((m) => (m.reward_points ?? 0) > 0 && (m.reward_badge_ids ?? []).length === 0)
+  const mission: ActivityFeedRow[] = missionRow
+    ? [row(1, 'mission_completed', { mission_id: missionRow.id, mission_title: missionRow.title, mission_image_url: missionRow.image_url, reward_points: missionRow.reward_points })]
+    : []
+  const pickedBadge = findItemBadge(content, SCENARIO_A_BOOK_ID, d.intro.scenarioA.itemName, ['rare'])
+  const pickedPoi = content.pois.find((p) => p.id === SCENARIO_A_POI_IDS[0])
+  const picked: ActivityFeedRow[] =
+    pickedBadge && pickedPoi
+      ? [row(3, 'item_picked_up', { badge_id: pickedBadge.id, badge_name: pickedBadge.name, badge_image_url: pickedBadge.image_url, rarity: pickedBadge.rarity, poi_name: pickedPoi.name })]
+      : []
+  const feedItems = [...earned(0, 'rare'), ...mission, ...earned(2, 'epic'), ...picked]
+  return { feedItems, friendProfileHrefs: Object.fromEntries(FEED_FRIEND_IDS.map((id, i) => [id, `/demo_friend_${i + 1}`])) }
+}
+
+export interface TribeScreenProps {
+  tribes: TribeOption[]
+  /** 선택된 트라이브 id. 선택이 없으면 null */
+  selectedTribeId: string | null
+}
+
+/** 트라이브 선택 화면에 보이는 활성 트라이브(`sort_order` 순, 같은 값이면 내보낸 순서). 실제 화면이 읽는 열만 둔다 */
+export function buildTribeOptions(content: IntroContent): TribeOption[] {
+  return content.tribes
+    .map((t, i) => ({ t, i }))
+    .sort((a, b) => a.t.sort_order - b.t.sort_order || a.i - b.i)
+    .map(({ t }) => ({ id: t.id, name: t.name, tagline: t.tagline, image_url: t.image_url }))
+}
+
+/** ⑤ 트라이브 선택 화면. pick은 0이면 선택 없음, 1~N이면 N번째 트라이브가 선택된 상태다 */
+export function buildTribeProps(content: IntroContent, pick: number): TribeScreenProps {
+  const tribes = buildTribeOptions(content)
+  return { tribes, selectedTribeId: pick >= 1 ? (tribes[pick - 1]?.id ?? null) : null }
 }

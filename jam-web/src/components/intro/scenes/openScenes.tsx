@@ -14,7 +14,7 @@ import { WordSwap } from '../motion/WordSwap'
 import { BadgeThumb, SyncPill } from './menuPanels'
 import { DOT_FROM_OFFSET, DOT_MOVE, Dot, FILL, layer, midPanel, view } from './sceneKit'
 
-/** 철학 마디가 가져다 쓰던 이름을 그대로 둔다(정의는 menuPanels) */
+/** 시나리오 B가 가져다 쓰는 이름을 그대로 둔다(정의는 menuPanels) */
 export { BadgeThumb }
 
 /**

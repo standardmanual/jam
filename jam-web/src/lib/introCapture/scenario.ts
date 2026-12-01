@@ -54,6 +54,24 @@ export const OPEN_REVEAL_PICKS = [
 /** 오픈 ② 마지막 JAM 카드의 숫자(데모 값) */
 export const OPEN_REVEAL_JAM = 138
 
+/**
+ * 철학 마디 ④(티켓 20261201_1446) 친구 활동 피드의 «배지 획득» 두 행: 프로덕션의 실제 액티비티 배지 행(Rare «반쪽 두부 고개», Epic «주말 장거리»). 이름·그림·등급은 행 하나에서 나온다.
+ * id 행이 내보낸 컨텐츠에 없으면 `pickFeedBadge`가 같은 등급의 첫 액티비티 배지 행으로 바꾼다(그래도 한 행에서 나온다).
+ */
+export const FEED_BADGE_IDS = { rare: '6339242e-ed06-43e9-8884-d8e7ab9004a0', epic: 'bda5228e-2fff-4138-b724-af0fb78a9ff2' } as const
+
+/** 피드 «배지 획득» 행의 배지: id 행 → 같은 등급의 그림 있는 첫 액티비티 배지 → null. Mystic은 후보가 될 수 없다 */
+export function pickFeedBadge(content: IntroContent, rarity: 'rare' | 'epic'): ExportedBadge | null {
+  const usable = (b: ExportedBadge) => b.type === 'activity' && b.rarity === rarity && Boolean(b.image_url)
+  const byId = content.badges.find((b) => b.id === FEED_BADGE_IDS[rarity])
+  if (byId && usable(byId)) return byId
+  return (
+    content.badges
+      .filter(usable)
+      .sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id))[0] ?? null
+  )
+}
+
 const DAY_MS = 86_400_000
 
 /** 카드 글에 들어가면 오픈에서 쓰지 않는 단어(고정 용어 «받다»·«줍다», 레드 면 «Mystic») */

@@ -15,6 +15,9 @@ export const DEMO_TOP_NAV: TopNavData = {
   hasUnreadNotifications: false,
 }
 
+/** Strava를 아직 동기화하지 않은 사람의 상단 바(티켓 20261201_1446): 동기화 알약이 미연동 모양(`stravaState: 'none'`)으로 그려진다 */
+export const DEMO_TOP_NAV_NO_STRAVA: TopNavData = { ...DEMO_TOP_NAV, stravaState: 'none' }
+
 /** 데모 유저의 챕터. 투데이 기본 화면과 챕터 게이지 장면의 시작이 같은 값이고, 게이지가 차오른 뒤는 다음 챕터다 */
 export const DEMO_CHAPTER_NO = 3
 export const DEMO_CHAPTER_JAM = 420
@@ -54,6 +57,12 @@ export const DEMO_RIGHT_STATUS: TodayRightStatus = {
  */
 export const OPEN_LEFT_STATUS: TodayLeftStatus = { kind: 'suggestion', text: d.todayStatus.suggestionMissions, category: 'missions', href: '/missions' }
 export const OPEN_RIGHT_STATUS: TodayRightStatus = { kind: 'no_following', href: '/search' }
+
+/**
+ * 철학 마디 ③(티켓 20261201_1446)의 «진행» 칸: Strava를 아직 동기화하지 않은 사람이 실제로 보는 칸(`d.todayStatus.stravaCta`)이다.
+ * 이동 주소는 화면에 보이지 않는다. 실제는 `/api/strava/auth`지만 캡처 스크립트가 `/api` 요청을 실패로 보므로 안전한 화면 경로로 둔다.
+ */
+export const STRAVA_LEFT_STATUS: TodayLeftStatus = { kind: 'strava_not_connected', href: '/missions' }
 
 /** 데모 프로필(티켓 20261201_0030 C-2). 다른 유저 프로필 화면에서 «트라이브 · 챕터 N» 줄을 보이는 가공 값이다 */
 export const DEMO_PROFILE = { username: 'demo_runner', display_name: DEMO_DISPLAY_NAME, avatar_url: null }

@@ -7,11 +7,13 @@ related:
   - "20261130_1843"
   - "20261130_2329"
   - "20261201_1256"
+  - "20261201_1446"
 code:
   - "jam-web/src/app/intro/page.tsx"
   - "jam-web/src/components/intro/IntroPlayer.tsx"
   - "jam-web/src/components/intro/introConfig.ts"
   - "jam-web/src/components/intro/scenes/menuScenes.tsx"
+  - "jam-web/src/components/intro/scenes/philosophyScenes.tsx"
   - "jam-web/src/components/intro/scenes/menuPanels.tsx"
   - "jam-web/src/components/intro/player/sceneNavigation.ts"
   - "jam-web/src/proxy.ts"
@@ -30,7 +32,7 @@ code:
 
 - 경로: `/intro`. `(main)` 그룹 밖이라 탭바 레이아웃과 인증 흐름을 타지 않는다.
 - 공개: `jam-web/src/proxy.ts`의 `publicPaths`에 `/intro`가 있어 로그인 없이 열린다.
-- 호출 금지: Supabase·Strava·지도 API를 부르지 않는다. 화면의 값은 `demoData.ts`의 데모 값이다.
+- 호출 금지: Supabase·Strava·지도 API를 부르지 않는다. 판은 실제 화면 캡처 이미지(`public/intro/captures/`)와 좌표만 읽고, 문구는 `ko.ts`, 로컬 배지 그림 목록은 `demoData.ts`다.
 - 화면 부품: 표시 전용 정본(`TopNavBar`, `ChapterGaugeCard`, `BadgeRevealCarousel`의 판 안 표시 변형, `TabBarStatic`)만 쓴다. `SyncButton`처럼 API를 부르거나 `createPortal`·`useRouter`로 판 밖에 그리는 컴포넌트는 쓰지 않는다.
 - 문구: 사용자에게 보이는 글자는 `ko.ts`의 `intro` 묶음에 있다.
 
@@ -95,14 +97,25 @@ code:
 
 티켓 `20261130_1728`. 마디 ②의 다음이 ③이고, ⑤의 다음은 오픈 ①이다. 위치 표시는 «철학 · 1/3»~«철학 · 3/3».
 
+티켓 `20261201_1446` C-5b부터 세 마디의 판은 모두 **실제 화면 캡처 한 장(또는 층)** 이다(사용자 결정 «실제 화면만»). 판을 조립하지 않으므로 서비스에 없는 카드·행·그림은 없다. 판 위치 표시와 마디 길이(5초)는 그대로다.
+
 | 마디 | 무대 | 글자 | 기법 |
 |---|---|---|---|
-| ③ | Strava 연결 카드(근경)가 가운데에서 흐려지며 작아져 뒤로 물러난다 | 가운데 «새 운동 습관은» → «필요 없어요» | 흐림 등장 |
-| ④ | 친구 활동 피드 판(중경)에 행 4개가 0.3초 간격으로 나오고, 이름표 커서 «하루»(첫 행)·«민»(셋째 행)이 판 아래에서 올라와 각자 행 오른쪽 끝을 가리킨다 | 판 오른쪽 «겨루지 않고, 함께 봐요» | 차례, 이름표 |
-| ⑤ | 트라이브 카드 5장(위에서부터 트라이브 소속 아이템 배지 그림 48px, 이름, 한 줄 소개)이 가운데 한 점에서 부채꼴로 펼쳐지고 이름이 0.6초씩 바뀌는 박자로 하나씩 밝아진다 | 위쪽 «다섯 트라이브, 다섯 이야기» + 트라이브 이름 교체 | 펼침, 교체 |
+| ③ | 판 밖 가운데 창(카메라 없음)에 실제 투데이 캡처(`today-strava`: 챕터 게이지 아랫부분 + «진행» 칸 «Strava 동기화하면 시작해요» + 팔로잉 칸)가 흐림에서 들어와 약 1초 선명하다가 흐려지며 물러난다(opacity 0.25·scale 0.92·blur 6, 1.0초부터 1초) | 창 위 가운데 «새 운동 습관은»(1.2~3.0초) → «필요 없어요»(3.0초~), 같은 자리 | 흐림 등장, 교체 |
+| ④ | 친구 활동 피드 캡처(`feed-friends`, 행 4개: 배지 획득(Rare)·미션 완료·배지 획득(Epic)·아이템 픽업, 제목·필터는 위로 잘라냄)가 중경 판 창에 한 번에 흐림에서 들어오고, 이름표 커서 «하루»(1.5초)·«민»(1.9초)가 판 아래에서 올라와 각각 첫째·셋째 행 상자 오른쪽 끝 안쪽을 가리킨다 | 판 오른쪽 «겨루지 않고, 함께 봐요»(0.5초) | 흐림 등장, 이름표 |
+| ⑤ | 트라이브 선택 화면 캡처(`tribe-pick-0`~`5`, 카드 5장이 세로로 한 화면, 그림 자리 없음, 하단 탭바 없음)가 중경에서 판 폭보다 좁은 창에 들어온다. 0~1.6초 선택 없음, 1.6초부터 0.6초마다 `tribe-pick-1`→`5`가 앞 층 위에서 불투명도(500ms)로 나타난다 | 판 오른쪽 열(④와 같은 자리)에 «다섯 트라이브, / 다섯 이야기»(0.5초) 두 줄과 그 아래 트라이브 이름 한 줄이 1.6초부터 0.6초마다 선택과 같은 순서로 바뀐다 | 흐림 등장, 교체 |
 
-움직임 줄이기: ③ 카드가 흐린 채 뒤에 있고 «필요 없어요», ④ 행 모두와 커서 최종 위치, ⑤ 카드 5장 모두 밝고 글자는 «다섯 트라이브, 다섯 이야기».
-장면 정의는 `components/intro/scenes/philosophyScenes.tsx`, 문구는 `ko.ts`의 `intro.philosophy`다. 트라이브 이름·한 줄 소개는 서비스의 실제 값(2026-11-30 조회)이다. 트라이브 카드 그림은 각 트라이브의 아이템 배지 그림을 로컬 파일(`public/intro/badges/tribes/`)로 둔 것이다.
+④의 행 4개는 캡처 안에 이미 있어 «0.3초 간격으로 나온다»는 연출은 없다(캡처 한 장으로 불가능, 사용자 결정 «실제 화면만»의 결과). 이름표가 박자를 맡는다. ⑤의 부채꼴 펼침·카드별 밝아짐·카드 그림도 없다(실제 트라이브에 이미지가 없어 실제 화면에는 그림이 없다. 이미지가 생기면 같은 방법으로 다시 찍는다). ⑤ 큰 글자를 판 위쪽에서 오른쪽 열로 옮긴 것은 사용자 승인(2026-12-01)이다(세로로 쌓인 카드 5장이 한 줄 소개 12px 이상으로 한 화면에 들어가려면 무대 높이 대부분이 필요하다).
+
+보이지 않는 동안(아직 나오지 않은 판·커서·글자·교체 낱말)은 `inert`와 `aria-hidden`이다. 움직임 줄이기: ③ 물러난 투데이 + «필요 없어요», ④ 피드 캡처 + 이름표 두 개 최종 위치 + 글자, ⑤ `tribe-pick-0` + «다섯 트라이브, 다섯 이야기»(이름 교체 줄은 그리지 않음).
+장면 정의는 `components/intro/scenes/philosophyScenes.tsx`(판 부품은 `sceneKit.tsx`), 문구는 `ko.ts`의 `intro.philosophy`다. 트라이브 이름 5개(`tribeNames`)는 `/intro`가 `content.json`을 직접 읽지 않게(번들) 이름만 `ko.ts`에 두고, 시험이 내보낸 활성 트라이브의 순서·철자와 같은지 확인한다. 트라이브 `sort_order`가 모두 같아 순서는 내보낸 순서(실제 온보딩 화면과 같은 조회 순서)다.
+
+### 철학 캡처 파일 계약 (티켓 `20261201_1446` C-5b)
+
+- 새 이미지 id 8개: `today-strava`(좌표 `todayStatusLeft`)·`feed-friends`(좌표 `feedList`·`feedRow1`·`feedRow3`)·`tribe-pick-0`~`tribe-pick-5`(좌표 `tribeList`).
+- 숨은 경로 새 화면 값: `today?strava=none`(«진행» 칸이 Strava 안내, 상단 바도 미연동 모양, 카드는 오픈 ②와 같은 실제 홈 피드 카드), `feed`(실제 `FeedSection`에 행 4개), `tribe?pick=0..5`(실제 `TribeStep`, 0은 선택 없음). 트라이브 화면은 캡처 틀 `CaptureShell`의 `frame="onboarding"`(탭바 없음, `PAGE_GRADIENT_BACKGROUND`)로 그린다. 피드 행의 배지는 액티비티 배지 행 하나(이름·그림·등급), 미션은 실제 미션 행, 픽업 장소는 실제 장소 행이다. 친구 이름은 화면에 없고 `/intro`가 이름표로 얹는다. 유저 정보는 없고 user id는 가공 값이다.
+- 가로 휴대폰(844×390) 글자: ③ 창(`PHILOSOPHY_TODAY_WINDOW`·`PHILOSOPHY_TODAY_ZOOM`)은 물러난 scale 0.92에서도, ④(`PHILOSOPHY_FEED_ZOOM`)는 실제 12px가, ⑤(`PHILOSOPHY_TRIBE_ZOOM`)는 한 줄 소개 14px가 화면 기준 12px 이상이다. 시험이 `screenTextPx`로 계산한다. 캡처가 meta에 들어오면 행 목록·카드 목록 상자가 판 창 높이에 들어가는지도 시험이 확인한다(안 들어가면 글자를 줄이지 않고 판 구성을 고친다).
+- 정리: 철학 판 조립(가짜 Strava 카드·피드 행·부채꼴 카드)과 `demoData.ts`의 `DEMO_FEED_*`·`DEMO_TRIBE*`, `public/intro/badges/tribes/`, `ko.ts`의 `strava`·`feedRows`·`tribes`·`menu`의 `collections`·`pois`·`missions`·`profileName`을 지웠다. 오픈 ①이 쓰는 `SyncPill`·`BadgeThumb`·`PANEL_FRAME_CLASS`·`frameStyle`(`menuPanels.tsx`), `DEMO_SLOT_IMAGES`·`OPEN_SLOT_IMAGES`와 `public/intro/badges/` 바로 아래 그림, `people`(«하루»·«민»)은 쓰는 곳이 있어 남겼다.
 
 ## 5-3. 메뉴 마디 ⑥~⑫ (33초)
 
@@ -119,7 +132,7 @@ code:
 | ⑫ | 4초 | 프로필 캡처: 카메라가 중경에서 근경으로 확대되어 «트라이브 · 챕터 N» 줄이 화면 가운데에 옴 | 아래 띠 «나의 이야기가 쌓이는 곳» | 확대 |
 
 ⑦~⑪은 판을 왼쪽, 글자를 오른쪽 같은 자리에 둔다. 움직임 줄이기: 각 마디가 마지막 상태로 정지한다(⑥ 패닝 끝, ⑧ 체크인 탭 활성, ⑨ 장소 카드 올라온 상태, ⑪ 배지가 꽂힌 상태).
-장면 정의는 `components/intro/scenes/menuScenes.tsx`, 판 조립은 `menuPanels.tsx`(오픈 ②의 투데이 판만 남았다), 문구는 `ko.ts`의 `intro.menu`, 데모 데이터는 `demoData.ts`다. 배지 판의 세 탭 이름은 서비스의 실제 탭(액티비티·체크인·컬렉션)이다.
+장면 정의는 `components/intro/scenes/menuScenes.tsx`, 판 부품(`Stage`·`view`·`midPanel`)은 `sceneKit.tsx`, 문구는 `ko.ts`의 `intro.menu`다. `menuPanels.tsx`에는 오픈 ①이 쓰는 동기화 알약·배지 그림 조각과 캡처 판 틀 값(`PANEL_FRAME_CLASS`·`frameStyle`)만 남았다. 배지 판의 세 탭 이름은 서비스의 실제 탭(액티비티·체크인·컬렉션)이다.
 
 ## 5-4. 시나리오 D «푸드트럭이 떴다!» 마디 ⑬~⑯ (38초)
 

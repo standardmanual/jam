@@ -462,6 +462,71 @@
       "boxes": {
         "newsTopRow": ".ds-list-row >> nth=0"
       }
+    },
+    {
+      "id": "today-strava",
+      "screen": "today?strava=none",
+      "boxes": {
+        "todayStatusLeft": "[data-capture='today-status'] .grid > *:nth-child(1)"
+      }
+    },
+    {
+      "id": "feed-friends",
+      "screen": "feed",
+      "waitFor": "[data-capture='feed'] .ds-list-row",
+      "boxes": {
+        "feedList": "[data-capture='feed'] section > .flex.flex-col.gap-2",
+        "feedRow1": "[data-capture='feed'] section > .flex.flex-col.gap-2 > *:nth-child(1)",
+        "feedRow3": "[data-capture='feed'] section > .flex.flex-col.gap-2 > *:nth-child(3)"
+      }
+    },
+    {
+      "id": "tribe-pick-0",
+      "screen": "tribe?pick=0",
+      "waitFor": "[role='radiogroup']",
+      "boxes": {
+        "tribeList": "[role='radiogroup']"
+      }
+    },
+    {
+      "id": "tribe-pick-1",
+      "screen": "tribe?pick=1",
+      "waitFor": "[role='radiogroup']",
+      "boxes": {
+        "tribeList": "[role='radiogroup']"
+      }
+    },
+    {
+      "id": "tribe-pick-2",
+      "screen": "tribe?pick=2",
+      "waitFor": "[role='radiogroup']",
+      "boxes": {
+        "tribeList": "[role='radiogroup']"
+      }
+    },
+    {
+      "id": "tribe-pick-3",
+      "screen": "tribe?pick=3",
+      "waitFor": "[role='radiogroup']",
+      "boxes": {
+        "tribeList": "[role='radiogroup']"
+      }
+    },
+    {
+      "id": "tribe-pick-4",
+      "screen": "tribe?pick=4",
+      "waitFor": "[role='radiogroup']",
+      "boxes": {
+        "tribeList": "[role='radiogroup']"
+      }
+    },
+    {
+      "id": "tribe-pick-5",
+      "screen": "tribe?pick=5",
+      "waitFor": "[role='radiogroup']",
+      "boxes": {
+        "tribeList": "[role='radiogroup']"
+      }
     }
   ]
 }

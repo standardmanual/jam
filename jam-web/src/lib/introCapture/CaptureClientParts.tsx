@@ -6,6 +6,7 @@ import type { NearbyPoi } from '@/types/drops'
 import BadgeDetailSheet, { type PickupDrop } from '@/app/(main)/drops/BadgeDetailSheet'
 import ItemCandidateSheet from '@/components/inventory/ItemCandidateSheet'
 import type { BadgeRarity } from '@/types/database'
+import TribeStep, { type TribeOption } from '@/app/(onboarding)/onboarding/TribeStep'
 
 /**
  * 함수 props가 필요한 실제 화면 부품을 서버 컴포넌트(CaptureScreens)에서 쓰기 위한 클라이언트 얇은 껍질 (티켓 20261201_0201 C-3).
@@ -70,4 +71,26 @@ export function CaptureDropSheet({
 /** 동기화로 배지를 받은 뒤의 획득 연출(체크인 배지 한 장). 닫기 요청은 아무 일도 하지 않는다. jamEarned가 양수면 마지막에 JAM 카드가 붙는다(오픈 마디 ②) */
 export function CaptureRevealOverlay({ items, jamEarned = 0 }: { items: RevealBadge[]; jamEarned?: number }) {
   return <BadgeRevealOverlay open items={items} moreCount={0} profileHref="/profile" jamEarned={jamEarned} onClose={noop} />
+}
+
+/**
+ * 온보딩 트라이브 고르기 화면(`TribeStep`, 철학 마디 ⑤, 티켓 20261201_1446). 읽기 끝난 상태(`ready`)·제출 안 함·오류 없음으로 고정하고 콜백은 빈 함수다.
+ * 선택은 눌러서 만들지 않고 `selectedTribeId` 값으로 만든다(실제와 같이 선택 카드가 `inverse` 면이고 `aria-checked`가 붙는다).
+ */
+export function CaptureTribeStep({ tribes, selectedTribeId }: { tribes: TribeOption[]; selectedTribeId: string | null }) {
+  return (
+    <TribeStep
+      tribesState={{ kind: 'ready', tribes }}
+      selectedTribeId={selectedTribeId}
+      submitting={false}
+      loggingOut={false}
+      error=""
+      showGateHint={false}
+      onSelect={noop}
+      onFinish={noop}
+      onBack={noop}
+      onRetry={noop}
+      onLogout={noop}
+    />
+  )
 }
