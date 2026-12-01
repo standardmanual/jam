@@ -32,6 +32,21 @@ created: 2026-12-01
 - 쓰임새: 바탕보다 조금 밝은 어두운 면(예: `--surface-on-inverse` 입력칸) 안에서 주 행동을 검정 알약으로 보여야 할 때.
 - 스토리: 서비스 바탕 위·흰 면 위·어두운 회색 면 위에서 모두 검정 알약임을 보여 준다.
 
+## 구현 계획
+
+규모: 바뀌는 파일 8개, 100줄 미만(아현 계획 반환 2026-12-01). `plan_only` 파일 수 기준을 넘는다. 면제 사유는 「주요 의사결정」.
+
+| # | 파일 | 내용 |
+|---|---|---|
+| 1 | `jam-web/src/components/ui/Button.tsx` | `ButtonVariant`에 `'inverse'`, `colorClasses`에 `'text-snow bg-background-inverse border-transparent'`, `shapeClasses`에 `pillShape`, 머리 주석 variant 목록에 `inverse` 줄 |
+| 2 | `jam-web/src/components/ui/Button.stories.tsx` | `Inverse` 스토리: 서비스 바탕·흰 면·`--surface-on-inverse` 면 세 자리, loading·disabled 컷 |
+| 3 | `jam-web/src/app/(main)/UserSearchBar.tsx` | `data-light-surface` 감싸기와 주석 삭제, «검색»을 `variant="inverse" size="xs"`로(`surface="sub"` 삭제) |
+| 4 | `jam-web/src/app/(main)/UserSearchBar.test.tsx` 39~41행 | 감싸기 단언을 `inverse` 단언으로 |
+| 5 | `jam-web/src/components/ui/__tests__/buttonVariantPairs.test.tsx` | `PairVariant`·쌍 표(46행 부근)에 `inverse`, `dim` 건너뛰기 시험(81행)과 같은 시험 |
+| 6 | `jam-web/src/app/(main)/badges/[id]/BadgeTicket.module.css` 64행 | `button:not(...)` 선택자에 `:not(.bg-background-inverse)` |
+| 7 | `jam-web/src/app/(main)/badges/[id]/__tests__/slotCircleOnTicket.test.tsx` | 6번 제외 시험(위치는 구현 때 확정) |
+| 8 | `docs/service/prd/ui-components/README.md` 22행 | `inverse` 쓰임새, «서비스 바탕 위 주 행동은 `main`(흰 알약)», `data-light-surface` 안내 |
+
 ## 완료 조건
 
 - 정본 `Button`에 자리와 상관없이 검정 알약인 primary 변형이 있고, 스토리와 `ui-components/README.md`에 쓰임새가 적혀 있다.
@@ -81,6 +96,7 @@ created: 2026-12-01
 
 - 사용자 승인: 2026-12-01 — 정본 Button에 자리와 상관없이 검정 알약으로 고정되는 primary 변형 추가(«어두운 버튼을 적용한걸 DS에 등록해»)
 - 사용자 승인: 2026-12-01 — 변형 이름 `variant="inverse"`(채원 제안 `ink`·`inverse`·`fixedDark` 가운데 사용자 선택). 채원① 판정: 정본 변형 추가, `surface`가 아니라 `variant`(선례 `dim`), 면 `--background-inverse` + 글자 `--snow`, `BadgeTicket.module.css` 잉크색 글자 규칙에서 제외
+- 계획 반환 면제: 1차 실행에서 아현이 파일 8개로 `plan_only`를 반환했다. 사용자가 2026-12-01 «한 번에 진행»으로 결정했다(쪼개지 않음). 변형 하나를 더하는 작업이고 100줄 미만이다. 카리나가 티켓을 만들 때 시험·문서·CSS 안전장치 파일을 세지 않아 규모 사전 판정이 빗나갔다.
 
 ### 잔여 이슈
 -
