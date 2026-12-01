@@ -129,7 +129,7 @@ describe('장소 카드·시트 props', () => {
 })
 
 describe('소식 props', () => {
-  it('맨 위 줄이 실제 문구 «소님이 종이 버스표를 픽업했어요»이고 사진·실제 유저 정보가 없다', () => {
+  it('맨 위 줄이 실제 문구 «정소윤님이 종이 버스표를 픽업했어요»이고 사진·실제 유저 정보가 없다', () => {
     const props = buildRelayNewsProps(fixture)
     expect(props.initialItems).toHaveLength(1)
     const [item] = props.initialItems

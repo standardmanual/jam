@@ -530,7 +530,7 @@ export function buildRelayDropCandidates(content: IntroContent): RelayDropCandid
   }
 }
 
-/** 소식: «소님이 종이 버스표를 픽업했어요»가 맨 위인 화면. 행위자는 데모 닉네임이고 사진이 없다 */
+/** 소식: «정소윤님이 종이 버스표를 픽업했어요»가 맨 위인 화면. 행위자는 데모 닉네임이고 사진이 없다 */
 export function buildRelayNewsProps(content: IntroContent, now: Date = new Date()): NewsScreenProps {
   const a = d.intro.scenarioA
   const badge = findItemBadge(content, SCENARIO_A_BOOK_ID, a.itemName, ['rare'])
