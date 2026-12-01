@@ -5,7 +5,6 @@ import { CLUSTER_ZOOM_THRESHOLD } from '@/lib/poi/badge-clustering'
 import { d } from '@/lib/i18n'
 import { optimizedImageUrl } from '@/lib/imageSrc'
 import { IconButton } from '@/components/ui/IconButton'
-import { dropMarkerGlyphSvg } from '@/components/map/dropMarkerGlyph'
 
 export interface PoiMarker {
   id: string
@@ -161,51 +160,37 @@ function dotIconHtml(color: string, size: number, opacity: number): string {
 }
 
 /**
- * 드랍/픽업 POI 마커 서클 크기 배율. 기본 20px 기준 24px(1.2배)로,
- * 체크인 배지 마커(BADGE_MARKER_SIZE)와 크기를 맞춘다.
+ * 드랍/픽업 POI 마커 서클 크기 배율. 기본 20px 기준 12px(0.6배)다.
+ * 20261201_1108: 사용자 지시로 서클 크기를 절반(1.2배 → 0.6배)으로 줄이고 안쪽 아이콘을 없앴다.
  */
-const DROP_MARKER_SCALE = 1.2
+const DROP_MARKER_SCALE = 0.6
 
-/**
- * 지점 서클 지름 대비 안쪽 보물 상자 아이콘 크기 비율. 0.6에서 0.8로 키웠다(사용자 지시 2026-11-16).
- * 서클은 2px 테두리가 안쪽 면적을 줄이므로(24px 서클의 안쪽 20px), 0.8이면 19.2px로 테두리에 닿지 않고 꽉 찬다.
- */
-const DROP_MARKER_GLYPH_RATIO = 0.8
-
-/**
- * 배지(드랍)가 있는 지점 마커의 면·아이콘 색 — 강조색 그린(사용자 지시 2026-11-11, 티켓 20261111_1034).
- * 밝은 그린 위라 아이콘은 흰색이 아니라 검정(--foreground, 약 7.7:1)이다(새 초록 #59C02B 기준, 2026-11-23 계산값).
- */
+/** 배지(드랍)가 있는 지점 마커의 면 색 — 강조색 그린(사용자 지시 2026-11-11, 티켓 20261111_1034) */
 const DROP_MARKER_ACTIVE_BG = 'var(--map-drop-marker-active)'
-const DROP_MARKER_ACTIVE_GLYPH = 'var(--foreground)'
 
 /**
- * 드랍/픽업 POI 마커 — 서클 + 내부 배지 아이콘.
- * 픽업 가능한 드랍 있음 = 강조색 그린 배경 + 보물 상자 채움 아이콘(--foreground),
- * 없음 = --muted 배경 + 보물 상자 라인 아이콘(--snow). 드랍 범위 밖은 같은 색에
+ * 드랍/픽업 POI 마커 — 아이콘 없는 단색 서클.
+ * 픽업 가능한 드랍 있음 = 강조색 그린 배경, 없음 = --muted 배경이다. 드랍 범위 밖은 같은 색에
  * 반투명(0.5)으로 표현한다. 직접 적은 회색·흰색 대신 역할 토큰을 쓴다(티켓 20261015_2134).
+ * 안쪽 보물 상자 아이콘은 20261201_1108에 없앴다(사용자 지시).
  */
 export function dropMarkerIconHtml(opts: { hasDrops: boolean; inRange: boolean; size: number }): string {
   const { hasDrops, inRange, size } = opts
   const bg = hasDrops ? DROP_MARKER_ACTIVE_BG : 'var(--muted)'
   const opacity = inRange ? 1 : 0.5
-  const icon = Math.round(size * DROP_MARKER_GLYPH_RATIO * 10) / 10
-  // 그린 면 위는 --foreground(검정), --muted 면 위는 --snow(5.60:1)
-  const glyph = hasDrops ? DROP_MARKER_ACTIVE_GLYPH : 'var(--snow)'
 
-  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};opacity:${opacity};border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border);display:flex;align-items:center;justify-content:center;box-sizing:border-box;">` +
-    `<span style="display:flex;color:${glyph};">${dropMarkerGlyphSvg({ filled: hasDrops, size: icon })}</span></div>`
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};opacity:${opacity};border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border);box-sizing:border-box;"></div>`
 }
 
-/** 개별 체크인 배지 마커의 기준 지름(px) — 드랍/픽업 지점 서클(기본 24px)과 동일하게 맞춘다 */
+/** 개별 체크인 배지 마커의 기준 지름(px). 지점 서클은 20261201_1108에 절반으로 줄어 더는 같은 크기가 아니다 */
 const BADGE_MARKER_SIZE = 24
 /** 마커 그림을 받는 변환 폭. 마커 24px에 줌 배율·3배 화면을 덮는 next 기본 폭 하나로 고정해 변환본이 늘지 않게 한다(티켓 20261115_1237) */
 const BADGE_MARKER_IMAGE_WIDTH = 128
 /**
  * 체크인 배지 마커를 지점 서클 위로 띄우는 기준 수직 오프셋(px).
- * 드랍/픽업 서클 반경(기본 24px 기준 12px) + 여유 간격(4px).
+ * 드랍/픽업 서클 반경(기본 12px 기준 6px) + 여유 간격(4px). 서클을 절반으로 줄이며 16에서 10으로 낮췄다(20261201_1108).
  */
-const BADGE_MARKER_LIFT = 16
+const BADGE_MARKER_LIFT = 10
 /**
  * 배지 마커의 이름 라벨(`badgeMarkerIconHtml`의 `label` div) 높이(px) — 20260908.
  * margin-top(2) + padding(2+2) + line-height(18) = 24. 라벨은 `줌 배율과 무관하게 고정
