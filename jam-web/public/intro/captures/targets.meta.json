@@ -612,6 +612,44 @@
           "h": 216
         }
       }
+    },
+    "today-open": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "syncButton": {
+          "x": 616,
+          "y": 32,
+          "w": 206,
+          "h": 104
+        },
+        "todayFeedCard": {
+          "x": 48,
+          "y": 1248,
+          "w": 1074,
+          "h": 1074
+        }
+      }
+    },
+    "reveal-open-1": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "reveal-open-2": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "reveal-open-3": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "reveal-open-jam": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
     }
   }
 }

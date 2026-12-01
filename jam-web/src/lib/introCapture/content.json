@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-01T04:32:08.783Z",
+  "exportedAt": "2026-12-01T06:14:40.023Z",
   "badges": [
     {
       "id": "9625b688-602a-4430-be64-d46f1f2eca12",
@@ -20201,25 +20201,68 @@
       "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/ops-inbox/missions/3c030c14-857b-482b-9074-562631adcb5b.webp?v=1793611216258",
       "starts_at": "2026-11-04T15:00:00+00:00",
       "ends_at": "2026-11-08T14:59:59+00:00"
+    },
+    {
+      "id": "f35725a3-916d-4299-ae79-4590b6c414b0",
+      "title": "찬 공기를 가르는 일주일",
+      "description": "코끝이 시린 날에도 한 걸음씩, 달린 거리를 쌓아 봐요.",
+      "mission_type": "distance",
+      "condition_json": {
+        "distance_km": 10,
+        "activity_type": "running"
+      },
+      "reward_points": 30,
+      "reward_badge_ids": [],
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/ops-inbox/missions/316a879c-a11e-4637-82ae-c2fdec1c42c2.webp?v=1796102893634",
+      "starts_at": "2026-12-06T15:00:00+00:00",
+      "ends_at": "2026-12-13T15:00:00+00:00"
+    },
+    {
+      "id": "d4326f71-60dc-4b6b-9b8b-cafb3a63e218",
+      "title": "쉬다 와도 괜찮은 이틀",
+      "description": "한동안 쉬었어도 괜찮아요. 이틀만 이어서 나와 봐요.",
+      "mission_type": "streak_days",
+      "condition_json": {
+        "streak_days": 2
+      },
+      "reward_points": 20,
+      "reward_badge_ids": [],
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/ops-inbox/missions/036dbf29-bb8b-4e60-ac53-e0c451fbbd48.webp?v=1796102917387",
+      "starts_at": "2026-12-06T15:00:00+00:00",
+      "ends_at": "2026-12-13T15:00:00+00:00"
     }
   ],
   "itemBooks": [
     {
-      "id": "ad1a2ef7-4499-0773-f0c8-ba31e96087f2",
-      "name": "노을 헌터의 기록",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/ad1a2ef7-4499-0773-f0c8-ba31e96087f2.webp?v=1795519343906",
+      "id": "76e66f30-a4a1-0f10-0b9d-ba256f4411c5",
+      "name": "배터리 방전의 공포",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/76e66f30-a4a1-0f10-0b9d-ba256f4411c5.webp?v=1796105484896",
       "cover_params": {
-        "seed": "ad1a2ef7-4499-0773-f0c8-ba31e96087f2",
-        "bgHex": "#e38502",
-        "badgeId": "09e5a307-107a-4fac-b9b8-e39864568aaf",
-        "rerolls": 16,
+        "seed": "76e66f30-a4a1-0f10-0b9d-ba256f4411c5",
+        "bgHex": "#daa3ff",
+        "fonts": {
+          "join": {
+            "family": "Google Sans",
+            "weight": 400
+          },
+          "title": {
+            "family": "Bitcount Prop Double",
+            "weight": 400
+          },
+          "tribe": {
+            "family": "Google Sans",
+            "weight": 400
+          }
+        },
+        "badgeId": "53a25ded-f11f-41d2-983a-e4b83362a204",
+        "rerolls": 28,
         "version": 1,
         "bgSource": "manual",
-        "appliedAt": "2026-11-24T11:22:19.823Z",
+        "appliedAt": "2026-12-01T06:11:23.279Z",
         "textColors": {
-          "join": "#ffffff",
-          "title": "#ffffff",
-          "tribe": "#ffffff"
+          "join": "#161412",
+          "title": "#d4ff00",
+          "tribe": "#161412"
         }
       }
     },
@@ -20243,21 +20286,27 @@
       }
     },
     {
-      "id": "76e66f30-a4a1-0f10-0b9d-ba256f4411c5",
-      "name": "배터리 방전의 공포",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/76e66f30-a4a1-0f10-0b9d-ba256f4411c5.webp?v=1795519625244",
+      "id": "ad1a2ef7-4499-0773-f0c8-ba31e96087f2",
+      "name": "노을 헌터의 기록",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/ad1a2ef7-4499-0773-f0c8-ba31e96087f2.webp?v=1796105223598",
       "cover_params": {
-        "seed": "76e66f30-a4a1-0f10-0b9d-ba256f4411c5",
-        "bgHex": "#daa3ff",
-        "badgeId": "53a25ded-f11f-41d2-983a-e4b83362a204",
-        "rerolls": 28,
+        "seed": "ad1a2ef7-4499-0773-f0c8-ba31e96087f2",
+        "bgHex": "#e38502",
+        "fonts": {
+          "title": {
+            "family": "Notable",
+            "weight": 400
+          }
+        },
+        "badgeId": "09e5a307-107a-4fac-b9b8-e39864568aaf",
+        "rerolls": 16,
         "version": 1,
         "bgSource": "manual",
-        "appliedAt": "2026-11-24T11:27:00.852Z",
+        "appliedAt": "2026-12-01T06:07:00.345Z",
         "textColors": {
-          "join": "#161412",
-          "title": "#161412",
-          "tribe": "#161412"
+          "join": "#ffffff",
+          "title": "#ffffff",
+          "tribe": "#ffb54d"
         }
       }
     },
@@ -20300,21 +20349,35 @@
       }
     },
     {
-      "id": "46557b9f-ebf9-58f6-33a7-47067847ced1",
-      "name": "삼십 초의 소리",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/46557b9f-ebf9-58f6-33a7-47067847ced1.webp?v=1795519700796",
+      "id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6",
+      "name": "골목길 필름 스냅",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/31a58a77-acff-58c9-93b5-0d3ac046aaa6.webp?v=1796105037555",
       "cover_params": {
-        "seed": "46557b9f-ebf9-58f6-33a7-47067847ced1",
-        "bgHex": "#c6fb65",
-        "badgeId": "26a092e0-daee-431d-a3f4-69be7935b5c8",
-        "rerolls": 5,
+        "seed": "31a58a77-acff-58c9-93b5-0d3ac046aaa6",
+        "bgHex": "#4b353c",
+        "fonts": {
+          "join": {
+            "family": "Montserrat",
+            "weight": 400
+          },
+          "title": {
+            "family": "Notable",
+            "weight": 400
+          },
+          "tribe": {
+            "family": "Montserrat",
+            "weight": 600
+          }
+        },
+        "badgeId": "4c6f7427-3f11-4510-8638-8fcd25b9c519",
+        "rerolls": 41,
         "version": 1,
         "bgSource": "manual",
-        "appliedAt": "2026-11-24T11:28:17.149Z",
+        "appliedAt": "2026-12-01T06:03:55.672Z",
         "textColors": {
-          "join": "#161412",
-          "title": "#161412",
-          "tribe": "#161412"
+          "join": "#000000",
+          "title": "#000000",
+          "tribe": "#090103"
         }
       }
     },
@@ -20338,40 +20401,60 @@
       }
     },
     {
-      "id": "31a58a77-acff-58c9-93b5-0d3ac046aaa6",
-      "name": "골목길 필름 스냅",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/31a58a77-acff-58c9-93b5-0d3ac046aaa6.webp?v=1795517564941",
+      "id": "46557b9f-ebf9-58f6-33a7-47067847ced1",
+      "name": "삼십 초의 소리",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/46557b9f-ebf9-58f6-33a7-47067847ced1.webp?v=1796105433096",
       "cover_params": {
-        "seed": "31a58a77-acff-58c9-93b5-0d3ac046aaa6",
-        "bgHex": "#3e9e13",
-        "badgeId": "0ff317cb-8bb6-4bcf-b41f-b1938e109817",
-        "rerolls": 12,
+        "seed": "46557b9f-ebf9-58f6-33a7-47067847ced1",
+        "bgHex": "#c6fb65",
+        "fonts": {
+          "join": {
+            "family": "Google Sans",
+            "weight": 400
+          },
+          "title": {
+            "family": "Bitcount Prop Single",
+            "weight": 400
+          },
+          "tribe": {
+            "family": "Google Sans",
+            "weight": 400
+          }
+        },
+        "badgeId": "26a092e0-daee-431d-a3f4-69be7935b5c8",
+        "rerolls": 5,
         "version": 1,
-        "bgSource": "auto",
-        "appliedAt": "2026-11-24T10:52:40.630Z",
+        "bgSource": "manual",
+        "appliedAt": "2026-12-01T06:10:29.642Z",
         "textColors": {
-          "join": "#ffffff",
-          "title": "#161412",
-          "tribe": "#ffffff"
+          "join": "#161412",
+          "title": "#bb00ff",
+          "tribe": "#161412"
         }
       }
     },
     {
       "id": "321e6f64-f01d-d74e-9824-a80843e36d0e",
       "name": "매직 아워",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/321e6f64-f01d-d74e-9824-a80843e36d0e.webp?v=1795519745860",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/321e6f64-f01d-d74e-9824-a80843e36d0e.webp?v=1796105146323",
       "cover_params": {
         "seed": "321e6f64-f01d-d74e-9824-a80843e36d0e",
         "bgHex": "#8a5314",
+        "fonts": {
+          "title": {
+            "family": "Notable",
+            "weight": 400
+          }
+        },
         "badgeId": "bbad99cc-3858-4843-99c1-63d9dc6489c2",
         "rerolls": 2,
         "version": 1,
         "bgSource": "manual",
-        "appliedAt": "2026-11-24T11:29:02.069Z",
+        "appliedAt": "2026-12-01T06:05:44.010Z",
         "textColors": {
-          "join": "#ffffff",
-          "title": "#ffffff",
-          "tribe": "#ffffff"
+          "join": "#331919",
+          "title": "#000000",
+          "tribe": "#281601"
         }
       }
     },
@@ -20454,18 +20537,32 @@
     {
       "id": "93c93225-cd68-8b93-a56d-f7494955ac01",
       "name": "아날로그 믹스테이프",
-      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/93c93225-cd68-8b93-a56d-f7494955ac01.webp?v=1795519396380",
+      "image_url": "https://ceehnkzdbecxwzxrhhns.supabase.co/storage/v1/object/public/images/item_books/asset-generator/93c93225-cd68-8b93-a56d-f7494955ac01.webp?v=1796105573107",
       "cover_params": {
         "seed": "93c93225-cd68-8b93-a56d-f7494955ac01",
         "bgHex": "#e41111",
+        "fonts": {
+          "join": {
+            "family": "Google Sans",
+            "weight": 400
+          },
+          "title": {
+            "family": "Bitcount Grid Double",
+            "weight": 400
+          },
+          "tribe": {
+            "family": "Google Sans",
+            "weight": 400
+          }
+        },
         "badgeId": "ed7aa432-49b1-46b0-97d3-1925bfeeafab",
         "rerolls": 11,
         "version": 1,
         "bgSource": "manual",
-        "appliedAt": "2026-11-24T11:23:12.480Z",
+        "appliedAt": "2026-12-01T06:12:51.220Z",
         "textColors": {
           "join": "#ffffff",
-          "title": "#04ff00",
+          "title": "#1100ff",
           "tribe": "#ffffff"
         }
       }
