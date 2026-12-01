@@ -104,12 +104,10 @@ export function spreadSameBackground<T>(cards: readonly T[], bgKeyOf: (card: T) 
   for (let i = 1; i < list.length; i++) {
     const prev = keyAt(i - 1)
     if (prev === null || keyAt(i) !== prev) continue
-    // 당겨 오는 카드는 앞 카드와 다르고, 가능하면 그 뒤에 이어질 카드(원래 자리 i)와도 다른 것을 먼저 고른다.
+    // 당겨 오는 카드는 앞 카드와 색이 다른 가장 가까운 뒤 카드다(그 뒤에 이어질 원래 자리 i의 카드는 앞 카드와 같은 색이라 이것으로 충분하다).
     let pick = -1
     for (let j = i + 1; j < list.length; j++) {
-      if (keyAt(j) === prev) continue
-      if (pick < 0) pick = j
-      if (keyAt(j) !== prev && keyAt(j) !== keyAt(i)) {
+      if (keyAt(j) !== prev) {
         pick = j
         break
       }
@@ -123,7 +121,7 @@ export function spreadSameBackground<T>(cards: readonly T[], bgKeyOf: (card: T) 
     // 한 번 옮길 때마다 연속 쌍이 줄어드는 경우만 옮기므로 반복은 카드 수 안에서 끝난다.
     const own = keyAt(i)
     const [moved] = list.splice(i, 1)
-    const gap = findGap(list, own, bgKeyOf)
+    const gap = findGap(list, own, bgKeyOf, i)
     if (gap < 0) {
       list.splice(i, 0, moved)
     } else if (retries < list.length) {
@@ -137,11 +135,12 @@ export function spreadSameBackground<T>(cards: readonly T[], bgKeyOf: (card: T) 
   return list
 }
 
-/** `list`에서 `own` 색 카드를 끼워도 양옆 색이 모두 다른 가장 앞 자리. 없으면 -1 */
-function findGap<T>(list: readonly T[], own: string | null, bgKeyOf: (card: T) => string | null | undefined): number {
+/** `list`에서 `own` 색 카드를 끼워도 양옆 색이 모두 다른 자리 가운데 `from`에서 앞쪽으로 가장 가까운 자리. 없으면 -1.
+ * 가까운 자리부터 보는 것은 새 카드 묶음(앞쪽) 순서를 될 수 있는 한 건드리지 않기 위해서다. */
+function findGap<T>(list: readonly T[], own: string | null, bgKeyOf: (card: T) => string | null | undefined, from: number): number {
   if (own === null) return -1
   const at = (index: number) => (index < 0 || index >= list.length ? null : bgKeyOf(list[index]) || null)
-  for (let p = 0; p <= list.length; p++) {
+  for (let p = Math.min(from, list.length); p >= 0; p--) {
     if (at(p - 1) !== own && at(p) !== own) return p
   }
   return -1

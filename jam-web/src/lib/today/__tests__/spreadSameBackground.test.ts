@@ -17,6 +17,13 @@ function permutations<T>(list: T[]): T[][] {
 }
 
 describe('spreadSameBackground', () => {
+  it('꼬리 보정은 끝 카드를 가장 가까운 앞쪽 틈으로 옮겨 맨 앞(새 카드 묶음) 순서를 건드리지 않는다', () => {
+    const input = mk('sky', 'yellow', 'sky', 'pink', 'pink')
+    const out = spreadSameBackground(input, key)
+    expect(out.map((c) => c.id)).toEqual(['c0', 'c1', 'c4', 'c2', 'c3'])
+    expect(hasAdjacent(out)).toBe(false)
+  })
+
   it('같은 색이 이어지면 뒤의 다른 색 카드를 당겨 온다', () => {
     expect(bgs(spreadSameBackground(mk('pink', 'pink', 'yellow'), key))).toEqual(['pink', 'yellow', 'pink'])
   })
