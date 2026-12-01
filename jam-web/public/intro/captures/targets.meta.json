@@ -4,7 +4,26 @@
     "today": {
       "width": 1170,
       "height": 2532,
-      "targets": {}
+      "targets": {
+        "todayFeedCard": {
+          "x": 48,
+          "y": 1320,
+          "w": 1074,
+          "h": 996
+        },
+        "syncButton": {
+          "x": 616,
+          "y": 32,
+          "w": 206,
+          "h": 104
+        },
+        "chapterGauge": {
+          "x": 48,
+          "y": 468,
+          "w": 1074,
+          "h": 384
+        }
+      }
     },
     "today-full": {
       "width": 1170,
@@ -119,6 +138,198 @@
           "y": 728,
           "w": 1074,
           "h": 60
+        }
+      }
+    },
+    "mission-default": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "missionJoinButton": {
+          "x": 48,
+          "y": 2349,
+          "w": 1074,
+          "h": 174
+        }
+      }
+    },
+    "mission-pressed": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "sync-running": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "syncButton": {
+          "x": 544,
+          "y": 32,
+          "w": 278,
+          "h": 104
+        }
+      }
+    },
+    "sync-reveal": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "poi-limited": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 96,
+          "y": 510,
+          "w": 310,
+          "h": 502
+        },
+        "poiPieceRow": {
+          "x": 96,
+          "y": 510,
+          "w": 978,
+          "h": 1040
+        }
+      }
+    },
+    "poi-piece-1": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 96,
+          "y": 510,
+          "w": 310,
+          "h": 502
+        },
+        "poiPieceRow": {
+          "x": 96,
+          "y": 510,
+          "w": 978,
+          "h": 1040
+        }
+      }
+    },
+    "poi-piece-2-empty": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPieceRow": {
+          "x": 0,
+          "y": 0,
+          "w": 1170,
+          "h": 1862
+        }
+      }
+    },
+    "poi-piece-2": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 96,
+          "y": 510,
+          "w": 310,
+          "h": 508
+        },
+        "poiPieceRow": {
+          "x": 96,
+          "y": 510,
+          "w": 978,
+          "h": 1040
+        }
+      }
+    },
+    "news-1": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "news-2": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "news-3": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "news-4": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "gauge-start": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "chapterGauge": {
+          "x": 48,
+          "y": 468,
+          "w": 1074,
+          "h": 384
+        }
+      }
+    },
+    "gauge-full": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "chapterGauge": {
+          "x": 48,
+          "y": 468,
+          "w": 1074,
+          "h": 384
+        }
+      }
+    },
+    "gauge-next": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "chapterGauge": {
+          "x": 48,
+          "y": 468,
+          "w": 1074,
+          "h": 384
+        }
+      }
+    },
+    "gauge-risen": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "chapterGauge": {
+          "x": 48,
+          "y": 468,
+          "w": 1074,
+          "h": 384
+        }
+      }
+    },
+    "collection-6": {
+      "width": 1170,
+      "height": 3867,
+      "targets": {
+        "collectionGrid": {
+          "x": 96,
+          "y": 1974,
+          "w": 978,
+          "h": 1749
+        }
+      }
+    },
+    "collection-9": {
+      "width": 1170,
+      "height": 4182,
+      "targets": {
+        "collectionGrid": {
+          "x": 96,
+          "y": 2217,
+          "w": 978,
+          "h": 1821
         }
       }
     }
