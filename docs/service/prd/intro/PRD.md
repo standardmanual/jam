@@ -140,6 +140,23 @@ code:
 바뀐 점: 이전 코드 판의 ⑰ 핀 이름표 9개 레이어와 ⑲ 완성 카드(`CollectionGridCard`)는 뺐다(핀·이름은 지도 캡처가, 완성은 컬렉션 상세 캡처의 «컬렉션 완성!» 알림이 보인다). 칸이 하나씩 차는 단계(6→9)는 두 캡처의 교차로 대신한다. 판 안 글자 12px 규칙: 중경 판은 캡처를 `MENU_CAPTURE_ZOOM`(1.25)만큼 당겨 12px 글자가 13.6px이고, 판 밖 게이지 캡처 창은 `SCENARIO_GAUGE_ZOOM`(1.2)로 13px 이상이다(시험이 계산한다). 움직임 줄이기: ⑰은 «9조각»+지도 판, ⑱은 `collection-6`, ⑲는 `collection-9`+`gauge-risen`, ⑳은 마지막 문구로 정지하고 손가락 점·커서는 그리지 않는다.
 장면 정의는 `components/intro/scenes/scenarioBScenes.tsx`, 문구는 `ko.ts`의 `intro.scenarioB`다. 장소·배지·컬렉션 이름은 프로덕션에 실제로 있는 체크인 장소(`서울숲역`·`뚝섬역`·`광화문역`, 분류 `train_subway`)와 그 배지·컬렉션 행의 이름·그림 짝이다(티켓 `20261201_0201` 재작업, 사용자 결정 2026-12-01 «실제 체크인장소로 바꿔»). 푸드트럭 이야기는 시나리오 연출이다.
 
+## 5-5-2. 시나리오 C «실제 레시피» 마디 ㉑~㉔ (38초)
+
+티켓 `20261201_1042`(사용자 결정 2026-12-01 «실제 레시피 그대로»). ⑳의 다음이 ㉑이고 ㉔의 다음은 오픈 ①이다. 위치 표시는 «레시피 · 1/4»~«레시피 · 4/4»이고 시나리오 D·B 표시는 그대로다. 레시피·재료·보상·장소는 프로덕션 행 그대로다: 레시피 «녹음 부스의 셔터 소리»(보상 50포인트, 등급 대응형, 칸 5개), 재료 «USB 메모리»·«초시계»·«팝필터»·«방음 스펀지»·«12장 달력»(RARE, 컬렉션 «삼십 초의 소리»), 보상 «반셔터 간판»(RARE), 장소 «합정역»·«홍대입구역»(분류 지하철). id는 `scenario.ts`와 `export-content.mjs` 상단에 있다. 슬롯 후보와 보상 배지는 RARE 행만 쓰고 Mystic·레드 면은 어떤 캡처에도 없다.
+
+| 마디 | 길이 | 판 | 큰 글자(판 밖) |
+|---|---|---|---|
+| ㉑ | 9초 | 0–4초 원경의 작은 판에 믹스 화면 재료 0칸(`combine-0`), 4–9초 같은 판이 중경으로 올라옴 | «재료 다섯 개를 모으면»(앞 4초, 판 아래) |
+| ㉒ | 12초 | 0–4초 동기화 알약(`sync-pill`)을 점이 누르면 USB 메모리 획득 연출(`sync-reveal-usb`) / 4–12초 «합정역»(`poi-hapjeong`, 초시계·팝필터)에서 픽업을 누르고 옆으로 패닝해 «홍대입구역»(`poi-hongdae`, 방음 스펀지·12장 달력)에서 픽업을 누름 | «하나는 동기화로»(앞 3.6초) → «나머지는 장소에서» |
+| ㉓ | 12초 | 믹스 화면 재료 1칸(`combine-1`)→3칸(`combine-3`)→5칸(`combine-5`) 교차, 확대 중심이 «믹스» 단추로 내려가 점이 누름, 8초부터 결과(`combine-result`, 반셔터 간판 획득 연출) | 없음(판이 가장 크다) |
+| ㉔ | 5초 | 없음 | «레시피를 완성하면,»→«파트너 브랜드 혜택»(가운데 정렬은 시리즈를 마무리하는 이 마디만) |
+
+- 캡처 id(스크립트가 만든다): `combine-0`·`combine-1`·`combine-3`·`combine-5`·`combine-result`·`sync-pill`·`sync-reveal-usb`·`poi-hapjeong`·`poi-hongdae`. 새 대상 이름: `combineRecipeRow`·`combineSlotGrid`·`mixButton`(`syncButton`·`poiPickupButton`·`poiPieceRow`는 재사용).
+- 새 화면 값(숨은 경로): `combine?filled=0|1|3|5`(실제 `CombineClient`, 칸을 채우는 것은 `targets.json`의 클릭 단계이고 주소의 `?recipe=`는 없으면 시나리오 레시피로 보낸다)·`combine-result`·`sync-pill`(상단 바 동기화 알약만)·`reveal?badge=usb`(투데이 없이 상단 바 위 획득 연출)·`poi-card?v=hapjeong|hongdae`. 투데이·게이지는 쓰지 않는다(소속 트라이브가 보이지 않게). 실제 믹스 화면에는 숫자 진행 표시가 없고 칸이 채워지는 것으로 진행을 보인다.
+- 믹스 결과는 실제 흐름(`CombineClient`의 성공 결과 `BadgeRevealOverlay`)처럼 배지 카드만 보이고 포인트 숫자는 믹스 화면 보상 행(50 Point)에 있다. 믹스 요청은 쓰기라 보내지 않고 결과 화면을 값으로 직접 연다.
+- 내보내기: `combination_recipes`·`combination_recipe_slots`를 레시피 id로, 칸의 허용 배지와 보상 배지를 id로, 장소 2곳을 id로 읽는다(SELECT만). 재료 이름 칸이 잘리지 않도록 믹스 화면은 `SCENARIO_C_MIX_ZOOM`(1.05, 12px 글자가 약 12.3px), 동기화 알약은 `SCENARIO_C_PILL_ZOOM`(1.5, 터치 크기 44px 이상)으로 당긴다(시험이 계산한다). 판 위 믹스 화면의 칸 이름 잘림은 캡처가 나온 뒤 눈으로 확인한다.
+- 장면 정의는 `components/intro/scenes/scenarioCScenes.tsx`, 문구는 `ko.ts`의 `intro.scenarioC`다.
+
 ## 5-6. 캡처 기반 (티켓 20261130_2329 C-1)
 
 판 조립 방식 대신 실제 서비스 화면 캡처를 쓰기 위한 기반이다. 이미지는 `public/intro/captures/`에 webp로 커밋한다.
