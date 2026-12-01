@@ -6,6 +6,7 @@ related:
   - "20261130_1518"
   - "20261130_1843"
   - "20261130_2329"
+  - "20261201_1256"
 code:
   - "jam-web/src/app/intro/page.tsx"
   - "jam-web/src/components/intro/IntroPlayer.tsx"
@@ -156,6 +157,24 @@ code:
 - 믹스 결과는 실제 흐름(`CombineClient`의 성공 결과 `BadgeRevealOverlay`)처럼 배지 카드만 보이고 포인트 숫자는 믹스 화면 보상 행(50 Point)에 있다. 믹스 요청은 쓰기라 보내지 않고 결과 화면을 값으로 직접 연다.
 - 내보내기: `combination_recipes`·`combination_recipe_slots`를 레시피 id로, 칸의 허용 배지와 보상 배지를 id로, 장소 2곳을 id로 읽는다(SELECT만). 재료 이름 칸이 잘리지 않도록 믹스 화면은 `SCENARIO_C_MIX_ZOOM`(1.05, 12px 글자가 약 12.3px), 동기화 알약은 `SCENARIO_C_PILL_ZOOM`(1.5, 터치 크기 44px 이상)으로 당긴다(시험이 계산한다). 판 위 믹스 화면의 칸 이름 잘림은 캡처가 나온 뒤 눈으로 확인한다.
 - 장면 정의는 `components/intro/scenes/scenarioCScenes.tsx`, 문구는 `ko.ts`의 `intro.scenarioC`다.
+
+## 5-5-3. 시나리오 A «이어달리기» 마디 ㉕~㉘ (38초)
+
+티켓 `20261201_1256`(사용자 결정 2026-12-01 «실제 화면만»). ㉔의 다음이 ㉕이고 ㉘의 다음은 오픈 ①이다. 위치 표시는 «이어달리기 · 1/4»~«이어달리기 · 4/4»이고 앞 시나리오 표시는 그대로다. 실제 서비스에 없는 화면(«23명의 손을 거쳤어요» 홈 피드 카드·레드 면·배지 보상 행)은 만들지 않는다. 미션 «드랍하고, 픽업하고, 이어가기»(보상 10포인트), 장소 «남산»·«북악산»(분류 산), 아이템 «종이 버스표»(RARE, 컬렉션 «행운의 잡동사니»)는 프로덕션 행 그대로다. id는 `scenario.ts`와 `export-content.mjs` 상단에 있다. 일련번호는 데모 값 42를 실제 시트 형식(4자리 prefix + 6자리 숫자, 예 `JAMR000042`)으로 쓰고 prefix는 데모 값이다. «민»(`--jam-purple`)·«소»(`--jam-yellow`)는 데모 닉네임이다.
+
+| 마디 | 길이 | 판 | 큰 글자(판 밖) |
+|---|---|---|---|
+| ㉕ | 8초 | 0–4초 없음 / 4–8초 미션 상세(`relay-mission-default`), 점이 «참가»를 누르면 `relay-mission-pressed` | «혼자 이기는 달리기 말고,»→«함께 잇는 달리기»(왼쪽, 앞 3.6초, 움직임 줄이기는 판 오른쪽 열) |
+| ㉖ | 12초 | 0–6초 «남산» 빈 카드(`relay-poi-namsan-empty`)→«민»이 드랍한 카드(`relay-poi-namsan`)→픽업 시트(`relay-pickup-sheet`, 일련번호 근경)→점이 픽업을 누르면 빈 카드 / 6–12초 옆 패닝으로 «북악산» 빈 카드(`relay-poi-bukak-empty`)→드랍 개체 선택 시트(`relay-drop-sheet`)→점이 «종이 버스표»를 고르면 내 아이템 카드(`relay-poi-bukak-mine`) | «내가 달린 만큼 더 멀리»(패닝 뒤) |
+| ㉗ | 10초 | 북악산 카드에 «소»가 와서 점이 픽업을 누르면 빈 카드로 교차, 5.2초부터 소식(`relay-news`, 맨 위 줄 «소님이 종이 버스표를 픽업했어요») | 없음 |
+| ㉘ | 8초 | 없음 | «가장 길게 이어진 이어달리기의 주자 모두에게»→«파트너 브랜드 혜택»→«그중 몇 명은,»→«브랜드 앰버서더로.»(마지막 약 3초) |
+
+- 캡처 id(스크립트가 만든다): `relay-mission-default`·`relay-mission-pressed`·`relay-poi-namsan-empty`·`relay-poi-namsan`·`relay-pickup-sheet`·`relay-poi-bukak-empty`·`relay-drop-sheet`·`relay-poi-bukak-mine`·`relay-news`. 새 대상 이름: `poiSerial`·`poiSheetButton`·`poiDropCandidate`·`newsTopRow`(`missionJoinButton`·`poiPickupButton`·`poiPieceRow`는 재사용).
+- 새 화면 값(숨은 경로): `mission?relay=1`·`poi-card?v=relay-namsan-empty|relay-namsan|relay-bukak-empty|relay-bukak-mine`·`poi-sheet?v=relay-pickup|relay-drop`(장소 카드 위에 실제 `BadgeDetailSheet`·`ItemCandidateSheet`)·`news?relay=1`. 실제 화면 컴포넌트는 고치지 않고 props만 만든다. 드랍 시트는 같은 배지를 두 장(일련번호 7·42) 가진 상태다(실제 시트가 2장 이상일 때만 열리기 때문).
+- 내보내기: 미션 1건(`missionDetails`)·장소 2곳·아이템 배지 1건을 id로, 미션 조건 라벨(`badge_metric_labels`)을 조건 키로 읽는다(SELECT만). 라벨이 없으면 조건 불릿 대신 조건 문구로 물러선다.
+- 지도 캡처 자리: 남산→북악산 원경 패닝은 지도 캡처가 오면 바꿔 끼우고, 없으면 카드→카드 옆 패닝으로 대신한다(첫 카드를 흐름 안에 둔다).
+- 판 안 글자는 `MENU_CAPTURE_ZOOM`(1.25)·소식은 `SCENARIO_A_NEWS_ZOOM`(1.1)으로 당겨 화면 기준 12px 이상이다(시험이 계산한다).
+- 장면 정의는 `components/intro/scenes/scenarioAScenes.tsx`(`Stage`·`view`는 `sceneKit.tsx` 공용), 문구는 `ko.ts`의 `intro.scenarioA`다.
 
 ## 5-6. 캡처 기반 (티켓 20261130_2329 C-1)
 

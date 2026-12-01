@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties } from 'react'
-import { captureAspect, firstAvailable, targetRatio, type CaptureId, type CaptureTargetName } from '@/lib/introCapture/captureMeta'
+import type { CSSProperties, ReactNode } from 'react'
+import { captureAspect, firstAvailable, targetRatio, type CaptureId, type CaptureTargetName, type Ratio } from '@/lib/introCapture/captureMeta'
 import { captureView, type CaptureView } from '@/lib/introCapture/captureView'
 import {
   MENU_CAPTURE_ANCHOR,
@@ -14,6 +14,8 @@ import {
   SCENARIO_GAUGE_ZOOM,
   STAGE_HEIGHT,
 } from '../introConfig'
+import { Camera } from '../IntroStage'
+import { BlurIn } from '../motion/BlurIn'
 import { TapDot } from '../motion/TapDot'
 import { CapturePanel, type CaptureLayer } from './CapturePanel'
 
@@ -99,3 +101,25 @@ export function GaugePanel({ ids, shown, reduced }: { ids: readonly CaptureId[];
 
 /** 눌림 구간(ms) 안인가 */
 export const within = (time: number, at: number, ms: number) => time >= at && time < at + ms
+
+/** 손가락 점이 대상 위로 올라오는 시간(ms)과 출발 위치 어긋남(대상 기준). 시나리오 C·A가 같이 쓴다 */
+export const DOT_MOVE = 600
+export const DOT_FROM_OFFSET = { x: 20, y: DOT_START_Y }
+
+/** 중경 판 창 안 캡처 위치(배율·놓일 자리를 고를 수 있다). 대상 비율은 meta 좌표에서만 나온다 */
+export function view(ids: readonly CaptureId[], focus: Ratio, zoom: number, anchor: Ratio): CaptureView {
+  const id = firstAvailable(ids)
+  return captureView({ winW: MENU_PANEL_WIDTH, winH: MENU_MID_PANEL_HEIGHT, aspect: captureAspect(id ?? ids[0]), zoom, focus, anchor })
+}
+
+/** 카메라 한 대 안에 판(흐림 등장)과 점을 놓는다. 점 좌표는 판 좌표다 */
+export function Stage({ show, reduced, panel, dots, distance = 'mid', moveMs }: { show: boolean; reduced: boolean; panel: ReactNode; dots?: ReactNode; distance?: 'far' | 'mid'; moveMs?: number }) {
+  return (
+    <Camera distance={distance} reduced={reduced} moveMs={moveMs}>
+      <BlurIn show={show} reduced={reduced}>
+        {panel}
+      </BlurIn>
+      {dots}
+    </Camera>
+  )
+}

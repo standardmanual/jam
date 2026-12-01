@@ -348,6 +348,89 @@
         "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
         "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
       }
+    },
+    {
+      "id": "relay-mission-default",
+      "screen": "mission?relay=1",
+      "steps": [{ "scrollAboveTabBar": "button:has-text('참가하기')" }],
+      "boxes": {
+        "missionJoinButton": "button:has-text('참가하기')"
+      }
+    },
+    {
+      "id": "relay-mission-pressed",
+      "screen": "mission?relay=1",
+      "steps": [
+        {
+          "click": "button:has-text('참가하기')",
+          "waitFor": "button:has-text('참가 확정')",
+          "scrollAboveTabBar": "button:has-text('참가 확정')"
+        }
+      ],
+      "boxes": {
+        "missionJoinButton": "button:has-text('참가 확정')"
+      }
+    },
+    {
+      "id": "relay-poi-namsan-empty",
+      "screen": "poi-card?v=relay-namsan-empty",
+      "waitFor": "[data-capture='poi-card']",
+      "boxes": {
+        "poiPieceRow": "[data-capture='poi-card']"
+      }
+    },
+    {
+      "id": "relay-poi-namsan",
+      "screen": "poi-card?v=relay-namsan",
+      "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",
+      "boxes": {
+        "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "relay-pickup-sheet",
+      "screen": "poi-sheet?v=relay-pickup",
+      "waitFor": "[role='dialog'] button:has-text('픽업')",
+      "settleMs": 1500,
+      "boxes": {
+        "poiSerial": "[role='dialog'] .sr-only:has-text('000042') >> xpath=parent::*",
+        "poiSheetButton": "[role='dialog'] button:has-text('픽업')"
+      }
+    },
+    {
+      "id": "relay-poi-bukak-empty",
+      "screen": "poi-card?v=relay-bukak-empty",
+      "waitFor": "[data-capture='poi-card']",
+      "boxes": {
+        "poiPieceRow": "[data-capture='poi-card']"
+      }
+    },
+    {
+      "id": "relay-drop-sheet",
+      "screen": "poi-sheet?v=relay-drop",
+      "waitFor": "[role='dialog'] button:has-text('000042')",
+      "settleMs": 1500,
+      "boxes": {
+        "poiDropCandidate": "[role='dialog'] button:has-text('000042')"
+      }
+    },
+    {
+      "id": "relay-poi-bukak-mine",
+      "screen": "poi-card?v=relay-bukak-mine",
+      "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",
+      "boxes": {
+        "poiPickupButton": "[data-capture='poi-card'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[data-capture='poi-card'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "relay-news",
+      "screen": "news?relay=1",
+      "waitFor": ".ds-list-row",
+      "boxes": {
+        "newsTopRow": ".ds-list-row >> nth=0"
+      }
     }
   ]
 }

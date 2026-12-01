@@ -11,6 +11,11 @@ import {
   buildGaugeTodayProps,
   buildNewsProps,
   buildPoiCardProps,
+  buildRelayDropCandidates,
+  buildRelayMissionProps,
+  buildRelayNewsProps,
+  buildRelayPickupDrop,
+  buildRelayPoiCardProps,
   buildRevealItems,
   GAUGE_STATES,
   type PoiPiece,
@@ -31,6 +36,8 @@ import {
   SyncBarCapture,
   NewsCapture,
   PoiCardCapture,
+  PoiDropSheetCapture,
+  PoiPickupSheetCapture,
   InventoryCapture,
   MissionCapture,
   MissionsCapture,
@@ -38,7 +45,7 @@ import {
   TodayCapture,
 } from '@/lib/introCapture/CaptureScreens'
 import { isIntroCaptureOpen } from '@/lib/introCapture/access'
-import { SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
+import { SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
 
 /**
  * /intro 캡처 전용 숨은 경로 (티켓 20261130_2329 C-1)
@@ -49,7 +56,7 @@ import { SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID, SCENARIO_
  * screen: today(투데이), mission(미션 상세), badges(?tab=activity|collection|checkin), checkin(지도), missions(목록), inventory(빈 칸 있음),
  * inventory-filled(빈 칸 하나가 채워짐), profile.
  * 시나리오 C(티켓 20261201_1042): combine?filled=0|1|3|5(믹스 화면, 칸 채움은 클릭 단계), combine-result(믹스 성공 획득 연출), sync-pill(상단 바 동기화 알약만),
- * reveal?badge=usb(동기화로 아이템 배지를 획득한 연출, 투데이 없음), poi-card?v=hapjeong|hongdae(재료가 드랍된 장소 카드). 미션 «참가» 눌림·마커 눌림은 주소가 아니라 capture.mjs의 클릭 단계로 만든다.
+ * reveal?badge=usb(동기화로 아이템 배지를 획득한 연출, 투데이 없음), poi-card?v=hapjeong|hongdae(재료가 드랍된 장소 카드). 시나리오 A(티켓 20261201_1256): mission?relay=1(실제 미션 상세), poi-card?v=relay-namsan|relay-namsan-empty|relay-bukak-empty|relay-bukak-mine, poi-sheet?v=relay-pickup|relay-drop(장소 카드 위 시트), news?relay=1(픽업 소식). 미션 «참가» 눌림·마커 눌림은 주소가 아니라 capture.mjs의 클릭 단계로 만든다.
  */
 export const metadata: Metadata = {
   title: '캡처 경로',
@@ -65,7 +72,7 @@ export default async function IntroCapturePage({
 }) {
   if (!isIntroCaptureOpen()) notFound()
   const { screen } = await params
-  const { tab, card, gauge, sync, v, n, filled, badge, recipe } = await searchParams
+  const { tab, card, gauge, sync, v, n, filled, badge, recipe, relay } = await searchParams
   if (screen === 'today') {
     const state = GAUGE_STATES.find((g) => g === gauge)
     const props = state ? buildGaugeTodayProps(introContent, state as GaugeState) : buildTodayProps(introContent)
@@ -95,6 +102,29 @@ export default async function IntroCapturePage({
     const items = buildRevealItems(introContent, d.intro.scenarioD.checkinBadge.name, d.intro.scenarioD.checkinBadge.description)
     return <TodayCapture {...buildTodayProps(introContent)} overlay={<CaptureRevealOverlay items={items} />} />
   }
+  // 시나리오 A: 장소 카드(남산·북악산)와 그 위에 열린 시트. 장소 행은 id로 고른다
+  if (screen === 'poi-card' && typeof v === 'string' && v.startsWith('relay-')) {
+    const cards: Record<string, [0 | 1, 'empty' | 'dropped']> = {
+      'relay-namsan-empty': [0, 'empty'],
+      'relay-namsan': [0, 'dropped'],
+      'relay-bukak-empty': [1, 'empty'],
+      'relay-bukak-mine': [1, 'dropped'],
+    }
+    const hit = cards[v]
+    if (!hit) notFound()
+    return <PoiCardCapture {...buildRelayPoiCardProps(introContent, hit[0], hit[1], SCENARIO_A_POI_IDS[hit[0]])} />
+  }
+  if (screen === 'poi-sheet') {
+    if (v === 'relay-pickup') {
+      const card = buildRelayPoiCardProps(introContent, 0, 'dropped', SCENARIO_A_POI_IDS[0])
+      return <PoiPickupSheetCapture poi={card.poi} drops={card.drops} drop={buildRelayPickupDrop(introContent, SCENARIO_A_POI_IDS[0])} />
+    }
+    if (v === 'relay-drop') {
+      const card = buildRelayPoiCardProps(introContent, 1, 'empty', SCENARIO_A_POI_IDS[1])
+      return <PoiDropSheetCapture poi={card.poi} {...buildRelayDropCandidates(introContent)} />
+    }
+    notFound()
+  }
   if (screen === 'poi-card') {
     const b = d.intro.scenarioB
     const piece = (i: number): PoiPiece => ({ name: b.pieces[i], bookId: SCENARIO_COLLECTION_BOOK_ID, rarities: ['rare'] })
@@ -118,6 +148,7 @@ export default async function IntroCapturePage({
     if (!variant) notFound()
     return <PoiCardCapture {...buildPoiCardProps(introContent, variant.place, variant.pieces, undefined, variant.poiId)} />
   }
+  if (screen === 'news' && relay === '1') return <NewsCapture {...buildRelayNewsProps(introContent)} />
   if (screen === 'news') {
     const count = Math.min(4, Math.max(1, Number(typeof n === 'string' ? n : 4) || 4))
     return <NewsCapture {...buildNewsProps(d.intro.scenarioD.newsRows, count)} />
@@ -126,6 +157,7 @@ export default async function IntroCapturePage({
     const count = Math.min(9, Math.max(0, Number(typeof filled === 'string' ? filled : 6) || 6))
     return <CollectionCapture {...buildCollectionProps(introContent, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, count)} />
   }
+  if (screen === 'mission' && relay === '1') return <MissionCapture {...buildRelayMissionProps(introContent)} />
   if (screen === 'mission') return <MissionCapture {...buildMissionProps(introContent)} />
   if (screen === 'badges') return <BadgesCapture {...buildBadgesProps(introContent)} initialTab={typeof tab === 'string' ? tab : undefined} />
   if (screen === 'checkin') {

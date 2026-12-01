@@ -1,16 +1,12 @@
 'use client'
 
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { d } from '@/lib/i18n'
-import { captureAspect, firstAvailable, targetRatio, type CaptureId, type Ratio } from '@/lib/introCapture/captureMeta'
-import { captureView, type CaptureView } from '@/lib/introCapture/captureView'
-import { Camera } from '../IntroStage'
+import { targetRatio, type CaptureId, type Ratio } from '@/lib/introCapture/captureMeta'
 import {
   EASE_OUT,
   MENU_CAPTURE_ANCHOR,
   MENU_CAPTURE_ZOOM,
-  MENU_MID_PANEL_HEIGHT,
-  MENU_PANEL_WIDTH,
   MENU_TEXT_BOX,
   SCENARIO_BIG_LEFT,
   SCENARIO_C_FAR_TEXT_TOP,
@@ -24,7 +20,7 @@ import {
 import { BlurIn } from '../motion/BlurIn'
 import { WordSwap } from '../motion/WordSwap'
 import type { SceneDefinition, SceneProps } from './openScenes'
-import { BIG_CLASS, DOT_START_Y, Dot, FILL, PANEL_IN_AT, bigText, layer, midPanel, midView, type Point } from './sceneKit'
+import { BIG_CLASS, DOT_FROM_OFFSET, DOT_MOVE, DOT_START_Y, Dot, FILL, PANEL_IN_AT, Stage, bigText, layer, midPanel, midView, view, type Point } from './sceneKit'
 
 /**
  * 시나리오 C 마디 ㉑~㉔(티켓 20261201_1042). 실제 레시피 «녹음 부스의 셔터 소리»를 실제 화면 캡처로 보여 준다.
@@ -35,27 +31,7 @@ import { BIG_CLASS, DOT_START_Y, Dot, FILL, PANEL_IN_AT, bigText, layer, midPane
 
 const s = d.intro.scenarioC
 const RIGHT_BOX: CSSProperties = { ...bigText, position: 'absolute', top: 0, bottom: 0, ...MENU_TEXT_BOX }
-const DOT_MOVE = 600
-const DOT_FROM_OFFSET = { x: 20, y: DOT_START_Y }
-
 const mid = (a: Ratio, b: Ratio): Ratio => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
-
-/** 중경 판 창 안 캡처 위치(배율·놓일 자리를 고를 수 있다). 대상 비율은 meta 좌표에서만 나온다 */
-function view(ids: readonly CaptureId[], focus: Ratio, zoom: number, anchor: Ratio): CaptureView {
-  const id = firstAvailable(ids)
-  return captureView({ winW: MENU_PANEL_WIDTH, winH: MENU_MID_PANEL_HEIGHT, aspect: captureAspect(id ?? ids[0]), zoom, focus, anchor })
-}
-
-function Stage({ show, reduced, panel, dots, distance = 'mid', moveMs }: { show: boolean; reduced: boolean; panel: ReactNode; dots?: ReactNode; distance?: 'far' | 'mid'; moveMs?: number }) {
-  return (
-    <Camera distance={distance} reduced={reduced} moveMs={moveMs}>
-      <BlurIn show={show} reduced={reduced}>
-        {panel}
-      </BlurIn>
-      {dots}
-    </Camera>
-  )
-}
 
 const MIX_0 = ['combine-0'] as const satisfies readonly CaptureId[]
 const MIX_1 = ['combine-1'] as const satisfies readonly CaptureId[]

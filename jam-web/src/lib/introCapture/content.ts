@@ -91,8 +91,24 @@ export interface ExportedRecipeSlot {
   allowed_badge_ids: string[]
 }
 
+/** 시나리오 A 미션 한 행(`missions`, 상세 화면에 필요한 열만). 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+export interface ExportedMissionDetail extends ExportedMission {
+  condition_text: string | null
+  status_display_type: string | null
+}
+
+/** 미션 달성 조건 라벨 한 행(`badge_metric_labels`). 조건 불릿을 만들 때 쓴다 */
+export interface ExportedMetricLabel {
+  metric_key: string
+  label_ko: string
+  unit_ko: string | null
+}
+
 export interface IntroContent {
   exportedAt: string | null
+  /** 시나리오 A 미션 상세용 행과 그 조건 라벨. 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+  missionDetails?: ExportedMissionDetail[]
+  metricLabels?: ExportedMetricLabel[]
   /** 시나리오 C 레시피와 칸. 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
   recipes?: ExportedRecipe[]
   recipeSlots?: ExportedRecipeSlot[]

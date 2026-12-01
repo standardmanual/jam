@@ -37,7 +37,9 @@ import {
   DEMO_PROFILE_CHAPTER_NO,
   DEMO_RIGHT_STATUS,
 } from './demoUser'
-import { buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
+import { buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, SCENARIO_A_BOOK_ID, SCENARIO_A_MISSION_ID, SCENARIO_A_SERIAL_PREFIX, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
+import { buildConditionBullets, conditionBulletKeys } from '@/lib/missions/conditionBullets'
+import { d } from '@/lib/i18n'
 
 export interface TodayScreenProps {
   displayName: string
@@ -320,6 +322,10 @@ export interface PoiPiece {
   name: string
   bookId: string
   rarities?: readonly BadgeRarity[]
+  /** 드랍한 사람 이름(데모 닉네임). 없으면 «잼러너A» 식 데모 이름이다 */
+  dropper?: string
+  /** 개체 일련번호(시나리오 A). 없으면 일련번호가 없는 드랍이다 */
+  serial?: { prefix: string; number: number }
 }
 
 export interface PoiCardScreenProps {
@@ -354,11 +360,11 @@ export function buildPoiCardProps(content: IntroContent, placeName: string, piec
         badge_name: badge?.name ?? piece.name,
         badge_rarity: (badge?.rarity as string) ?? 'rare',
         badge_image_url: badge?.image_url ?? null,
-        dropper_name: `잼러너${String.fromCharCode(65 + (i % 4))}`,
+        dropper_name: piece.dropper ?? `잼러너${String.fromCharCode(65 + (i % 4))}`,
         dropped_at: droppedAt,
-        serial: null,
-        serial_prefix: null,
-        serial_number: null,
+        serial: piece.serial ? formatSerial(piece.serial.prefix, piece.serial.number) : null,
+        serial_prefix: piece.serial?.prefix ?? null,
+        serial_number: piece.serial?.number ?? null,
         expires_at: null,
       }
     }),
@@ -418,4 +424,101 @@ export function buildCombineProps(content: IntroContent, now: Date = new Date())
 /** 믹스 결과(성공) 획득 연출 항목: 레시피 보상 RARE 배지 한 행. 실제 흐름은 배지 카드만 보여 준다(포인트는 믹스 화면 보상 행에 있다) */
 export function buildCombineResultItems(content: IntroContent): RevealBadge[] {
   return buildCombineProps(content).publicRecipes[0]?.rewardBadges.map((b) => ({ id: b.id, name: b.name, description: b.description ?? '', imageUrl: b.image_url, rarity: b.rarity })) ?? []
+}
+
+// ── 시나리오 A 캡처 화면(티켓 20261201_1256) ────────────────────────────────────
+// 실제 미션·장소·아이템 행으로 만든다. 레드 면(Mystic)·배지 보상 행은 없다. 사람 이름 «민»·«소»는 데모 닉네임이다(실제 유저가 아니다).
+
+/** 실제 시트의 일련번호 표기: 4자리 prefix + 6자리 zero-pad 숫자 */
+export const formatSerial = (prefix: string, n: number) => `${prefix}${String(n).padStart(6, '0')}`
+
+/**
+ * 실제 미션 «드랍하고, 픽업하고, 이어가기»의 상세 화면 값. 제목·설명·조건·보상·표지는 행 그대로이고 기간만 기준 시각에서 상대로 잡는다.
+ * 행이 없으면(내보내기 전) 다른 미션을 끌어오지 않고 제목만 시나리오 문구로 둔다. 조건 불릿은 라벨 행이 모두 있을 때만 만든다(없으면 null이라 화면이 조건 문구로 물러선다).
+ */
+export function buildRelayMissionProps(content: IntroContent, now: Date = new Date()): ComponentProps<typeof MissionDetailClient> {
+  const row = content.missionDetails?.find((m) => m.id === SCENARIO_A_MISSION_ID)
+  const base = buildScenarioMission(content, now)
+  const mission: MissionRow = row
+    ? {
+        ...base,
+        id: row.id,
+        title: row.title,
+        description: row.description,
+        mission_type: row.mission_type as MissionRow['mission_type'],
+        condition_json: (row.condition_json ?? {}) as MissionRow['condition_json'],
+        condition_text: row.condition_text,
+        reward_points: row.reward_points,
+        reward_badge_ids: [],
+        status_display_type: (row.status_display_type ?? base.status_display_type) as MissionRow['status_display_type'],
+        image_url: row.image_url,
+      }
+    : { ...base, id: SCENARIO_A_MISSION_ID, title: d.intro.scenarioA.missionTitle, description: null, condition_text: null, condition_json: {}, reward_points: null, image_url: null }
+  const labels = new Map((content.metricLabels ?? []).map((l) => [l.metric_key, { label: l.label_ko, unit: l.unit_ko }]))
+  const keys = conditionBulletKeys(mission.mission_type, mission.condition_json)
+  const bullets = row && keys.length > 0 ? buildConditionBullets(mission.mission_type, mission.condition_json, labels) : null
+  return { ...buildMissionProps(content), mission, conditionBullets: bullets }
+}
+
+/** «종이 버스표» 한 장(데모 일련번호 42). 이름·그림·등급은 실제 배지 한 행에서 나온다 */
+const relayPiece = (dropper?: string): PoiPiece => ({
+  name: d.intro.scenarioA.itemName,
+  bookId: SCENARIO_A_BOOK_ID,
+  rarities: ['rare'],
+  dropper,
+  serial: { prefix: SCENARIO_A_SERIAL_PREFIX, number: d.intro.scenarioA.serialNumber },
+})
+
+export type RelayCardState = 'empty' | 'dropped'
+
+/** 시나리오 A 장소 카드 값: place는 0=남산, 1=북악산. dropped는 «민»이 드랍한(남산) 또는 내가 드랍한(북악산) 종이 버스표가 놓인 상태다 */
+export function buildRelayPoiCardProps(content: IntroContent, place: 0 | 1, state: RelayCardState, poiId: string): PoiCardScreenProps {
+  const a = d.intro.scenarioA
+  const dropper = place === 0 ? a.people.dropper : undefined
+  return buildPoiCardProps(content, a.places[place], state === 'dropped' ? [relayPiece(dropper)] : [], undefined, poiId)
+}
+
+/** 픽업 시트의 드랍 한 건(«민»이 드랍한 종이 버스표, 일련번호 보임) */
+export function buildRelayPickupDrop(content: IntroContent, poiId: string): PickupDrop {
+  const [drop] = buildRelayPoiCardProps(content, 0, 'dropped', poiId).drops
+  return drop
+}
+
+/** 드랍 개체 선택 시트가 보여 줄 개체들(내가 가진 같은 배지 두 장, 일련번호만 다르다). 이름·그림·등급은 같은 배지 행이다 */
+export interface RelayDropCandidates {
+  badgeName: string
+  badgeImageUrl: string | null
+  rarity: BadgeRarity
+  candidates: Array<{ id: string; serial_number: number; serial_prefix: string | null; expires_at: string | null }>
+}
+const OTHER_SERIAL_NUMBER = 7
+export function buildRelayDropCandidates(content: IntroContent): RelayDropCandidates {
+  const badge = findItemBadge(content, SCENARIO_A_BOOK_ID, d.intro.scenarioA.itemName, ['rare'])
+  const item = (id: string, n: number) => ({ id, serial_number: n, serial_prefix: SCENARIO_A_SERIAL_PREFIX, expires_at: null })
+  return {
+    badgeName: badge?.name ?? d.intro.scenarioA.itemName,
+    badgeImageUrl: badge?.image_url ?? null,
+    rarity: (badge?.rarity as BadgeRarity | null) ?? 'rare',
+    candidates: [item('demo-mine-0', OTHER_SERIAL_NUMBER), item('demo-mine-1', d.intro.scenarioA.serialNumber)],
+  }
+}
+
+/** 소식: «소님이 종이 버스표를 픽업했어요»가 맨 위인 화면. 행위자는 데모 닉네임이고 사진이 없다 */
+export function buildRelayNewsProps(content: IntroContent, now: Date = new Date()): NewsScreenProps {
+  const a = d.intro.scenarioA
+  const badge = findItemBadge(content, SCENARIO_A_BOOK_ID, a.itemName, ['rare'])
+  const me = { id: 'demo-user', username: 'demo_runner', displayName: '잼러너', avatarUrl: null }
+  const picker = { id: 'demo-picker', username: 'demo_picker', displayName: a.people.picker, avatarUrl: null }
+  const item: NotificationView = {
+    id: 'demo-news-picked-up',
+    type: 'drop_picked_up',
+    payload: { actor_ids: [picker.id], badge_ids: [badge?.id ?? 'demo-piece-badge'], badge_name: badge?.name ?? a.itemName },
+    actorCount: 1,
+    actor: picker,
+    actor2: null,
+    me,
+    updatedAt: new Date(now.getTime() - 60_000).toISOString(),
+    warning: false,
+  }
+  return { initialItems: [item], initialCursor: null, initialFailed: false, seenAtSnapshot: null }
 }

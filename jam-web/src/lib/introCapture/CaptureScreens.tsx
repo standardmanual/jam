@@ -12,7 +12,7 @@ import BadgeTicket, { TicketTone } from '@/app/(main)/badges/[id]/BadgeTicket'
 import { TicketTitleBoxesView } from '@/app/(main)/badges/[id]/TicketTitleBoxes'
 import { deriveCoverTicketColor } from '@/lib/badgeTicket/ticketColor'
 import CombineClient from '@/app/(main)/combine/CombineClient'
-import { CapturePoiCard } from './CaptureClientParts'
+import { CaptureDropSheet, CapturePickupSheet, CapturePoiCard } from './CaptureClientParts'
 import BadgesClient from '@/app/(main)/badges/BadgesClient'
 import DropsClient from '@/app/(main)/drops/DropsClient'
 import MissionsListClient from '@/app/(main)/missions/MissionsListClient'
@@ -144,6 +144,24 @@ export function PoiCardCapture(props: PoiCardScreenProps) {
   return (
     <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/drops">
       <CapturePoiCard {...props} />
+    </CaptureShell>
+  )
+}
+
+/** 장소 카드 위에 픽업 시트가 열린 화면(시나리오 A). 지도 없는 배경이고 값은 props로만 받는다 */
+export function PoiPickupSheetCapture(props: ComponentProps<typeof CapturePickupSheet>) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/drops">
+      <CapturePickupSheet {...props} />
+    </CaptureShell>
+  )
+}
+
+/** 장소 카드 위에 드랍 개체 선택 시트가 열린 화면(시나리오 A) */
+export function PoiDropSheetCapture(props: ComponentProps<typeof CaptureDropSheet>) {
+  return (
+    <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/drops">
+      <CaptureDropSheet {...props} />
     </CaptureShell>
   )
 }

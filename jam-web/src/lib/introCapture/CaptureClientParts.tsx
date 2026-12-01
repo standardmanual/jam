@@ -3,7 +3,9 @@
 import { PoiCard } from '@/components/PoiCarouselModal'
 import BadgeRevealOverlay, { type RevealBadge } from '@/components/BadgeRevealOverlay'
 import type { NearbyPoi } from '@/types/drops'
-import type { PickupDrop } from '@/app/(main)/drops/BadgeDetailSheet'
+import BadgeDetailSheet, { type PickupDrop } from '@/app/(main)/drops/BadgeDetailSheet'
+import ItemCandidateSheet from '@/components/inventory/ItemCandidateSheet'
+import type { BadgeRarity } from '@/types/database'
 
 /**
  * 함수 props가 필요한 실제 화면 부품을 서버 컴포넌트(CaptureScreens)에서 쓰기 위한 클라이언트 얇은 껍질 (티켓 20261201_0201 C-3).
@@ -30,6 +32,38 @@ export function CapturePoiCard({ poi, drops }: { poi: NearbyPoi; drops: PickupDr
         onClose={noop}
       />
     </div>
+  )
+}
+
+/** 장소 카드 위에 실제 픽업 시트(`BadgeDetailSheet`)가 열린 상태(시나리오 A). 눌러도 아무 일도 하지 않는다 */
+export function CapturePickupSheet({ poi, drops, drop }: { poi: NearbyPoi; drops: PickupDrop[]; drop: PickupDrop }) {
+  return (
+    <>
+      <CapturePoiCard poi={poi} drops={drops} />
+      <BadgeDetailSheet drop={drop} poiName={poi.name} pickingUp={false} onPickup={noop} onCancel={noop} />
+    </>
+  )
+}
+
+/** 장소 카드 위에 실제 개체 선택 시트(`ItemCandidateSheet`)가 열린 상태(시나리오 A 드랍). 같은 배지의 개체 일련번호로 고른다 */
+export function CaptureDropSheet({
+  poi,
+  badgeName,
+  badgeImageUrl,
+  rarity,
+  candidates,
+}: {
+  poi: NearbyPoi
+  badgeName: string
+  badgeImageUrl: string | null
+  rarity: BadgeRarity
+  candidates: Array<{ id: string; serial_number: number; serial_prefix: string | null; expires_at: string | null }>
+}) {
+  return (
+    <>
+      <CapturePoiCard poi={poi} drops={[]} />
+      <ItemCandidateSheet open onClose={noop} badgeName={badgeName} rarity={rarity} badgeImageUrl={badgeImageUrl} candidates={candidates} onSelect={noop} />
+    </>
   )
 }
 

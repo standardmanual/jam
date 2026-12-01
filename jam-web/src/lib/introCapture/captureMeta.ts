@@ -57,6 +57,16 @@ export const CAPTURE_IDS = [
   'sync-reveal-usb',
   'poi-hapjeong',
   'poi-hongdae',
+  // 시나리오 A(티켓 20261201_1256): 미션 상세(기본·«참가» 눌림), «남산» 장소 카드(빈·드랍 있음)·픽업 시트, «북악산» 장소 카드(빈·내 아이템)·드랍 시트, 픽업 소식
+  'relay-mission-default',
+  'relay-mission-pressed',
+  'relay-poi-namsan-empty',
+  'relay-poi-namsan',
+  'relay-pickup-sheet',
+  'relay-poi-bukak-empty',
+  'relay-drop-sheet',
+  'relay-poi-bukak-mine',
+  'relay-news',
   // 지도 캡처 자리(예약). 파일·meta 항목은 사용자가 준다 — 같은 id로 들어오면 코드 수정 없이 지도 없는 장소 카드를 대신한다
   'map-pins',
   'map-poi-limited',
@@ -83,6 +93,11 @@ export const CAPTURE_TARGET_NAMES = [
   'combineSlotGrid',
   'combineRecipeRow',
   'mixButton',
+  // 시나리오 A: 픽업 시트의 일련번호·픽업 단추, 드랍 개체 선택 시트의 개체 한 장, 소식 맨 위 줄
+  'poiSerial',
+  'poiSheetButton',
+  'poiDropCandidate',
+  'newsTopRow',
 ] as const
 export type CaptureTargetName = (typeof CAPTURE_TARGET_NAMES)[number]
 
