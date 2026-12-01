@@ -131,10 +131,13 @@ async function main() {
       const externalRequests = []
       if (target.fakeMap) {
         const baseOrigin = new URL(args.base).origin
+        // 서비스 `globals.css`가 원래 불러 오는 글꼴(Noto Sans KR)은 지도·API 호출이 아니므로 허용한다. 그 밖의 외부 주소(지도 서버 등)는 실패다
+        const fontHosts = new Set(['fonts.googleapis.com', 'fonts.gstatic.com'])
         page.on('request', (req) => {
           const url = req.url()
           if (url.startsWith('data:') || url.startsWith('blob:') || url.startsWith('about:')) return
-          if (new URL(url).origin !== baseOrigin) externalRequests.push(url)
+          const { origin, hostname } = new URL(url)
+          if (origin !== baseOrigin && !fontHosts.has(hostname)) externalRequests.push(url)
         })
       }
 

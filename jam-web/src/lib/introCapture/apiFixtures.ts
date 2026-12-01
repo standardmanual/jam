@@ -30,6 +30,10 @@ const IN_RANGE_COUNT = 3
 const NEARBY_COUNT = 8
 const MARKER_COUNT = 6
 const POI_DROP_COUNT = 4
+/** 체크인 배지 마커로 쓰는 장소 분류(상호가 아닌 것만). 병원·약국·편의점·음식점·학교는 쓰지 않는다 */
+/** 체크인 배지 마커를 모으는 반경(m). 실제 API도 지도에 보이는 범위의 마커만 돌려주므로 화면(가로 약 1.2km·세로 약 2km)에 들어오는 가까운 곳만 둔다 */
+const MARKER_RADIUS_M = 900
+const MARKER_CATEGORIES = new Set(['train_subway', 'park', 'tourist_attraction', 'mountain', 'nature', 'stadium'])
 /** 가공한 데모 닉네임(실제 유저 이름이 아니다) */
 const DEMO_DROPPER_NAMES = ['잼러너A', '잼러너B', '잼러너C', '잼러너D']
 
@@ -75,18 +79,18 @@ export function buildApiFixtures(content: IntroContent, options: ApiFixtureOptio
   if (focusIndex > 0) sorted.unshift(...sorted.splice(focusIndex, 1))
   // 가까운 앞쪽은 드랍 지점(마커를 누르면 장소 카드가 열린다), 그 뒤는 체크인 배지 마커다
   const nearby = sorted.slice(0, NEARBY_COUNT).map(({ p, meters }, i) => toNearbyPoi(p, meters, i < IN_RANGE_COUNT))
-  const images = content.badges.filter((b) => b.type === 'checkin' && b.rarity !== 'mystic' && b.image_url)
-  const markers = sorted.slice(NEARBY_COUNT, NEARBY_COUNT + MARKER_COUNT).map(
-    ({ p }, i): PoiBadgeMarker => ({
-      poi_id: p.id,
-      badge_id: images[i % Math.max(1, images.length)]?.id ?? p.id,
-      name: p.name,
-      latitude: p.latitude,
-      longitude: p.longitude,
-      image_url: images[i % Math.max(1, images.length)]?.image_url ?? null,
-      earned: true,
-    }),
-  )
+  // 체크인 배지 마커: 장소가 실제로 연결한 체크인 배지(`linked_badge_id`)의 그림을 그 장소 이름과 한 짝으로 쓴다. 동네 병원·약국·가게 같은
+  // 상호명이 소개 페이지에 나오지 않도록 역·공원·명소처럼 상호가 아닌 분류만 고른다(이름 라벨이 서로 가리는 것도 막는다)
+  const badgeById = new Map(content.badges.map((b) => [b.id, b]))
+  const nearbyIds = new Set(nearby.map((n) => n.id))
+  const markers = sorted
+    .filter(({ p, meters }) => !nearbyIds.has(p.id) && MARKER_CATEGORIES.has(p.category) && meters <= MARKER_RADIUS_M)
+    .flatMap(({ p }): PoiBadgeMarker[] => {
+      const badge = p.linked_badge_id ? badgeById.get(p.linked_badge_id) : undefined
+      if (!badge || badge.type !== 'checkin' || badge.rarity === 'mystic' || !badge.image_url) return []
+      return [{ poi_id: p.id, badge_id: badge.id, name: p.name, latitude: p.latitude, longitude: p.longitude, image_url: badge.image_url, earned: true }]
+    })
+    .slice(0, MARKER_COUNT)
   const dropped = content.badges.filter((b) => b.type === 'item' && b.rarity && b.rarity !== 'mystic' && b.image_url).slice(0, POI_DROP_COUNT)
   const droppedAt = new Date(Date.now() - 3_600_000).toISOString()
   const poiDrops = dropped.map(
