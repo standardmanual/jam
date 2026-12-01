@@ -119,7 +119,7 @@ code:
 
 ## 5-3. 메뉴 마디 ⑥~⑫ (33초)
 
-티켓 `20261130_1843`. 철학 ⑤의 다음이 ⑥이고, ⑫의 다음은 오픈 ①이다. 위치 표시는 «메뉴 · 1/7»~«메뉴 · 7/7», 챕터 이동의 «메뉴»는 ⑥으로 간다. 판은 실제 서비스 화면 캡처 이미지(티켓 `20261201_0030` C-2, 5-6절)이고 눌리지 않는다. 캡처 파일이 아직 없으면 글자 없는 빈 판 틀로 물러선다. `/intro`는 지도 API를 부르지 않고 캡처 이미지만 쓴다. 손가락 점·확대 중심은 `targets.meta.json`의 요소 좌표 비율로 계산한다.
+티켓 `20261130_1843`. 철학 ⑤의 다음이 ⑥이고, ⑫의 다음은 오픈 ①이다. 위치 표시는 «메뉴 · 1/7»~«메뉴 · 7/7», 챕터 이동의 «메뉴»는 ⑥으로 간다. 판은 실제 서비스 화면 캡처 이미지(티켓 `20261201_0030` C-2, 5-6절)이고 눌리지 않는다. 캡처 파일이 아직 없으면 글자 없는 빈 판 틀로 물러선다. `/intro`는 지도 API를 부르지 않고 캡처 이미지만 쓴다. 지도가 있는 캡처 7장은 제공받은 지도 이미지 위에 실제 체크인 화면을 그린 것이다(5-6절 «지도 캡처»). 손가락 점·확대 중심은 `targets.meta.json`의 요소 좌표 비율로 계산한다.
 
 | 마디 | 길이 | 무대 | 글자 | 기법 |
 |---|---|---|---|---|
@@ -194,7 +194,7 @@ code:
 - 캡처 id(스크립트가 만든다): `relay-mission-default`·`relay-mission-pressed`·`relay-poi-namsan-empty`·`relay-poi-namsan`·`relay-pickup-sheet`·`relay-poi-bukak-empty`·`relay-drop-sheet`·`relay-poi-bukak-mine`·`relay-news`. 새 대상 이름: `poiSerial`·`poiSheetButton`·`poiDropCandidate`·`newsTopRow`(`missionJoinButton`·`poiPickupButton`·`poiPieceRow`는 재사용).
 - 새 화면 값(숨은 경로): `mission?relay=1`·`poi-card?v=relay-namsan-empty|relay-namsan|relay-bukak-empty|relay-bukak-mine`·`poi-sheet?v=relay-pickup|relay-drop`(장소 카드 위에 실제 `BadgeDetailSheet`·`ItemCandidateSheet`)·`news?relay=1`. 실제 화면 컴포넌트는 고치지 않고 props만 만든다. 드랍 시트는 같은 배지를 두 장(일련번호 7·42) 가진 상태다(실제 시트가 2장 이상일 때만 열리기 때문).
 - 내보내기: 미션 1건(`missionDetails`)·장소 2곳·아이템 배지 1건을 id로, 미션 조건 라벨(`badge_metric_labels`)을 조건 키로 읽는다(SELECT만). 라벨이 없으면 조건 불릿 대신 조건 문구로 물러선다.
-- 지도 캡처 자리: 남산→북악산 원경 패닝은 지도 캡처가 오면 바꿔 끼우고, 없으면 카드→카드 옆 패닝으로 대신한다(첫 카드를 흐름 안에 둔다).
+- 지도 캡처 자리: 남산→북악산 원경 패닝(㉖)은 만들지 않는다(티켓 20261201_1718, 제공받은 지도 이미지의 지역과 맞지 않고 사용자가 요청한 범위 밖이다). 카드→카드 옆 패닝 그대로다(첫 카드를 흐름 안에 둔다).
 - 판 안 글자는 `MENU_CAPTURE_ZOOM`(1.25)·소식은 `SCENARIO_A_NEWS_ZOOM`(1.1)으로 당겨 화면 기준 12px 이상이다(시험이 계산한다).
 - 장면 정의는 `components/intro/scenes/scenarioAScenes.tsx`(`Stage`·`view`는 `sceneKit.tsx` 공용), 문구는 `ko.ts`의 `intro.scenarioA`다.
 
@@ -213,15 +213,19 @@ code:
 - 이미지: `public/intro/captures/{id}.webp`. id는 `today`·`today-full`·`badges-activity`·`badges-collection`·`badges-checkin`·`checkin-map`·`checkin-card`·`missions`·`missions-full`·`inventory-empty`·`inventory-filled`·`profile`(12장). 긴 캡처(`today-full`·`missions-full`)는 ⑦·⑩ 스크롤용이다.
 - 좌표: `public/intro/captures/targets.meta.json` = `{"version":1,"images":{"<id>":{"width","height","targets":{"<이름>":{"x","y","w","h"}}}}}`. 이미지 픽셀 기준 요소 경계 상자이고 `capture.mjs`가 기록한다(`--only`로 일부만 돌리면 그 id만 바뀐다). 대상 이름은 `badgesTab.activity`·`badgesTab.collection`·`badgesTab.checkin`·`checkinMarker`·`inventoryEmptySlot`·`profileTribeLine`이다. 읽기는 `src/lib/introCapture/captureMeta.ts` 한 곳이다.
 - 파일이 없을 때: meta에 항목이 없으면 이미지를 요청하지 않고 글자 없는 빈 판 틀(390×844 비율)과 판 가운데 좌표로 대체한다. meta가 깨져도 오류 없이 같게 물러선다.
-- 새 화면 값(숨은 경로): `badges?tab=activity|collection|checkin`·`checkin`(`?card=1`은 장소 카드가 올라온 상태)·`missions`·`inventory`·`inventory-filled`·`profile`. 체크인의 지도 마커·장소는 `apiFixtures.ts`의 고정 응답을 화면 안에서 돌려주고(GET만), 그 밖의 `/api`와 쓰기 요청은 거절한다. 지도 스크립트·타일은 캡처 때만 불린다.
+- 새 화면 값(숨은 경로): `badges?tab=activity|collection|checkin`·`checkin`(`?v=card|pins|limited|piece-1|piece-2-empty|piece-2`는 지도 장면, 아래 «지도 캡처»)·`missions`·`inventory`·`inventory-filled`·`profile`. 체크인의 지도 마커·장소는 `apiFixtures.ts`의 고정 응답을 화면 안에서 돌려주고(GET만), 그 밖의 `/api`와 쓰기 요청은 거절한다. 네이버 지도 스크립트·타일은 부르지 않는다(아래 «지도 캡처»).
 - 가로 휴대폰(844×390) 글자: 판 안 가장 작은 글자(12px)가 화면 기준 12px 이상이 되도록 중경 ⑦~⑪은 캡처를 판 안에서 `MENU_CAPTURE_ZOOM`(1.25)만큼 당긴다. 시험이 계산한다.
 
 ### 시나리오 D·B 캡처 파일 계약 (티켓 20261201_0201 C-3)
 
 - 새 이미지 id(캡처 스크립트가 만든다): `mission-default`·`mission-pressed`(C-1 캡처, 이제 meta에도 기록)·`sync-running`·`sync-reveal`·`poi-limited`·`poi-piece-1`·`poi-piece-2-empty`·`poi-piece-2`·`news-1`~`news-4`·`gauge-start`·`gauge-full`·`gauge-next`·`gauge-risen`·`collection-6`·`collection-9`. `today`는 대상 좌표가 늘어 다시 찍는다.
-- 지도 캡처 자리(예약, 사용자가 파일과 meta 항목을 준다): `map-pins`·`map-poi-limited`·`map-poi-piece-1`·`map-poi-piece-2-empty`·`map-poi-piece-2`. 같은 id로 들어오면 코드 수정 없이 지도 없는 장소 카드 캡처를 대신한다. 지도 위 장소 카드 캡처는 `poi-limited`와 같은 좌표 이름(`poiPickupButton`·`poiPieceRow`)을 meta에 적는다.
+- 지도 캡처(티켓 20261201_1718 C-6, 사용자 지시 2026-12-01 «이 지도 이미지를 사용해»): 체크인 캡처 7장(`checkin-map`·`checkin-card`·`map-pins`·`map-poi-limited`·`map-poi-piece-1`·`map-poi-piece-2-empty`·`map-poi-piece-2`)은 `public/intro/map/base.webp`(제공받은 지도, 마커·UI 없음)를 지도 층으로 깔고 실제 `DropsClient`·`MapView`가 마커·장소 카드·상단 바·탭바를 그린 화면이다. 실제 화면 코드는 고치지 않고, 캡처 경로에서만 `window.naver.maps` 자리에 대체 모듈(`src/lib/introCapture/fakeNaverMaps.ts`)을 끼운다. 대체 모듈은 서비스·`/intro` 번들 import 그래프 밖이다(시험이 확인한다).
+  - 투영: 지도 중심이 화면 가로 가운데·세로 `anchorY` 자리에 오고 가로·세로 같은 축척(`metersPerPixel`)이다. 마커는 실제 POI 좌표를 같은 투영으로 놓는다(손으로 옮기지 않는다). 장면별 중심·축척은 `src/lib/introCapture/mapScenes.ts`(`MAP_SCENE_VIEWS`)에 있고, 마커가 상단 바·탭바·카드에 가리지 않는지 시험이 지킨다. 줌 값은 축척에서 환산하므로 마커 크기 규칙(줌 16 미만 1.3배)과 묶음 임계값(13)을 실제 앱 그대로 따른다.
+  - 장면: `checkin-map`(가까운 장소·체크인 배지 마커, 드랍이 있는 마커는 강조색, 내 위치 점·정확도 원)·`checkin-card`(가장 가까운 드랍 지점 카드)·`map-pins`(서울숲역·뚝섬역에서 시작해 반경 1.5km 안에서 서로 가장 먼 곳을 하나씩 더한 9곳 핀)·`map-poi-limited`(광화문역, «남은 순대»)·`map-poi-piece-1`(서울숲역)·`map-poi-piece-2-empty`·`map-poi-piece-2`(뚝섬역). 카드 장면은 카드가 올라온 뒤 선택 마커가 카드 위쪽 띠에 오도록 지도 중심을 위로 올린다(`focusPoi`로 카메라가 그 장소로 옮겨 간다). 유저는 장소에서 동쪽으로 100m 떨어져 서 있어 내 위치 점이 선택 마커를 덮지 않는다. 지도 위 장소 카드 캡처는 `poi-limited`와 같은 좌표 이름(`poiPickupButton`·`poiPieceRow`)을 meta에 적는다.
+  - 캡처 계약: 바탕 이미지 decode가 끝난 뒤에만 찍는다(`data-fake-map-ready`). 외부 주소 요청·쓰기 요청·고정 응답 밖 `/api`는 0건이어야 하고 한 건이라도 있으면 캡처 실패다. 단 앱이 원래 불러오는 글꼴 호스트 두 곳(`fonts.googleapis.com`·`fonts.gstatic.com`)은 외부 주소로 세지 않는다. 보이지 않는 동안(이미지 준비 전)의 마커 층에는 `inert`·`aria-hidden`을 걸고 준비되면 푼다. 이미지는 어둡게 덮지도 흐리게 하지도 않는다.
+  - 지역 불일치: 제공받은 이미지는 용산·동작 일대(한강·동작대교·이촌역·동작역 등)이고 시나리오 장소는 광화문·서울숲·뚝섬이다. 마커는 장소 좌표를 투영한 자리라 지도 지명 라벨과 카드 이름이 어긋나 보인다. 사용자가 이 이미지를 쓰기로 한 결정의 결과이고, 코드는 이미지의 지명·좌표에 의존하지 않으므로 이미지 파일만 바꾸면 해소된다.
 - 새 대상 이름: `todayFeedCard`·`missionJoinButton`·`syncButton`·`poiPickupButton`·`poiPieceRow`·`chapterGauge`·`collectionGrid`.
-- 새 화면 값(숨은 경로): `today?gauge=start|full|next|risen`(챕터 게이지 상태)·`today?sync=1`(동기화 알약을 누르면 요청 없이 «진행 중»에 머문다)·`reveal`(획득 연출)·`poi-card?v=limited|piece-1|piece-2-empty|piece-2`(지도 없는 장소 카드)·`news?n=1..4`·`collection?filled=6|9`. 실제 화면 컴포넌트는 고치지 않고 props와 GET 고정 응답만 바꾼다.
+- 새 화면 값(숨은 경로): `today?gauge=start|full|next|risen`(챕터 게이지 상태)·`today?sync=1`(동기화 알약을 누르면 요청 없이 «진행 중»에 머문다)·`reveal`(획득 연출)·`poi-card?v=limited|piece-1|piece-2-empty|piece-2`(지도 없는 장소 카드, 지도 위 장소 카드는 `checkin?v=`)·`news?n=1..4`·`collection?filled=6|9`. 실제 화면 컴포넌트는 고치지 않고 props와 GET 고정 응답만 바꾼다.
 
 ## 5-7. 마무리 마디 ㉙와 링크 공유 미리보기 (8초)
 

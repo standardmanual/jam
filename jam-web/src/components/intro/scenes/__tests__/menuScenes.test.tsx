@@ -33,10 +33,12 @@ describe('MENU_SCENES', () => {
     }
   })
 
-  it('⑨ 캡처 파일이 없어도 글자 없는 빈 판 틀로 그려지고 지도·이미지를 부르지 않는다', () => {
+  it('⑨ 판이 그려지고 지도·서버를 부르지 않으며 이미지는 같은 출처 캡처 파일뿐이다', () => {
+    // 캡처 파일이 없을 때 빈 판 틀로 물러서는 동작은 CapturePanel·captureMeta 시험이 맡는다. 이 시험은 캡처가 들어온 뒤에도 성립하는 조건만 본다
     const Scene = MENU_SCENES[3].Component
     const html = renderToStaticMarkup(<Scene t={0} reduced />)
     expect(html).toContain('data-capture-panel')
-    expect(html).not.toMatch(/naver|supabase|strava|<img/i)
+    expect(html).not.toMatch(/naver|supabase|strava|https?:\/\//i)
+    for (const m of html.matchAll(/<img[^>]*\ssrc="([^"]*)"/g)) expect(m[1]).toMatch(/^\/intro\/captures\//)
   })
 })

@@ -12,7 +12,7 @@ import BadgeTicket, { TicketTone } from '@/app/(main)/badges/[id]/BadgeTicket'
 import { TicketTitleBoxesView } from '@/app/(main)/badges/[id]/TicketTitleBoxes'
 import { deriveCoverTicketColor } from '@/lib/badgeTicket/ticketColor'
 import CombineClient from '@/app/(main)/combine/CombineClient'
-import { CaptureDropSheet, CapturePickupSheet, CapturePoiCard, CaptureTribeStep } from './CaptureClientParts'
+import { CaptureDropSheet, CaptureFakeMap, CapturePickupSheet, CapturePoiCard, CaptureTribeStep } from './CaptureClientParts'
 import FeedSection from '@/app/(main)/FeedSection'
 import BadgesClient from '@/app/(main)/badges/BadgesClient'
 import DropsClient from '@/app/(main)/drops/DropsClient'
@@ -28,6 +28,7 @@ import CaptureShell from './CaptureShell'
 import { DEMO_TOP_NAV } from './demoUser'
 import type { TopNavData } from '@/lib/topNavData'
 import type { ApiFixtures } from './apiFixtures'
+import type { CaptureMapConfig } from './mapScenes'
 import type {
   BadgesScreenProps,
   CombineScreenProps,
@@ -93,11 +94,16 @@ export function BadgesCapture({ initialTab, ...props }: BadgesScreenProps) {
   )
 }
 
-/** 체크인(네이버 지도·마커·장소 카드). 지도 스크립트는 캡처 때만 불린다. 마커·장소는 고정 응답이 채운다 */
-export function CheckinCapture({ fixtures }: { fixtures: ApiFixtures }) {
+/**
+ * 체크인(지도·마커·장소 카드). 지도 층은 네이버 스크립트 대신 제공받은 이미지를 까는 대체 모듈(`fakeNaverMaps.ts`)이 맡고,
+ * 마커·장소·카드 속 드랍은 고정 응답이 채운다. 화면 구성(상단 바·탭바·내 위치 단추·장소 카드)은 실제 `DropsClient` 그대로다(티켓 20261201_1718).
+ */
+export function CheckinCapture({ fixtures, map, focusPoi = null }: { fixtures: ApiFixtures; map: CaptureMapConfig; /** 장소 카드가 열린 장면의 장소. 지도 카메라가 이 장소로 옮겨 간다(실제 알림 착지점과 같은 값) */ focusPoi?: { id: string; latitude: number; longitude: number } | null }) {
   return (
     <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/drops" fixtures={fixtures}>
-      <DropsClient focusPoi={null} />
+      <CaptureFakeMap config={map}>
+        <DropsClient focusPoi={focusPoi} />
+      </CaptureFakeMap>
     </CaptureShell>
   )
 }

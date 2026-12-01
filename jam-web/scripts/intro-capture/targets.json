@@ -78,19 +78,90 @@
     {
       "id": "checkin-map",
       "screen": "checkin",
-      "map": true,
-      "waitFor": "[style*='border-radius:50%'][style*='map-drop-marker-active']",
-      "settleMs": 2500,
+      "fakeMap": true,
+      "waitFor": [
+        "[data-fake-map-ready='true']",
+        "[style*='border-radius:50%'][style*='map-drop-marker-active']"
+      ],
+      "settleMs": 1500,
       "boxes": {
         "checkinMarker": "[style*='border-radius:50%'][style*='map-drop-marker-active'] >> nth=0"
       }
     },
     {
       "id": "checkin-card",
-      "screen": "checkin?card=1",
-      "map": true,
-      "waitFor": "[role='dialog']",
-      "settleMs": 2500
+      "screen": "checkin?v=card",
+      "fakeMap": true,
+      "waitFor": [
+        "[data-fake-map-ready='true']",
+        "[role='dialog'] .grid.grid-cols-3"
+      ],
+      "settleMs": 1500
+    },
+    {
+      "id": "map-pins",
+      "screen": "checkin?v=pins",
+      "fakeMap": true,
+      "waitFor": [
+        "[data-fake-map-ready='true']",
+        "[style*='border-radius:50%'][style*='map-drop-marker-active']"
+      ],
+      "settleMs": 1500
+    },
+    {
+      "id": "map-poi-limited",
+      "screen": "checkin?v=limited",
+      "fakeMap": true,
+      "waitFor": [
+        "[data-fake-map-ready='true']",
+        "[role='dialog'] .grid.grid-cols-3"
+      ],
+      "settleMs": 1500,
+      "boxes": {
+        "poiPickupButton": "[role='dialog'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[role='dialog'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "map-poi-piece-1",
+      "screen": "checkin?v=piece-1",
+      "fakeMap": true,
+      "waitFor": [
+        "[data-fake-map-ready='true']",
+        "[role='dialog'] .grid.grid-cols-3"
+      ],
+      "settleMs": 1500,
+      "boxes": {
+        "poiPickupButton": "[role='dialog'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[role='dialog'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "map-poi-piece-2-empty",
+      "screen": "checkin?v=piece-2-empty",
+      "fakeMap": true,
+      "waitFor": [
+        "[data-fake-map-ready='true']",
+        "[role='dialog'] .grid.grid-cols-3"
+      ],
+      "settleMs": 1500,
+      "boxes": {
+        "poiPieceRow": "[role='dialog'] .grid.grid-cols-3"
+      }
+    },
+    {
+      "id": "map-poi-piece-2",
+      "screen": "checkin?v=piece-2",
+      "fakeMap": true,
+      "waitFor": [
+        "[data-fake-map-ready='true']",
+        "[role='dialog'] .grid.grid-cols-3"
+      ],
+      "settleMs": 1500,
+      "boxes": {
+        "poiPickupButton": "[role='dialog'] .grid.grid-cols-3 > *:nth-child(1)",
+        "poiPieceRow": "[role='dialog'] .grid.grid-cols-3"
+      }
     },
     {
       "id": "missions",

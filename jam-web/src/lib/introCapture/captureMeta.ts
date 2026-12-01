@@ -12,9 +12,6 @@
 import raw from '../../../public/intro/captures/targets.meta.json'
 import { CAPTURE_BLANK_SIZE, CAPTURE_DEFAULT_TARGET } from '@/components/intro/introConfig'
 
-/** 사용자가 지도 화면을 직접 제공하는 id. `capture.mjs`가 만들지 않는다 */
-export const MAP_CAPTURE_IDS = ['map-pins', 'map-poi-limited', 'map-poi-piece-1', 'map-poi-piece-2-empty', 'map-poi-piece-2'] as const
-
 export const CAPTURE_IDS = [
   'today',
   'today-full',
@@ -82,7 +79,7 @@ export const CAPTURE_IDS = [
   'tribe-pick-3',
   'tribe-pick-4',
   'tribe-pick-5',
-  // 지도 캡처 자리(예약). 파일·meta 항목은 사용자가 준다 — 같은 id로 들어오면 코드 수정 없이 지도 없는 장소 카드를 대신한다
+  // 지도 위 장소 카드·9곳 핀(티켓 20261201_1718 C-6): 제공받은 지도 이미지 위의 실제 체크인 화면 캡처. 장면 코드가 지도 없는 장소 카드보다 먼저 쓴다
   'map-pins',
   'map-poi-limited',
   'map-poi-piece-1',
