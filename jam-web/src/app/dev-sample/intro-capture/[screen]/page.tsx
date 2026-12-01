@@ -10,6 +10,7 @@ import {
   buildPoiCardProps,
   buildRevealItems,
   GAUGE_STATES,
+  type PoiPiece,
   type GaugeState,
   buildInventoryProps,
   buildMissionProps,
@@ -32,6 +33,7 @@ import {
   TodayCapture,
 } from '@/lib/introCapture/CaptureScreens'
 import { isIntroCaptureOpen } from '@/lib/introCapture/access'
+import { SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
 
 /**
  * /intro 캡처 전용 숨은 경로 (티켓 20261130_2329 C-1)
@@ -66,14 +68,15 @@ export default async function IntroCapturePage({
   }
   // 동기화 결과: 체크인 배지 획득 연출이 투데이 위에 떠 있는 상태(시나리오 D ⑭)
   if (screen === 'reveal') {
-    const items = buildRevealItems(introContent, d.intro.scenarioD.checkinBadge)
+    const items = buildRevealItems(introContent, d.intro.scenarioD.checkinBadge.name, d.intro.scenarioD.checkinBadge.description)
     return <TodayCapture {...buildTodayProps(introContent)} overlay={<CaptureRevealOverlay items={items} />} />
   }
   if (screen === 'poi-card') {
     const b = d.intro.scenarioB
-    const piece = (i: number) => ({ name: b.pieces[i] })
-    const variants: Record<string, { place: string; pieces: { name: string }[] }> = {
-      limited: { place: d.intro.scenarioD.checkinBadge.name, pieces: [{ name: d.intro.scenarioD.limitedBadge.name }] },
+    const piece = (i: number): PoiPiece => ({ name: b.pieces[i], bookId: SCENARIO_COLLECTION_BOOK_ID, rarities: ['rare'] })
+    const limited: PoiPiece = { name: d.intro.scenarioD.limitedBadge.name, bookId: SCENARIO_LIMITED_BOOK_ID }
+    const variants: Record<string, { place: string; pieces: PoiPiece[] }> = {
+      limited: { place: d.intro.scenarioD.checkinBadge.name, pieces: [limited] },
       'piece-1': { place: b.places[0], pieces: [piece(0), piece(1), piece(2)] },
       'piece-2-empty': { place: b.places[1], pieces: [piece(3)] },
       'piece-2': { place: b.places[1], pieces: [piece(6), piece(3)] },

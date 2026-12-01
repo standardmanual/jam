@@ -18,7 +18,10 @@ import {
   buildPoiCardProps,
   buildProfileProps,
   buildRevealItems,
+  buildTodayProps,
 } from '../buildProps'
+import { buildDemoChapter, DEMO_CHAPTER_NO, DEMO_LOCATION } from '../demoUser'
+import { buildScenarioMission, findItemBadge, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_FEED_TITLE, SCENARIO_FOOD_PLACE, SCENARIO_LIMITED_BOOK_ID } from '../scenario'
 import { buildApiFixtures, resolveApiFixture, setActiveFixtures } from '../apiFixtures'
 import { blockCaptureSideEffects } from '../CaptureShell'
 import {
@@ -234,11 +237,42 @@ describe('고정 응답과 동작 막기', () => {
 
 describe('시나리오 D·B 캡처 화면 props (티켓 20261201_0201)', () => {
   const now = new Date('2026-12-01T12:00:00+09:00')
+  // 내보내기 조회 결과 모양의 고정 입력(프로덕션 읽기 전용 조회 2026-12-01 기준 이름·컬렉션·등급 짝)
+  const badge = (id: string, name: string, type: string, rarity: string, bookId: string | null, url: string) =>
+    ({ id, name, type, rarity, level: null, family_key: null, image_url: url, sort_order: 0, item_book_id: bookId }) as IntroContent['badges'][number]
+  const fixture: IntroContent = {
+    exportedAt: null,
+    itemBooks: [
+      { id: SCENARIO_COLLECTION_BOOK_ID, name: '무명을 쫓는 야식가들', image_url: '/books/night.webp' },
+      { id: SCENARIO_LIMITED_BOOK_ID, name: '시장 골목의 전설', image_url: '/books/market.webp' },
+    ],
+    badges: [
+      badge('checkin-gwanghwamun', '광화문역', 'checkin', 'common', null, '/checkin/gwanghwamun.png'),
+      // 다른 컬렉션·다른 등급의 같은 이름 행이 먼저 와도 골라지지 않아야 한다
+      ...d.intro.scenarioB.pieces.flatMap((n, i) => [
+        badge(`other-${i}`, n, 'item', 'common', 'other-book', `/other/${n}.png`),
+        badge(`mystic-${i}`, n, 'item', 'mystic', SCENARIO_COLLECTION_BOOK_ID, `/mystic/${n}.png`),
+        badge(`rare-${i}`, n, 'item', 'rare', SCENARIO_COLLECTION_BOOK_ID, `/rare/${n}.png`),
+      ]),
+      badge('limited-mystic', '남은 순대', 'item', 'mystic', SCENARIO_LIMITED_BOOK_ID, '/limited/mystic.png'),
+      badge('limited-rare', '남은 순대', 'item', 'rare', SCENARIO_LIMITED_BOOK_ID, '/limited/rare.png'),
+    ],
+    pois: [
+      { id: 'poi-gwanghwamun', name: '광화문역', latitude: 37.5716645, longitude: 126.976503, category: 'train_subway', linked_badge_id: 'checkin-gwanghwamun' },
+      { id: 'poi-seoulforest', name: '서울숲역', latitude: 37.5436539, longitude: 127.0446899, category: 'train_subway', linked_badge_id: null },
+      { id: 'poi-ttukseom', name: '뚝섬역', latitude: 37.5472058, longitude: 127.0474047, category: 'train_subway', linked_badge_id: null },
+    ],
+    tribes: [],
+    missions: [],
+    todayCards: [],
+  }
 
-  it('챕터 게이지: 시작 → 가득 → 챕터 2, 시작 → 상승', () => {
-    expect(buildGaugeChapter('start', null)).toMatchObject({ chapterNo: 1, chapterJam: 420, requiredJam: 1000 })
-    expect(buildGaugeChapter('full', null)).toMatchObject({ chapterNo: 1, chapterJam: 1000, requiredJam: 1000 })
-    expect(buildGaugeChapter('next', null)).toMatchObject({ chapterNo: 2 })
+  it('챕터 게이지: 시작은 투데이 기본 화면의 챕터와 같고, 가득 뒤는 그다음 챕터다', () => {
+    const base = buildDemoChapter(null)
+    expect(buildGaugeChapter('start', null)).toEqual(base)
+    expect(buildGaugeChapter('full', null)).toMatchObject({ chapterNo: DEMO_CHAPTER_NO, chapterJam: 1000, requiredJam: 1000 })
+    expect(buildGaugeChapter('next', null)).toMatchObject({ chapterNo: DEMO_CHAPTER_NO + 1, nextChapterNo: DEMO_CHAPTER_NO + 2 })
+    expect(buildTodayProps(introContent).chapter).toMatchObject({ chapterNo: DEMO_CHAPTER_NO, chapterJam: 420, requiredJam: 1000 })
     expect((buildGaugeChapter('risen', null) as { chapterJam: number }).chapterJam).toBeGreaterThan(420)
   })
 
@@ -251,26 +285,64 @@ describe('시나리오 D·B 캡처 화면 props (티켓 20261201_0201)', () => {
     expect(buildNewsProps(rows, 4, now).initialItems).toHaveLength(4)
   })
 
-  it('컬렉션 상세: 9칸 중 filled칸이 채워지고 Mystic이 없다', () => {
-    const six = buildCollectionProps(introContent, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, 6, now)
+  it('컬렉션 상세: 컬렉션 행의 이름·표지와 RARE 배지 행의 이름·그림 짝이 칸 순서대로 들어가고 Mystic이 없다', () => {
+    const six = buildCollectionProps(fixture, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, 6, now)
+    expect(six.name).toBe('무명을 쫓는 야식가들')
+    expect(six.imageUrl).toBe('/books/night.webp')
     expect(six.slots).toHaveLength(9)
     expect(six.slots.filter((s) => s.slot).length).toBe(6)
-    expect(buildCollectionProps(introContent, 'x', [], 9, now).slots.every((s) => s.slot)).toBe(true)
-    for (const slot of six.slots) expect(slot.badge.rarity).not.toBe('mystic')
+    // 같은 이름의 다른 등급·다른 컬렉션 행이 섞이지 않는다
+    expect(six.slots.map((s) => s.badge.image_url)).toEqual(d.intro.scenarioB.pieces.map((n) => `/rare/${n}.png`))
+    expect(six.slots.map((s) => s.badge.name)).toEqual([...d.intro.scenarioB.pieces])
+    for (const slot of six.slots) expect(slot.badge.rarity).toBe('rare')
+    expect(buildCollectionProps(fixture, 'x', [], 9, now).slots.every((s) => s.slot)).toBe(true)
   })
 
-  it('장소 카드: 조각 이름 그대로 드랍 목록이 되고 드랍한 이름은 데모 닉네임이다', () => {
-    const props = buildPoiCardProps(introContent, d.intro.scenarioB.places[1], [{ name: d.intro.scenarioB.pieces[6] }], now)
-    expect(props.poi.name).toBe('뚝섬미술관')
-    expect(props.drops.map((x) => x.badge_name)).toEqual([d.intro.scenarioB.pieces[6]])
+  it('컬렉션 상세: 배지 행이 없으면 다른 그림을 끌어오지 않고 그림 없이 이름만 둔다', () => {
+    const empty = buildCollectionProps({ ...fixture, badges: [], itemBooks: [] }, d.intro.scenarioB.collectionName, d.intro.scenarioB.pieces, 6, now)
+    expect(empty.name).toBe(d.intro.scenarioB.collectionName)
+    expect(empty.imageUrl).toBeNull()
+    expect(empty.slots.every((s) => s.badge.image_url === null)).toBe(true)
+  })
+
+  it('장소 카드: 드랍 배지는 실제 행의 이름·그림 짝이고 드랍한 이름은 데모 닉네임이다', () => {
+    const b = d.intro.scenarioB
+    const props = buildPoiCardProps(fixture, b.places[1], [{ name: b.pieces[6], bookId: SCENARIO_COLLECTION_BOOK_ID, rarities: ['rare'] }], now)
+    expect(props.poi.name).toBe('뚝섬역')
+    expect(props.poi.latitude).toBeCloseTo(37.5472058)
+    expect(props.drops.map((x) => [x.badge_name, x.badge_image_url])).toEqual([[b.pieces[6], `/rare/${b.pieces[6]}.png`]])
     for (const drop of props.drops) expect(drop.dropper_name).toMatch(/^잼러너[A-Z]$/)
-    expect(buildPoiCardProps(introContent, '빈 곳', [], now).drops).toEqual([])
+    expect(buildPoiCardProps(fixture, '빈 곳', [], now).drops).toEqual([])
   })
 
-  it('획득 연출: «광화문광장» 체크인 배지 한 장이다', () => {
-    const items = buildRevealItems(introContent, d.intro.scenarioD.checkinBadge)
+  it('장소 카드: 한정 아이템 배지는 «시장 골목의 전설»의 RARE 행이고 Mystic은 고르지 않는다', () => {
+    const l = d.intro.scenarioD.limitedBadge
+    const props = buildPoiCardProps(fixture, d.intro.scenarioD.checkinBadge.name, [{ name: l.name, bookId: SCENARIO_LIMITED_BOOK_ID }], now)
+    expect(props.drops[0]).toMatchObject({ badge_name: '남은 순대', badge_rarity: 'rare', badge_image_url: '/limited/rare.png' })
+    expect(findItemBadge(fixture, SCENARIO_LIMITED_BOOK_ID, l.name, ['mystic'])).toBeNull()
+  })
+
+  it('획득 연출: 장소의 linked_badge_id 행에서 이름·그림·등급이 함께 나온다', () => {
+    const c = d.intro.scenarioD.checkinBadge
+    const items = buildRevealItems(fixture, c.name, c.description)
     expect(items).toHaveLength(1)
-    expect(items[0].name).toBe('광화문광장')
+    expect(items[0]).toMatchObject({ id: 'checkin-gwanghwamun', name: '광화문역', imageUrl: '/checkin/gwanghwamun.png', rarity: 'common' })
+  })
+
+  it('획득 연출: linked_badge_id가 없으면 같은 이름의 체크인 배지 행을 쓰고, 행이 없으면 그림 없이 이름만 둔다', () => {
+    const noLink = { ...fixture, pois: fixture.pois.map((p) => ({ ...p, linked_badge_id: null })) }
+    expect(buildRevealItems(noLink, '광화문역', 'x')[0].imageUrl).toBe('/checkin/gwanghwamun.png')
+    expect(buildRevealItems({ ...fixture, badges: [] }, '광화문역', 'x')[0]).toMatchObject({ name: '광화문역', imageUrl: null })
+  })
+
+  it('시나리오 장소 이름이 시나리오 값·문구·위치와 모두 같다', () => {
+    expect(SCENARIO_FOOD_PLACE).toBe(d.intro.scenarioD.checkinBadge.name)
+    expect(SCENARIO_FEED_TITLE).toContain(SCENARIO_FOOD_PLACE)
+    expect(d.intro.scenarioD.passPhrase).toContain(SCENARIO_FOOD_PLACE)
+    expect(buildScenarioMission(fixture).description).toContain(SCENARIO_FOOD_PLACE)
+    const poi = fixture.pois.find((p) => p.name === SCENARIO_FOOD_PLACE)
+    expect(DEMO_LOCATION.latitude).toBeCloseTo(poi!.latitude, 4)
+    expect(DEMO_LOCATION.longitude).toBeCloseTo(poi!.longitude, 4)
   })
 })
 

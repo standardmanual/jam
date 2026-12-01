@@ -77,7 +77,7 @@ export function ScenarioScene13({ t: time, reduced }: SceneProps) {
   )
 }
 
-// ── ⑭ 광화문광장을 지나서 달리면 (11–20초 = 마디 안 0–9초) ────────────────────
+// ── ⑭ 광화문역을 지나서 달리면 (11–20초 = 마디 안 0–9초) ────────────────────
 const S14_TEXT_AT = 100
 const S14_WORD_AT = 1000
 const S14_TEXT_OUT_AT = 3000

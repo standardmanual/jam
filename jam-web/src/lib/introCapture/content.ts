@@ -16,6 +16,8 @@ export interface ExportedBadge {
   family_key: string | null
   image_url: string | null
   sort_order: number
+  /** 아이템 배지가 속한 컬렉션. 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+  item_book_id?: string | null
 }
 
 export interface ExportedMission {
@@ -57,6 +59,8 @@ export interface ExportedPoi {
   latitude: number
   longitude: number
   category: string
+  /** 장소에 연결된 체크인 배지. 내보내기를 다시 돌리기 전 content.json에는 없을 수 있다 */
+  linked_badge_id?: string | null
 }
 
 /** 컬렉션(아이템북) 표지. 읽기 전용 컨텐츠이고 유저 정보는 없다(티켓 20261201_0030 재작업) */

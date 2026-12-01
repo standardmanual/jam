@@ -14,15 +14,20 @@ export const DEMO_TOP_NAV: TopNavData = {
   hasUnreadNotifications: false,
 }
 
+/** 데모 유저의 챕터. 투데이 기본 화면과 챕터 게이지 장면의 시작이 같은 값이고, 게이지가 차오른 뒤는 다음 챕터다 */
+export const DEMO_CHAPTER_NO = 3
+export const DEMO_CHAPTER_JAM = 420
+export const DEMO_CHAPTER_REQUIRED_JAM = 1000
+
 export function buildDemoChapter(tribeName: string | null): MyChapterResult {
   return {
     ok: true,
-    chapterNo: 3,
-    chapterJam: 40,
-    requiredJam: 100,
-    nextChapterNo: 4,
+    chapterNo: DEMO_CHAPTER_NO,
+    chapterJam: DEMO_CHAPTER_JAM,
+    requiredJam: DEMO_CHAPTER_REQUIRED_JAM,
+    nextChapterNo: DEMO_CHAPTER_NO + 1,
     isLastChapter: false,
-    progress: 0.4,
+    progress: DEMO_CHAPTER_JAM / DEMO_CHAPTER_REQUIRED_JAM,
     tribeName,
   }
 }
@@ -45,7 +50,7 @@ export const DEMO_RIGHT_STATUS: TodayRightStatus = {
 
 /** 데모 프로필(티켓 20261201_0030 C-2). 다른 유저 프로필 화면에서 «트라이브 · 챕터 N» 줄을 보이는 가공 값이다 */
 export const DEMO_PROFILE = { username: 'demo_runner', display_name: DEMO_DISPLAY_NAME, avatar_url: null }
-export const DEMO_PROFILE_CHAPTER_NO = 3
+export const DEMO_PROFILE_CHAPTER_NO = DEMO_CHAPTER_NO
 export const DEMO_PROFILE_BADGE_COUNT = 9
 export const DEMO_FOLLOWER_COUNT = 12
 export const DEMO_FOLLOWING_COUNT = 8
@@ -54,5 +59,5 @@ export const DEMO_FOLLOWING_COUNT = 8
 export const DEMO_INVENTORY_MAX_SLOTS = 50
 export const DEMO_INVENTORY_USED = 8
 
-/** 데모 체크인 위치: 광화문광장 근처. 캡처 때 브라우저 위치와 고정 응답이 같은 값을 쓴다 */
-export const DEMO_LOCATION = { latitude: 37.5716, longitude: 126.9769 }
+/** 데모 체크인 위치: 광화문역(프로덕션 장소 좌표). 캡처 때 브라우저 위치와 고정 응답이 같은 값을 쓴다 */
+export const DEMO_LOCATION = { latitude: 37.5716645, longitude: 126.976503 }

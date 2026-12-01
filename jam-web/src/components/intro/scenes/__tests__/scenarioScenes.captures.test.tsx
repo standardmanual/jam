@@ -65,11 +65,11 @@ describe('시나리오 D 장면은 캡처 이미지로 판을 그린다', () => 
     expect(shown(renderD(1, 7000, false))).toEqual(['sync-reveal'])
   })
 
-  it('⑮ 움직임 줄이기는 소식 «미션 완료»(4행)와 챕터 2 게이지다', () => {
+  it('⑮ 움직임 줄이기는 소식 «미션 완료»(4행)와 다음 챕터 게이지다', () => {
     expect(shown(renderD(2))).toEqual(['news-4', 'gauge-next'])
   })
 
-  it('⑮ 재생: 앞 6초는 장소 카드, 소식은 1/4부터 쌓이고 게이지가 가득 → 챕터 2로 간다', () => {
+  it('⑮ 재생: 앞 6초는 장소 카드, 소식은 1/4부터 쌓이고 게이지가 가득 → 다음 챕터로 간다', () => {
     expect(shown(renderD(2, 3000, false))).toEqual(['poi-limited'])
     expect(shown(renderD(2, 6300, false))).toEqual(['news-1', 'gauge-start'])
     expect(shown(renderD(2, 6000 + 200 + 1200 * 2, false))).toEqual(['news-3', 'gauge-start'])
@@ -98,7 +98,7 @@ describe('시나리오 B 장면은 캡처 이미지로 판을 그린다', () => 
     expect(shown(renderB(0))).toEqual(['map-pins'])
   })
 
-  it('⑱ 움직임 줄이기는 컬렉션 6/9, 재생 앞 6초는 «서울숲 곤충식물원» 장소 카드다', () => {
+  it('⑱ 움직임 줄이기는 컬렉션 6/9, 재생 앞 6초는 «서울숲역» 장소 카드다', () => {
     expect(shown(renderB(1))).toEqual(['collection-6'])
     expect(shown(renderB(1, 3000, false))).toEqual(['poi-piece-1'])
     expect(shown(renderB(1, 7000, false))).toEqual(['collection-6'])

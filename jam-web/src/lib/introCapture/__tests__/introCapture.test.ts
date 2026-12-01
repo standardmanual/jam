@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
-import { EXPORT_QUERIES } from '../../../../scripts/intro-capture/export-content.mjs'
+import { EXPORT_QUERIES, mergeById } from '../../../../scripts/intro-capture/export-content.mjs'
 import { introContent, pickTextFreeImage } from '../content'
 import { buildMissionProps, buildTodayProps } from '../buildProps'
 import { buildScenarioFeedCard, buildScenarioMission, SCENARIO_BRAND_NAME } from '../scenario'
@@ -23,6 +23,18 @@ describe('내보내기 스크립트는 읽기 전용이다', () => {
       expect(source).not.toContain(method)
     }
     expect(source).toContain('.select(')
+  })
+
+  it('시나리오 배지·장소는 상위 1000건 밖이어도 이름·컬렉션 id로 따로 가져오고 SELECT·is·eq·not·in만 쓴다', () => {
+    const rows = EXPORT_QUERIES as { key: string; mergeInto?: string; columns: string; filters: unknown[][] }[]
+    expect(rows.find((q) => q.key === 'badges')!.columns).toContain('item_book_id')
+    expect(rows.find((q) => q.key === 'pois')!.columns).toContain('linked_badge_id')
+    const merged = rows.filter((q) => q.mergeInto)
+    expect(merged.map((q) => q.mergeInto).sort()).toEqual(['badges', 'badges', 'pois'])
+    for (const q of rows) for (const [op] of q.filters) expect(['is', 'eq', 'not', 'in']).toContain(op)
+    const ids = rows.find((q) => q.key === 'scenarioItemBadges')!.filters.find((f) => f[1] === 'item_book_id')![2]
+    expect(ids).toEqual(['7ecbc840-6167-03a3-95b7-acca945951b1', '91696f3a-beb7-66f3-03c0-9398596ad56e'])
+    expect(mergeById([{ id: 'a' }], [{ id: 'a' }, { id: 'b' }])).toEqual([{ id: 'a' }, { id: 'b' }])
   })
 
   it('유저 테이블을 읽지 않고 개인 정보 열을 고르지 않는다', () => {
@@ -99,7 +111,7 @@ describe('화면 props 조립', () => {
   it('투데이: 푸드트럭 홈 피드 카드가 한 장 들어 있다', () => {
     const props = buildTodayProps(introContent)
     expect(props.cards).toHaveLength(1)
-    expect(props.cards[0].title).toBe('푸드트럭이 떴다! 이번 주는 광화문광장')
+    expect(props.cards[0].title).toBe('푸드트럭이 떴다! 이번 주는 광화문역')
     expect(buildScenarioFeedCard(buildScenarioMission(introContent)).resolved_href).toContain('/missions/')
     expect(props.chapter?.ok).toBe(true)
   })

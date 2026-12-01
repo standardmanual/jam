@@ -2124,7 +2124,7 @@ export const ko = {
       statusLabel: '오늘 현황',
       statusRows: [
         { id: 'status-1', text: '배지를 획득했어요', rarity: 'rare' },
-        { id: 'status-2', text: '광화문광장에서 체크인했어요', rarity: null },
+        { id: 'status-2', text: '광화문역에서 체크인했어요', rarity: null },
         { id: 'status-3', text: '미션을 완료했어요', rarity: null },
         { id: 'status-4', text: '아이템 배지를 픽업했어요', rarity: 'epic' },
         { id: 'status-5', text: '남산에서 체크인했어요', rarity: null },
@@ -2136,10 +2136,10 @@ export const ko = {
         { id: 'book-3', name: '장비 도감', collected: 2, total: 5 },
       ],
       pois: [
-        { id: 'poi-1', name: '광화문광장', distance: 120 },
+        { id: 'poi-1', name: '광화문역', distance: 120 },
         { id: 'poi-2', name: '남산', distance: 240 },
         { id: 'poi-3', name: '북악산', distance: 310 },
-        { id: 'poi-4', name: '뚝섬미술관', distance: 420 },
+        { id: 'poi-4', name: '뚝섬역', distance: 420 },
       ],
       missions: [
         { id: 'mission-1', title: '가을 숲 달리기', rarity: 'rare', points: 300, current: 3, total: 5 },
@@ -2152,23 +2152,25 @@ export const ko = {
     scenarioD: {
       positionName: '푸드트럭',
       titleBig: '푸드트럭이 떴다!',
-      feedTitle: '푸드트럭이 떴다! 이번 주는 광화문광장',
+      feedTitle: '푸드트럭이 떴다! 이번 주는 광화문역',
       mission: {
         title: '푸드트럭 네 번 만나기',
         points: 400,
         current: 0,
         total: 4,
         rows: [
-          { id: 'row-1', text: '푸드트럭은 오늘 하루만 광화문광장에 와요' },
-          { id: 'row-2', text: '광화문광장에서 체크인하면 한 번 만나요' },
+          { id: 'row-1', text: '푸드트럭은 오늘 하루만 광화문역에 와요' },
+          { id: 'row-2', text: '광화문역에서 체크인하면 한 번 만나요' },
         ],
         join: '참가',
       },
-      passPhrase: '광화문광장을',
+      passPhrase: '광화문역을',
       passWords: ['지나서 달리면'],
-      checkinBadge: { id: 'checkin-badge', name: '광화문광장', description: '체크인 배지 획득' },
+      /** 이름은 프로덕션 체크인 배지·장소와 같다(`poi.linked_badge_id`로 배지 행을 찾는다) */
+      checkinBadge: { name: '광화문역', description: '체크인 배지 획득' },
       onlyThere: '그 자리에서만',
-      limitedBadge: { name: '푸드트럭 도토리', caption: '푸드트럭 한정', pickup: '픽업' },
+      /** 실제 아이템 배지(컬렉션 «시장 골목의 전설», 등급 RARE 또는 EPIC) */
+      limitedBadge: { name: '남은 순대', caption: '푸드트럭 한정', pickup: '픽업' },
       newsRows: ['1/4 만났어요', '2/4 만났어요', '3/4 만났어요', '미션 완료'],
       meetPhrase: '네 번 모두 만나면,',
       benefitWords: ['파트너 브랜드 혜택'],
@@ -2177,16 +2179,16 @@ export const ko = {
       positionName: '9조각',
       scatterPhrase: '도시에 흩어진',
       pieceWord: '9조각',
-      /** 지도 핀 9곳 이름(앞의 둘은 장소 카드에도 쓴다) */
-      places: ['서울숲 곤충식물원', '뚝섬미술관', '북서울꿈의숲', '응봉산', '낙산공원', '서울식물원', '노들섬', '선유도공원', '청계천'],
-      /** 조각 9개 이름(컬렉션 칸 순서) */
-      pieces: ['푸른 도토리', '하늘색 장갑', '초록 잎사귀', '빨간 나무통', '주황 도토리', '빨간 빨대', '붉은 나무통', '연둣빛 잎사귀', '붉은 빨대'],
+      /** 장소 카드 두 곳 이름. 프로덕션 체크인 배지·장소와 같다 */
+      places: ['서울숲역', '뚝섬역'],
+      /** 컬렉션 «무명을 쫓는 야식가들»의 RARE 등급 배지 9개 이름(칸 순서). 배지 행은 이름과 컬렉션 id로 찾는다 */
+      pieces: ['엎어 둔 휴대폰', '넘어진 의자', '갈라진 나무젓가락', '식어버린 타코야끼', '매콤달콤 떡볶이', '길거리 뻥튀기', '들고 나간 어묵 국물', '한 입 핫도그', '날아간 숟가락'],
       pickup: '픽업',
       onePerPlace: '장소마다 한 조각씩',
       leavePhrase: '남는 건 두고,',
       takeWords: ['필요한 건 가져와요'],
       completeWords: ['완성하면 한정 아이템 배지', '가장 높은 등급이면 파트너 브랜드 혜택'],
-      collectionName: '서울 9조각',
+      collectionName: '무명을 쫓는 야식가들',
     },
   },
 } as const

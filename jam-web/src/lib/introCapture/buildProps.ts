@@ -23,6 +23,8 @@ import type { ActivityFeedRow, BadgeRarity, BadgeRow, ItemBookRow, MissionRow, U
 import { pickTextFreeImages, type IntroContent } from './content'
 import {
   buildDemoChapter,
+  DEMO_CHAPTER_NO,
+  DEMO_CHAPTER_REQUIRED_JAM,
   DEMO_DISPLAY_NAME,
   DEMO_FOLLOWER_COUNT,
   DEMO_FOLLOWING_COUNT,
@@ -34,7 +36,7 @@ import {
   DEMO_PROFILE_CHAPTER_NO,
   DEMO_RIGHT_STATUS,
 } from './demoUser'
-import { buildScenarioFeedCard, buildScenarioMission } from './scenario'
+import { buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
 
 export interface TodayScreenProps {
   displayName: string
@@ -212,20 +214,25 @@ export function buildProfileProps(content: IntroContent, now: Date = new Date())
 export type GaugeState = 'start' | 'full' | 'next' | 'risen'
 export const GAUGE_STATES: readonly GaugeState[] = ['start', 'full', 'next', 'risen']
 
-/** 챕터 게이지 값(가공). start→full→next는 시나리오 D 소식이 쌓이는 동안, start→risen은 시나리오 B 컬렉션 완성 뒤다 */
+/**
+ * 챕터 게이지 값(가공). 시작 값은 투데이 기본 화면의 챕터(`buildDemoChapter`)와 같고, 차오른 뒤(next)는 그다음 챕터다.
+ * start→full→next는 시나리오 D 소식이 쌓이는 동안, start→risen은 시나리오 B 컬렉션 완성 뒤다.
+ */
 export function buildGaugeChapter(state: GaugeState, tribeName: string | null): TodayScreenProps['chapter'] {
-  const filled = state === 'start' ? 420 : state === 'risen' ? 700 : 1000
+  const start = buildDemoChapter(tribeName)
+  if (state === 'start') return start
+  const filled = state === 'risen' ? 700 : 1000
   const next = state === 'next'
-  const required = next ? 2000 : 1000
+  const required = next ? 2000 : DEMO_CHAPTER_REQUIRED_JAM
   return {
     ok: true,
-    chapterNo: next ? 2 : 1,
+    isLastChapter: false,
+    tribeName,
+    chapterNo: next ? DEMO_CHAPTER_NO + 1 : DEMO_CHAPTER_NO,
     chapterJam: filled,
     requiredJam: required,
-    nextChapterNo: next ? 3 : 2,
-    isLastChapter: false,
+    nextChapterNo: next ? DEMO_CHAPTER_NO + 2 : DEMO_CHAPTER_NO + 1,
     progress: Math.floor((filled / required) * 100) / 100,
-    tribeName,
   }
 }
 
@@ -272,24 +279,33 @@ export interface CollectionScreenProps {
   total: number
 }
 
-export function buildCollectionProps(content: IntroContent, name: string, pieceNames: readonly string[], filled: number, now: Date = new Date()): CollectionScreenProps {
-  const pool = content.badges.filter((b) => b.type === 'item' && b.image_url && notMystic(b))
+export function buildCollectionProps(content: IntroContent, collectionName: string, pieceNames: readonly string[], filled: number, now: Date = new Date()): CollectionScreenProps {
+  // 컬렉션 이름과 표지는 같은 컬렉션 행에서, 칸은 그 컬렉션의 RARE 배지 행(이름·그림·등급이 한 행)에서 가져온다. 행이 없으면 그림 없이 이름만 둔다
+  const book = content.itemBooks?.find((b) => b.id === SCENARIO_COLLECTION_BOOK_ID)
   const slottedAt = new Date(now.getTime() - DAY_MS).toISOString()
   const slots: BadgeSlot[] = Array.from({ length: COLLECTION_TOTAL }, (_, i) => {
-    const badge = pool[i % Math.max(1, pool.length)]
+    const name = pieceNames[i] ?? ''
+    const badge = findItemBadge(content, SCENARIO_COLLECTION_BOOK_ID, name, ['rare'])
     return {
-      badge: { id: `demo-piece-${i}`, name: pieceNames[i] ?? badge?.name ?? '', image_url: badge?.image_url ?? null, rarity: badge?.rarity ?? 'rare' },
+      badge: { id: badge?.id ?? `demo-piece-${i}`, name: badge?.name ?? name, image_url: badge?.image_url ?? null, rarity: badge?.rarity ?? 'rare' },
       candidates: [],
       slot: i < filled ? { id: `demo-slot-${i}`, slotted_at: slottedAt, inventory_item_id: `demo-item-${i}` } : null,
     }
   })
-  return { name, imageUrl: content.itemBooks?.[0]?.image_url ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
+  return { name: book?.name ?? collectionName, imageUrl: book?.image_url ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
 }
 
-/** 동기화로 받은 체크인 배지 연출 항목(시나리오 D ⑭). 이름·설명은 시나리오 값, 그림은 내보낸 체크인 배지 그림이다 */
-export function buildRevealItems(content: IntroContent, badge: { id: string; name: string; description: string }): RevealBadge[] {
-  const image = content.badges.find((b) => b.type === 'checkin' && b.image_url && notMystic(b))?.image_url ?? null
-  return [{ id: badge.id, name: badge.name, description: badge.description, imageUrl: image, rarity: 'common' }]
+/** 동기화로 얻은 체크인 배지 연출 항목(시나리오 D ⑭). 이름·그림·등급은 장소의 실제 체크인 배지 한 행에서 나오고, 설명만 시나리오 문구다 */
+export function buildRevealItems(content: IntroContent, placeName: string, description: string): RevealBadge[] {
+  const badge = findCheckinBadgeForPlace(content, placeName)
+  return [{ id: badge?.id ?? 'demo-checkin-badge', name: badge?.name ?? placeName, description, imageUrl: badge?.image_url ?? null, rarity: badge?.rarity ?? 'common' }]
+}
+
+/** 장소 카드에 드랍된 배지 하나: 이름과 컬렉션·등급 후보로 실제 아이템 배지 행을 찾는다 */
+export interface PoiPiece {
+  name: string
+  bookId: string
+  rarities?: readonly BadgeRarity[]
 }
 
 export interface PoiCardScreenProps {
@@ -298,9 +314,8 @@ export interface PoiCardScreenProps {
 }
 
 /** 장소 카드 화면 값. pieces가 비면 «드랍된 배지 없음» 상태다. 드랍한 이름은 가공한 데모 닉네임이다 */
-export function buildPoiCardProps(content: IntroContent, placeName: string, pieces: readonly { name: string }[], now: Date = new Date()): PoiCardScreenProps {
+export function buildPoiCardProps(content: IntroContent, placeName: string, pieces: readonly PoiPiece[], now: Date = new Date()): PoiCardScreenProps {
   const fromContent = content.pois.find((p) => p.name === placeName)
-  const pool = content.badges.filter((b) => b.type === 'item' && b.rarity && notMystic(b) && b.image_url)
   const droppedAt = new Date(now.getTime() - 3_600_000).toISOString()
   return {
     poi: {
@@ -317,11 +332,11 @@ export function buildPoiCardProps(content: IntroContent, placeName: string, piec
       poi_tier: 1,
     },
     drops: pieces.map((piece, i): PickupDrop => {
-      const badge = pool[i % Math.max(1, pool.length)]
+      const badge = findItemBadge(content, piece.bookId, piece.name, piece.rarities)
       return {
         id: `demo-piece-drop-${i}`,
-        badge_id: `demo-piece-badge-${i}`,
-        badge_name: piece.name,
+        badge_id: badge?.id ?? `demo-piece-badge-${i}`,
+        badge_name: badge?.name ?? piece.name,
         badge_rarity: (badge?.rarity as string) ?? 'rare',
         badge_image_url: badge?.image_url ?? null,
         dropper_name: `잼러너${String.fromCharCode(65 + (i % 4))}`,

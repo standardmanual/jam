@@ -8,11 +8,18 @@
  */
 import type { MissionRow } from '@/types/database'
 import type { TodayCardWithHref } from '@/lib/today/cards'
-import { pickTextFreeImage, type IntroContent } from './content'
+import { pickTextFreeImage, type ExportedBadge, type IntroContent } from './content'
+import type { BadgeRarity } from '@/types/database'
 
 export const SCENARIO_MISSION_ID = 'intro-capture-food-truck'
 export const SCENARIO_BRAND_NAME = '파트너 브랜드'
-export const SCENARIO_FEED_TITLE = '푸드트럭이 떴다! 이번 주는 광화문광장'
+/** 시나리오 D 장소: 프로덕션에 있는 체크인 장소(지하철역)와 그 체크인 배지 */
+export const SCENARIO_FOOD_PLACE = '광화문역'
+export const SCENARIO_FEED_TITLE = `푸드트럭이 떴다! 이번 주는 ${SCENARIO_FOOD_PLACE}`
+
+/** 시나리오 B 컬렉션 «무명을 쫓는 야식가들»(RARE 9칸)과 시나리오 D 한정 아이템 컬렉션 «시장 골목의 전설» */
+export const SCENARIO_COLLECTION_BOOK_ID = '7ecbc840-6167-03a3-95b7-acca945951b1'
+export const SCENARIO_LIMITED_BOOK_ID = '91696f3a-beb7-66f3-03c0-9398596ad56e'
 
 const DAY_MS = 86_400_000
 
@@ -31,7 +38,7 @@ export function buildScenarioMission(content: IntroContent, now: Date = new Date
   return {
     id: SCENARIO_MISSION_ID,
     title: '푸드트럭 네 번 만나기',
-    description: `${SCENARIO_BRAND_NAME} 푸드트럭이 광화문광장에 모여요. 이번 주에 네 번 만나 보세요.`,
+    description: `${SCENARIO_BRAND_NAME} 푸드트럭이 ${SCENARIO_FOOD_PLACE}에 모여요. 이번 주에 네 번 만나 보세요.`,
     mission_type: 'activity_count',
     condition_json: { count: 4 },
     condition_text: '푸드트럭을 네 번 만나요',
@@ -97,4 +104,25 @@ export function buildScenarioFeedCard(mission: MissionRow): TodayCardWithHref {
     resolved_collection: null,
     resolved_recipe: null,
   } as TodayCardWithHref
+}
+
+/**
+ * 컬렉션(item_book_id)·이름·등급으로 실제 아이템 배지 행을 찾는다. 같은 이름이 등급·컬렉션마다 따로 있어 셋이 모두 맞아야 한다.
+ * 그림이 있는 행만, 앞선 등급이 우선이다. 없으면 null이고 «Mystic»은 후보가 될 수 없다.
+ */
+export function findItemBadge(content: IntroContent, bookId: string, name: string, rarities: readonly BadgeRarity[] = ['rare', 'epic']): ExportedBadge | null {
+  for (const rarity of rarities) {
+    if (rarity === 'mystic') continue
+    const hit = content.badges.find((b) => b.item_book_id === bookId && b.name === name && b.rarity === rarity && b.image_url)
+    if (hit) return hit
+  }
+  return null
+}
+
+/** 장소의 체크인 배지 행: 장소의 `linked_badge_id`가 우선이고, 없으면 같은 이름의 체크인 배지다. 이름·그림은 같은 행에서 나온다 */
+export function findCheckinBadgeForPlace(content: IntroContent, placeName: string): ExportedBadge | null {
+  const poi = content.pois.find((p) => p.name === placeName)
+  const usable = (b: ExportedBadge | undefined) => (b && b.image_url && b.rarity !== 'mystic' ? b : null)
+  const linked = poi?.linked_badge_id ? usable(content.badges.find((b) => b.id === poi.linked_badge_id)) : null
+  return linked ?? usable(content.badges.find((b) => b.type === 'checkin' && b.name === placeName))
 }

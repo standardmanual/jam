@@ -16,10 +16,20 @@ import { fileURLToPath } from 'node:url'
 import { createClient } from '@supabase/supabase-js'
 import { loadEnv } from '../lib/loadEnv.mjs'
 
+/** 시나리오 D·B가 쓰는 실제 값(티켓 20261201_0201 재작업). 상위 1000건 제한에 빠지지 않도록 이름·컬렉션 id로 따로 가져와 합친다 */
+export const SCENARIO_CHECKIN_PLACES = ['광화문역', '서울숲역', '뚝섬역']
+export const SCENARIO_ITEM_BOOK_IDS = ['7ecbc840-6167-03a3-95b7-acca945951b1', '91696f3a-beb7-66f3-03c0-9398596ad56e']
+const BADGE_COLUMNS = 'id, name, type, rarity, level, family_key, image_url, sort_order, item_book_id'
+
 /** 테이블별 읽을 열과 조건. 시험이 «유저 테이블 없음»과 «열 목록에 개인 정보 열 없음»을 확인한다. */
 export const EXPORT_QUERIES = [
-  { key: 'badges', table: 'badges', columns: 'id, name, type, rarity, level, family_key, image_url, sort_order', limit: 1000, filters: [['is', 'deleted_at', null], ['eq', 'is_hidden', false]] },
-  { key: 'pois', table: 'poi', columns: 'id, name, latitude, longitude, category', limit: 1000, filters: [['eq', 'is_active', true]] },
+  { key: 'badges', table: 'badges', columns: BADGE_COLUMNS, limit: 1000, filters: [['is', 'deleted_at', null], ['eq', 'is_hidden', false]] },
+  // 시나리오 컬렉션 두 곳의 배지 전부(같은 이름이 등급·컬렉션마다 따로 있어 item_book_id가 필요하다)
+  { key: 'scenarioItemBadges', mergeInto: 'badges', table: 'badges', columns: BADGE_COLUMNS, limit: 500, filters: [['is', 'deleted_at', null], ['eq', 'is_hidden', false], ['in', 'item_book_id', SCENARIO_ITEM_BOOK_IDS]] },
+  // 시나리오 장소의 체크인 배지
+  { key: 'scenarioCheckinBadges', mergeInto: 'badges', table: 'badges', columns: BADGE_COLUMNS, limit: 50, filters: [['is', 'deleted_at', null], ['eq', 'is_hidden', false], ['eq', 'type', 'checkin'], ['in', 'name', SCENARIO_CHECKIN_PLACES]] },
+  { key: 'pois', table: 'poi', columns: 'id, name, latitude, longitude, category, linked_badge_id', limit: 1000, filters: [['eq', 'is_active', true]] },
+  { key: 'scenarioPois', mergeInto: 'pois', table: 'poi', columns: 'id, name, latitude, longitude, category, linked_badge_id', limit: 50, filters: [['eq', 'is_active', true], ['in', 'name', SCENARIO_CHECKIN_PLACES]] },
   { key: 'tribes', table: 'tribes', columns: 'id, name, name_en, tagline, image_url, sort_order', limit: 50, filters: [['eq', 'is_active', true]] },
   { key: 'missions', table: 'missions', columns: 'id, title, description, mission_type, condition_json, reward_points, reward_badge_ids, image_url, starts_at, ends_at', limit: 300, filters: [] },
   // 컬렉션 탭 표지(읽기 전용 컨텐츠, 유저 정보 없음). 진행 수치는 유저 값이라 demoUser 쪽 데모 값을 쓴다
@@ -29,6 +39,12 @@ export const EXPORT_QUERIES = [
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const OUTPUT_PATH = path.join(here, '..', '..', 'src', 'lib', 'introCapture', 'content.json')
+
+/** id가 같은 행은 한 번만 남긴다(앞선 목록 우선) */
+export function mergeById(base, extra) {
+  const seen = new Set(base.map((r) => r.id))
+  return [...base, ...extra.filter((r) => !seen.has(r.id))]
+}
 
 async function run() {
   const env = loadEnv()
@@ -48,8 +64,14 @@ async function run() {
       console.error(`${q.table} 조회 실패: ${error.message}`)
       process.exit(1)
     }
-    out[q.key] = data ?? []
-    console.log(`${q.table}: ${out[q.key].length}건`)
+    const rows = data ?? []
+    if (q.mergeInto) {
+      out[q.mergeInto] = mergeById(out[q.mergeInto] ?? [], rows)
+      console.log(`${q.key}: ${rows.length}건(${q.mergeInto}에 합침, 합계 ${out[q.mergeInto].length}건)`)
+      continue
+    }
+    out[q.key] = rows
+    console.log(`${q.table}: ${rows.length}건`)
   }
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(out, null, 2) + '\n')
   console.log(`저장: ${OUTPUT_PATH}`)
