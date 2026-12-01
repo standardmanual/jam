@@ -7,6 +7,7 @@ import { targetRect, type CaptureId } from '@/lib/introCapture/captureMeta'
 import type { CaptureView } from '@/lib/introCapture/captureView'
 import { EASE_OUT, PHONE_HEIGHT, PHONE_TOP, PHONE_WIDTH, STAGE_HEIGHT } from '../introConfig'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { WordSwap } from '../motion/WordSwap'
 import { CapturePanel } from './CapturePanel'
 import type { SceneDefinition, SceneProps } from './openScenes'
@@ -70,7 +71,7 @@ export function PhilosophyScene3({ t: time, reduced }: SceneProps) {
             <Gate on={showFirst}>{d.intro.philosophy.bigNew}</Gate>
           </BlurIn>
           <BlurIn show={showSecond} reduced={reduced} style={{ position: 'absolute', left: 0, top: 0 }}>
-            <Gate on={showSecond}>{d.intro.philosophy.bigNone}</Gate>
+            <Gate on={showSecond}><EmphasisText text={d.intro.philosophy.bigNone} /></Gate>
           </BlurIn>
         </div>
       </div>
@@ -132,7 +133,7 @@ export function PhilosophyScene4({ t: time, reduced }: SceneProps) {
       {/* 오른쪽 큰 글자: 판 밖 무대 영역 */}
       <BlurIn show={showText} reduced={reduced} style={RIGHT_COLUMN}>
         <Gate on={showText} className="flex h-full items-center text-2xl font-extrabold break-keep">
-          {d.intro.philosophy.bigTogether}
+          <EmphasisText text={d.intro.philosophy.bigTogether} />
         </Gate>
       </BlurIn>
     </div>
@@ -168,7 +169,7 @@ export function PhilosophyScene5({ t: time, reduced }: SceneProps) {
       {/* 오른쪽 열(④와 같은 자리): 큰 글자 두 줄 + 그 아래 트라이브 이름 한 줄 */}
       <BlurIn show={showText} reduced={reduced} style={RIGHT_COLUMN}>
         <Gate on={showText} className="flex h-full flex-col justify-center">
-          <div className="text-2xl font-extrabold break-keep">{d.intro.philosophy.bigTribes}</div>
+          <div className="text-2xl font-extrabold break-keep"><EmphasisText text={d.intro.philosophy.bigTribes} /></div>
           {!reduced && (
             <Gate on={swapping} className="mt-2 text-2xl font-bold whitespace-nowrap break-keep">
               <WordSwap words={d.intro.philosophy.tribeNames} elapsedMs={time - S5_PICK_AT} intervalMs={S5_PICK_STEP_MS} reduced={reduced} />

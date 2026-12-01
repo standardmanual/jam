@@ -16,6 +16,7 @@ import { d } from '@/lib/i18n'
 import { PHONE_HEIGHT, PHONE_TOP } from '../../introConfig'
 import { OPEN_SCENES } from '../openScenes'
 import { phoneLeft, phoneTextBox } from '../sceneKit'
+import { plain, unwrapEmphasis } from './emphasisHelpers'
 
 const o = d.intro.open
 /** 손가락 점 묶음(TapDot)이 그려졌는지, 그리고 보이는지(opacity 1) */
@@ -23,7 +24,7 @@ const DOT = /pointer-events-none absolute left-0 top-0/
 const DOT_SHOWN = /pointer-events-none absolute left-0 top-0" style="opacity:1/
 const render = (t = 0, reduced = true) => {
   const Scene = OPEN_SCENES[1].Component
-  return renderToStaticMarkup(<Scene t={t} reduced={reduced} />)
+  return unwrapEmphasis(renderToStaticMarkup(<Scene t={t} reduced={reduced} />))
 }
 function shown(html: string): string[] {
   const out: string[] = []
@@ -54,7 +55,7 @@ describe('OPEN_SCENES', () => {
     const html = render()
     expect(shown(html)).toEqual(['reveal-open-jam'])
     expect(html).not.toMatch(DOT)
-    expect(html).toContain(o.receivedPhrase)
+    expect(html).toContain(plain(o.receivedPhrase))
     // 모두 보이는 상태라 inert·aria-hidden 숨김이 걸린 요소가 없다(판 틀 자체의 aria-hidden은 늘 있다)
     expect(html).not.toContain('inert=""')
   })
@@ -64,7 +65,7 @@ describe('OPEN_SCENES', () => {
     expect(before).toMatch(/inert=""[^>]*aria-hidden="true"[^>]*class="flex h-full items-center"/)
     const after = render(3500, false)
     expect(after).not.toMatch(/inert=""[^>]*class="flex h-full items-center"/)
-    expect(after).toContain(o.receivedPhrase)
+    expect(after).toContain(plain(o.receivedPhrase))
     // 폰은 왼쪽, 큰 글자는 폰 반대편(오른쪽) 열이다
     expect(after).toContain(`left:${phoneTextBox('left').left}px`)
     expect(after).toContain(`width:${phoneTextBox('left').width}px`)
@@ -93,7 +94,7 @@ describe('OPEN_SCENES', () => {
 
   it('① 문구는 «하던 대로»와 «끝나면»이고 «오늘 받은»이 아니다', () => {
     const Scene = OPEN_SCENES[0].Component
-    const html = renderToStaticMarkup(<Scene t={6000} reduced={false} />)
+    const html = unwrapEmphasis(renderToStaticMarkup(<Scene t={6000} reduced={false} />))
     expect(html).toContain(o.fixedPhrase)
     expect(html).toContain(o.afterPhrase)
     expect(html).not.toContain('오늘 받은')
@@ -107,7 +108,7 @@ describe('오픈 ② 캡처가 없을 때', () => {
     const { OPEN_SCENES: scenes } = await import('../openScenes')
     const Scene = scenes[1].Component
     for (const reduced of [true, false]) {
-      const html = renderToStaticMarkup(<Scene t={4000} reduced={reduced} />)
+      const html = unwrapEmphasis(renderToStaticMarkup(<Scene t={4000} reduced={reduced} />))
       expect(html).toContain('data-capture-panel')
       expect(html).not.toContain('data-capture-id')
       expect(html).not.toContain('/intro/captures/')

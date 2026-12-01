@@ -7,10 +7,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { d } from '@/lib/i18n'
 import { SCENARIO_B_SCENES } from '../scenarioBScenes'
+import { plain, unwrapEmphasis } from './emphasisHelpers'
 
 const html = (i: number, t: number, reduced: boolean) => {
   const Scene = SCENARIO_B_SCENES[i].Component
-  return renderToStaticMarkup(<Scene t={t} reduced={reduced} />)
+  return unwrapEmphasis(renderToStaticMarkup(<Scene t={t} reduced={reduced} />))
 }
 const s = d.intro.scenarioB
 
@@ -55,8 +56,8 @@ describe('SCENARIO_B_SCENES', () => {
 
   it('⑳ 움직임 줄이기는 마지막 문구이고 브랜드 이름·Mystic이 없다', () => {
     const out = html(3, 0, true)
-    expect(out).toContain(s.completeWords[1])
+    expect(out).toContain(plain(s.completeWords[1]))
     expect(out).not.toMatch(/mystic/i)
-    expect(s.completeWords[0]).toBe('완성하면 한정 아이템 배지')
+    expect(s.completeWords[0]).toBe('완성하면 한정 {{아이템 배지}}')
   })
 })

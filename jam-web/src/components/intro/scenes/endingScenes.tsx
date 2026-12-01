@@ -27,6 +27,7 @@ import {
   ENTER_MS,
 } from '../introConfig'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { TypeText } from '../motion/TypeText'
 import type { SceneDefinition, SceneProps } from './openScenes'
 import { BIG_CLASS, FILL, bigText } from './sceneKit'
@@ -73,7 +74,7 @@ export function EndingScene({ t: time, reduced, actions }: SceneProps) {
             <TypeText text={e.lines[0]} elapsedMs={time - ENDING_TYPE_AT} reduced={reduced} />
           </span>
           <span aria-hidden={swapped ? undefined : 'true'} style={{ gridArea: '1 / 1', opacity: swapped ? 1 : 0, transition: fade }}>
-            {e.lines[1]}
+            <EmphasisText text={e.lines[1]} />
           </span>
         </span>
       </div>

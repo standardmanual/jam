@@ -20,11 +20,12 @@ import { phoneLeft } from '../sceneKit'
 import { SCENARIO_B_SCENES } from '../scenarioBScenes'
 import { SCENARIO_C_SCENES } from '../scenarioCScenes'
 import { SCENARIO_D_SCENES } from '../scenarioDScenes'
+import { plain, unwrapEmphasis } from './emphasisHelpers'
 
 const s = d.intro.scenarioC
 const render = (i: number, t = 0, reduced = true) => {
   const Scene = SCENARIO_C_SCENES[i].Component
-  return renderToStaticMarkup(<Scene t={t} reduced={reduced} />)
+  return unwrapEmphasis(renderToStaticMarkup(<Scene t={t} reduced={reduced} />))
 }
 function shown(html: string): string[] {
   const out: string[] = []
@@ -59,8 +60,8 @@ describe('SCENARIO_C_SCENES', () => {
 
   it('㉑ 움직임 줄이기는 재료 0칸 믹스 화면과 큰 글자이고, 재생 0~3.6초는 큰 글자가 보이고 그 뒤에는 없다', () => {
     expect(shown(render(0))).toEqual(['combine-0'])
-    expect(render(0)).toContain(s.gatherPhrase)
-    const visible = new RegExp(`opacity:1;[^"]*">${s.gatherPhrase}`)
+    expect(render(0)).toContain(plain(s.gatherPhrase))
+    const visible = new RegExp(`opacity:1;[^"]*">${plain(s.gatherPhrase)}`)
     expect(render(0, 2000, false)).toMatch(visible)
     expect(render(0, 5000, false)).not.toMatch(visible)
   })
@@ -74,8 +75,8 @@ describe('SCENARIO_C_SCENES', () => {
   })
 
   it('㉒ 큰 글자: 0~3.6초 «하나는 동기화로», 4.6초부터 «나머지는 장소에서»', () => {
-    expect(render(1, 1500, false)).toContain(s.syncPhrase)
-    expect(render(1, 6000, false)).toContain(s.placePhrase)
+    expect(render(1, 1500, false)).toContain(plain(s.syncPhrase))
+    expect(render(1, 6000, false)).toContain(plain(s.placePhrase))
   })
 
   it('㉓ 재생: 1칸 → 3칸 → 5칸 → 결과 순서로 한 장씩 보이고, 움직임 줄이기는 결과다. 판 밖 큰 글자가 없다', () => {
@@ -90,7 +91,7 @@ describe('SCENARIO_C_SCENES', () => {
   it('㉔ 움직임 줄이기는 마지막 문구이고, 가운데 정렬은 이 마디만 쓴다', () => {
     const out = render(3)
     expect(out).toContain(s.completePhrase)
-    expect(out).toContain(s.benefitWords[0])
+    expect(out).toContain(plain(s.benefitWords[0]))
     expect(out).toContain('text-align:center')
     for (let i = 0; i < 3; i++) expect(render(i)).not.toContain('text-align:center')
   })

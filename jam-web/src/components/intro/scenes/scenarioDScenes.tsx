@@ -5,6 +5,7 @@ import { d } from '@/lib/i18n'
 import { firstAvailable, targetRatio, type CaptureId } from '@/lib/introCapture/captureMeta'
 import { SCENARIO_BIG_LEFT } from '../introConfig'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { TypeText } from '../motion/TypeText'
 import { WordSwap } from '../motion/WordSwap'
 import type { SceneDefinition, SceneProps } from './openScenes'
@@ -81,7 +82,7 @@ export function ScenarioScene14({ t: time, reduced }: SceneProps) {
     <div style={FILL}>
       <BlurIn show={!reduced && time >= S14_TEXT_AT && time < S14_TEXT_OUT_AT} reduced={reduced} className={BIG_CLASS} style={BIG_LEFT_BOX}>
         <span>
-          {d.intro.scenarioD.passPhrase} <WordSwap words={d.intro.scenarioD.passWords} elapsedMs={time - S14_WORD_AT} reduced={reduced} />
+          <EmphasisText text={d.intro.scenarioD.passPhrase} /> <WordSwap words={d.intro.scenarioD.passWords} elapsedMs={time - S14_WORD_AT} reduced={reduced} />
         </span>
       </BlurIn>
       <PhoneSlot
@@ -131,7 +132,7 @@ export function ScenarioScene15({ t: time, reduced }: SceneProps) {
       <GaugePanel ids={GAUGE_IDS} shown={gauge} show={newsOn} reduced={reduced} side={SIDE} slot={1} />
       {!reduced && <Dot time={time} start={S15_DOT_AT} end={S15_DOT_OUT_AT} from={{ x: to.x + 20, y: to.y + DOT_START_Y }} to={to} moveMs={S15_DOT_MOVE} reduced={reduced} />}
       <BlurIn show={!reduced && time >= S15_TEXT_AT && time < S15_NEWS_AT} reduced={reduced} className={BIG_CLASS} style={textBoxStyle(SIDE)}>
-        {d.intro.scenarioD.onlyThere}
+        <EmphasisText text={d.intro.scenarioD.onlyThere} />
       </BlurIn>
     </div>
   )

@@ -15,6 +15,7 @@ import {
   PHONE_WIDTH,
 } from '../introConfig'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { TapDot } from '../motion/TapDot'
 import { CapturePanel, type CaptureLayer } from './CapturePanel'
 import type { SceneDefinition, SceneProps } from './openScenes'
@@ -108,7 +109,7 @@ export function MenuScene7({ t: time, reduced }: SceneProps) {
   const ids = ['today-full', 'today'] as const
   const id = firstAvailable(ids)
   const view = phoneView(ids, reduced || time >= S7_SCROLL_AT ? phoneView(ids).maxScroll : 0)
-  return <MidStage reduced={reduced} time={time} layers={[{ id, visible: true }]} view={view} text={d.intro.menu.todayBig} />
+  return <MidStage reduced={reduced} time={time} layers={[{ id, visible: true }]} view={view} text={<EmphasisText text={d.intro.menu.todayBig} />} />
 }
 
 // ⑧ 배지: 손가락 점이 탭 3개를 차례로 누른다(움직임 → 물건 → 장소). 탭마다 그 탭이 선택된 캡처로 바뀌어 끼워진다
@@ -204,7 +205,9 @@ export function MenuScene9({ t: time, reduced }: SceneProps) {
         )
       }
       text={d.intro.menu.checkinBigLines.map((line) => (
-        <span key={line}>{line}</span>
+        <span key={line}>
+          <EmphasisText text={line} />
+        </span>
       ))}
     />
   )
@@ -227,7 +230,9 @@ export function MenuScene10({ t: time, reduced }: SceneProps) {
       view={view}
       moveMs={MENU_CAPTURE_SCROLL_MS / 2}
       text={d.intro.menu.missionBigLines.map((line) => (
-        <span key={line}>{line}</span>
+        <span key={line}>
+          <EmphasisText text={line} />
+        </span>
       ))}
     />
   )
@@ -264,7 +269,7 @@ export function MenuScene11({ t: time, reduced }: SceneProps) {
           />
         )
       }
-      text={d.intro.menu.inventoryBig}
+      text={<EmphasisText text={d.intro.menu.inventoryBig} />}
     />
   )
 }
@@ -282,7 +287,7 @@ export function MenuScene12({ t: time, reduced }: SceneProps) {
       layers={[{ id: firstAvailable(['profile']), visible: true }]}
       view={view}
       dots={reduced ? null : <TapDot elapsedMs={time - S12_DOT_AT} from={{ x: to.x + 20, y: to.y + 120 }} to={to} moveMs={DOT_MOVE} reduced={reduced} />}
-      text={d.intro.menu.profileBig}
+      text={<EmphasisText text={d.intro.menu.profileBig} />}
     />
   )
 }

@@ -25,11 +25,12 @@ import { targetRect } from '@/lib/introCapture/captureMeta'
 import { ENTER_MS, PHONE_HEIGHT, PHONE_WIDTH, STAGE_HEIGHT } from '../../introConfig'
 import { phoneLeft, phoneTextBox, phoneView, screenPoint } from '../sceneKit'
 import { PHILOSOPHY_SCENES, S3_RECEDED, S5_PICK_AT, S5_PICK_STEP_MS, tribePickIndex } from '../philosophyScenes'
+import { plain, unwrapEmphasis } from './emphasisHelpers'
 
 const p = d.intro.philosophy
 const render = (i: number, t = 0, reduced = true) => {
   const Scene = PHILOSOPHY_SCENES[i].Component
-  return renderToStaticMarkup(<Scene t={t} reduced={reduced} />)
+  return unwrapEmphasis(renderToStaticMarkup(<Scene t={t} reduced={reduced} />))
 }
 /** 보이는(opacity 1) 캡처 이미지 id 목록 */
 function shown(html: string): string[] {
@@ -89,7 +90,7 @@ describe('③ 실제 투데이가 흐려지며 물러나고 글자가 바뀐다'
     expect(shown(html)).toEqual(['today-strava'])
     expect(html).toContain('opacity:0.25;transform:scale(0.92)')
     expect(html).not.toContain('blur(')
-    expect(html).toContain(`<div>${p.bigNone}</div>`)
+    expect(html).toContain(`<div>${plain(p.bigNone)}</div>`)
     expect(html).toMatch(new RegExp(`inert="" aria-hidden="true">${p.bigNew}`))
   })
 
@@ -98,11 +99,11 @@ describe('③ 실제 투데이가 흐려지며 물러나고 글자가 바뀐다'
     expect(render(0, 500, false)).not.toMatch(/<div inert="" aria-hidden="true" class="pointer-events-none"/)
     expect(render(0, 500, false)).toContain('opacity:1;transform:scale(1)')
     expect(render(0, 1500, false)).toContain(`opacity:${S3_RECEDED.opacity};transform:scale(${S3_RECEDED.scale});filter:blur(${S3_RECEDED.blur}px)`)
-    expect(render(0, 500, false)).not.toContain(`<div>${p.bigNew}</div>`)
-    expect(render(0, 2000, false)).toContain(`<div>${p.bigNew}</div>`)
-    expect(render(0, 2000, false)).not.toContain(`<div>${p.bigNone}</div>`)
-    expect(render(0, 3500, false)).toContain(`<div>${p.bigNone}</div>`)
-    expect(render(0, 3500, false)).not.toContain(`<div>${p.bigNew}</div>`)
+    expect(render(0, 500, false)).not.toContain(`<div>${plain(p.bigNew)}</div>`)
+    expect(render(0, 2000, false)).toContain(`<div>${plain(p.bigNew)}</div>`)
+    expect(render(0, 2000, false)).not.toContain(`<div>${plain(p.bigNone)}</div>`)
+    expect(render(0, 3500, false)).toContain(`<div>${plain(p.bigNone)}</div>`)
+    expect(render(0, 3500, false)).not.toContain(`<div>${plain(p.bigNew)}</div>`)
   })
 
   it('서비스에 없는 Strava 연결 카드·알약·칩을 만들지 않는다(판 안은 캡처 이미지뿐)', () => {
@@ -126,7 +127,7 @@ describe('④ 친구 활동 피드와 이름표 커서', () => {
     expect(shown(html)).toEqual(['feed-friends'])
     expect(html).toContain(p.people.haru)
     expect(html).toContain(p.people.min)
-    expect(html).toContain(p.bigTogether)
+    expect(html).toContain(plain(p.bigTogether))
     expect(html).not.toContain('inert=""')
     expect(cursors(html)).toHaveLength(2)
   })
@@ -158,8 +159,8 @@ describe('④ 친구 활동 피드와 이름표 커서', () => {
   it('판은 0.06초에 들어오고(그 전에는 inert) 오른쪽 열 글자는 0.5초에 나온다', () => {
     expect(render(1, 0, false)).toMatch(/<div inert="" aria-hidden="true"><div style="opacity:0;/)
     expect(render(1, 200, false)).not.toMatch(/<div inert="" aria-hidden="true"><div style="opacity:0;/)
-    expect(render(1, 200, false)).toMatch(new RegExp(`inert="" aria-hidden="true" class="flex h-full items-center text-2xl font-extrabold break-keep">${p.bigTogether}`))
-    expect(render(1, 800, false)).toMatch(new RegExp(`<div class="flex h-full items-center text-2xl font-extrabold break-keep">${p.bigTogether}`))
+    expect(render(1, 200, false)).toMatch(new RegExp(`inert="" aria-hidden="true" class="flex h-full items-center text-2xl font-extrabold break-keep">${plain(p.bigTogether)}`))
+    expect(render(1, 800, false)).toMatch(new RegExp(`<div class="flex h-full items-center text-2xl font-extrabold break-keep">${plain(p.bigTogether)}`))
     expect(render(1, 800, false)).toContain(`left:${phoneTextBox('left').left}px;width:${phoneTextBox('left').width}px`)
   })
 })
@@ -177,7 +178,7 @@ describe('⑤ 트라이브 선택이 0.6초 박자로 옮겨 가고 이름이 �
   it('움직임 줄이기는 선택 없음 캡처와 글자 «다섯 트라이브, 다섯 이야기»이고 이름 교체 줄은 없다', () => {
     const html = render(2)
     expect(shown(html)).toEqual(['tribe-pick-0'])
-    expect(html).toContain(p.bigTribes)
+    expect(html).toContain(plain(p.bigTribes))
     for (const name of p.tribeNames) expect(html).not.toContain(name)
     expect(html).not.toContain('inert=""')
   })
@@ -228,10 +229,10 @@ describe('캡처가 없을 때', () => {
     vi.resetModules()
     vi.doMock('../../../../../public/intro/captures/targets.meta.json', () => ({ default: { version: 1, images: {} } }))
     const { PHILOSOPHY_SCENES: scenes } = await import('../philosophyScenes')
-    const texts = [p.bigNone, p.bigTogether, p.bigTribes]
+    const texts = [p.bigNone, p.bigTogether, p.bigTribes].map(plain)
     scenes.forEach((scene, i) => {
       for (const reduced of [true, false]) {
-        const html = renderToStaticMarkup(<scene.Component t={4000} reduced={reduced} />)
+        const html = unwrapEmphasis(renderToStaticMarkup(<scene.Component t={4000} reduced={reduced} />))
         expect(html).toContain('data-capture-panel')
         expect(html).not.toContain('data-capture-id')
         expect(html).not.toContain('/intro/captures/')
@@ -240,6 +241,6 @@ describe('캡처가 없을 때', () => {
     })
     // 가리킬 곳이 없으면 이름표를 그리지 않는다
     const Feed = scenes[1].Component
-    expect(renderToStaticMarkup(<Feed t={4000} reduced={false} />)).not.toContain(p.people.haru)
+    expect(unwrapEmphasis(renderToStaticMarkup(<Feed t={4000} reduced={false} />))).not.toContain(p.people.haru)
   })
 })

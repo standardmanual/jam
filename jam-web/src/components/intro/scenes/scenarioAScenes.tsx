@@ -6,6 +6,7 @@ import { NameCursor, type NameCursorTone } from '@/components/ui/NameCursor'
 import { targetRatio, type CaptureId } from '@/lib/introCapture/captureMeta'
 import { EASE_OUT, PHONE_PAN_STEP, PHONE_TOP, PHONE_WIDTH, SCENARIO_A_CLOSE_SWAP_MS, SCENARIO_A_CURSOR_MS, SCENARIO_A_OPEN_SWAP_MS, SCENARIO_A_PAN_MS, SCENARIO_BIG_LEFT } from '../introConfig'
 import { BlurIn } from '../motion/BlurIn'
+import { EmphasisText } from '../motion/emphasis'
 import { WordSwap } from '../motion/WordSwap'
 import type { SceneDefinition, SceneProps } from './openScenes'
 import { BIG_CLASS, DOT_FROM_OFFSET, DOT_MOVE, Dot, FILL, PANEL_IN_AT, PhoneSlot, bigText, layer, phoneLeft, phoneView, screenPoint, textBoxStyle, type PhoneSide, type Point } from './sceneKit'
@@ -73,7 +74,7 @@ export function ScenarioScene25({ t: time, reduced }: SceneProps) {
       </BlurIn>
       {reduced && (
         <div className={BIG_CLASS} style={textBoxStyle(SIDE)}>
-          {s.openWords[s.openWords.length - 1]}
+          <EmphasisText text={s.openWords[s.openWords.length - 1]} />
         </div>
       )}
       <PhoneSlot
@@ -122,7 +123,7 @@ export function ScenarioScene26({ t: time, reduced }: SceneProps) {
     <div style={FILL}>
       {/* 폰 뒤에 깔리는 큰 글자. 장소 카드 폰이 옆으로 넘어올 때 폰이 글자 위를 지나간다 */}
       <BlurIn show={reduced || time >= S26_TEXT_AT} reduced={reduced} className={BIG_CLASS} style={textBoxStyle(SIDE)}>
-        {s.farPhrase}
+        <EmphasisText text={s.farPhrase} />
       </BlurIn>
       <div style={{ ...FILL, transform: `translateX(${panned ? -PHONE_PAN_STEP : 0}px)`, transition: reduced ? 'none' : `transform ${SCENARIO_A_PAN_MS}ms ${EASE_OUT}` }}>
         <PhoneSlot
