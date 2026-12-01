@@ -758,6 +758,94 @@
           "h": 1236
         }
       }
+    },
+    "checkin-map": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "checkinMarker": {
+          "x": 467,
+          "y": 786,
+          "w": 48,
+          "h": 48
+        }
+      }
+    },
+    "checkin-card": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "map-pins": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {}
+    },
+    "map-poi-limited": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 212,
+          "y": 1130,
+          "w": 233,
+          "h": 425
+        },
+        "poiPieceRow": {
+          "x": 212,
+          "y": 1130,
+          "w": 746,
+          "h": 886
+        }
+      }
+    },
+    "map-poi-piece-1": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 212,
+          "y": 1130,
+          "w": 233,
+          "h": 431
+        },
+        "poiPieceRow": {
+          "x": 212,
+          "y": 1130,
+          "w": 746,
+          "h": 886
+        }
+      }
+    },
+    "map-poi-piece-2-empty": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPieceRow": {
+          "x": 212,
+          "y": 1130,
+          "w": 746,
+          "h": 886
+        }
+      }
+    },
+    "map-poi-piece-2": {
+      "width": 1170,
+      "height": 2532,
+      "targets": {
+        "poiPickupButton": {
+          "x": 212,
+          "y": 1130,
+          "w": 233,
+          "h": 431
+        },
+        "poiPieceRow": {
+          "x": 212,
+          "y": 1130,
+          "w": 746,
+          "h": 886
+        }
+      }
     }
   }
 }
