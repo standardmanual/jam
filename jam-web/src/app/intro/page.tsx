@@ -11,6 +11,17 @@ import IntroPlayer from '@/components/intro/IntroPlayer'
 export const metadata: Metadata = {
   title: d.intro.metaTitle,
   description: d.intro.metaDescription,
+  // 공유 그림(og:image)은 같은 폴더의 opengraph-image 규약이 태그를 더하고, 트위터 카드도 그 그림을 쓴다
+  openGraph: {
+    type: 'website',
+    title: d.intro.metaTitle,
+    description: d.intro.metaDescription,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: d.intro.metaTitle,
+    description: d.intro.metaDescription,
+  },
 }
 
 /** 무대가 검정이라 주소창·상태 막대 색도 검정이다(무대 바탕 토큰 `--intro-stage-background`의 값, 메타 태그는 토큰을 읽지 못해 값으로 둔다) */
