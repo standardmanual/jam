@@ -4,6 +4,7 @@
 import type { MyChapterResult } from '@/lib/chapter/read'
 import type { TodayLeftStatus, TodayRightStatus } from '@/lib/today/status'
 import type { TopNavData } from '@/lib/topNavData'
+import { d } from '@/lib/i18n'
 
 export const DEMO_DISPLAY_NAME = '잼러너'
 
@@ -47,6 +48,12 @@ export const DEMO_RIGHT_STATUS: TodayRightStatus = {
   href: '/following',
   singleFriendName: null,
 }
+
+/**
+ * 오픈 마디 ②(티켓 20261201_1443)의 상태 띠: 시나리오 D의 푸드트럭 미션이 아니라 신규 유저가 보는 실제 안내 문구(`d.todayStatus.suggestionMissions`)와 «팔로잉» 시작 안내다.
+ */
+export const OPEN_LEFT_STATUS: TodayLeftStatus = { kind: 'suggestion', text: d.todayStatus.suggestionMissions, category: 'missions', href: '/missions' }
+export const OPEN_RIGHT_STATUS: TodayRightStatus = { kind: 'no_following', href: '/search' }
 
 /** 데모 프로필(티켓 20261201_0030 C-2). 다른 유저 프로필 화면에서 «트라이브 · 챕터 N» 줄을 보이는 가공 값이다 */
 export const DEMO_PROFILE = { username: 'demo_runner', display_name: DEMO_DISPLAY_NAME, avatar_url: null }

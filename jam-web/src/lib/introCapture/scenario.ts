@@ -8,7 +8,7 @@
  */
 import type { MissionRow } from '@/types/database'
 import type { TodayCardWithHref } from '@/lib/today/cards'
-import { pickTextFreeImage, type ExportedBadge, type IntroContent } from './content'
+import { pickTextFreeImage, type ExportedBadge, type ExportedTodayCard, type IntroContent } from './content'
 import type { BadgeRarity } from '@/types/database'
 
 export const SCENARIO_MISSION_ID = 'intro-capture-food-truck'
@@ -40,7 +40,77 @@ export const SCENARIO_A_BOOK_ID = 'af74bb10-30c7-603d-c6f9-cf7f95533f58'
 /** 데모 일련번호 prefix(실제 시트 형식은 4자리 prefix + 6자리 숫자). 실제 개체의 값이 아니다 */
 export const SCENARIO_A_SERIAL_PREFIX = 'JAMR'
 
+/**
+ * 오픈 마디 ②(티켓 20261201_1443): 투데이에 놓는 실제 홈 피드 카드 «이번 시즌 최대 400P 미션»(`mission_spotlight`, 표지 없는 텍스트 박스)의 행 id.
+ * 시나리오 D의 푸드트럭 카드는 오픈 시점보다 뒤라 쓰지 않는다. 이 행이 내보낸 컨텐츠에 없으면 `pickOpenFeedCard`가 같은 기준으로 다른 행을 고른다.
+ */
+export const OPEN_FEED_CARD_ID = '77c2299d-6627-4c9c-b296-d64f1fa31514'
+/** 오픈 ② 획득 카드 3장: 실제 아이템 배지 행의 컬렉션·등급(이름은 `d.intro.open.revealBadgeNames` 순서). Rare·Epic을 섞고 Mystic은 쓰지 않는다 */
+export const OPEN_REVEAL_PICKS = [
+  { bookId: SCENARIO_COLLECTION_BOOK_ID, rarities: ['rare'] },
+  { bookId: SCENARIO_COLLECTION_BOOK_ID, rarities: ['epic'] },
+  { bookId: SCENARIO_C_BOOK_ID, rarities: ['rare'] },
+] as const satisfies ReadonlyArray<{ bookId: string; rarities: readonly BadgeRarity[] }>
+/** 오픈 ② 마지막 JAM 카드의 숫자(데모 값) */
+export const OPEN_REVEAL_JAM = 138
+
 const DAY_MS = 86_400_000
+
+/** 카드 글에 들어가면 오픈에서 쓰지 않는 단어(고정 용어 «받다»·«줍다», 레드 면 «Mystic») */
+const OPEN_FEED_BANNED = /받|줍|mystic|미스틱/i
+
+/**
+ * 오픈 투데이의 홈 피드 카드 행: 먼저 `OPEN_FEED_CARD_ID`, 없으면 표지 이미지 없이 글자만 있는 `mission_spotlight`·`badge_spotlight` 텍스트 박스 가운데
+ * 금지 단어가 없는 첫 행. 없으면 null이고 투데이는 카드 없이 그려진다(가짜 카드를 만들지 않는다).
+ */
+export function pickOpenFeedCard(content: IntroContent): ExportedTodayCard | null {
+  const clean = (c: ExportedTodayCard) => !OPEN_FEED_BANNED.test(`${c.title} ${c.subtitle ?? ''} ${c.description ?? ''}`)
+  const byId = content.todayCards.find((c) => c.id === OPEN_FEED_CARD_ID)
+  if (byId && clean(byId)) return byId
+  return (
+    content.todayCards.find(
+      (c) => c.feed_type === 'text_box' && !c.cover_image_url && (c.template_type === 'mission_spotlight' || c.template_type === 'badge_spotlight') && clean(c),
+    ) ?? null
+  )
+}
+
+/** 내보낸 홈 피드 카드 행으로 실제 카드(`TodayCardStack`)가 받는 값을 만든다. 행에 없는 모양 값(상자 색 등)은 기본이고, 미션 연결·표지는 두지 않는다 */
+export function buildOpenFeedCard(row: ExportedTodayCard, now: Date = new Date()): TodayCardWithHref {
+  const { startsAt, endsAt } = scenarioPeriod(now)
+  return {
+    id: row.id,
+    template_type: row.template_type,
+    layout_type: 'large_thumbnail',
+    title: row.title,
+    subtitle: row.subtitle,
+    cover_image_url: null,
+    badge_ids: [],
+    mission_id: null,
+    item_book_id: null,
+    region_label: row.region_label,
+    body_markdown: null,
+    target_href: null,
+    exposure_tags: [],
+    starts_at: startsAt,
+    ends_at: endsAt,
+    sort_order: 0,
+    is_active: true,
+    created_at: startsAt,
+    created_by: null,
+    ranking_mode_id: null,
+    content_type_id: null,
+    image_source: null,
+    description: row.description,
+    feed_type: 'text_box',
+    feed_seed: 7,
+    resolved_href: '/missions',
+    resolved_badges: [],
+    resolved_ranking: null,
+    resolved_mission: null,
+    resolved_collection: null,
+    resolved_recipe: null,
+  } as TodayCardWithHref
+}
 
 /**
  * 미션 화면은 «지금 진행 중인지»를 실제 시각으로 판정하므로 기간은 기준 시각(`now`, 기본 지금)에서 상대로 잡는다: 어제 시작해 엿새 뒤 끝난다.

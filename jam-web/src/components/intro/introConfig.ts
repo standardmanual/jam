@@ -194,3 +194,11 @@ export const ENDING_BUTTONS_TOP = 164
 export const ENDING_ZOOM_AT = 6000
 export const ENDING_ZOOM_MS = 1800
 export const ENDING_ZOOM_SCALE = 9
+
+/**
+ * 오픈 마디 ② 캡처 판 값 (티켓 20261201_1443). 숫자만 둔다 — 색·글자 값은 캡처 이미지가 가진다.
+ */
+/** 투데이 캡처를 판 안에서 당기는 배율. 실제 화면 가장 작은 글자(12px)가 가로 휴대폰에서 화면 기준 12px 이상이면서 알약·인사·게이지·홈 피드 카드가 되도록 많이 보이는 값이다(시험이 12px 이상을 계산한다) */
+export const OPEN_TODAY_ZOOM = 1.15
+/** 투데이에서 동기화 알약(확대 중심)이 판 창 안에서 놓일 위치 비율. 위쪽에 두어 아래 카드가 같이 보이게 한다 */
+export const OPEN_TODAY_ANCHOR = { x: 0.5, y: 0.2 }

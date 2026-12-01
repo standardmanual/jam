@@ -36,8 +36,10 @@ import {
   DEMO_PROFILE_BADGE_COUNT,
   DEMO_PROFILE_CHAPTER_NO,
   DEMO_RIGHT_STATUS,
+  OPEN_LEFT_STATUS,
+  OPEN_RIGHT_STATUS,
 } from './demoUser'
-import { buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, SCENARIO_A_BOOK_ID, SCENARIO_A_MISSION_ID, SCENARIO_A_SERIAL_PREFIX, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
+import { buildOpenFeedCard, buildScenarioFeedCard, buildScenarioMission, findCheckinBadgeForPlace, findItemBadge, OPEN_REVEAL_PICKS, pickOpenFeedCard, SCENARIO_A_BOOK_ID, SCENARIO_A_MISSION_ID, SCENARIO_A_SERIAL_PREFIX, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID } from './scenario'
 import { buildConditionBullets, conditionBulletKeys } from '@/lib/missions/conditionBullets'
 import { d } from '@/lib/i18n'
 
@@ -56,6 +58,28 @@ export function buildTodayProps(content: IntroContent): TodayScreenProps {
     status: { left: DEMO_LEFT_STATUS, right: DEMO_RIGHT_STATUS },
     cards: [buildScenarioFeedCard(mission)],
   }
+}
+
+/**
+ * 오픈 마디 ②의 투데이(티켓 20261201_1443). 시나리오 D의 푸드트럭 카드가 아니라 내보낸 홈 피드 카드 한 장(`pickOpenFeedCard`)을 둔다.
+ * 상태 띠도 푸드트럭 미션이 아니라 신규 유저 안내다. 고른 행이 없으면 카드 없이 인사·챕터 게이지·상태 띠만 그린다.
+ */
+export function buildOpenTodayProps(content: IntroContent): TodayScreenProps {
+  const row = pickOpenFeedCard(content)
+  return { ...buildTodayProps(content), status: { left: OPEN_LEFT_STATUS, right: OPEN_RIGHT_STATUS }, cards: row ? [buildOpenFeedCard(row)] : [] }
+}
+
+/**
+ * 오픈 마디 ②의 획득 연출 배지 카드 3장(티켓 20261201_1443). 이름·그림·등급은 배지 한 행에서 나오고, 설명만 시나리오 문구다.
+ * 행을 못 찾으면 다른 배지의 그림을 끌어오지 않고 이름만 둔다(`buildRevealItems`와 같다).
+ */
+export function buildOpenRevealItems(content: IntroContent): RevealBadge[] {
+  const names = d.intro.open.revealBadgeNames
+  return OPEN_REVEAL_PICKS.map((pick, i) => {
+    const [item] = buildRevealItems(content, names[i], d.intro.open.revealDescription, { bookId: pick.bookId, name: names[i], rarities: pick.rarities })
+    // 행을 못 찾은 장의 대체 id가 겹치면 캐러셀이 같은 카드로 합치므로 장마다 따로 둔다
+    return item.id === 'demo-checkin-badge' ? { ...item, id: `demo-open-badge-${i}` } : item
+  })
 }
 
 export function buildMissionProps(content: IntroContent): ComponentProps<typeof MissionDetailClient> {

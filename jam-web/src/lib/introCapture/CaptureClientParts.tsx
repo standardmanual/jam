@@ -67,7 +67,7 @@ export function CaptureDropSheet({
   )
 }
 
-/** 동기화로 배지를 받은 뒤의 획득 연출(체크인 배지 한 장). 닫기 요청은 아무 일도 하지 않는다 */
-export function CaptureRevealOverlay({ items }: { items: RevealBadge[] }) {
-  return <BadgeRevealOverlay open items={items} moreCount={0} profileHref="/profile" jamEarned={0} onClose={noop} />
+/** 동기화로 배지를 받은 뒤의 획득 연출(체크인 배지 한 장). 닫기 요청은 아무 일도 하지 않는다. jamEarned가 양수면 마지막에 JAM 카드가 붙는다(오픈 마디 ②) */
+export function CaptureRevealOverlay({ items, jamEarned = 0 }: { items: RevealBadge[]; jamEarned?: number }) {
+  return <BadgeRevealOverlay open items={items} moreCount={0} profileHref="/profile" jamEarned={jamEarned} onClose={noop} />
 }

@@ -52,7 +52,10 @@ export function TodayCapture({ fixtures = null, overlay = null, ...props }: Toda
           <div className="flex flex-col gap-3">
             <ChapterGaugeSection chapter={props.chapter} blocked={null} />
             <TodayStatusStrip {...props.status} />
-            <TodayCardStack cards={props.cards} />
+            {/* 캡처가 카드 자리 좌표를 재는 감싸개(화면에는 영향이 없다) */}
+            <div data-capture="today-cards">
+              <TodayCardStack cards={props.cards} />
+            </div>
           </div>
         </div>
       </div>

@@ -15,6 +15,7 @@
  *   체크인 지도의 마커·장소는 화면 안에서 고정 응답(src/lib/introCapture/apiFixtures.ts)이 채우므로 네트워크로 나가지 않는다.
  * - "map": true 대상은 네이버 지도 스크립트·타일 요청을 허용한다(캡처 때만). 브라우저 위치는 targets.json의 geolocation이다.
  * - Next.js 개발 표시(왼쪽 아래 «N» 원)는 찍기 전에 숨긴다(next.config는 바꾸지 않는다).
+ * - 단계의 "press": "ArrowRight"는 키보드 키를 누른다(획득 연출이 시작 카드 번호를 받지 않아, 카드 넘기기를 방향키로 만든다. 티켓 20261201_1443).
  * - 눌림 단계에 scrollAboveTabBar가 있으면 waitFor 요소가 하단 탭바 위로 다 보이게 스크롤하고, 가려지면 실패로 끝낸다.
  * - "fullPage": true 대상은 화면 아래까지 이어진 긴 캡처를 찍는다(⑦ 투데이·⑩ 미션 목록의 위로 넘기는 연출용).
  * - "boxes": { 대상이름: 선택자 }는 손가락 점·확대 중심이 놓일 요소의 경계 상자를 meta에 기록한다(손으로 좌표를 맞추지 않는다).
@@ -131,6 +132,7 @@ async function main() {
         if (target.waitFor) await page.waitForSelector(target.waitFor, { timeout: 30000 })
         for (const step of target.steps ?? []) {
           if (step.click) await page.click(step.click)
+          if (step.press) await page.keyboard.press(step.press)
           if (step.waitFor) await page.waitForSelector(step.waitFor)
           if (step.scrollAboveTabBar) await scrollAboveTabBar(page, step.scrollAboveTabBar)
         }
