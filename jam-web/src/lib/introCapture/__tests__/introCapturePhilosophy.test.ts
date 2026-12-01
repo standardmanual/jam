@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
 import TodayStatusStrip from '@/app/(main)/TodayStatusStrip'
 import { eventLabelText, feedImageOf, feedTitle } from '@/app/(main)/FeedSection'
 import { d } from '@/lib/i18n'
-import { CAPTURE_VIEWPORT_WIDTH, MENU_MID_PANEL_HEIGHT, MENU_PANEL_WIDTH, PHILOSOPHY_FEED_ZOOM, PHILOSOPHY_TRIBE_WIDTH } from '@/components/intro/introConfig'
+import { CAPTURE_VIEWPORT_WIDTH, MENU_MID_PANEL_HEIGHT, MENU_PANEL_WIDTH, PHILOSOPHY_FEED_ANCHOR, PHILOSOPHY_FEED_MAX_CLIP_PX, PHILOSOPHY_FEED_ZOOM, PHILOSOPHY_TRIBE_WIDTH } from '@/components/intro/introConfig'
 import { introContent, type ExportedBadge, type IntroContent } from '../content'
 import { buildFeedProps, buildStravaTodayProps, buildTribeOptions, buildTribeProps, FEED_FRIEND_IDS } from '../buildProps'
 import { DEMO_TOP_NAV, DEMO_TOP_NAV_NO_STRAVA } from '../demoUser'
@@ -231,12 +231,17 @@ describe('실제 캡처 좌표가 판 창에 들어가는지(캡처 후)', () =>
   const cssToPanel = (panelWidth: number, zoom: number) => (panelWidth * zoom) / CAPTURE_VIEWPORT_WIDTH
   const SCALE = 3
 
-  it('④ 행 목록(행 4개)이 중경 판 창 높이에 들어간다', () => {
+  it('④ 행 목록(행 4개)이 중경 판 창 높이에 들어가거나 아래만 조금 잘린다', () => {
     const rect = targetRect('feed-friends', 'feedList', captureMeta)
     const entry = captureMeta.images['feed-friends']
     if (!rect || !entry) return
     const listPanelPx = (rect.h * entry.height) / SCALE * cssToPanel(MENU_PANEL_WIDTH, PHILOSOPHY_FEED_ZOOM)
-    expect(listPanelPx).toBeLessThanOrEqual(MENU_MID_PANEL_HEIGHT)
+    // 목록이 창보다 길면 아래만 잘린다(첫 행은 앵커가 위에서 온전히 보이게 한다). 잘림은 넷째 행의 등급 칩 줄 안쪽까지만 허용한다
+    expect(listPanelPx).toBeLessThanOrEqual(MENU_MID_PANEL_HEIGHT + PHILOSOPHY_FEED_MAX_CLIP_PX)
+    const overflow = listPanelPx - MENU_MID_PANEL_HEIGHT
+    const shiftDown = (PHILOSOPHY_FEED_ANCHOR.y - 0.5) * MENU_MID_PANEL_HEIGHT
+    // 위쪽 잘림 = 넘친 높이의 절반 − 아래로 민 만큼. 0 이하여야 첫 행 윗줄이 보인다
+    expect(overflow / 2 - shiftDown).toBeLessThanOrEqual(0)
   })
 
   it('⑤ 카드 목록(카드 5장)이 판 창 높이에 들어간다', () => {

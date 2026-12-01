@@ -214,8 +214,10 @@ export const PHILOSOPHY_TODAY_ZOOM = 1.07
 export const PHILOSOPHY_TODAY_ANCHOR = { x: 0.25, y: 0.7 }
 /** ④ 친구 활동 피드 캡처를 중경 판 창 안에서 당기는 배율. 행의 가장 작은 글자(12px)가 화면 기준 12px 이상이 되는 가장 작은 값에 가깝다(높이가 가장 많이 보인다) */
 export const PHILOSOPHY_FEED_ZOOM = 1.03
-/** ④ 행 목록 상자(확대 중심)가 판 창 안에서 놓일 위치 비율: 가운데 */
-export const PHILOSOPHY_FEED_ANCHOR = { x: 0.5, y: 0.5 }
+/** ④ 행 목록 상자(확대 중심)가 판 창 안에서 놓일 위치 비율. 행 4개(약 405px)가 창(약 375px)보다 길어 가운데에 두면 첫 행 윗줄이 잘려 보인다. 첫 행이 온전히 보이게 조금 내리고 넷째 행이 아래에서 잘리게 둔다(목록이 이어진다는 모양) */
+export const PHILOSOPHY_FEED_ANCHOR = { x: 0.5, y: 0.55 }
+/** ④ 행 목록이 판 창보다 길어 아래에서 잘려도 되는 높이(판 px). 넷째 행(아이템 픽업)의 맨 아랫줄(등급 칩)까지만 잘린다. 12px 규칙 때문에 배율을 더 줄일 수 없고, 행 4개를 3개로 줄이는 것은 스펙 변경이라 이 만큼의 잘림을 허용한다(캡처 후 실측 458.8판 px 대 창 426판 px, 첫 행은 온전히 보인다) */
+export const PHILOSOPHY_FEED_MAX_CLIP_PX = 40
 /** ⑤ 트라이브 선택 캡처 배율(판 폭 대비 이미지 폭)과 그 판 폭(판 px). 카드 5장이 세로로 쌓여 판 창 높이에 들어가야 해 판 폭보다 조금 좁게 둔다. 한 줄 소개(실제 14px)가 화면 기준 12px 이상이다 */
 export const PHILOSOPHY_TRIBE_ZOOM = 0.9
 export const PHILOSOPHY_TRIBE_WIDTH = Math.round(MENU_PANEL_WIDTH * PHILOSOPHY_TRIBE_ZOOM)
