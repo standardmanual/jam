@@ -2,7 +2,7 @@
 id: "20261201_1132"
 category: UI
 priority: P3
-status: OPEN
+status: CLOSED
 created: 2026-12-01
 ---
 
@@ -59,22 +59,38 @@ created: 2026-12-01
 
 ### 구현 내용 요약
 
+- 정본 `Button`에 `variant="inverse"`를 등록했다: `text-snow bg-background-inverse border-transparent` + 알약 모양. `--action` 쌍을 쓰지 않아 서비스 바탕·흰 면·어두운 회색 면 어디서나 검정 알약(#171717)과 흰 글자로 고정된다. 새 토큰은 없다.
+- `UserSearchBar`의 `data-light-surface` 감싸기를 지우고 «검색»을 `variant="inverse" size="xs"`로 바꿨다. 겉모양은 그대로다.
+- `BadgeTicket.module.css` 64행 잉크색 글자 규칙에 `:not(.bg-background-inverse)` 제외를 더했다(컬러 티켓 안에서 검정 면에 검정 글자가 되는 것을 막는 안전장치).
+- `Button.stories.tsx`에 `Inverse` 스토리(세 자리, loading·disabled 컷), `ui-components/README.md` 22행에 쓰임새(«바탕보다 밝은 어두운 면 안의 주 행동», «서비스 바탕 위 주 행동은 `main`», «검정 알약이 목적이면 `data-light-surface` 대신 `inverse`»)를 적었다. `tokens.md`는 생성기로 다시 만들었다.
+
+채원① 판정: 정본 변형 추가. `surface`가 아니라 `variant`(`surface`는 «놓인 배경» 뜻이라 고정 모양과 어긋남, 선례 `dim`). 이름은 사용자가 `inverse`로 정했다.
+
 ### 변경된 파일
 ```
--
+jam-web/src/components/ui/Button.tsx
+jam-web/src/components/ui/Button.stories.tsx
+jam-web/src/components/ui/__tests__/buttonVariantPairs.test.tsx
+jam-web/src/components/ui/__tests__/cardFacePairs.test.tsx
+jam-web/src/app/(main)/UserSearchBar.tsx
+jam-web/src/app/(main)/UserSearchBar.test.tsx
+jam-web/src/app/(main)/badges/[id]/BadgeTicket.module.css
+jam-web/src/app/(main)/badges/[id]/__tests__/slotCircleOnTicket.test.tsx
+docs/service/prd/ui-components/README.md
+docs/service/prd/ui-components/tokens.md (생성)
 ```
 
 ### 테스트 결과
-- [ ] 
+- [x] 게이트(민지) PASS: 관련 vitest 34파일 468건 통과, 기존 variant 클래스 불변
+- [x] 채원② 중대 문제 없음(제안 [참고]: 어두운 회색 면 위 검정 알약의 면-면 대비 약 2:1, 후속 티켓으로 확인)
+- [x] 설치본 `scripts/verify.sh` 21단계 통과(staging 259d43014 + 리뷰 브랜치 머지 상태, 머지 커밋 dcacc9525)
+- [x] 머지 충돌: `cardFacePairs.test.tsx`를 카리나 수정(736afd95d)과 아현 수정이 함께 고쳐 겹쳤다. 새 면 색 단언은 카리나 쪽을 남기고, 아현이 지운 «버튼 검정 금지» 단언 2줄은 뺐다. 관련 시험 52건 통과
+- [x] 미리보기(375×812) `/search`: «검색» 버튼 계산값 배경 rgb(23,23,23)·글자 rgb(252,252,252), 감싸는 요소 없음, 면은 흰색 15% 혼합
 
 ### UX Writing 검증 *(사용자 노출 텍스트가 있을 경우 필수)*
 **가이드:** `docs/service/writing/UX_WRITING_GUIDELINE.md` 참조
 
-- [ ] 용어 일관성: 고정 용어만 사용 (획득·드랍·픽업·체크인·포인트 등)
-- [ ] 톤앤매너: 상황에 맞는 톤 (배지=신남, 거래=단호, 오류=전문)
-- [ ] 에러 메시지: [현상] → [원인] → [해결책] 3단계 구조
-- [ ] 문장 규칙: 해요체, 간결함, 마침표 위치 정확
-- [ ] 표기 규칙: 날짜/시간/금액/기간 직관적 형식
+- [x] 해당 없음(새 사용자 노출 문구 없음)
 
 ### 배포 정보
 - 배포일: 
@@ -89,8 +105,10 @@ created: 2026-12-01
 
 | 실행 | 에이전트 | 전체 토큰 | 출력 토큰(아현 / 게이트) | 소요 | 도구 호출 |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
-| 합계 |  |  |  |  |  |
+| 1차(채원① 이름 승인 대기) | 1 | 26,738 | — / — | 48초 | 6 |
+| 2차(계획 반환) | 1 | 23,639 | 2,619 / — | 49초 | 11 |
+| 3차 | 3 | 109,736 | 15,042 / 4,103 | 37분 49초 | 37 |
+| 합계 | 5 | 160,113 | 17,661 / 4,103 | 39분 26초 | 54 |
 
 ### 주요 의사결정 / 핵심 메모
 
@@ -99,4 +117,4 @@ created: 2026-12-01
 - 계획 반환 면제: 1차 실행에서 아현이 파일 8개로 `plan_only`를 반환했다. 사용자가 2026-12-01 «한 번에 진행»으로 결정했다(쪼개지 않음). 변형 하나를 더하는 작업이고 100줄 미만이다. 카리나가 티켓을 만들 때 시험·문서·CSS 안전장치 파일을 세지 않아 규모 사전 판정이 빗나갔다.
 
 ### 잔여 이슈
--
+- 범위 밖 발견물(스토리 윤곽 눈으로 확인, README 22행 `inverse`·`main` 같은 문단): P3 티켓 20261201_1224
