@@ -42,7 +42,7 @@ describe('Emphasis·EmphasisText', () => {
   })
   it('표식 구간만 오렌지이고 조사는 그대로이며 표식이 새지 않는다', () => {
     const html = renderToStaticMarkup(<EmphasisText text="오늘 {{획득}}한" />)
-    expect(html).toBe(`오늘 ${ORANGE}획득</span>한`)
+    expect(html).toBe(`<span>오늘 ${ORANGE}획득</span>한</span>`)
     expect(html).not.toMatch(/[{}]/)
   })
   it('표식이 없는 문구는 span 없이 평문 그대로 그려진다', () => {

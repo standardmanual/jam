@@ -9,7 +9,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyMini, guardWrappedText, injectMiniStyle, MINI_BADGE_IMAGE_SELECTORS, MINI_BADGE_SCALE, MINI_KEEP_SELECTOR, startMini } from '../CaptureMini'
+import { applyMini, guardWrappedText, injectMiniStyle, MINI_KEEP_BUTTON_MAX_TEXT, MINI_BADGE_IMAGE_SELECTORS, MINI_BADGE_SCALE, MINI_KEEP_SELECTOR, startMini } from '../CaptureMini'
 
 const SCREEN = `
 <header><h1>JAM</h1><nav><a href="/x">투데이 메뉴</a></nav></header>
@@ -95,6 +95,16 @@ describe('미니 변환: 글자', () => {
     const before = doc.body.textContent
     applyMini(doc)
     expect(doc.body.textContent).toBe(before)
+  })
+})
+
+describe('미니 변환: 버튼 안 글자 길이', () => {
+  it('짧은 버튼 글자(CTA·칩)는 그대로 두고, 긴 글자의 버튼(목록 행)은 막대로 바꾼다', () => {
+    document.body.innerHTML = `<button id="cta">참가하기</button><button id="row"><span>${'가'.repeat(MINI_KEEP_BUTTON_MAX_TEXT + 1)}</span></button><nav><button id="navbtn">${'나'.repeat(MINI_KEEP_BUTTON_MAX_TEXT + 5)}</button></nav>`
+    applyMini(document)
+    expect(document.querySelector('#cta [data-mini-bar]')).toBeNull()
+    expect(document.querySelector('#row [data-mini-bar]')).not.toBeNull()
+    expect(document.querySelector('#navbtn [data-mini-bar]')).toBeNull()
   })
 })
 

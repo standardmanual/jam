@@ -20,6 +20,10 @@ import { useEffect } from 'react'
 
 /** 글자를 그대로 두는 요소: 로고·상단 바·탭·필터 칩·CTA 버튼·하단 탭바 */
 export const MINI_KEEP_SELECTOR = "button, [role='tab'], h1, h2, header, nav, .jam-tabbar"
+/** 버튼 안 글자를 그대로 두는 최대 길이(글자 수). CTA·필터 칩 같은 짧은 글자만 남기고, 목록 한 줄이 통째로 버튼인 행(친구 활동·카드 행 등)은 막대로 바꾼다 */
+export const MINI_KEEP_BUTTON_MAX_TEXT = 14
+/** 버튼이 아닌 유지 요소(상단 바·탭·제목·하단 탭바) */
+const MINI_KEEP_NON_BUTTON_SELECTOR = "[role='tab'], h1, h2, header, nav, .jam-tabbar"
 /** 변환하지 않는 영역: 스크립트·스타일, SVG, 지도 */
 export const MINI_SKIP_SELECTOR = 'script, style, noscript, template, svg, [data-fake-map-ready]'
 /** 줄이는 그림의 경로 허용 목록(next/image가 unoptimized라 src가 원본 경로 그대로다). 배지·아이템북 그림만이다 */
@@ -55,6 +59,13 @@ export function injectMiniStyle(doc: Document): void {
   doc.head.appendChild(style)
 }
 
+/** 이 글자의 부모가 유지 목록 안인가. 버튼은 글자가 짧을 때만 유지하고, 긴 글자의 버튼(목록 행)은 막대로 바꾼다 */
+function isKept(parent: Element): boolean {
+  if (parent.closest(MINI_KEEP_NON_BUTTON_SELECTOR)) return true
+  const button = parent.closest('button')
+  return button !== null && (button.textContent ?? '').trim().length <= MINI_KEEP_BUTTON_MAX_TEXT
+}
+
 /** root 아래에 미니 변환을 적용한다. 이미 변환한 글자·그림은 건너뛰므로 여러 번 불러도 같은 결과다 */
 export function applyMini(root: ParentNode): void {
   const doc = root instanceof Document ? root : (root as Node).ownerDocument
@@ -67,7 +78,8 @@ export function applyMini(root: ParentNode): void {
     const text = node as Text
     const parent = text.parentElement
     if (!parent || !text.nodeValue?.trim()) continue
-    if (parent.closest('[data-mini-bar]') || parent.closest(MINI_KEEP_SELECTOR) || parent.closest(MINI_SKIP_SELECTOR)) continue
+    if (parent.closest('[data-mini-bar]') || parent.closest(MINI_SKIP_SELECTOR)) continue
+    if (isKept(parent)) continue
     targets.push(text)
   }
   for (const text of targets) {

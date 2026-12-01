@@ -88,10 +88,13 @@ export function renderRuns(syllables: readonly string[], emphasis: readonly (rea
   return out
 }
 
-/** 강조 구간이 있는 정적 글자. 표식이 없으면 평문 그대로다 */
+/**
+ * 강조 구간이 있는 정적 글자. 표식이 없으면 평문 그대로다.
+ * 큰 글자 상자(`BIG_CLASS`)가 세로 flex라 구간마다 자식이 따로 놓이면 줄이 갈라지므로, 구간이 있으면 span 하나로 묶어 한 줄 글자로 낸다.
+ */
 export function EmphasisText({ text }: { text: string }) {
   const { text: plain, emphasis } = parseEmphasis(text)
   const syllables = Array.from(plain)
   if (emphasis.length === 0) return <>{plain}</>
-  return <>{renderRuns(syllables, emphasis, 0, syllables.length)}</>
+  return <span>{renderRuns(syllables, emphasis, 0, syllables.length)}</span>
 }
