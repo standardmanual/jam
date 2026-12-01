@@ -2079,14 +2079,11 @@ export const ko = {
       fixedPhrase: '하던 대로',
       words: ['달리고', '걷고', '타고', '오르고'],
       afterPhrase: '끝나면',
-      receivedPhrase: '오늘 받은',
-      greeting: '오늘도 수고했어요',
-      tribeName: '한입만 연구회',
-      demoBadges: [
-        { id: 'demo-1', name: '푸른 도토리', description: '맑은 날 첫 도토리를 주웠어요' },
-        { id: 'demo-2', name: '초록 잎사귀', description: '숲길에서 잎사귀를 모았어요' },
-        { id: 'demo-3', name: '주황 도토리', description: '가을 숲에서 도토리를 찾았어요' },
-      ],
+      receivedPhrase: '오늘 획득한',
+      /** 마디 ② 획득 카드 3장의 배지 이름(티켓 20261201_1443). 프로덕션 아이템 배지 행의 이름과 같고, 그림·등급은 같은 행에서 나온다 */
+      revealBadgeNames: ['한 입 핫도그', '넘어진 의자', '초시계'],
+      /** 획득 카드 설명(동기화로 아이템 배지를 획득한 연출과 같은 문구) */
+      revealDescription: '아이템 배지 획득',
     },
     philosophy: {
       bigNew: '새 운동 습관은',

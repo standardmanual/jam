@@ -67,6 +67,12 @@ export const CAPTURE_IDS = [
   'relay-drop-sheet',
   'relay-poi-bukak-mine',
   'relay-news',
+  // 오픈 마디 ②(티켓 20261201_1443): 오픈용 투데이(실제 홈 피드 카드), 획득 연출 배지 카드 1·2·3장째와 JAM 카드
+  'today-open',
+  'reveal-open-1',
+  'reveal-open-2',
+  'reveal-open-3',
+  'reveal-open-jam',
   // 지도 캡처 자리(예약). 파일·meta 항목은 사용자가 준다 — 같은 id로 들어오면 코드 수정 없이 지도 없는 장소 카드를 대신한다
   'map-pins',
   'map-poi-limited',

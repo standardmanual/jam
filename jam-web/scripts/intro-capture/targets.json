@@ -332,6 +332,37 @@
       "settleMs": 1500
     },
     {
+      "id": "today-open",
+      "screen": "today?open=1",
+      "boxes": {
+        "syncButton": "button:has-text('동기화') >> nth=0",
+        "todayFeedCard": "[data-capture='today-cards']"
+      }
+    },
+    {
+      "id": "reveal-open-1",
+      "screen": "reveal?open=1",
+      "settleMs": 1500
+    },
+    {
+      "id": "reveal-open-2",
+      "screen": "reveal?open=1",
+      "steps": [{ "press": "ArrowRight" }],
+      "settleMs": 1500
+    },
+    {
+      "id": "reveal-open-3",
+      "screen": "reveal?open=1",
+      "steps": [{ "press": "ArrowRight" }, { "press": "ArrowRight" }],
+      "settleMs": 1500
+    },
+    {
+      "id": "reveal-open-jam",
+      "screen": "reveal?open=1",
+      "steps": [{ "press": "ArrowRight" }, { "press": "ArrowRight" }, { "press": "ArrowRight" }],
+      "settleMs": 1500
+    },
+    {
       "id": "poi-hapjeong",
       "screen": "poi-card?v=hapjeong",
       "waitFor": "[data-capture='poi-card'] .grid.grid-cols-3",

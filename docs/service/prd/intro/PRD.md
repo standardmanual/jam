@@ -78,9 +78,18 @@ code:
 | | 1.5–5 | | «하던 대로 [달리고 → 걷고 → 타고 → 오르고]» | 타자, 교체 |
 | | 5–7 | 글자가 왼쪽으로 밀리고 오른쪽에 동기화 알약 | «끝나면 [동기화 알약]» | 슬롯 |
 | ② | 7–10 | 투데이 판(중경)이 올라오고 손가락 점이 동기화 알약을 누른다 | | 상승, 누름 |
-| | 10–14 | 판 위 획득 캐러셀 카드가 차례로 넘어가고 마지막이 JAM 카드 | 오른쪽 «오늘 받은 [배지 그림 슬롯]» (왼쪽 정렬) | 차례, 슬롯 |
+| | 10–14 | 같은 판 위에서 획득 연출 배지 카드 3장이 0.8초 간격으로 바뀌고 마지막이 JAM 카드 | 오른쪽 «오늘 획득한 [배지 그림 슬롯]» (왼쪽 정렬) | 차례, 슬롯 |
 
 장면 정의는 `components/intro/scenes/openScenes.tsx`, 기법 부품은 `components/intro/motion/`(타자·교체·흐림 등장·그림 슬롯·손가락 점)에 있다.
+
+### 오픈 ② 실제 화면 캡처 (티켓 `20261201_1443` C-5a)
+
+- ②의 판은 실제 화면 캡처 한 장 위에 층을 겹쳐 불투명도로 바꾼다(시나리오 C ㉒와 같은 방식). 층: `today-open`(투데이) → `reveal-open-1`·`reveal-open-2`·`reveal-open-3`(획득 연출 배지 카드) → `reveal-open-jam`(JAM 카드). 7–10초 판이 아래에서 올라오고(0.1초, 900ms) 1.5초에 점이 `syncButton` 좌표(`today-open` meta)로 올라와 약 2.1초에 누르고, 3.0초에 투데이 → 카드 1로 바뀌고 오른쪽 열이 나온다. 카드는 3.2초부터 0.8초마다 바뀌어 마지막 JAM 카드에서 멈춘다. 점은 판이 움직이기 전인 3.0초에 빠진다(스토리보드는 3.5초지만 판이 움직이는 동안 점이 알약에서 떨어져 보인다). 움직임 줄이기는 처음부터 JAM 카드만 보이고 점은 없으며 오른쪽 열도 보인다. 보이지 않는 동안의 판·오른쪽 열은 `inert`와 `aria-hidden`이다.
+- 투데이: 시나리오 D(푸드트럭) 카드가 아니라 내보낸 홈 피드 카드 한 장이다. 기준은 표지 이미지 없는 텍스트 박스(`feed_type=text_box`)의 `mission_spotlight`·`badge_spotlight` 카드이고 글에 «받다»·«줍다»·Mystic이 없을 것. 고른 행은 «이번 시즌 최대 400P 미션»(`OPEN_FEED_CARD_ID`, `scenario.ts`)이고 이 행이 없으면 같은 기준의 다음 행, 그것도 없으면 카드 없이 그린다. 상태 띠는 신규 유저가 보는 실제 안내 문구(`d.todayStatus.suggestionMissions`)와 팔로잉 시작 안내이고 푸드트럭 미션이 아니다. 인사·챕터 게이지는 데모 유저 값이다.
+- 획득 카드 3장: 실제 아이템 배지 «한 입 핫도그»(RARE)·«넘어진 의자»(EPIC)·«초시계»(RARE). 이름·그림·등급은 `content.json`의 한 행에서 나오고 설명만 «아이템 배지 획득»(`ko.ts` `intro.open.revealDescription`)이다. JAM 카드의 숫자는 데모 값(`OPEN_REVEAL_JAM`)이고 문구는 정본 화면이 그리는 `d.today.syncJamEarned`다.
+- 오른쪽 열 «오늘 획득한 [슬롯]»의 슬롯 그림은 카드 3장과 같은 배지 그림을 256px webp로 줄여 둔 로컬 파일(`public/intro/badges/open-*.webp`, `demoData.ts`의 `OPEN_SLOT_IMAGES`)이다. 자리는 시나리오 C와 같은 `MENU_TEXT_BOX`다.
+- 숨은 경로 새 화면 값: `today?open=1`, `reveal?open=1`(배지 카드 3장 + JAM 카드). 획득 연출은 시작 카드 번호를 받지 않아 카드 번호는 주소가 아니라 `targets.json`의 `press` 단계(`ArrowRight`를 0·1·2·3번)로 만든다. 새 캡처 id: `today-open`(좌표 `syncButton`·`todayFeedCard`)·`reveal-open-1`·`reveal-open-2`·`reveal-open-3`·`reveal-open-jam`.
+- 판 안 글자 12px 규칙: 투데이를 `OPEN_TODAY_ZOOM`(1.15)로 당겨 12px 글자가 약 12.5px이다(시험이 계산한다). 알약이 판 위쪽에 놓이고 카드가 얼마나 같이 보이는지는 캡처가 나온 뒤 844×390에서 눈으로 확인한다. 획득 연출은 `MENU_CAPTURE_ZOOM`(1.25)로 가운데에 놓는다.
 
 ## 5-2. 철학 마디 ③④⑤ (15초, 마디당 5초)
 

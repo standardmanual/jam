@@ -1,5 +1,4 @@
-import { d, t } from '@/lib/i18n'
-import type { BadgeRevealItem } from '@/components/ui/BadgeRevealCarousel'
+import { d } from '@/lib/i18n'
 
 /**
  * /intro 데모 데이터 (티켓 20261130_1518). 실제 계정 데이터가 아니고 DB·Strava를 부르지 않는다.
@@ -16,25 +15,11 @@ export const DEMO_SLOT_IMAGES = [
   '/intro/badges/straw-red.webp',
 ] as const
 
-/** 투데이 판의 챕터 게이지 카드 값 */
-export const DEMO_CHAPTER = {
-  tribeName: d.intro.open.tribeName,
-  chapterNo: 1,
-  filled: 420,
-  required: 1000,
-} as const
-
-/** 획득 캐러셀의 배지 카드 */
-export const DEMO_REVEAL_ITEMS: BadgeRevealItem[] = d.intro.open.demoBadges.map((badge, i) => ({
-  id: badge.id,
-  name: badge.name,
-  description: badge.description,
-  imageUrl: DEMO_SLOT_IMAGES[i],
-  rarity: 'common',
-}))
-
-/** 마지막 JAM 카드 */
-export const DEMO_JAM = { value: '138', message: t(d.today.syncJamEarned, { n: '138' }) }
+/**
+ * 오픈 마디 ② 오른쪽 «오늘 획득한 [슬롯]»이 돌려 보여 줄 배지 그림. 획득 카드 3장(`d.intro.open.revealBadgeNames` 순서)과 같은 실제 아이템 배지 행의 그림을
+ * 256px webp로 줄여 로컬에 둔 파일이다(티켓 20261201_1443).
+ */
+export const OPEN_SLOT_IMAGES = ['/intro/badges/open-hotdog.webp', '/intro/badges/open-chair.webp', '/intro/badges/open-stopwatch.webp'] as const
 
 /** 철학 마디 ④ 피드 행의 배지 그림(행 순서대로). 서비스 피드 행의 48px lead 자리에 쓴다 */
 export const DEMO_FEED_IMAGES = [

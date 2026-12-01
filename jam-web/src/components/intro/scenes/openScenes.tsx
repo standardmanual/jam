@@ -2,17 +2,17 @@
 
 import type { ComponentType, CSSProperties } from 'react'
 import { d } from '@/lib/i18n'
+import { targetRatio, type CaptureId, type Ratio } from '@/lib/introCapture/captureMeta'
 import { TabBarStatic } from '@/components/ui/TabBar'
-import { BadgeRevealCarousel } from '@/components/ui/BadgeRevealCarousel'
 import { Camera } from '../IntroStage'
-import { EASE_OUT, PANEL_HEIGHT } from '../introConfig'
-import { DEMO_JAM, DEMO_REVEAL_ITEMS, DEMO_SLOT_IMAGES } from '../demoData'
+import { EASE_OUT, ENTER_MS, MENU_CAPTURE_ANCHOR, MENU_CAPTURE_ZOOM, MENU_TEXT_BOX, OPEN_TODAY_ANCHOR, OPEN_TODAY_ZOOM, PANEL_HEIGHT } from '../introConfig'
+import { OPEN_SLOT_IMAGES } from '../demoData'
 import { BlurIn } from '../motion/BlurIn'
 import { ImageSlot } from '../motion/ImageSlot'
-import { TapDot } from '../motion/TapDot'
 import { TypeText } from '../motion/TypeText'
 import { WordSwap } from '../motion/WordSwap'
-import { BadgeThumb, SyncPill, TodayPanel } from './menuPanels'
+import { BadgeThumb, SyncPill } from './menuPanels'
+import { DOT_FROM_OFFSET, DOT_MOVE, Dot, FILL, layer, midPanel, view } from './sceneKit'
 
 /** 철학 마디가 가져다 쓰던 이름을 그대로 둔다(정의는 menuPanels) */
 export { BadgeThumb }
@@ -92,78 +92,74 @@ export function OpenScene1({ t: time, reduced }: SceneProps) {
 }
 
 // ── 마디 ② (스토리보드 7–14초) ─────────────────────────────────────────────
+// 판은 실제 화면 캡처다(티켓 20261201_1443). 투데이(실제 홈 피드 카드) → 동기화 알약을 누르면 획득 연출 배지 카드 3장 → JAM 카드가 한 판 위에서 불투명도로 바뀐다.
+// 캡처가 없으면 글자 없는 빈 판 틀과 판 가운데 좌표로 물러선다. 움직임 줄이기는 JAM 카드로 정지하고 점은 그리지 않는다.
 const PANEL_RISE_AT = 100
-const DOT_AT = 1500 // 손가락 점이 나타나 동기화 알약으로 이동
-const DOT_MOVE_MS = 1000
-const DOT_OUT_AT = 3500
-const CAROUSEL_AT = 3000 // 누른 결과: 획득 캐러셀
+const DOT_AT = 1500 // 손가락 점이 나타나 동기화 알약으로 이동(DOT_MOVE 뒤에 눌린다)
+const CAROUSEL_AT = 3000 // 누른 결과: 획득 연출로 바뀌고 오른쪽 열이 나온다. 점은 판이 움직이기 전에 빠진다
 const CARD_FIRST_AT = 3200
 const CARD_STEP_MS = 800
-const PILL_POINT = { x: 322, y: 28 } // 판 좌표(430px 폭 기준) 동기화 알약 가운데
-const DOT_START = { x: 330, y: 220 }
-export const CAROUSEL_BOX = { left: 24, top: 10, width: 352, height: 340 } // 중경에서 판이 차지하는 무대 영역
+const TODAY_IDS = ['today-open'] as const satisfies readonly CaptureId[]
+const CARD_IDS = [['reveal-open-1'], ['reveal-open-2'], ['reveal-open-3']] as const satisfies readonly (readonly CaptureId[])[]
+const JAM_IDS = ['reveal-open-jam'] as const satisfies readonly CaptureId[]
+const REVEAL_IDS = ['reveal-open-1', 'reveal-open-2', 'reveal-open-3', 'reveal-open-jam'] as const satisfies readonly CaptureId[]
+const CENTER: Ratio = { x: 0.5, y: 0.5 }
+/** 오른쪽 열: 시나리오 C와 같은 자리(MENU_TEXT_BOX), 세로 가운데, 왼쪽 정렬 */
+const RIGHT_BOX: CSSProperties = { ...bigText, position: 'absolute', top: 0, bottom: 0, ...MENU_TEXT_BOX }
 
 export function OpenScene2({ t: time, reduced }: SceneProps) {
-  const risen = time >= PANEL_RISE_AT
-  // 배지 카드 3장 다음 네 번째(마지막)가 JAM 카드다
-  const cardIndex = Math.max(0, Math.min(DEMO_REVEAL_ITEMS.length, Math.floor((time - CARD_FIRST_AT) / CARD_STEP_MS)))
-  const showResult = time >= CAROUSEL_AT
+  const risen = reduced || time >= PANEL_RISE_AT
+  const result = reduced || time >= CAROUSEL_AT
+  // 배지 카드 3장(0~2) 다음 네 번째(3, 마지막)가 JAM 카드다
+  const cardIndex = reduced ? CARD_IDS.length : Math.max(0, Math.min(CARD_IDS.length, Math.floor((time - CARD_FIRST_AT) / CARD_STEP_MS)))
+
+  const pill = targetRatio('today-open', 'syncButton')
+  // 투데이는 알약이 위쪽에 놓이게, 획득 연출은 카드가 가운데에 놓이게 판 안 위치를 바꾼다
+  const todayView = view(TODAY_IDS, { x: CENTER.x, y: pill.y }, OPEN_TODAY_ZOOM, OPEN_TODAY_ANCHOR)
+  const revealView = view(REVEAL_IDS, CENTER, MENU_CAPTURE_ZOOM, MENU_CAPTURE_ANCHOR)
+  const pillAt = todayView.at(pill)
+  const layers = [layer(TODAY_IDS, !result), ...CARD_IDS.map((ids, i) => layer(ids, result && cardIndex === i)), layer(JAM_IDS, result && cardIndex === CARD_IDS.length)]
+
   return (
-    <div style={{ position: 'absolute', inset: 0 }}>
-      {/* 상승: 투데이 판이 아래에서 올라온다(중경) */}
+    <div style={FILL}>
+      {/* 판 밖 오른쪽 열: «오늘 획득한 [배지 그림 슬롯]», 왼쪽 정렬. 보이지 않는 동안은 탭 순서에도 읽기에도 잡히지 않는다 */}
+      <BlurIn show={result} reduced={reduced} className="text-2xl font-extrabold whitespace-nowrap break-keep" style={RIGHT_BOX}>
+        <div inert={!result} aria-hidden={result ? undefined : true} className="flex h-full items-center" style={{ gap: 10 }}>
+          <span>{d.intro.open.receivedPhrase}</span>
+          <ImageSlot
+            frames={OPEN_SLOT_IMAGES.map((src) => (
+              <BadgeThumb key={src} src={src} size={40} />
+            ))}
+            elapsedMs={time - CAROUSEL_AT}
+            size={44}
+            reduced={reduced}
+          />
+        </div>
+      </BlurIn>
+
+      {/* 상승: 판이 아래에서 올라온다(중경). 판이 한 장이라 판 틀(width 100%)은 흐름 안에 둔다 */}
       <Camera distance="mid" reduced={reduced}>
         <div
+          inert={!risen}
           style={{
             transform: `translateY(${risen ? 0 : PANEL_HEIGHT / 2}px)`,
             opacity: risen ? 1 : 0,
             transition: reduced ? 'none' : `transform 900ms ${EASE_OUT}, opacity 400ms ${EASE_OUT}`,
           }}
         >
-          <TodayPanel />
+          {midPanel(layers, result ? revealView : todayView, reduced, ENTER_MS)}
         </div>
-        {/* 누름: 손가락 점이 동기화 알약으로 이동해 누른다 */}
-        <TapDot
-          elapsedMs={time >= DOT_OUT_AT ? -1 : time - DOT_AT}
-          from={DOT_START}
-          to={PILL_POINT}
-          moveMs={DOT_MOVE_MS}
+        {/* 누름: 손가락 점이 실제 동기화 알약 위로 올라와 누른다(좌표는 캡처의 요소 상자에서 나온다) */}
+        <Dot
+          time={time}
+          start={DOT_AT}
+          end={CAROUSEL_AT}
+          from={{ x: pillAt.x + DOT_FROM_OFFSET.x, y: pillAt.y + DOT_FROM_OFFSET.y }}
+          to={pillAt}
+          moveMs={DOT_MOVE}
           reduced={reduced}
         />
       </Camera>
-
-      {/* 결과: 판 영역 위 획득 캐러셀(판 안 표시 변형). 카드가 차례로 넘어가고 마지막이 JAM 카드다 */}
-      <div style={{ position: 'absolute', ...CAROUSEL_BOX }}>
-        <BlurIn show={showResult} reduced={reduced} style={{ position: 'relative', width: '100%', height: '100%' }}>
-          <BadgeRevealCarousel
-            open
-            contained
-            index={cardIndex}
-            items={DEMO_REVEAL_ITEMS}
-            jam={DEMO_JAM}
-            cardWidth={200}
-            className="rounded-2xl"
-            style={{ background: 'var(--backdrop)' }}
-          />
-        </BlurIn>
-      </div>
-
-      {/* 오른쪽 약 40%: «오늘 받은 [배지 그림 슬롯]», 왼쪽 정렬 */}
-      <BlurIn
-        show={showResult}
-        reduced={reduced}
-        className="flex items-center text-2xl font-extrabold whitespace-nowrap break-keep"
-        style={{ ...bigText, position: 'absolute', left: 400, top: 0, bottom: 0, gap: 10 }}
-      >
-        <span>{d.intro.open.receivedPhrase}</span>
-        <ImageSlot
-          frames={DEMO_SLOT_IMAGES.map((src) => (
-            <BadgeThumb key={src} src={src} size={40} />
-          ))}
-          elapsedMs={time - CAROUSEL_AT}
-          size={44}
-          reduced={reduced}
-        />
-      </BlurIn>
     </div>
   )
 }

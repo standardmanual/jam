@@ -10,6 +10,8 @@ import {
   COMBINE_FILLED_STEPS,
   buildGaugeTodayProps,
   buildNewsProps,
+  buildOpenRevealItems,
+  buildOpenTodayProps,
   buildPoiCardProps,
   buildRelayDropCandidates,
   buildRelayMissionProps,
@@ -45,7 +47,7 @@ import {
   TodayCapture,
 } from '@/lib/introCapture/CaptureScreens'
 import { isIntroCaptureOpen } from '@/lib/introCapture/access'
-import { SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
+import { OPEN_REVEAL_JAM, SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
 
 /**
  * /intro 캡처 전용 숨은 경로 (티켓 20261130_2329 C-1)
@@ -56,6 +58,7 @@ import { SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_
  * screen: today(투데이), mission(미션 상세), badges(?tab=activity|collection|checkin), checkin(지도), missions(목록), inventory(빈 칸 있음),
  * inventory-filled(빈 칸 하나가 채워짐), profile.
  * 시나리오 C(티켓 20261201_1042): combine?filled=0|1|3|5(믹스 화면, 칸 채움은 클릭 단계), combine-result(믹스 성공 획득 연출), sync-pill(상단 바 동기화 알약만),
+ * 오픈 ②(티켓 20261201_1443): today?open=1(실제 홈 피드 카드 «이번 시즌 최대 400P 미션»), reveal?open=1(배지 카드 3장 + JAM 카드 획득 연출, 카드 번호는 방향키 단계).
  * reveal?badge=usb(동기화로 아이템 배지를 획득한 연출, 투데이 없음), poi-card?v=hapjeong|hongdae(재료가 드랍된 장소 카드). 시나리오 A(티켓 20261201_1256): mission?relay=1(실제 미션 상세), poi-card?v=relay-namsan|relay-namsan-empty|relay-bukak-empty|relay-bukak-mine, poi-sheet?v=relay-pickup|relay-drop(장소 카드 위 시트), news?relay=1(픽업 소식). 미션 «참가» 눌림·마커 눌림은 주소가 아니라 capture.mjs의 클릭 단계로 만든다.
  */
 export const metadata: Metadata = {
@@ -72,7 +75,13 @@ export default async function IntroCapturePage({
 }) {
   if (!isIntroCaptureOpen()) notFound()
   const { screen } = await params
-  const { tab, card, gauge, sync, v, n, filled, badge, recipe, relay } = await searchParams
+  const { tab, card, gauge, sync, v, n, filled, badge, recipe, relay, open } = await searchParams
+  // 오픈 마디 ②(티켓 20261201_1443): 시나리오와 무관한 실제 홈 피드 카드가 있는 투데이(today?open=1)와 그 위의 획득 연출(reveal?open=1, 배지 카드 3장 + JAM 카드).
+  // 카드 번호는 주소가 아니라 capture.mjs의 «방향키 누르기» 단계로 만든다(획득 연출은 시작 카드 번호를 받지 않는다)
+  if (screen === 'today' && open === '1') return <TodayCapture {...buildOpenTodayProps(introContent)} />
+  if (screen === 'reveal' && open === '1') {
+    return <TodayCapture {...buildOpenTodayProps(introContent)} overlay={<CaptureRevealOverlay items={buildOpenRevealItems(introContent)} jamEarned={OPEN_REVEAL_JAM} />} />
+  }
   if (screen === 'today') {
     const state = GAUGE_STATES.find((g) => g === gauge)
     const props = state ? buildGaugeTodayProps(introContent, state as GaugeState) : buildTodayProps(introContent)
