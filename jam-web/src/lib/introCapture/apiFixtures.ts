@@ -30,9 +30,9 @@ const IN_RANGE_COUNT = 3
 const NEARBY_COUNT = 8
 const MARKER_COUNT = 6
 const POI_DROP_COUNT = 4
-/** 체크인 배지 마커로 쓰는 장소 분류(상호가 아닌 것만). 병원·약국·편의점·음식점·학교는 쓰지 않는다 */
 /** 체크인 배지 마커를 모으는 반경(m). 실제 API도 지도에 보이는 범위의 마커만 돌려주므로 화면(가로 약 1.2km·세로 약 2km)에 들어오는 가까운 곳만 둔다 */
 const MARKER_RADIUS_M = 900
+/** 체크인 배지 마커로 쓰는 장소 분류(상호가 아닌 것만). 병원·약국·편의점·음식점·학교는 쓰지 않는다 */
 const MARKER_CATEGORIES = new Set(['train_subway', 'park', 'tourist_attraction', 'mountain', 'nature', 'stadium'])
 /** 가공한 데모 닉네임(실제 유저 이름이 아니다) */
 const DEMO_DROPPER_NAMES = ['잼러너A', '잼러너B', '잼러너C', '잼러너D']
