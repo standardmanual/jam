@@ -7,7 +7,7 @@
       "targets": {
         "todayFeedCard": {
           "x": 48,
-          "y": 1320,
+          "y": 1344,
           "w": 1074,
           "h": 996
         },
@@ -118,7 +118,7 @@
       "targets": {
         "inventoryEmptySlot": {
           "x": 780,
-          "y": 1556,
+          "y": 1580,
           "w": 342,
           "h": 521
         }
@@ -311,11 +311,11 @@
     },
     "collection-6": {
       "width": 1170,
-      "height": 3867,
+      "height": 3891,
       "targets": {
         "collectionGrid": {
           "x": 96,
-          "y": 1974,
+          "y": 1998,
           "w": 978,
           "h": 1749
         }

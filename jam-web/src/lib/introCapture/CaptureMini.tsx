@@ -87,6 +87,36 @@ export function applyMini(root: ParentNode): void {
   }
 }
 
+/**
+ * 막대로 감싼 글자를 React가 지우거나 그 앞에 끼워 넣을 때 «자식이 아니다» 오류가 나지 않게 하는 보호.
+ * React는 글자 노드가 원래 부모 안에 있다고 믿고 `parent.removeChild(text)`·`parent.insertBefore(x, text)`를 부르는데, 글자는 막대 안으로 옮겨졌다.
+ * 이 경우 글자 대신 막대를 대상으로 바꿔 준다. 캡처 경로에서만 걸고 정리 함수로 되돌린다(서비스 코드는 이 보호를 쓰지 않는다).
+ */
+export function guardWrappedText(): () => void {
+  const proto = Node.prototype
+  const originalRemove = proto.removeChild
+  const originalInsert = proto.insertBefore
+  const bar = (parent: Node, child: Node | null): Node | null => {
+    const holder = child?.parentNode
+    return child && holder && holder !== parent && holder instanceof Element && holder.hasAttribute('data-mini-bar') && holder.parentNode === parent ? holder : null
+  }
+  proto.removeChild = function <T extends Node>(this: Node, child: T): T {
+    const holder = bar(this, child)
+    if (holder) {
+      originalRemove.call(this, holder)
+      return child
+    }
+    return originalRemove.call(this, child) as T
+  }
+  proto.insertBefore = function <T extends Node>(this: Node, node: T, ref: Node | null): T {
+    return originalInsert.call(this, node, bar(this, ref) ?? ref) as T
+  }
+  return () => {
+    proto.removeChild = originalRemove
+    proto.insertBefore = originalInsert
+  }
+}
+
 /** 첫 적용을 늦추는 시간(ms): 하이드레이션이 끝나기 전에 DOM을 바꾸면 불일치 오류가 나므로 화면이 정착한 뒤에 변환한다 */
 export const MINI_FIRST_DELAY_MS = 300
 /** DOM이 바뀐 뒤 다시 적용하기까지 모으는 시간(ms) */
@@ -98,6 +128,7 @@ export const MINI_REAPPLY_DELAY_MS = 60
  */
 export function startMini(doc: Document, firstDelayMs = MINI_FIRST_DELAY_MS): () => void {
   injectMiniStyle(doc)
+  const unguard = guardWrappedText()
   const html = doc.documentElement
   let timer: ReturnType<typeof setTimeout> | null = null
 
@@ -122,6 +153,7 @@ export function startMini(doc: Document, firstDelayMs = MINI_FIRST_DELAY_MS): ()
   return () => {
     if (timer !== null) clearTimeout(timer)
     observer.disconnect()
+    unguard()
     html.removeAttribute('data-mini-ready')
   }
 }

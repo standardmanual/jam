@@ -9,7 +9,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyMini, injectMiniStyle, MINI_BADGE_IMAGE_SELECTORS, MINI_BADGE_SCALE, MINI_KEEP_SELECTOR, startMini } from '../CaptureMini'
+import { applyMini, guardWrappedText, injectMiniStyle, MINI_BADGE_IMAGE_SELECTORS, MINI_BADGE_SCALE, MINI_KEEP_SELECTOR, startMini } from '../CaptureMini'
 
 const SCREEN = `
 <header><h1>JAM</h1><nav><a href="/x">투데이 메뉴</a></nav></header>
@@ -128,6 +128,47 @@ describe('미니 변환: 그림', () => {
     applyMini(doc)
     applyMini(doc)
     expect(img.style.transform).toBe(`rotate(5deg) scale(${MINI_BADGE_SCALE})`)
+  })
+})
+
+describe('미니 변환: 막대로 감싼 글자를 React가 지우고 끼워 넣을 때', () => {
+  it('막대로 감싼 글자를 원래 부모에서 지우면 오류 없이 막대째 지워진다', () => {
+    document.body.innerHTML = '<div id="p"><p id="q">본문 글자</p></div>'
+    const p = document.getElementById('p') as HTMLElement
+    const q = document.getElementById('q') as HTMLElement
+    const text = q.firstChild as Text
+    applyMini(document)
+    const undo = guardWrappedText()
+    try {
+      expect(() => q.removeChild(text)).not.toThrow()
+      expect(q.querySelector('[data-mini-bar]')).toBeNull()
+      expect(p.contains(q)).toBe(true)
+    } finally {
+      undo()
+    }
+  })
+
+  it('막대로 감싼 글자 앞에 끼워 넣어도 오류가 없고 막대 앞에 놓인다', () => {
+    document.body.innerHTML = '<p id="q">본문 글자</p>'
+    const q = document.getElementById('q') as HTMLElement
+    const text = q.firstChild as Text
+    applyMini(document)
+    const undo = guardWrappedText()
+    try {
+      const mark = document.createElement('i')
+      expect(() => q.insertBefore(mark, text)).not.toThrow()
+      expect(q.firstChild).toBe(mark)
+    } finally {
+      undo()
+    }
+  })
+
+  it('정리 함수를 부르면 원래 동작으로 돌아간다', () => {
+    const remove = Node.prototype.removeChild
+    const insert = Node.prototype.insertBefore
+    guardWrappedText()()
+    expect(Node.prototype.removeChild).toBe(remove)
+    expect(Node.prototype.insertBefore).toBe(insert)
   })
 })
 
