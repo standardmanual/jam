@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * /intro 화면 캡처 (티켓 20261130_2329 C-1, 20261201_0030 C-2)
+ * /intro 화면 캡처 (티켓 20261130_2329 C-1, 20261201_0030 C-2, 20261201_1718 C-6)
  *
  * 실행(카리나): 먼저 jam-web에서 `npm run dev`로 개발 서버를 켠 뒤, 다른 터미널의 jam-web에서
  *   node scripts/intro-capture/capture.mjs --channel chrome [--base http://localhost:3000] [--only today,badges-activity]
@@ -13,11 +13,15 @@
  * - 숨은 경로 /dev-sample/intro-capture/{screen}을 연다. 화면 상태 중 컴포넌트 안 상태(눌림)는 targets.json의 steps(클릭)로 만든다.
  * - /api/** 요청은 모두 끊고, 한 건이라도 나가거나 콘솔 오류가 있으면 실패로 끝낸다(동작 막기의 이중 방어).
  *   체크인 지도의 마커·장소는 화면 안에서 고정 응답(src/lib/introCapture/apiFixtures.ts)이 채우므로 네트워크로 나가지 않는다.
- * - "map": true 대상은 네이버 지도 스크립트·타일 요청을 허용한다(캡처 때만). 브라우저 위치는 targets.json의 geolocation이다.
+ * - "fakeMap": true 대상(체크인 지도 7장)은 네이버 지도 스크립트 대신 제공받은 이미지(public/intro/map/base.webp)를 까는 대체 모듈이 지도를 그린다
+ *   (src/lib/introCapture/fakeNaverMaps.ts, 티켓 20261201_1718). 이 대상은 개발 서버 밖으로 나가는 요청이 한 건이라도 있으면 실패로 끝낸다.
+ *   waitFor에 대체 지도 «준비됨» 표식(data-fake-map-ready, 이미지 decode 뒤에 붙는다)이 들어 있어, 로딩 중인 지도는 찍지 않는다.
+ *   유저 위치는 브라우저가 아니라 화면 안의 대체 위치 조회가 돌려준다(장면마다 다르다).
  * - Next.js 개발 표시(왼쪽 아래 «N» 원)는 찍기 전에 숨긴다(next.config는 바꾸지 않는다).
  * - 단계의 "press": "ArrowRight"는 키보드 키를 누른다(획득 연출이 시작 카드 번호를 받지 않아, 카드 넘기기를 방향키로 만든다. 티켓 20261201_1443).
  * - 눌림 단계에 scrollAboveTabBar가 있으면 waitFor 요소가 하단 탭바 위로 다 보이게 스크롤하고, 가려지면 실패로 끝낸다.
  * - "fullPage": true 대상은 화면 아래까지 이어진 긴 캡처를 찍는다(⑦ 투데이·⑩ 미션 목록의 위로 넘기는 연출용).
+ * - waitFor는 선택자 하나 또는 선택자 목록(모두 나타날 때까지 기다린다)이다.
  * - "boxes": { 대상이름: 선택자 }는 손가락 점·확대 중심이 놓일 요소의 경계 상자를 meta에 기록한다(손으로 좌표를 맞추지 않는다).
  *   선택자에 맞는 요소가 없으면 실패로 끝낸다.
  * - reducedMotion=reduce, 웹폰트 로드와 네트워크 안정 뒤에 찍는다.
@@ -123,13 +127,22 @@ async function main() {
       })
       page.on('pageerror', (err) => consoleErrors.push(String(err)))
       const apiBefore = blockedApi.length
+      // 지도 대체 장면은 개발 서버 밖으로 나가는 요청이 없어야 한다(data·blob 주소는 네트워크가 아니다)
+      const externalRequests = []
+      if (target.fakeMap) {
+        const baseOrigin = new URL(args.base).origin
+        page.on('request', (req) => {
+          const url = req.url()
+          if (url.startsWith('data:') || url.startsWith('blob:') || url.startsWith('about:')) return
+          if (new URL(url).origin !== baseOrigin) externalRequests.push(url)
+        })
+      }
 
       try {
-        // 지도 화면은 타일 요청이 계속 오가 networkidle이 오지 않을 수 있어 load까지만 기다리고 waitFor·settleMs로 정착을 기다린다.
-        await page.goto(`${args.base}/dev-sample/intro-capture/${target.screen}`, { waitUntil: target.map ? 'load' : 'networkidle' })
+        await page.goto(`${args.base}/dev-sample/intro-capture/${target.screen}`, { waitUntil: 'networkidle' })
         await page.addStyleTag({ content: HIDE_DEV_INDICATOR_CSS })
         await page.evaluate(() => document.fonts.ready)
-        if (target.waitFor) await page.waitForSelector(target.waitFor, { timeout: 30000 })
+        for (const selector of [target.waitFor ?? []].flat()) await page.waitForSelector(selector, { timeout: 30000 })
         for (const step of target.steps ?? []) {
           if (step.click) await page.click(step.click)
           if (step.press) await page.keyboard.press(step.press)
@@ -137,7 +150,7 @@ async function main() {
           if (step.scrollAboveTabBar) await scrollAboveTabBar(page, step.scrollAboveTabBar)
         }
         // 진입 연출이 끝나고 정착한 화면을 잡는다.
-        if (!target.map) await page.waitForLoadState('networkidle')
+        await page.waitForLoadState('networkidle')
         await page.waitForTimeout(target.settleMs ?? 800)
 
         const fullPage = target.fullPage === true
@@ -164,6 +177,7 @@ async function main() {
 
       const apiCalls = blockedApi.slice(apiBefore)
       if (apiCalls.length > 0) failures.push(`${target.id}: /api 요청 ${apiCalls.length}건 (${apiCalls.join(', ')})`)
+      if (externalRequests.length > 0) failures.push(`${target.id}: 외부 주소 요청 ${externalRequests.length}건 (${externalRequests.join(', ')})`)
       if (consoleErrors.length > 0) failures.push(`${target.id}: 콘솔 오류 ${consoleErrors.length}건 (${consoleErrors[0]})`)
       await page.close()
     }

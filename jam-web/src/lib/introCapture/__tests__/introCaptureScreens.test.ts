@@ -26,7 +26,6 @@ import { buildApiFixtures, resolveApiFixture, setActiveFixtures } from '../apiFi
 import { blockCaptureSideEffects } from '../CaptureShell'
 import {
   CAPTURE_IDS,
-  MAP_CAPTURE_IDS,
   captureAspect,
   captureMeta,
   parseCaptureMeta,
@@ -373,10 +372,9 @@ describe('캡처 스크립트', () => {
     expect(source).toContain('--help')
   })
 
-  it('meta에 남기는 id는 모두 알려진 캡처 id이고, 지도 캡처 자리(사용자가 줌)만 빼고 빠짐없이 있다', () => {
+  it('meta에 남기는 id는 모두 알려진 캡처 id이고 빠짐없이 있다(지도 7장도 capture.mjs가 만든다)', () => {
     const recorded = config.targets.filter((t: { meta?: boolean }) => t.meta !== false).map((t: { id: string }) => t.id)
-    const expected = (CAPTURE_IDS as readonly string[]).filter((id) => !(MAP_CAPTURE_IDS as readonly string[]).includes(id))
-    expect([...recorded].sort()).toEqual([...expected].sort())
+    expect([...recorded].sort()).toEqual([...(CAPTURE_IDS as readonly string[])].sort())
   })
 
   it('요소 상자 이름은 알려진 대상 이름이다', () => {
@@ -391,7 +389,7 @@ describe('캡처 스크립트', () => {
     expect(mapSource).toContain('border-radius:50%')
     expect(mapSource).toContain('var(--map-drop-marker-active)')
     const checkin = config.targets.find((t: { id: string }) => t.id === 'checkin-map')
-    expect(checkin.waitFor).toContain("border-radius:50%")
+    expect([checkin.waitFor].flat().join(' ')).toContain("border-radius:50%")
     expect(checkin.boxes.checkinMarker).toContain('map-drop-marker-active')
   })
 

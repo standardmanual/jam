@@ -33,33 +33,48 @@ const POI_DROP_COUNT = 4
 /** 가공한 데모 닉네임(실제 유저 이름이 아니다) */
 const DEMO_DROPPER_NAMES = ['잼러너A', '잼러너B', '잼러너C', '잼러너D']
 
-function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+export function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180
   const a =
     Math.sin(toRad(lat2 - lat1) / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lng2 - lng1) / 2) ** 2
   return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-export function buildApiFixtures(content: IntroContent): ApiFixtures {
+export interface ApiFixtureOptions {
+  /** 데모 유저가 서 있는 자리. 가까운 순 정렬과 장소 카드의 거리(m)가 이 자리를 따른다. 기본은 `DEMO_LOCATION` */
+  user?: { latitude: number; longitude: number }
+  /** 장소 카드에 보일 드랍. 기본은 데모 아이템 배지 몇 장이다(티켓 20261201_1718: 지도 장면은 장소마다 정해 준다) */
+  poiDrops?: PickupDrop[]
+  /** 장소 카드가 열릴 장소 id. 카드는 드랍 범위 안 장소만 여므로, 이 장소를 가장 가까운 드랍 지점으로 둔다(거리는 실제 값 그대로) */
+  focusPoiId?: string
+}
+
+/** 장소 한 곳의 근처 목록 행. `withDrops`면 드랍이 있고 드랍 범위 안인 지점이다 */
+export function toNearbyPoi(p: { id: string; name: string; latitude: number; longitude: number }, meters: number, withDrops: boolean): NearbyPoi {
+  return {
+    id: p.id,
+    name: p.name,
+    latitude: p.latitude,
+    longitude: p.longitude,
+    availableDrops: withDrops ? 1 : 0,
+    inDropRange: withDrops,
+    poiTier: 1,
+    distance_meters: Math.round(meters),
+    available_drops_count: withDrops ? 1 : 0,
+    in_drop_range: withDrops,
+    poi_tier: 1,
+  }
+}
+
+export function buildApiFixtures(content: IntroContent, options: ApiFixtureOptions = {}): ApiFixtures {
+  const user = options.user ?? DEMO_LOCATION
   const sorted = content.pois
-    .map((p) => ({ p, meters: distanceMeters(DEMO_LOCATION.latitude, DEMO_LOCATION.longitude, p.latitude, p.longitude) }))
+    .map((p) => ({ p, meters: distanceMeters(user.latitude, user.longitude, p.latitude, p.longitude) }))
     .sort((a, b) => a.meters - b.meters)
+  const focusIndex = options.focusPoiId ? sorted.findIndex(({ p }) => p.id === options.focusPoiId) : -1
+  if (focusIndex > 0) sorted.unshift(...sorted.splice(focusIndex, 1))
   // 가까운 앞쪽은 드랍 지점(마커를 누르면 장소 카드가 열린다), 그 뒤는 체크인 배지 마커다
-  const nearby = sorted.slice(0, NEARBY_COUNT).map(
-    ({ p, meters }, i): NearbyPoi => ({
-      id: p.id,
-      name: p.name,
-      latitude: p.latitude,
-      longitude: p.longitude,
-      availableDrops: i < IN_RANGE_COUNT ? 1 : 0,
-      inDropRange: i < IN_RANGE_COUNT,
-      poiTier: 1,
-      distance_meters: Math.round(meters),
-      available_drops_count: i < IN_RANGE_COUNT ? 1 : 0,
-      in_drop_range: i < IN_RANGE_COUNT,
-      poi_tier: 1,
-    }),
-  )
+  const nearby = sorted.slice(0, NEARBY_COUNT).map(({ p, meters }, i) => toNearbyPoi(p, meters, i < IN_RANGE_COUNT))
   const images = content.badges.filter((b) => b.type === 'checkin' && b.rarity !== 'mystic' && b.image_url)
   const markers = sorted.slice(NEARBY_COUNT, NEARBY_COUNT + MARKER_COUNT).map(
     ({ p }, i): PoiBadgeMarker => ({
@@ -92,7 +107,7 @@ export function buildApiFixtures(content: IntroContent): ApiFixtures {
   return {
     drops: { pois: nearby },
     checkinBadges: { pois: markers, clusters: [] },
-    poiDrops: { drops: poiDrops },
+    poiDrops: { drops: options.poiDrops ?? poiDrops },
     inventoryItems: { items: [] },
   }
 }

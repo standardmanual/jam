@@ -33,6 +33,7 @@ import {
 } from '@/lib/introCapture/buildProps'
 import { CaptureRevealOverlay } from '@/lib/introCapture/CaptureClientParts'
 import { buildApiFixtures } from '@/lib/introCapture/apiFixtures'
+import { buildMapScene, MAP_SCENE_IDS, scenarioPoiVariants } from '@/lib/introCapture/mapScenes'
 import {
   BadgesCapture,
   CheckinCapture,
@@ -53,7 +54,7 @@ import {
 } from '@/lib/introCapture/CaptureScreens'
 import { isIntroCaptureOpen } from '@/lib/introCapture/access'
 import { DEMO_TOP_NAV_NO_STRAVA } from '@/lib/introCapture/demoUser'
-import { OPEN_REVEAL_JAM, SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID, SCENARIO_COLLECTION_BOOK_ID, SCENARIO_LIMITED_BOOK_ID } from '@/lib/introCapture/scenario'
+import { OPEN_REVEAL_JAM, SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI_IDS, SCENARIO_C_RECIPE_ID } from '@/lib/introCapture/scenario'
 
 /**
  * /intro 캡처 전용 숨은 경로 (티켓 20261130_2329 C-1)
@@ -61,7 +62,7 @@ import { OPEN_REVEAL_JAM, SCENARIO_A_POI_IDS, SCENARIO_C_BOOK_ID, SCENARIO_C_POI
  * 실제 화면 컴포넌트를 내보낸 컨텐츠·시나리오·데모 유저 값으로 그린다. DB·세션을 읽지 않고, 화면 안의 요청·계측은 `CaptureShell`이 막는다.
  * 메뉴·홈 어디에도 연결하지 않고 robots는 noindex다. 프로덕션 배포(VERCEL_ENV=production)에서는 열지 않는다 — 캡처는 카리나가 로컬 개발 서버로 하고
  * 이미지는 `public/intro/captures/`에 커밋되므로 프로덕션에서 열 이유가 없다.
- * screen: today(투데이), mission(미션 상세), badges(?tab=activity|collection|checkin), checkin(지도), missions(목록), inventory(빈 칸 있음),
+ * screen: today(투데이), mission(미션 상세), badges(?tab=activity|collection|checkin), checkin(지도, ?v=card|pins|limited|piece-1|piece-2-empty|piece-2: 제공받은 지도 이미지 위의 장면, 티켓 20261201_1718), missions(목록), inventory(빈 칸 있음),
  * inventory-filled(빈 칸 하나가 채워짐), profile.
  * 시나리오 C(티켓 20261201_1042): combine?filled=0|1|3|5(믹스 화면, 칸 채움은 클릭 단계), combine-result(믹스 성공 획득 연출), sync-pill(상단 바 동기화 알약만),
  * 오픈 ②(티켓 20261201_1443): today?open=1(실제 홈 피드 카드 «이번 시즌 최대 400P 미션»), reveal?open=1(배지 카드 3장 + JAM 카드 획득 연출, 카드 번호는 방향키 단계).
@@ -82,7 +83,7 @@ export default async function IntroCapturePage({
 }) {
   if (!isIntroCaptureOpen()) notFound()
   const { screen } = await params
-  const { tab, card, gauge, sync, v, n, filled, badge, recipe, relay, open, strava, pick } = await searchParams
+  const { tab, gauge, sync, v, n, filled, badge, recipe, relay, open, strava, pick, poi } = await searchParams
   // 오픈 마디 ②(티켓 20261201_1443): 시나리오와 무관한 실제 홈 피드 카드가 있는 투데이(today?open=1)와 그 위의 획득 연출(reveal?open=1, 배지 카드 3장 + JAM 카드).
   // 카드 번호는 주소가 아니라 capture.mjs의 «방향키 누르기» 단계로 만든다(획득 연출은 시작 카드 번호를 받지 않는다)
   if (screen === 'today' && open === '1') return <TodayCapture {...buildOpenTodayProps(introContent)} />
@@ -151,15 +152,7 @@ export default async function IntroCapturePage({
     notFound()
   }
   if (screen === 'poi-card') {
-    const b = d.intro.scenarioB
-    const piece = (i: number): PoiPiece => ({ name: b.pieces[i], bookId: SCENARIO_COLLECTION_BOOK_ID, rarities: ['rare'] })
-    const limited: PoiPiece = { name: d.intro.scenarioD.limitedBadge.name, bookId: SCENARIO_LIMITED_BOOK_ID }
-    const variants: Record<string, { place: string; pieces: PoiPiece[]; poiId?: string }> = {
-      limited: { place: d.intro.scenarioD.checkinBadge.name, pieces: [limited] },
-      'piece-1': { place: b.places[0], pieces: [piece(0), piece(1), piece(2)] },
-      'piece-2-empty': { place: b.places[1], pieces: [piece(3)] },
-      'piece-2': { place: b.places[1], pieces: [piece(6), piece(3)] },
-    }
+    const variants: Record<string, { place: string; pieces: PoiPiece[]; poiId?: string }> = { ...scenarioPoiVariants() }
     // 시나리오 C: 재료가 드랍된 실제 체크인 장소(합정역·홍대입구역). 장소 행은 id로 고른다
     const c = d.intro.scenarioC
     const placeC = (i: number): { place: string; pieces: PoiPiece[]; poiId: string } => ({
@@ -186,10 +179,13 @@ export default async function IntroCapturePage({
   if (screen === 'mission') return <MissionCapture {...buildMissionProps(introContent)} />
   if (screen === 'badges') return <BadgesCapture {...buildBadgesProps(introContent)} initialTab={typeof tab === 'string' ? tab : undefined} />
   if (screen === 'checkin') {
-    const fixtures = buildApiFixtures(introContent)
-    // ?card=1: 마커를 눌러 장소 카드가 올라온 상태. 실제 마커 누름은 /drops로 이동해 버리므로(캡처 경로 밖) 가장 가까운 드랍 지점의 주소로 바로 연다
-    if (card === '1' && fixtures.drops.pois[0]) redirect(`/dev-sample/intro-capture/checkin?poi=${fixtures.drops.pois[0].id}`)
-    return <CheckinCapture fixtures={fixtures} />
+    // ?v=card|pins|limited|piece-1|piece-2-empty|piece-2: 지도 장면(티켓 20261201_1718). 없으면 기본 지도.
+    // 장소 카드는 주소의 ?poi=로 열린다(실제 화면과 같다). 실제 마커 누름은 /drops로 이동해 버리므로(캡처 경로 밖) 장면의 장소 주소로 바로 연다
+    const sceneId = MAP_SCENE_IDS.find((id) => id === (typeof v === 'string' ? v : 'map'))
+    if (!sceneId) notFound()
+    const scene = buildMapScene(introContent, sceneId)
+    if (scene.poi && poi !== scene.poi.id) redirect(`/dev-sample/intro-capture/checkin?v=${sceneId}&poi=${scene.poi.id}`)
+    return <CheckinCapture fixtures={scene.fixtures} map={scene.map} focusPoi={scene.poi} />
   }
   if (screen === 'missions') return <MissionsCapture {...buildMissionsListProps(introContent)} />
   if (screen === 'inventory') return <InventoryCapture {...buildInventoryProps(introContent)} />

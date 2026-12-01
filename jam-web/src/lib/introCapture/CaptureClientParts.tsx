@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, type ReactNode } from 'react'
 import { PoiCard } from '@/components/PoiCarouselModal'
 import BadgeRevealOverlay, { type RevealBadge } from '@/components/BadgeRevealOverlay'
 import type { NearbyPoi } from '@/types/drops'
@@ -7,6 +8,8 @@ import BadgeDetailSheet, { type PickupDrop } from '@/app/(main)/drops/BadgeDetai
 import ItemCandidateSheet from '@/components/inventory/ItemCandidateSheet'
 import type { BadgeRarity } from '@/types/database'
 import TribeStep, { type TribeOption } from '@/app/(onboarding)/onboarding/TribeStep'
+import { installFakeGeolocation, installFakeNaverMaps } from './fakeNaverMaps'
+import type { CaptureMapConfig } from './mapScenes'
 
 /**
  * 함수 props가 필요한 실제 화면 부품을 서버 컴포넌트(CaptureScreens)에서 쓰기 위한 클라이언트 얇은 껍질 (티켓 20261201_0201 C-3).
@@ -93,4 +96,19 @@ export function CaptureTribeStep({ tribes, selectedTribeId }: { tribes: TribeOpt
       onLogout={noop}
     />
   )
+}
+
+/**
+ * 체크인 화면 아래에 지도 대체 모듈을 끼운다(티켓 20261201_1718 C-6). 실제 `MapView`는 `window.naver?.maps`가 있으면 네이버 스크립트를 부르지 않고 그 값을 쓴다.
+ * 자식의 이펙트(지도 초기화·위치 조회)보다 먼저 끼워야 하므로 첫 렌더에서 한 번 넣는다. 서버 렌더에는 창이 없어 건너뛴다.
+ */
+export function CaptureFakeMap({ config, children }: { config: CaptureMapConfig; children: ReactNode }) {
+  useState(() => {
+    if (typeof window !== 'undefined') {
+      installFakeNaverMaps(window, config)
+      installFakeGeolocation(window.navigator, config.user)
+    }
+    return null
+  })
+  return <>{children}</>
 }
