@@ -149,9 +149,9 @@ export function PoiCardCapture(props: PoiCardScreenProps) {
 }
 
 /** 컬렉션 상세. 서버 페이지(`(main)/collections/[id]/page.tsx`)의 티켓·진행·칸 배치를 같은 클래스로 따른다(DB를 읽는 부분만 props로 대신한다) */
-export function CollectionCapture({ name, imageUrl, slots, filled, total }: CollectionScreenProps) {
+export function CollectionCapture({ name, imageUrl, coverBgHex, slots, filled, total }: CollectionScreenProps) {
   const completed = filled >= total
-  const ticketColor = deriveCoverTicketColor(undefined)
+  const ticketColor = deriveCoverTicketColor(coverBgHex ?? undefined)
   return (
     <CaptureShell topNav={DEMO_TOP_NAV} activeHref="/badges">
       <div className="min-h-dvh text-foreground bg-background pb-6">

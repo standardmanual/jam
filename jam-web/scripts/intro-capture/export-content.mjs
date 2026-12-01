@@ -40,7 +40,7 @@ export const EXPORT_QUERIES = [
   { key: 'tribes', table: 'tribes', columns: 'id, name, name_en, tagline, image_url, sort_order', limit: 50, filters: [['eq', 'is_active', true]] },
   { key: 'missions', table: 'missions', columns: 'id, title, description, mission_type, condition_json, reward_points, reward_badge_ids, image_url, starts_at, ends_at', limit: 300, filters: [] },
   // 컬렉션 탭 표지(읽기 전용 컨텐츠, 유저 정보 없음). 진행 수치는 유저 값이라 demoUser 쪽 데모 값을 쓴다
-  { key: 'itemBooks', table: 'item_books', columns: 'id, name, image_url', limit: 100, filters: [['eq', 'is_active', true], ['not', 'image_url', 'is', null]] },
+  { key: 'itemBooks', table: 'item_books', columns: 'id, name, image_url, cover_params', limit: 100, filters: [['eq', 'is_active', true], ['not', 'image_url', 'is', null]] },
   { key: 'todayCards', table: 'today_cards', columns: 'id, template_type, feed_type, title, subtitle, description, cover_image_url, region_label', limit: 100, filters: [['eq', 'is_active', true]] },
 ]
 

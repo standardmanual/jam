@@ -275,6 +275,8 @@ export const COLLECTION_TOTAL = 9
 export interface CollectionScreenProps {
   name: string
   imageUrl: string | null
+  /** 표지 배경색(`item_books.cover_params.bgHex`). 실제 페이지처럼 티켓색을 이 값으로 정한다(없으면 무작위 팔레트) */
+  coverBgHex: string | null
   slots: BadgeSlot[]
   filled: number
   total: number
@@ -293,7 +295,7 @@ export function buildCollectionProps(content: IntroContent, collectionName: stri
       slot: i < filled ? { id: `demo-slot-${i}`, slotted_at: slottedAt, inventory_item_id: `demo-item-${i}` } : null,
     }
   })
-  return { name: book?.name ?? collectionName, imageUrl: book?.image_url ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
+  return { name: book?.name ?? collectionName, imageUrl: book?.image_url ?? null, coverBgHex: (book as { cover_params?: { bgHex?: string } | null } | undefined)?.cover_params?.bgHex ?? null, slots, filled: Math.min(filled, COLLECTION_TOTAL), total: COLLECTION_TOTAL }
 }
 
 /** 획득 연출에 올릴 아이템 배지의 선택값: 컬렉션 id·이름·등급 후보로 실제 배지 행 하나를 찾는다(시나리오 C `reveal?badge=`) */
